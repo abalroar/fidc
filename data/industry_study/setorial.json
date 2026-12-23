@@ -1,0 +1,1706 @@
+{
+  "schema": "fidc-setorial-publico-v2",
+  "as_of": "2026-12-23",
+  "meta": {
+    "base": "2026-10",
+    "comp": "2026-11",
+    "preliminary": null,
+    "possible_fic": 67,
+    "possible_fic_pl": 2797005266.21,
+    "monthly": {
+      "2026-11": "9c748ecb2daa91abe6ad38ee863604d024f88d9b44806e00b7986d994ba8ab13"
+    },
+    "vehicles": 4613,
+    "tab2": 4613,
+    "raw_pl": 1017693542547.3,
+    "base_created": "2026-11-20"
+  },
+  "pl": [
+    {
+      "comp": "2015-12",
+      "pl": 82631556764.18001,
+      "count": 504
+    },
+    {
+      "comp": "2016-12",
+      "pl": 91426601615.45,
+      "count": 547
+    },
+    {
+      "comp": "2017-12",
+      "pl": 111001144409.81001,
+      "count": 682
+    },
+    {
+      "comp": "2018-12",
+      "pl": 134380661466.95003,
+      "count": 796
+    },
+    {
+      "comp": "2019-12",
+      "pl": 228128831975.56,
+      "count": 948
+    },
+    {
+      "comp": "2020-12",
+      "pl": 207502304564.66998,
+      "count": 1134
+    },
+    {
+      "comp": "2021-12",
+      "pl": 296306851523.11,
+      "count": 1437
+    },
+    {
+      "comp": "2022-12",
+      "pl": 361935713753.19995,
+      "count": 1781
+    },
+    {
+      "comp": "2023-12",
+      "pl": 454648686868.74005,
+      "count": 2195
+    },
+    {
+      "comp": "2024-12",
+      "pl": 654494957076.5201,
+      "count": 2739
+    },
+    {
+      "comp": "2025-12",
+      "pl": 789816083248.7899,
+      "count": 3305
+    },
+    {
+      "comp": "2026-11",
+      "pl": 867714517363.6101,
+      "count": 3830
+    }
+  ],
+  "credit": [
+    {
+      "competencia": "2015-12",
+      "credit_total_brl": 5748450000000,
+      "loans_brl": 3362376000000,
+      "private_debt_brl": 245674000000,
+      "fidc_receivables_brl": 70791981729.25,
+      "other_securitization_brl": 72711018270.75,
+      "external_debt_brl": 1996897000000,
+      "securitization_brl": 143503000000
+    },
+    {
+      "competencia": "2016-12",
+      "credit_total_brl": 5418536000000,
+      "loans_brl": 3266892000000,
+      "private_debt_brl": 242427000000,
+      "fidc_receivables_brl": 82066748261.73,
+      "other_securitization_brl": 91650251738.27,
+      "external_debt_brl": 1735500000000,
+      "securitization_brl": 173717000000
+    },
+    {
+      "competencia": "2017-12",
+      "credit_total_brl": 5527476000000,
+      "loans_brl": 3270332000000,
+      "private_debt_brl": 304747000000,
+      "fidc_receivables_brl": 95716467479.35,
+      "other_securitization_brl": 112946532520.65,
+      "external_debt_brl": 1743734000000,
+      "securitization_brl": 208663000000
+    },
+    {
+      "competencia": "2018-12",
+      "credit_total_brl": 6020161000000,
+      "loans_brl": 3455080000000,
+      "private_debt_brl": 354539000000,
+      "fidc_receivables_brl": 106078165272.75,
+      "other_securitization_brl": 121570834727.25,
+      "external_debt_brl": 1982893000000,
+      "securitization_brl": 227649000000
+    },
+    {
+      "competencia": "2019-12",
+      "credit_total_brl": 6544042000000,
+      "loans_brl": 3677557000000,
+      "private_debt_brl": 480213000000,
+      "fidc_receivables_brl": 182145158261.51,
+      "other_securitization_brl": 128423841738.48999,
+      "external_debt_brl": 2075703000000,
+      "securitization_brl": 310569000000
+    },
+    {
+      "competencia": "2020-12",
+      "credit_total_brl": 7594220000000,
+      "loans_brl": 4239899000000,
+      "private_debt_brl": 499564000000,
+      "fidc_receivables_brl": 159931571370.4,
+      "other_securitization_brl": 127914428629.6,
+      "external_debt_brl": 2566911000000,
+      "securitization_brl": 287846000000
+    },
+    {
+      "competencia": "2021-12",
+      "credit_total_brl": 8797350000000,
+      "loans_brl": 4906920000000,
+      "private_debt_brl": 635901000000,
+      "fidc_receivables_brl": 250013238706.76,
+      "other_securitization_brl": 183954761293.24,
+      "external_debt_brl": 2820561000000,
+      "securitization_brl": 433968000000
+    },
+    {
+      "competencia": "2022-12",
+      "credit_total_brl": 9759071000000,
+      "loans_brl": 5628480000000,
+      "private_debt_brl": 849483000000,
+      "fidc_receivables_brl": 304883879687.23,
+      "other_securitization_brl": 261470120312.77002,
+      "external_debt_brl": 2714754000000,
+      "securitization_brl": 566354000000
+    },
+    {
+      "competencia": "2023-12",
+      "credit_total_brl": 10500192000000,
+      "loans_brl": 6088547000000,
+      "private_debt_brl": 976105000000,
+      "fidc_receivables_brl": 387791817860.37,
+      "other_securitization_brl": 334016182139.63,
+      "external_debt_brl": 2713732000000,
+      "securitization_brl": 721808000000
+    },
+    {
+      "competencia": "2024-12",
+      "credit_total_brl": 12375969000000,
+      "loans_brl": 6758822000000,
+      "private_debt_brl": 1214121000000,
+      "fidc_receivables_brl": 549919413649.2,
+      "other_securitization_brl": 444715586350.80005,
+      "external_debt_brl": 3408391000000,
+      "securitization_brl": 994635000000
+    },
+    {
+      "competencia": "2025-12",
+      "credit_total_brl": 13368258000000,
+      "loans_brl": 7455305000000,
+      "private_debt_brl": 1413637000000,
+      "fidc_receivables_brl": 641478063993.6,
+      "other_securitization_brl": 451899936006.4,
+      "external_debt_brl": 3405938000000,
+      "securitization_brl": 1093378000000
+    },
+    {
+      "competencia": "2026-10",
+      "credit_total_brl": 14044751000000,
+      "loans_brl": 7789536000000,
+      "private_debt_brl": 1510430000000,
+      "fidc_receivables_brl": 713818402638.07,
+      "other_securitization_brl": 496656597361.93005,
+      "external_debt_brl": 3534310000000,
+      "securitization_brl": 1210475000000
+    }
+  ],
+  "stocks": [
+    {
+      "comp": "2023-12",
+      "label": "dez/23",
+      "total": 454648686868.74005,
+      "count": 2195,
+      "covered": 2143,
+      "coverage": 0.9846383137002739,
+      "amounts": {
+        "Fomento Mercantil": 50889050094.67,
+        "Agro, Indústria e Comércio": 116274033863.13,
+        "Financeiro": 119018827164.91,
+        "Outros": 161482605241.77,
+        "N/D": 6984170504.26
+      },
+      "others": {
+        "Poder Público": 31332305942.26,
+        "Multicarteira Outros": 113614610076.42,
+        "Recuperação": 4785521032.89,
+        "Sem foco": 11750168190.2
+      }
+    },
+    {
+      "comp": "2024-12",
+      "label": "dez/24",
+      "total": 654494957076.5201,
+      "count": 2739,
+      "covered": 2661,
+      "coverage": 0.9906780390013965,
+      "amounts": {
+        "Fomento Mercantil": 65210518127.78,
+        "Agro, Indústria e Comércio": 183063743863.04,
+        "Financeiro": 163265216538.66,
+        "Outros": 236854302083.38998,
+        "N/D": 6101176463.65
+      },
+      "others": {
+        "Poder Público": 38513519307.18,
+        "Multicarteira Outros": 189628664467.95,
+        "Recuperação": 5494040586.66,
+        "Sem foco": 3218077721.6
+      }
+    },
+    {
+      "comp": "2025-12",
+      "label": "dez/25",
+      "total": 789816083248.7899,
+      "count": 3305,
+      "covered": 3006,
+      "coverage": 0.9530717021527216,
+      "amounts": {
+        "Fomento Mercantil": 81694820640.65,
+        "Agro, Indústria e Comércio": 160860112882.47,
+        "Financeiro": 185306799775.44998,
+        "Outros": 324889625550.95,
+        "N/D": 37064724399.27
+      },
+      "others": {
+        "Poder Público": 46715378407.62,
+        "Multicarteira Outros": 271279652041.99,
+        "Recuperação": 6436606456.139999,
+        "Sem foco": 457988645.20000005
+      }
+    },
+    {
+      "comp": "2026-11",
+      "label": "nov/26",
+      "total": 867714517363.6101,
+      "count": 3830,
+      "covered": 2716,
+      "coverage": 0.8066711785339029,
+      "amounts": {
+        "Fomento Mercantil": 90706530841.83,
+        "Agro, Indústria e Comércio": 134860526660.59,
+        "Financeiro": 183644725190.87,
+        "Outros": 290748509659.39,
+        "N/D": 167754225010.93
+      },
+      "others": {
+        "Poder Público": 39463202608.82,
+        "Multicarteira Outros": 244475314823.34,
+        "Recuperação": 6241875862.3,
+        "Sem foco": 568116364.9300001
+      }
+    }
+  ],
+  "evidence": {
+    "detail": [
+      {
+        "label": "Outros",
+        "items": {
+          "Industrial": {
+            "value": 8112652062.58,
+            "count": 1409
+          },
+          "Imobiliário": {
+            "value": 1333029715.77,
+            "count": 1409
+          },
+          "Comercial": {
+            "value": 29644498082.18,
+            "count": 1409
+          },
+          "Serviços": {
+            "value": 22941096238.07,
+            "count": 1409
+          },
+          "Agronegócio": {
+            "value": 2203945128.43,
+            "count": 1409
+          },
+          "Financeiro": {
+            "value": 117265285775.57,
+            "count": 1409
+          },
+          "Consignado": {
+            "value": 423172073.06000006,
+            "count": 1409
+          },
+          "Veículos": {
+            "value": 20049300.84,
+            "count": 1409
+          },
+          "Outros financeiros": {
+            "value": 92971602837.46,
+            "count": 1409
+          },
+          "Cartão de crédito": {
+            "value": 18442320635.98,
+            "count": 1409
+          },
+          "Factoring": {
+            "value": 0.0,
+            "count": 1409
+          },
+          "Setor público": {
+            "value": 27745108526.170002,
+            "count": 1409
+          },
+          "Precatórios": {
+            "value": 24968250140.14,
+            "count": 1409
+          },
+          "Ações judiciais": {
+            "value": 24994543348.79,
+            "count": 1409
+          },
+          "Propriedade intelectual, marcas e patentes": {
+            "value": 0.0,
+            "count": 1409
+          },
+          "Total da Tabela II": {
+            "value": 252682479513.53998,
+            "count": 1409
+          }
+        },
+        "vehicles": 1409,
+        "multi_cedent": 313
+      },
+      {
+        "label": "N/D",
+        "items": {
+          "Industrial": {
+            "value": 2133872766.86,
+            "count": 1114
+          },
+          "Imobiliário": {
+            "value": 1205775254.6,
+            "count": 1114
+          },
+          "Comercial": {
+            "value": 52753375893.25,
+            "count": 1114
+          },
+          "Serviços": {
+            "value": 6224894860.200001,
+            "count": 1114
+          },
+          "Agronegócio": {
+            "value": 1357984914.94,
+            "count": 1114
+          },
+          "Financeiro": {
+            "value": 75121809256.45999,
+            "count": 1114
+          },
+          "Consignado": {
+            "value": 5685215220.9,
+            "count": 1114
+          },
+          "Veículos": {
+            "value": 1908709666.55,
+            "count": 1114
+          },
+          "Outros financeiros": {
+            "value": 56878449134.369995,
+            "count": 1114
+          },
+          "Cartão de crédito": {
+            "value": 8833981281.460001,
+            "count": 1114
+          },
+          "Factoring": {
+            "value": 0.0,
+            "count": 1114
+          },
+          "Setor público": {
+            "value": 1795651888.0500002,
+            "count": 1114
+          },
+          "Precatórios": {
+            "value": 933850027.1,
+            "count": 1114
+          },
+          "Ações judiciais": {
+            "value": 851610623.22,
+            "count": 1114
+          },
+          "Propriedade intelectual, marcas e patentes": {
+            "value": 0.0,
+            "count": 1114
+          },
+          "Total da Tabela II": {
+            "value": 150278956739.03998,
+            "count": 1114
+          }
+        },
+        "vehicles": 1114,
+        "multi_cedent": 240
+      },
+      {
+        "label": "Total ex-FIC",
+        "items": {
+          "Industrial": {
+            "value": 66101822686.48999,
+            "count": 3830
+          },
+          "Imobiliário": {
+            "value": 4470762587.54,
+            "count": 3830
+          },
+          "Comercial": {
+            "value": 161925653917.9,
+            "count": 3830
+          },
+          "Serviços": {
+            "value": 53195029366.840004,
+            "count": 3830
+          },
+          "Agronegócio": {
+            "value": 10800509441.73,
+            "count": 3830
+          },
+          "Financeiro": {
+            "value": 364177586138.43,
+            "count": 3830
+          },
+          "Consignado": {
+            "value": 34016435568.32,
+            "count": 3830
+          },
+          "Veículos": {
+            "value": 5806745797.039999,
+            "count": 3830
+          },
+          "Outros financeiros": {
+            "value": 251696482176.14,
+            "count": 3830
+          },
+          "Cartão de crédito": {
+            "value": 84981201597.07,
+            "count": 3830
+          },
+          "Factoring": {
+            "value": 0.0,
+            "count": 3830
+          },
+          "Setor público": {
+            "value": 31159259225.71,
+            "count": 3830
+          },
+          "Precatórios": {
+            "value": 26798224992.14,
+            "count": 3830
+          },
+          "Ações judiciais": {
+            "value": 26531609344.109997,
+            "count": 3830
+          },
+          "Propriedade intelectual, marcas e patentes": {
+            "value": 0.0,
+            "count": 3830
+          },
+          "Total da Tabela II": {
+            "value": 803343434305.8201,
+            "count": 3830
+          }
+        },
+        "vehicles": 3830,
+        "multi_cedent": 904
+      }
+    ],
+    "fields": {
+      "Industrial": "TAB_II_A_VL_INDUST",
+      "Imobiliário": "TAB_II_B_VL_IMOBIL",
+      "Comercial": "TAB_II_C_VL_COMERC",
+      "Serviços": "TAB_II_D_VL_SERV",
+      "Agronegócio": "TAB_II_E_VL_AGRONEG",
+      "Financeiro": "TAB_II_F_VL_FINANC",
+      "Consignado": "TAB_II_F2_VL_CRED_PESSOA_CONSIG",
+      "Veículos": "TAB_II_F5_VL_VEICULO",
+      "Outros financeiros": "TAB_II_F8_VL_OUTRO",
+      "Cartão de crédito": "TAB_II_G_VL_CREDITO",
+      "Factoring": "TAB_II_H_VL_FACTOR",
+      "Setor público": "TAB_II_I_VL_SETOR_PUBLICO",
+      "Precatórios": "TAB_II_I1_VL_PRECAT",
+      "Ações judiciais": "TAB_II_J_VL_JUDICIAL",
+      "Propriedade intelectual, marcas e patentes": "TAB_II_K_VL_MARCA",
+      "Total da Tabela II": "TAB_II_VL_CARTEIRA"
+    },
+    "by_focus": [
+      {
+        "focus": "Poder Público",
+        "vehicles": 220,
+        "pl": 39463202608.81999,
+        "multi_cedent": 25,
+        "multi_pl": 5973113423.2,
+        "judicial": 8787879329.220001,
+        "public_debt": 15947573477.720001
+      },
+      {
+        "focus": "Multicarteira Outros",
+        "vehicles": 1136,
+        "pl": 244475314823.34,
+        "multi_cedent": 280,
+        "multi_pl": 39763537615.01,
+        "judicial": 13945851563.369999,
+        "public_debt": 8688301583.21
+      },
+      {
+        "focus": "Recuperação",
+        "vehicles": 46,
+        "pl": 6241875862.3,
+        "multi_cedent": 7,
+        "multi_pl": 1141420579.6399999,
+        "judicial": 2079030911.83,
+        "public_debt": 302157898.40999997
+      },
+      {
+        "focus": "Sem foco",
+        "vehicles": 7,
+        "pl": 568116364.9300001,
+        "multi_cedent": 1,
+        "multi_pl": 3572835.52,
+        "judicial": 181781544.37,
+        "public_debt": 30217180.8
+      }
+    ],
+    "new_columns": []
+  },
+  "offers_comp": "2026-11",
+  "issues": [
+    {
+      "comp": "2023-12",
+      "label": "2023",
+      "total": 24860580248.0,
+      "count": 324,
+      "covered": 318,
+      "coverage": 0.9899439193491828,
+      "amounts": {
+        "Fomento Mercantil": 2605968003.46,
+        "Agro, Indústria e Comércio": 6067818294.5,
+        "Financeiro": 9240129355.16,
+        "Outros": 6696664594.88,
+        "N/D": 250000000.0
+      },
+      "others": {
+        "Poder Público": 1049200258.5,
+        "Multicarteira Outros": 4201199071.41,
+        "Recuperação": 312150000.0,
+        "Sem foco": 1134115264.97
+      },
+      "excluded": 1615705945.56,
+      "gross": 26476286193.56
+    },
+    {
+      "comp": "2024-12",
+      "label": "2024",
+      "total": 88084102133.85,
+      "count": 928,
+      "covered": 914,
+      "coverage": 0.9906022882682948,
+      "amounts": {
+        "Fomento Mercantil": 9860073145.94,
+        "Agro, Indústria e Comércio": 21502076764.1,
+        "Financeiro": 37451118487.19,
+        "Outros": 18443044736.62,
+        "N/D": 827789000.0
+      },
+      "others": {
+        "Poder Público": 4329547791.0,
+        "Multicarteira Outros": 12652976703.54,
+        "Recuperação": 307870160.0,
+        "Sem foco": 1152650082.08
+      },
+      "excluded": 7332623999.9,
+      "gross": 95416726133.75
+    },
+    {
+      "comp": "2025-12",
+      "label": "2025",
+      "total": 106358347861.65,
+      "count": 1367,
+      "covered": 1297,
+      "coverage": 0.9030081786923879,
+      "amounts": {
+        "Fomento Mercantil": 9802351149.06,
+        "Agro, Indústria e Comércio": 22786747769.42,
+        "Financeiro": 38580108801.12,
+        "Outros": 24873250271.68,
+        "N/D": 10315889870.369999
+      },
+      "others": {
+        "Poder Público": 4550047508.62,
+        "Multicarteira Outros": 19591459025.85,
+        "Recuperação": 526943737.21,
+        "Sem foco": 204800000.0
+      },
+      "excluded": 8716971193.119999,
+      "gross": 115075319054.76999
+    },
+    {
+      "comp": "2025-11",
+      "label": "jan–nov/25",
+      "total": 91334254340.18,
+      "count": 1214,
+      "covered": 1161,
+      "coverage": 0.9567680614584824,
+      "amounts": {
+        "Fomento Mercantil": 8654281940.32,
+        "Agro, Indústria e Comércio": 22089635769.22,
+        "Financeiro": 34512519616.54,
+        "Outros": 22129260143.73,
+        "N/D": 3948556870.37
+      },
+      "others": {
+        "Poder Público": 4271484896.32,
+        "Multicarteira Outros": 17171431510.21,
+        "Recuperação": 506543737.2,
+        "Sem foco": 179800000.0
+      },
+      "excluded": 8050271193.0199995,
+      "gross": 99384525533.2
+    },
+    {
+      "comp": "2026-11",
+      "label": "jan–nov/26",
+      "total": 127701435828.91,
+      "count": 1303,
+      "covered": 872,
+      "coverage": 0.4450550680540074,
+      "amounts": {
+        "Fomento Mercantil": 12536018929.98,
+        "Agro, Indústria e Comércio": 5180610186.89,
+        "Financeiro": 19791434973.12,
+        "Outros": 19326107123.44,
+        "N/D": 70867264615.48
+      },
+      "others": {
+        "Poder Público": 2453408055.77,
+        "Multicarteira Outros": 16749478613.34,
+        "Recuperação": 123220454.33,
+        "Sem foco": 0.0
+      },
+      "excluded": 7285030302.7,
+      "gross": 134986466131.61
+    }
+  ],
+  "offers": {
+    "1º sem/26": {
+      "rows": [
+        {
+          "id": "24947",
+          "date": "2026-04-20",
+          "amount": 5500000000.0,
+          "type": "Outros",
+          "focus": "Multicarteira Outros",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Pagamentos"
+        },
+        {
+          "id": "22244",
+          "date": "2026-02-27",
+          "amount": 2850000000.0,
+          "type": "Financeiro",
+          "focus": "Crédito Consignado",
+          "regime": "Melhores Esforços",
+          "asset": "CCB"
+        },
+        {
+          "id": "25826",
+          "date": "2026-04-27",
+          "amount": 2500000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Consignado"
+        },
+        {
+          "id": "24712",
+          "date": "2026-03-09",
+          "amount": 2000000000.0,
+          "type": "Financeiro",
+          "focus": "Financiamento de Veículos",
+          "regime": "Misto",
+          "asset": "Veículos"
+        },
+        {
+          "id": "24433",
+          "date": "2026-02-06",
+          "amount": 1500000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Pagamentos"
+        },
+        {
+          "id": "25379",
+          "date": "2026-04-22",
+          "amount": 1250000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Melhores Esforços",
+          "asset": "INSS"
+        },
+        {
+          "id": "26277",
+          "date": "2026-05-18",
+          "amount": 1250000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Melhores Esforços",
+          "asset": "CCB"
+        },
+        {
+          "id": "23614",
+          "date": "2026-04-16",
+          "amount": 1020768000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Melhores Esforços",
+          "asset": "Consignado"
+        },
+        {
+          "id": "24371",
+          "date": "2026-01-23",
+          "amount": 1000000000.0,
+          "type": "Fomento Mercantil",
+          "focus": "Fomento Mercantil",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Recebíveis comerciais"
+        },
+        {
+          "id": "25708",
+          "date": "2026-03-31",
+          "amount": 1000000000.0,
+          "type": "Outros",
+          "focus": "Multicarteira Outros",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Pagamentos"
+        },
+        {
+          "id": "24266",
+          "date": "2026-06-08",
+          "amount": 768000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Misto",
+          "asset": "CCB"
+        },
+        {
+          "id": "26532",
+          "date": "2026-06-25",
+          "amount": 750000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Misto",
+          "asset": "Cartão benefício"
+        },
+        {
+          "id": "23529",
+          "date": "2026-06-03",
+          "amount": 730000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Melhores Esforços",
+          "asset": "N/D"
+        },
+        {
+          "id": "23032",
+          "date": "2026-04-29",
+          "amount": 700000000.0,
+          "type": "Agro, Indústria e Comércio",
+          "focus": "Agronegócio",
+          "regime": "Melhores Esforços",
+          "asset": "N/D"
+        },
+        {
+          "id": "23568",
+          "date": "2026-06-25",
+          "amount": 602000000.0,
+          "type": "Financeiro",
+          "focus": "Crédito Consignado",
+          "regime": "Melhores Esforços",
+          "asset": "FGTS"
+        }
+      ],
+      "universe": 64595673983.56,
+      "count": 772,
+      "total": 23420768000.0
+    },
+    "jan–nov/26": {
+      "rows": [
+        {
+          "id": "24947",
+          "date": "2026-04-20",
+          "amount": 5500000000.0,
+          "type": "Outros",
+          "focus": "Multicarteira Outros",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Pagamentos"
+        },
+        {
+          "id": "27585",
+          "date": "2026-09-08",
+          "amount": 5000000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Melhores Esforços",
+          "asset": "Veículos"
+        },
+        {
+          "id": "27658",
+          "date": "2026-10-26",
+          "amount": 4000000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Pagamentos"
+        },
+        {
+          "id": "26653",
+          "date": "2026-08-05",
+          "amount": 3350000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Melhores Esforços",
+          "asset": "N/D"
+        },
+        {
+          "id": "22244",
+          "date": "2026-02-27",
+          "amount": 2850000000.0,
+          "type": "Financeiro",
+          "focus": "Crédito Consignado",
+          "regime": "Melhores Esforços",
+          "asset": "CCB"
+        },
+        {
+          "id": "25826",
+          "date": "2026-04-27",
+          "amount": 2500000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Consignado"
+        },
+        {
+          "id": "27915",
+          "date": "2026-10-01",
+          "amount": 2100000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Consignado"
+        },
+        {
+          "id": "24712",
+          "date": "2026-03-09",
+          "amount": 2000000000.0,
+          "type": "Financeiro",
+          "focus": "Financiamento de Veículos",
+          "regime": "Misto",
+          "asset": "Veículos"
+        },
+        {
+          "id": "27145",
+          "date": "2026-07-29",
+          "amount": 1800000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "CCB"
+        },
+        {
+          "id": "24433",
+          "date": "2026-02-06",
+          "amount": 1500000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Garantia Firme de Colocação",
+          "asset": "Pagamentos"
+        },
+        {
+          "id": "27371",
+          "date": "2026-08-27",
+          "amount": 1500000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Misto",
+          "asset": "Cartão benefício"
+        },
+        {
+          "id": "28078",
+          "date": "2026-10-22",
+          "amount": 1462500000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Misto",
+          "asset": "Consignado"
+        },
+        {
+          "id": "28442",
+          "date": "2026-10-22",
+          "amount": 1400000000.0,
+          "type": "Outros",
+          "focus": "Multicarteira Outros",
+          "regime": "Misto",
+          "asset": "N/D"
+        },
+        {
+          "id": "24709",
+          "date": "2026-08-13",
+          "amount": 1350000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Melhores Esforços",
+          "asset": "Crédito judicial"
+        },
+        {
+          "id": "25379",
+          "date": "2026-04-22",
+          "amount": 1250000000.0,
+          "type": "N/D",
+          "focus": "N/D",
+          "regime": "Melhores Esforços",
+          "asset": "INSS"
+        }
+      ],
+      "universe": 134986466131.61,
+      "count": 1406,
+      "total": 37562500000.0
+    }
+  },
+  "tickets": [
+    {
+      "comp": "2022-12",
+      "label": "2022",
+      "count": 7,
+      "total": 2748997002.18,
+      "mean": 392713857.4542857,
+      "median": 200000001.29,
+      "counts": {
+        "< 10": 0,
+        "10–25": 0,
+        "25–50": 0,
+        "50–100": 1,
+        "100–200": 2,
+        "200–500": 3,
+        "≥ 500": 1
+      },
+      "amounts": {
+        "< 10": 0.0,
+        "10–25": 0.0,
+        "25–50": 0.0,
+        "50–100": 90000000.0,
+        "100–200": 269750000.72,
+        "200–500": 709247001.29,
+        "≥ 500": 1680000000.17
+      },
+      "pf": null,
+      "capped": 0,
+      "pf_coverage": 0.0,
+      "professional": null,
+      "target_coverage": 0.0
+    },
+    {
+      "comp": "2023-12",
+      "label": "2023",
+      "count": 350,
+      "total": 26476286193.56,
+      "mean": 75646531.9816,
+      "median": 23260470.244999997,
+      "counts": {
+        "< 10": 94,
+        "10–25": 83,
+        "25–50": 51,
+        "50–100": 45,
+        "100–200": 39,
+        "200–500": 29,
+        "≥ 500": 9
+      },
+      "amounts": {
+        "< 10": 292418536.45,
+        "10–25": 1163295234.99,
+        "25–50": 1710062736.43,
+        "50–100": 2830587720.0,
+        "100–200": 4944164772.55,
+        "200–500": 8262547193.14,
+        "≥ 500": 7273210000.0
+      },
+      "pf": 0.04313241746428114,
+      "capped": 45,
+      "pf_coverage": 0.9505831015726728,
+      "professional": 0.9795540133184136,
+      "target_coverage": 0.9886691077681063
+    },
+    {
+      "comp": "2024-12",
+      "label": "2024",
+      "count": 1009,
+      "total": 95416726133.75,
+      "mean": 94565635.41501486,
+      "median": 29999999.98,
+      "counts": {
+        "< 10": 231,
+        "10–25": 237,
+        "25–50": 175,
+        "50–100": 158,
+        "100–200": 94,
+        "200–500": 83,
+        "≥ 500": 31
+      },
+      "amounts": {
+        "< 10": 985861204.43,
+        "10–25": 3447533173.06,
+        "25–50": 5904953517.04,
+        "50–100": 10385763957.37,
+        "100–200": 12000105000.76,
+        "200–500": 23402314897.17,
+        "≥ 500": 39290194383.92
+      },
+      "pf": 0.04559359896824912,
+      "capped": 67,
+      "pf_coverage": 0.9828111081058158,
+      "professional": 0.9441348233073096,
+      "target_coverage": 1.0
+    },
+    {
+      "comp": "2025-12",
+      "label": "2025",
+      "count": 1478,
+      "total": 115075319054.76999,
+      "mean": 77858808.56209065,
+      "median": 25000000.0,
+      "counts": {
+        "< 10": 352,
+        "10–25": 377,
+        "25–50": 241,
+        "50–100": 231,
+        "100–200": 141,
+        "200–500": 103,
+        "≥ 500": 33
+      },
+      "amounts": {
+        "< 10": 1377598307.19,
+        "10–25": 5558107015.43,
+        "25–50": 8264631165.57,
+        "50–100": 15005915265.71,
+        "100–200": 18010121057.59,
+        "200–500": 28943384687.52,
+        "≥ 500": 37915561555.76
+      },
+      "pf": 0.0658696502026283,
+      "capped": 154,
+      "pf_coverage": 0.967903676547948,
+      "professional": 0.9434580289096749,
+      "target_coverage": 0.995020652519527
+    },
+    {
+      "comp": "2026-11",
+      "label": "jan–nov/26",
+      "count": 1406,
+      "total": 134986466131.61,
+      "mean": 96007443.90583926,
+      "median": 25000000.0,
+      "counts": {
+        "< 10": 317,
+        "10–25": 381,
+        "25–50": 206,
+        "50–100": 222,
+        "100–200": 138,
+        "200–500": 90,
+        "≥ 500": 52
+      },
+      "amounts": {
+        "< 10": 1322534934.25,
+        "10–25": 5734043441.36,
+        "25–50": 6938215707.31,
+        "50–100": 14664558604.97,
+        "100–200": 17534740279.38,
+        "200–500": 25009434366.34,
+        "≥ 500": 63782938798.0
+      },
+      "pf": 0.03805005734277439,
+      "capped": 51,
+      "pf_coverage": 0.9679068071200841,
+      "professional": 0.9450857919059622,
+      "target_coverage": 1.0
+    }
+  ],
+  "market": [
+    {
+      "comp": "2023-12",
+      "label": "2023",
+      "FIDCs": 26476286193.56,
+      "Debêntures": 229291431673.0,
+      "CRI": 47346040270.6,
+      "Notas comerciais": 25407368005.0,
+      "CRA": 51200782621.7,
+      "demais": 353499379570.30005
+    },
+    {
+      "comp": "2024-12",
+      "label": "2024",
+      "FIDCs": 95416726133.75,
+      "Debêntures": 473607591163.18,
+      "CRI": 57702766747.05,
+      "Notas comerciais": 45767639500.0,
+      "CRA": 41832471000.0,
+      "demais": 629492685910.23
+    },
+    {
+      "comp": "2025-12",
+      "label": "2025",
+      "FIDCs": 115075319054.77,
+      "Debêntures": 453875574708.05,
+      "CRI": 54361561267.27,
+      "Notas comerciais": 53583946853.0,
+      "CRA": 47202138266.95,
+      "demais": 656250142596.27
+    },
+    {
+      "comp": "2025-11",
+      "label": "jan–nov/25",
+      "FIDCs": 99384525533.2,
+      "Debêntures": 407434465590.0,
+      "CRI": 45276846448.18,
+      "Notas comerciais": 45099044495.0,
+      "CRA": 40186215266.95,
+      "demais": 577352705301.13
+    },
+    {
+      "comp": "2026-11",
+      "label": "jan–nov/26",
+      "FIDCs": 134986466131.61,
+      "Debêntures": 235798978492.48,
+      "CRI": 39997378582.34,
+      "Notas comerciais": 45219161860.0,
+      "CRA": 12272104000.0,
+      "demais": 400759620817.08997
+    }
+  ],
+  "ranking": {
+    "comp": "2026-09",
+    "origination": 40890993582.10999,
+    "distribution": 37016265011.59999,
+    "operations": 93,
+    "products": [
+      {
+        "ranking_code": "1",
+        "product": "Renda fixa consolidada",
+        "operations_ytd": 715.0,
+        "market_volume_brl_ytd": 311014120972.94995,
+        "distribution_ytd": 146121662081.83994,
+        "operations_ltm": 1130.0,
+        "market_volume_brl_ltm": 503636077297.00995,
+        "distribution_ltm": 229511617665.39
+      },
+      {
+        "ranking_code": "1.3.1",
+        "product": "FIDC",
+        "operations_ytd": 93.0,
+        "market_volume_brl_ytd": 40890993582.10999,
+        "distribution_ytd": 37016265011.59999,
+        "operations_ltm": 135.0,
+        "market_volume_brl_ltm": 48927182209.11,
+        "distribution_ltm": 45281048372.95999
+      },
+      {
+        "ranking_code": "1.3.2",
+        "product": "CRI",
+        "operations_ytd": 91.0,
+        "market_volume_brl_ytd": 12120272972.020002,
+        "distribution_ytd": 9905019458.71,
+        "operations_ltm": 147.0,
+        "market_volume_brl_ltm": 20667898086.730003,
+        "distribution_ltm": 17572575110.800003
+      },
+      {
+        "ranking_code": "1.3.3",
+        "product": "CRA",
+        "operations_ytd": 29.0,
+        "market_volume_brl_ytd": 7780844999.69,
+        "distribution_ytd": 4815859999.380001,
+        "operations_ltm": 62.0,
+        "market_volume_brl_ltm": 23877471999.110004,
+        "distribution_ltm": 11608324998.279999
+      },
+      {
+        "ranking_code": "1.3.4",
+        "product": "CR",
+        "operations_ytd": 6.0,
+        "market_volume_brl_ytd": 1294038999.99,
+        "distribution_ytd": 489999999.99,
+        "operations_ltm": 13.0,
+        "market_volume_brl_ltm": 2373510373.99,
+        "distribution_ltm": 686961373.9900001
+      },
+      {
+        "ranking_code": "2.2",
+        "product": "FII",
+        "operations_ytd": 38.0,
+        "market_volume_brl_ytd": 12530060246.45,
+        "distribution_ytd": 26762041243.150005,
+        "operations_ltm": 53.0,
+        "market_volume_brl_ltm": 21320296723.100002,
+        "distribution_ltm": 39706736422.649994
+      },
+      {
+        "ranking_code": "2.4",
+        "product": "FIP-IE",
+        "operations_ytd": 6.0,
+        "market_volume_brl_ytd": 2017229950.48,
+        "distribution_ytd": 10888656531.960001,
+        "operations_ltm": 8.0,
+        "market_volume_brl_ltm": 2366817450.48,
+        "distribution_ltm": 11305485631.960001
+      },
+      {
+        "ranking_code": "2.5",
+        "product": "FIAGRO",
+        "operations_ytd": 14.0,
+        "market_volume_brl_ytd": 2259963406.0499997,
+        "distribution_ytd": 2139190467.1299999,
+        "operations_ltm": 22.0,
+        "market_volume_brl_ltm": 4276484870.05,
+        "distribution_ltm": 2732239067.1299996
+      }
+    ],
+    "peers": [
+      {
+        "rank": 1,
+        "volume_brl": 17716471207.230003,
+        "share": 0.433260961772791,
+        "operations": 36.0
+      },
+      {
+        "rank": 2,
+        "volume_brl": 7679560206.889999,
+        "share": 0.18780566413651156,
+        "operations": 18.0
+      },
+      {
+        "rank": 3,
+        "volume_brl": 3738586206.89,
+        "share": 0.0914281087199028,
+        "operations": 8.0
+      },
+      {
+        "rank": 4,
+        "volume_brl": 2456965636.81,
+        "share": 0.06008574068703809,
+        "operations": 6.0
+      },
+      {
+        "rank": 5,
+        "volume_brl": 2093250000.0,
+        "share": 0.05119097915282271,
+        "operations": 3.0
+      },
+      {
+        "rank": 6,
+        "volume_brl": 1200000000.0,
+        "share": 0.02934631553010259,
+        "operations": 2.0
+      },
+      {
+        "rank": 7,
+        "volume_brl": 1240019000.0,
+        "share": 0.03032499069776857,
+        "operations": 5.0
+      },
+      {
+        "rank": 8,
+        "volume_brl": 1020000000.0,
+        "share": 0.024944368200587205,
+        "operations": 1.0
+      },
+      {
+        "rank": 8,
+        "volume_brl": 1020000000.0,
+        "share": 0.024944368200587205,
+        "operations": 1.0
+      },
+      {
+        "rank": 10,
+        "volume_brl": 996340875.4,
+        "share": 0.02436577808752253,
+        "operations": 9.0
+      },
+      {
+        "rank": 11,
+        "volume_brl": 965121021.48,
+        "share": 0.023602288350905835,
+        "operations": 7.0
+      },
+      {
+        "rank": 12,
+        "volume_brl": 285000000.0,
+        "share": 0.006969749938399366,
+        "operations": 1.0
+      },
+      {
+        "rank": 13,
+        "volume_brl": 135123000.0,
+        "share": 0.003304468494478377,
+        "operations": 3.0
+      },
+      {
+        "rank": 14,
+        "volume_brl": 114729427.4,
+        "share": 0.0028057383142236648,
+        "operations": 4.0
+      },
+      {
+        "rank": 15,
+        "volume_brl": 100000000.0,
+        "share": 0.0024455262941752163,
+        "operations": 1.0
+      },
+      {
+        "rank": 15,
+        "volume_brl": 100000000.0,
+        "share": 0.0024455262941752163,
+        "operations": 1.0
+      },
+      {
+        "rank": 17,
+        "volume_brl": 29827000.009999998,
+        "share": 0.0007294271280081944,
+        "operations": 1.0
+      }
+    ],
+    "registrations": {
+      "1º sem/26": [
+        {
+          "id": "CVM/SRE/AUT/NOC/PRI/2026/105",
+          "offer_id": "26640",
+          "offer_amount": 5085114000.0,
+          "registered": "2026-06-10",
+          "date": "2026-06-12",
+          "amount": 5085114000.0,
+          "linked": 0.0,
+          "coordinators": 4,
+          "largest": 0.375,
+          "instrument": "Notas comerciais"
+        },
+        {
+          "id": "CVM/SRE/AUT/FDC/PRI/2026/296",
+          "offer_id": "24947",
+          "offer_amount": 5500000000.0,
+          "registered": "2026-03-03",
+          "date": "2026-04-20",
+          "amount": 4762886000.0,
+          "linked": 0.0,
+          "coordinators": 6,
+          "largest": 0.21415587104121325,
+          "instrument": "FIDC"
+        },
+        {
+          "id": "CVM/SRE/AUT/CPR/PRI/2026/011",
+          "offer_id": "26555",
+          "offer_amount": 3538360000.0,
+          "registered": "2026-06-03",
+          "date": "2026-06-09",
+          "amount": 3538360000.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "CPR-F"
+        },
+        {
+          "id": "CVM/SRE/AUT/FII/PRI/2025/274",
+          "offer_id": "22385",
+          "offer_amount": 3178101282.2,
+          "registered": "2025-09-19",
+          "date": "2026-03-03",
+          "amount": 3110281425.58,
+          "linked": 1.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "FII"
+        },
+        {
+          "id": "CVM/SRE/AUT/OTS/PRI/2026/100",
+          "offer_id": "26910",
+          "offer_amount": 5286200000.0,
+          "registered": "2026-06-29",
+          "date": "2026-06-30",
+          "amount": 3011286000.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "CVM/SRE/AUT/DEB/PRI/2026/050",
+          "offer_id": "24238",
+          "offer_amount": 3000000000.0,
+          "registered": "2026-01-27",
+          "date": "2026-02-02",
+          "amount": 3000000000.0,
+          "linked": 0.0,
+          "coordinators": 2,
+          "largest": 0.6666666666666666,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "DEB/2025/969",
+          "offer_id": "24113",
+          "offer_amount": 3000000000.0,
+          "registered": "2025-12-31",
+          "date": "2026-01-12",
+          "amount": 3000000000.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "DEB/2026/036",
+          "offer_id": "23920",
+          "offer_amount": 3000000000.0,
+          "registered": "2026-01-23",
+          "date": "2026-01-27",
+          "amount": 3000000000.0,
+          "linked": 0.0,
+          "coordinators": 2,
+          "largest": 0.5,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "CVM/SRE/AUT/DEB/PRI/2026/291",
+          "offer_id": "26643",
+          "offer_amount": 2600764900.0,
+          "registered": "2026-06-11",
+          "date": "2026-06-12",
+          "amount": 2600764900.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "CVM/SRE/AUT/FDC/PRI/2025/1489",
+          "offer_id": "22244",
+          "offer_amount": 2850000000.0,
+          "registered": "2025-09-15",
+          "date": "2026-02-27",
+          "amount": 2550000000.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "FIDC"
+        },
+        {
+          "id": "CVM/SRE/AUT/FDC/PRI/2026/620",
+          "offer_id": "25826",
+          "offer_amount": 2500000000.0,
+          "registered": "2026-04-23",
+          "date": "2026-04-27",
+          "amount": 2500000000.0,
+          "linked": 0.0,
+          "coordinators": 2,
+          "largest": 0.5,
+          "instrument": "FIDC"
+        },
+        {
+          "id": "CVM/SRE/AUT/DEB/PRI/2026/254",
+          "offer_id": "26153",
+          "offer_amount": 2485000000.0,
+          "registered": "2026-05-25",
+          "date": "2026-05-29",
+          "amount": 2485000000.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "Debênture"
+        }
+      ],
+      "jan–set/26": [
+        {
+          "id": "CVM/SRE/AUT/OTS/PRI/2026/114",
+          "offer_id": "27282",
+          "offer_amount": 6000000000.0,
+          "registered": "2026-07-31",
+          "date": "2026-08-05",
+          "amount": 6000000000.0,
+          "linked": 1.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "CVM/SRE/AUT/DEB/PRI/2026/348",
+          "offer_id": "26887",
+          "offer_amount": 5643014000.0,
+          "registered": "2026-07-15",
+          "date": "2026-07-27",
+          "amount": 5643014000.0,
+          "linked": 0.0,
+          "coordinators": 4,
+          "largest": 0.3,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "CVM/SRE/AUT/NOC/PRI/2026/105",
+          "offer_id": "26640",
+          "offer_amount": 5085114000.0,
+          "registered": "2026-06-10",
+          "date": "2026-06-12",
+          "amount": 5085114000.0,
+          "linked": 0.0,
+          "coordinators": 4,
+          "largest": 0.375,
+          "instrument": "Notas comerciais"
+        },
+        {
+          "id": "CVM/SRE/AUT/FDC/PRI/2026/296",
+          "offer_id": "24947",
+          "offer_amount": 5500000000.0,
+          "registered": "2026-03-03",
+          "date": "2026-04-20",
+          "amount": 4762886000.0,
+          "linked": 0.0,
+          "coordinators": 6,
+          "largest": 0.21415587104121325,
+          "instrument": "FIDC"
+        },
+        {
+          "id": "CVM/SRE/AUT/FDC/PRI/2026/1472",
+          "offer_id": "27585",
+          "offer_amount": 5000000000.0,
+          "registered": "2026-09-03",
+          "date": "2026-09-08",
+          "amount": 4250000000.0,
+          "linked": 1.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "FIDC"
+        },
+        {
+          "id": "CVM/SRE/AUT/CPR/PRI/2026/011",
+          "offer_id": "26555",
+          "offer_amount": 3538360000.0,
+          "registered": "2026-06-03",
+          "date": "2026-06-09",
+          "amount": 3538360000.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "CPR-F"
+        },
+        {
+          "id": "CVM/SRE/AUT/FII/PRI/2026/282",
+          "offer_id": "27419",
+          "offer_amount": 10014854134.44,
+          "registered": "2026-08-05",
+          "date": "2026-09-30",
+          "amount": 3160591949.66,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "FII"
+        },
+        {
+          "id": "CVM/SRE/AUT/FII/PRI/2025/274",
+          "offer_id": "22385",
+          "offer_amount": 3178101282.2,
+          "registered": "2025-09-19",
+          "date": "2026-03-03",
+          "amount": 3110281425.58,
+          "linked": 1.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "FII"
+        },
+        {
+          "id": "CVM/SRE/AUT/OTS/PRI/2026/100",
+          "offer_id": "26910",
+          "offer_amount": 5286200000.0,
+          "registered": "2026-06-29",
+          "date": "2026-06-30",
+          "amount": 3011286000.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "CVM/SRE/AUT/DEB/PRI/2026/050",
+          "offer_id": "24238",
+          "offer_amount": 3000000000.0,
+          "registered": "2026-01-27",
+          "date": "2026-02-02",
+          "amount": 3000000000.0,
+          "linked": 0.0,
+          "coordinators": 2,
+          "largest": 0.6666666666666666,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "DEB/2025/969",
+          "offer_id": "24113",
+          "offer_amount": 3000000000.0,
+          "registered": "2025-12-31",
+          "date": "2026-01-12",
+          "amount": 3000000000.0,
+          "linked": 0.0,
+          "coordinators": 1,
+          "largest": 1.0,
+          "instrument": "Debênture"
+        },
+        {
+          "id": "DEB/2026/036",
+          "offer_id": "23920",
+          "offer_amount": 3000000000.0,
+          "registered": "2026-01-23",
+          "date": "2026-01-27",
+          "amount": 3000000000.0,
+          "linked": 0.0,
+          "coordinators": 2,
+          "largest": 0.5,
+          "instrument": "Debênture"
+        }
+      ]
+    },
+    "comparison": {
+      "cvm": 107566434930.3,
+      "bulletin": 87814839135.84094
+    }
+  },
+  "bulletin": {
+    "2023-12": 43746140196.22497,
+    "2024-12": 82863262482.07118,
+    "2025-12": 90985106092.70311,
+    "2026-11": 107353853220.55183
+  },
+  "bulletin_comp": "2026-11",
+  "bulletin_available": "2026-11",
+  "comparison": {
+    "comp": "2026-11",
+    "cvm": 134986466131.61,
+    "bulletin": 107353853220.55183
+  },
+  "taxonomy_date": "2025-12-29",
+  "registry": {
+    "total": 5553,
+    "missing": 5535,
+    "filled": 18
+  },
+  "lineage": {
+    "registry": "a4ca087d158c2e96d3f600c3c813cf0626c15cb32be51f2b35e506a9a4437b45",
+    "offers": "f9bd3204e4da00ea46253aa37d74a9cc6d10a2ae30529b38fcc66224bf03dcb1",
+    "ranking": "8d7ca244a954cad4e56e919577c38be646a40b38922bc356bef517b26b40bd84",
+    "annex": "bd45c4e0f296b407009f305f8f376e86567d6164f3857f6ab3e3e34f37182c54",
+    "bulletin": "78c59e456ab661c13332a55d8ff6ea135384835926572855fd0ca4b724b67278",
+    "vehicles": "8fb03babd0dbf40dcc28dec5a7501a0dba389539b21d8d57f20363394f38db5d",
+    "fic": "3f48a41ba3a82c376c75ee96a2ea0e9fb928bfd76927cc3422583365f6200ba5",
+    "classification": "fc63b164405e18920743fa8a71d8eb90f43d15d595d76cb8df72829c6cb0f03a",
+    "bcb": {
+      "28183": "205746ac0906c0105ca429350b6b4933ca0e900e7d8cb1b5cf4e31fa908df7fa",
+      "28184": "a6516af8965e4926ea329f89e243ec79bbd276685ca3f7ef49ffb8c6f60642c5",
+      "28185": "e8a794b52b8c8606255995be9d390ecb7cfb54392e4fde47a0f6d995cd6e3a26",
+      "28186": "777a43b05ae753fb5d9f91b07dd0229218aea1d8f8b9e3158f6b41da08b6a505",
+      "28187": "8a1dbac30df359c0482d9c8e617153aef51943e88b437d08b33a7431ff56fab4",
+      "28188": "18b3e86f55aebe39b1dd3753c62ee3dee7bde18f5734abe74503ced2e6625cff",
+      "28189": "09d50d85709afbc976334cb0836a6c3e7f40433389ffddfa43e50b60e5c075f8",
+      "28190": "317ac60e7c45518ba8515bff46a8e5c12b47a7799edd07b1425361887fb73b58",
+      "28191": "1d4c46189368ac95d66740c6ed785ad1ec035cdcb50522bf9d3266983d9302d1",
+      "28192": "ff7bb0a3cfd8872fed053142d5120778370c7ab354b717af4d17d4ec8e9a3599"
+    }
+  }
+}

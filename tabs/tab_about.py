@@ -114,8 +114,9 @@ def render_tab_about() -> None:
     )
     with st.expander("Sobre a base", expanded=False):
         st.markdown(
-            "As análises usam principalmente informes mensais e cadastros da **CVM**, "
-            "documentos do **Fundos.NET** e referências da **ANBIMA**. "
+            "Em **Dados da Indústria**, a **CVM** informa o patrimônio, a carteira e as ofertas registradas. "
+            "A **ANBIMA** publica os tipos, o Boletim de emissões e os rankings de originação e distribuição. "
+            "O **BCB** divulga o crédito ampliado. A análise por fundo também usa documentos do **Fundos.NET**. "
             "Datas de competência, cobertura e limitações materiais são mostradas em cada página. "
             "Valide os números antes de qualquer uso externo."
         )

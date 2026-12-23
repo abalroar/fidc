@@ -1,0 +1,435 @@
+"""Contratos do setorial exibido em Dados da Indústria."""
+from __future__ import annotations
+
+from io import BytesIO
+import json
+from types import SimpleNamespace
+from zipfile import ZipFile
+
+from openpyxl import load_workbook
+import pandas as pd
+from pptx import Presentation
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from scripts import build_fidc_industry_anbima_classification as importer
+from scripts import build_fidc_setorial as builder
+from services import industry_setorial_data as data
+from services import industry_setorial_office as office
+from services import industry_setorial_report as reports
+from services import industry_setorial_sources as sources
+from tabs import tab_industry_setorial as ui
+
+
+@pytest.fixture
+def snapshot():
+    return json.loads(ui.DATA.read_bytes())
+
+
+def test_page_sequence_is_the_same_in_app_powerpoint_and_excel(snapshot):
+    pages = reports.build_pages(snapshot)
+    assert [p.number for p in pages] == list(range(1, 11))
+    assert [p.title for p in pages] == list(ui.INDUSTRY_VIEW_TABS)
+    assert [sum(bool(t.chart) for t in page.tables) for page in pages] == [1, 1, 2, 2, 0, 0, 0, 4, 0, 0]
+    office.validate_exports(pages)
+    with pytest.raises(ValueError, match="ordem"):
+        office.build_presentation(list(reversed(pages)))
+
+
+@pytest.mark.parametrize("place", ["top", "row", "product", "measure", "label", "url", "amount", "code", "note"])
+def test_public_schema_rejects_unexpected_fields_and_text(snapshot, place):
+    marker = "teste de campo livre"
+    offer = next(iter(snapshot["offers"].values()))["rows"][0]
+    if place == "top":
+        snapshot["extra"] = {"value": marker}
+    elif place == "row":
+        offer["extra"] = marker
+    elif place == "product":
+        snapshot["ranking"]["products"][0]["product"] = marker
+    elif place == "measure":
+        snapshot["ranking"]["peers"][0]["participant"] = marker
+    elif place == "label":
+        snapshot["stocks"][0]["label"] = marker
+    elif place == "url":
+        snapshot["lineage"]["ranking"] = "https://example.invalid/teste"
+    elif place == "amount":
+        offer["amount"] = marker
+    elif place == "code":
+        offer["id"] = marker
+    elif place == "note":
+        offer["asset"] = marker
+    with pytest.raises(ValueError):
+        reports.build_pages(snapshot)
+
+
+def test_no_other_data_source_can_be_supplied(snapshot):
+    with pytest.raises(TypeError):
+        reports.build_pages(snapshot, {"extra": []})
+
+
+def test_all_public_windows_are_exportable(snapshot):
+    for offer in snapshot["offers"]:
+        for reg in snapshot["ranking"]["registrations"]:
+            pages = reports.build_pages(snapshot, offer_window=offer, reg_window=reg)
+            assert pages[5].source.endswith(offer) and pages[6].source.endswith(reg)
+            office.validate_exports(pages)
+
+
+def test_text_is_literal_in_spreadsheet_and_pptx(snapshot):
+    pages = reports.build_pages(snapshot)
+    pages[0].tables[2].rows[0] = ("=1+1", "texto <&>")
+    sheet = load_workbook(BytesIO(office.build_workbook(pages))).worksheets[0]
+    cell = next(x for row in sheet for x in row if x.value == "=1+1")
+    assert cell.data_type == "s"
+    deck = Presentation(BytesIO(office.build_presentation(pages)))
+    assert any(s.has_table and s.table.cell(1, 0).text == "=1+1" for s in deck.slides[0].shapes)
+
+
+def test_only_unambiguous_fund_key_is_a_fallback():
+    frame = pd.DataFrame([
+        ("A", "F", "publicada", "Financeiro", "Crédito Pessoal"),
+        ("B", "F", "publicada", "Outros", "Poder Público"),
+        ("C", "G", "publicada", "Outros", ""),
+        ("D", "H", "conflito_tipo", "", ""),
+    ], columns=["cnpj_classe", "cnpj_fundo", "mapping_status", "tipo_anbima", "foco_anbima"])
+    lookup = data.type_lookup(frame)
+    assert set(lookup) == {"A", "B", "C", "G"}
+    assert lookup["G"] == ("Outros", "Sem foco")
+    rows = data.classify(pd.Series(["F", "A", "G", "B", "D"]), lookup)
+    rows["pl"] = [2, 3, 4, 5, 6]
+    result = data.mix(rows, value="pl", comp="2026-11", stock=True)
+    assert result["amounts"]["N/D"] == 8
+    assert result["others"]["Poder Público"] == 5
+    assert sum(result["others"].values()) == result["amounts"]["Outros"] == 9
+    assert result["coverage"] == pytest.approx(.60)
+    with pytest.raises(ValueError, match="classe"):
+        data.type_lookup(pd.concat([frame, frame.head(1)]))
+    frame.loc[0, "tipo_anbima"] = "Nova natureza"
+    with pytest.raises(ValueError, match="vocabulário"):
+        data.type_lookup(frame)
+
+
+def test_ticket_edges_and_unreported_public():
+    frame = pd.DataFrame(dict(
+        registered_volume_brl=[n * 1e6 for n in (1, 10, 25, 50, 100, 200, 500)],
+        registered_quantity=[10] * 7, placed_quantity=[10] * 7,
+        natural_person_quantity=[None] * 7, target_public=[""] * 7,
+    ))
+    out = data.ticket(frame, "2026-09")
+    assert list(out["counts"].values()) == [1] * 7
+    assert out["pf"] is None and out["professional"] is None
+    assert out["pf_coverage"] == out["target_coverage"] == 0
+    frame["natural_person_quantity"] = 0
+    frame["target_public"] = "Qualificado"
+    out = data.ticket(frame, "2026-09")
+    assert out["pf"] == out["professional"] == 0
+    assert out["pf_coverage"] == out["target_coverage"] == 1
+    assert reports.fmt(0, "pct") == "0,0%" and reports.fmt(None, "pct") == "N/D"
+
+
+def test_year_end_has_one_full_year_and_the_correct_second_semester():
+    assert data.comparisons("2026-12") == ["2023-12", "2024-12", "2025-12", "2026-12"]
+    assert data.comparisons("2027-02")[-2:] == ["2026-02", "2027-02"]
+    assert list(data.windows("2027-01")) == ["jan/27"]
+    assert list(data.windows("2027-06")) == ["1º sem/27"]
+    assert list(data.windows("2026-12")) == ["2º sem/26", "2026"]
+    frame = pd.DataFrame({"closing_date": pd.to_datetime(["2026-06-30", "2026-07-01", "2026-12-31", "2027-01-01"])})
+    assert data.matched_month(frame, "2026-12", semester=True).index.tolist() == [1, 2]
+
+
+def test_receivable_mention_only_uses_the_official_text():
+    assert data.asset_mention("Créditos consignados representados por CCBs") == "Consignado"
+    assert data.asset_mention("transações de pagamento") == "Pagamentos"
+    assert data.asset_mention("CCBs") == "CCB"
+    assert data.asset_mention("Conforme a política do regulamento") == data.ND
+    assert data.asset_mention(None) == data.ND
+
+
+@pytest.mark.parametrize("duplicated,amount,expected", [(False, 500, "10"), (True, 500, None), (False, 99, None)])
+def test_matching_rejects_ambiguous_and_insufficient_offers(tmp_path, duplicated, amount, expected):
+    file = tmp_path / "offers.zip"
+    row = dict(Numero_Requerimento="10", Data_Registro="2026-01-04", Data_Encerramento="2026-01-14",
+               CNPJ_Emissor="00.000.000/0001-00", Valor_Total_Registrado=amount,
+               Valor_Mobiliario="Cotas de FIDC", Tipo_Oferta="PRIMARIA", Status_Requerimento="Oferta Encerrada")
+    frame = pd.DataFrame([row, {**row, "Numero_Requerimento": "11"}] if duplicated else [row])
+    with ZipFile(file, "w") as archive:
+        archive.writestr("oferta_resolucao_160.csv", frame.to_csv(index=False, sep=";").encode("latin1"))
+    item = dict(cnpj="00000000000100", date=row["Data_Encerramento"], registered=row["Data_Registro"],
+                instrument="FIDC", amount=100, offer_id=None, offer_amount=None)
+    sources.link_offers({"registrations": {"jan/26": [item]}}, file)
+    assert item["offer_id"] == expected and "cnpj" not in item
+
+
+def test_published_ranking_retains_its_order_and_uses_its_own_window(snapshot):
+    page = reports.build_pages(snapshot)[4]
+    rank = snapshot["ranking"]
+    assert page.tables[0].rows[0][-2:] == (rank["origination"] / 1e9, rank["distribution"] / 1e9)
+    assert [r[0] for r in page.tables[2].rows] == [r["rank"] for r in rank["peers"] if r["rank"] <= 8]
+    if rank["comp"] == "2026-09" and snapshot["as_of"] == "2026-12-23":
+        assert rank["operations"] == 93
+        assert page.tables[2].rows[0][2] == pytest.approx(.43326, abs=.0001)
+        assert page.tables[2].rows[0][-1] == 36
+        assert [int(x) for x in page.tables[2].rows[-1][:1]] == [8]
+        assert page.tables[2].rows[5][1] < page.tables[2].rows[6][1]
+        assert rank["comparison"]["cvm"] / 1e9 == pytest.approx(107.566, abs=.001)
+        assert rank["comparison"]["bulletin"] / 1e9 == pytest.approx(87.815, abs=.001)
+        assert rank["distribution"] / 1e9 == pytest.approx(37.016, abs=.001)
+        sample = next(r for r in rank["registrations"]["1º sem/26"] if r["offer_id"] == "24947")
+        assert 0 < sample["amount"] <= sample["offer_amount"]
+        assert 0 < sample["largest"] <= 1 and sample["coordinators"] > 1
+
+
+@pytest.mark.parametrize("fault", ["bucket", "mix", "stock", "coverage", "comparison", "duplicates", "period"])
+def test_missing_or_inconsistent_data_is_not_rendered(snapshot, fault):
+    if fault == "bucket":
+        snapshot["tickets"][-1]["counts"][data.BUCKETS[-1]] += 1
+    elif fault == "mix":
+        snapshot["stocks"][-1]["others"]["Recuperação"] += 5000
+    elif fault == "stock":
+        snapshot["pl"].pop(-2)
+    elif fault == "coverage":
+        snapshot["meta"]["tab2"] -= 1
+    elif fault == "comparison":
+        snapshot["comparison"]["comp"] = "2001-02"
+    elif fault == "duplicates":
+        rows = next(iter(snapshot["offers"].values()))["rows"]
+        rows[1]["id"] = rows[0]["id"]
+    elif fault == "period":
+        next(iter(snapshot["ranking"]["registrations"].values()))[0]["date"] = "2000-01-01"
+    with pytest.raises(ValueError):
+        reports.build_pages(snapshot)
+
+
+def test_update_rejects_month_missing_from_manifest(tmp_path):
+    named = {"registro.zip": builder.REGISTRATION_URL, "ofertas.zip": builder.OFFERS_URL,
+             "Ranking_de_Renda_Fixa.xlsx": "ranking", "Anexo_ao_Ranking.xlsx": "anexo",
+             "Boletim_MK_Anexo.xlsx": "boletim", "inf_mensal_fidc_202609.zip": "set",
+             "inf_mensal_fidc_202611.zip": "nov"}
+    sources_ = [{"url": url, "path": str(tmp_path / name)} for name, url in named.items()]
+    with pytest.raises(ValueError, match="mensais ausentes"):
+        builder.source_files(sources_, "2026-09", "2026-12-23")
+
+
+def test_failed_update_keeps_the_last_valid_edition(snapshot, monkeypatch, tmp_path):
+    output = tmp_path / data.FILENAME
+    old = json.dumps(snapshot)
+    output.write_text(old)
+    (tmp_path / "metadata.json").write_text(json.dumps({"competencia_snapshot": snapshot["meta"]["base"]}))
+    monkeypatch.setattr(builder, "source_files", lambda *_: {})
+    monkeypatch.setattr(builder, "_used_sources", lambda _: ())
+    monkeypatch.setattr(builder, "make_dataset", lambda *a, **k: snapshot)
+    monkeypatch.setattr(builder, "validate_exports", lambda _: None)
+    snapshot["as_of"] = snapshot["as_of"][:7] + "-01"
+    if snapshot["as_of"] == json.loads(old)["as_of"]:
+        snapshot["as_of"] = "2000-01-01"
+    with pytest.raises(ValueError):
+        builder.build(tmp_path, [], tmp_path, as_of=snapshot["as_of"], online=False, output=output)
+    assert output.read_text() == old
+
+
+def _app():
+    from tabs.tab_industry_setorial import render_tab_industry_study
+    render_tab_industry_study()
+
+
+def test_navigation_and_footnotes():
+    app = AppTest.from_function(_app, default_timeout=20).run()
+    assert not app.exception and not app.error
+    assert len(app.get("download_button")) == 2
+    assert app.button(key="setorial_anterior").disabled
+    app.button(key="setorial_proxima").click().run()
+    assert app.selectbox(key="setorial_pagina").value == 2
+    app.selectbox(key="setorial_pagina").set_value(5).run()
+    view = " ".join(x.proto.body for x in app.get("html"))
+    assert "critérios diferentes" in view and "Tipo 3" in view and "10%" in view
+    app.selectbox(key="setorial_pagina").set_value(8).run()
+    assert len(app.get("plotly_chart")) == 4
+    view = " ".join(x.proto.body for x in app.get("html"))
+    assert "15 naturezas" in view and "Com ≥ 2 cedentes" in view and "N/D à parte" in view
+    app.selectbox(key="setorial_pagina").set_value(10).run()
+    assert app.button(key="setorial_proxima").disabled
+    assert not app.exception and not app.error
+
+
+@pytest.mark.parametrize("column", ["Tipo ANBIMA", "foco_atuacao"])
+def test_anbima_import_requires_review_of_new_vocabularies(column):
+    frame = pd.DataFrame({"Tipo ANBIMA": ["Outros", "Financeiro", "N/D"],
+                          "foco_atuacao": ["Multicarteiras Outros", "Crédito Pessoal", "Não se aplica"]})
+    importer.check_vocabulary(frame)
+    frame.loc[1, column] = "Multirrecebíveis"
+    with pytest.raises(ValueError, match="vocabulário"):
+        importer.check_vocabulary(frame)
+
+
+def test_anbima_import_cannot_reuse_date_from_old_edition(monkeypatch, tmp_path):
+    import sys
+    source = tmp_path / "anbima.xlsx"
+    source.write_bytes(b"another edition")
+    arguments = ["import", "--source-xlsx", str(source)]
+    monkeypatch.setattr(sys, "argv", arguments)
+    with pytest.raises(SystemExit):
+        importer.parse_args()
+    arguments.extend(["--published-date", "2027-03-22", "--attachment-url", "https://example.com/source.xlsx"])
+    assert importer.parse_args().published_date == "2027-03-22"
+    monkeypatch.setattr(importer, "sha256", lambda _: importer.REFERENCE_HASH)
+    with pytest.raises(SystemExit):
+        importer.parse_args()
+
+
+def test_missing_or_changed_columns_require_review(snapshot):
+    snapshot["evidence"]["new_columns"] = ["NOVA_CLASSIFICACAO_ANBIMA"]
+    with pytest.raises(ValueError, match="Novo campo ANBIMA"):
+        reports.build_pages(snapshot)
+    snapshot["evidence"]["new_columns"] = []
+    snapshot["credit"].pop(-2)
+    with pytest.raises(ValueError, match="crédito ampliado"):
+        reports.build_pages(snapshot)
+
+
+def test_other_funds_composition_does_not_count_subitems_twice(snapshot):
+    group = snapshot["evidence"]["detail"][0]
+    group["items"]["Consignado"]["value"] = 1_200_000
+    reports.build_pages(snapshot)
+    group["items"]["Total da Tabela II"]["value"] += 2_000
+    with pytest.raises(ValueError, match="segmentos da Tabela II"):
+        reports.build_pages(snapshot)
+
+
+def test_only_months_from_the_consolidated_base_are_selected(tmp_path):
+    named = {"registro_fundo_classe.zip": builder.REGISTRATION_URL, "oferta_distribuicao.zip": builder.OFFERS_URL,
+             "Ranking_de_Renda_Fixa.xlsx": "ranking", "Anexo_ao_Ranking.xlsx": "anexo",
+             "Boletim_MK_Anexo.xlsx": "boletim", "inf_mensal_fidc_202610.zip": "out",
+             "inf_mensal_fidc_202611.zip": "nov"}
+    records = [{"url": url, "path": str(tmp_path / name)} for name, url in named.items()]
+    chosen = builder.source_files(records, "2026-10", "2026-12-23")
+    assert chosen["latest"] == "2026-11" and chosen["monthly"]["url"] == "nov"
+    records.append({"url": "jan", "path": str(tmp_path / "inf_mensal_fidc_202601.zip")})
+    assert builder.source_files(records, "2026-10", "2026-12-23") == chosen
+    assert {r["url"] for r in builder._used_sources(chosen)} == set(named.values())
+
+
+def test_missing_bulletin_still_allows_a_cvm_comparison(snapshot):
+    rank = snapshot["ranking"]
+    # O último boletim simulado é anterior ao ranking, que já tem ofertas CVM.
+    if rank["comp"] > snapshot["offers_comp"]:
+        pytest.skip("A janela do ranking está à frente da CVM.")
+    end = str(pd.Period(rank["comp"], freq="M") - 1)
+    snapshot["bulletin_available"] = snapshot["bulletin_comp"] = end
+    snapshot["bulletin"] = {k: v for k, v in snapshot["bulletin"].items() if k < end}
+    snapshot["bulletin"][end] = 80.e9
+    snapshot["comparison"] = {"comp": end, "cvm": next((r["FIDCs"] for r in snapshot["market"] if r["comp"] == end), 95.e9),
+                              "bulletin": 80.e9}
+    rank["comparison"]["bulletin"] = None
+    pages = reports.build_pages(snapshot)
+    assert pages[4].tables[0].rows[0][0] is not None and pages[4].tables[0].rows[0][1] is None
+    assert pages[2].tables[0].rows[-1][-1] is None
+    office.validate_exports(pages)
+    rank["comparison"]["bulletin"] = 80.e9
+    with pytest.raises(ValueError, match="janela indisponível"):
+        reports.build_pages(snapshot)
+
+
+def test_missing_tables_in_month_do_not_generate_zeroes(monkeypatch):
+    store = SimpleNamespace(read_table=lambda key, table: pd.DataFrame() if table == "tab_II" else pd.DataFrame([1]))
+    monkeypatch.setattr(sources, "load_tab4", lambda *args: pd.DataFrame([1]))
+    with pytest.raises(ValueError, match="tabelas I, II ou IV"):
+        sources.stock_snapshot(store, "2026-11")
+
+
+def test_preliminary_month_is_separated_from_previous_history(monkeypatch, tmp_path):
+    from unittest.mock import Mock
+    import numpy as np
+    (tmp_path / "metadata.json").write_text(json.dumps({"competencia_snapshot": "2026-10"}))
+    (tmp_path / "inf_mensal_fidc_202610.zip").write_bytes(b"historical")
+    cnpjs = [str(i).zfill(14) for i in range(1, 11)]
+    previous = pd.DataFrame(dict(cnpj=cnpjs, competencia="2026-10", pl=100, carteira_dc=70,
+                                 is_fic_fidc=False, reports_carteira_dc=True, tp_registro="Classe"))
+    previous.to_csv(tmp_path / "vehicle_monthly.csv.gz", index=False)
+    store = Mock(_zip_cache={})
+    store.ensure_month.return_value = tmp_path / "inf_mensal_fidc_202610.zip"
+    monkeypatch.setattr(sources, "RawStore", lambda *a, **k: store)
+    monkeypatch.setattr(sources, "load_fic_perimeter_overrides", lambda _: pd.DataFrame(columns=["cnpj_fundo"]))
+
+    def fake_month(store, comp):
+        frame = previous.assign(competencia=comp, invested=np.nan)
+        if comp == "2026-11":
+            frame = frame.iloc[:8]
+        return frame, frame.set_index("cnpj"), frame.set_index("cnpj")
+
+    monkeypatch.setattr(sources, "stock_snapshot", fake_month)
+    panel, _, _, info = sources.stock_history(tmp_path, tmp_path, through="2026-11")
+    assert info["comp"] == "2026-10" and info["preliminary"] == "2026-11"
+    assert list(panel.competencia.unique()) == ["2026-10"]
+
+
+def test_industry_header_distinguishes_complete_stock_partial_month_and_offers(
+    monkeypatch: pytest.MonkeyPatch, tmp_path,
+) -> None:
+    import json
+    from tabs import tab_industry_setorial as edition
+    from services.industry_setorial_data import period
+
+    data = json.loads(edition.DATA.read_text())
+    current = data["meta"]["comp"]
+    prelim = str(pd.Period(current, freq="M") + 1)
+    data["meta"]["preliminary"] = prelim
+    snapshot = tmp_path / "setorial.json"
+    snapshot.write_text(json.dumps(data))
+    monkeypatch.setattr(edition, "DATA", snapshot)
+
+    app = AppTest.from_function(_app, default_timeout=15).run()
+
+    assert not app.exception and not app.error and not app.warning
+    assert not app.tabs
+    assert len(app.selectbox[0].options) == 10
+    shown = " ".join(element.proto.body for element in app.get("html"))
+    assert f"PL {period(current, stock=True)}" in shown
+    assert f"Ofertas CVM {period(data['offers_comp'], stock=True)}" in shown
+    assert f"{period(prelim, stock=True)} está preliminar" in shown
+
+
+def test_app_uses_only_the_setorial_entry_point():
+    import ast
+    tree = ast.parse((ui.ROOT / "app.py").read_text())
+    routes = [node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+              and any(x.name == "render_tab_industry_study" for x in node.names)]
+    assert routes == ["tabs.tab_industry_setorial"]
+    assert ui.INDUSTRY_VIEW_TABS == (
+        "Evolução da indústria", "Crédito ampliado e carteira dos FIDCs", "Emissões de renda fixa",
+        "Emissões por tíquete", "Ranking ANBIMA", "As 15 maiores ofertas de FIDCs",
+        "Maiores operações de renda fixa e híbridos", "Saldo e tipos de FIDCs",
+        "Riscos e mitigantes", "Lições aprendidas",
+    )
+
+
+def test_invalid_snapshot_disables_both_downloads(snapshot, tmp_path, monkeypatch):
+    marker = "conteúdo adicional não previsto"
+    snapshot["ranking"]["peers"][0]["extra"] = marker
+    path = tmp_path / "sample.json"
+    path.write_text(json.dumps(snapshot))
+    monkeypatch.setattr(ui, "DATA", path)
+    app = AppTest.from_function(_app, default_timeout=20).run()
+    assert not app.exception and app.error and not app.get("download_button")
+    assert marker not in str(app)
+
+
+@pytest.mark.parametrize("case", ["binary", "hyperlink", "attachment", "formula", "hidden", "nested"])
+def test_unexpected_package_parts_are_rejected(case):
+    def zipped(parts):
+        buf = BytesIO()
+        with ZipFile(buf, "w") as archive:
+            for path, body in parts.items():
+                archive.writestr(path, body)
+        return buf.getvalue()
+
+    samples = {
+        "binary": {"xl/data.bin": b"unexpected"},
+        "hyperlink": {"_rels/.rels": '<Relationships><Relationship TargetMode="External" '
+                      'Type="test/hyperlink" Target="https://example.invalid"/></Relationships>'},
+        "attachment": {"customXml/item1.xml": "<xml/>"},
+        "formula": {"xl/worksheets/sheet1.xml": "<worksheet><f>1+1</f></worksheet>"},
+        "hidden": {"xl/workbook.xml": '<workbook><sheets><sheet state="hidden"/></sheets></workbook>'},
+        "nested": {"ppt/embeddings/chart.xlsx": zipped({"xl/metadata.bin": b"unexpected"})},
+    }
+    with pytest.raises(ValueError):
+        office._check_package(zipped(samples[case]), links=set(), charts=int(case == "nested"))

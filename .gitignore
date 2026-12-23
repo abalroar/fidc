@@ -58,6 +58,8 @@ output/playwright/
 data/fidc_credit_strategy/*.sqlite
 data/industry_study/.taxonomy_review_*.lock
 outputs/fidc_credit_strategy_study_*/
+# Exportações locais do setorial
+/outputs/setorial-fidc/
 *.inspect.ndjson
 .playwright-cli/
 

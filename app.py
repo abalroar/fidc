@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import streamlit as st
 
-# Deployment marker: August CVM data, concise conclusions and 15-slide PPTX (2026-10-08).
-
 from services.dashboard_ui import dashboard_page, diagnostics_enabled, render_page_header
 from tabs.tab_fidc_book import render_tab_fidc_book
 from tabs import tab_fidc_ime as ime_tab
@@ -16,7 +14,7 @@ from tabs.tab_estimativas_modelagem import (
     VIEW_MATURITY_ASSUMPTIONS,
     render_tab_estimativas_modelagem,
 )
-from tabs.tab_industry_study import render_tab_industry_study
+from tabs.tab_industry_setorial import render_tab_industry_study
 
 
 _APP_BASE_CSS = """

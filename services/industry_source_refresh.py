@@ -54,9 +54,10 @@ class SourceArchive:
     path: Path
 
 
-def discover_sources(raw_dir: Path, cadastro_dir: Path, offers_dir: Path) -> list[SourceArchive]:
+def discover_sources(raw_dir: Path, cadastro_dir: Path, offers_dir: Path, *,
+                     include_history: bool = True) -> list[SourceArchive]:
     monthly = archive_names(curl_text(MONTHLY_URL), annual=False)
-    annual = archive_names(curl_text(HISTORICAL_URL), annual=True)
+    annual = archive_names(curl_text(HISTORICAL_URL), annual=True) if include_history else []
     sources = [
         *(SourceArchive(MONTHLY_URL + name, raw_dir / name) for name in monthly),
         *(SourceArchive(HISTORICAL_URL + name, raw_dir / name) for name in annual),

@@ -166,6 +166,16 @@ def rebuild(args: argparse.Namespace, source_records: dict) -> dict:
             "--input-workbook", frozen_template, "--raw-dir", raw_dir,
             "--provider-history-archive", provider_archive, "--refresh-source-presence",
             "--presence-months", "all", "--skip-download", "--timeout-seconds", "7200")
+        # O setorial consome os mesmos arquivos congelados. O manifesto privado,
+        # que contém caminhos locais, nunca entra no diretório promovido.
+        setorial_sources = Path(temporary) / "setorial-sources.json"
+        write_json_atomic(setorial_sources, {
+            url: {**record, "path": str(frozen_sources / Path(record["path"]).name)}
+            for url, record in source_records.items()
+        })
+        run("build_fidc_setorial.py", "--data-dir", staged,
+            "--records", setorial_sources, "--as-of", as_of,
+            "--cache", Path(temporary) / "setorial-cache")
         current_fingerprints = {
             str(path.relative_to(data_dir)): file_sha256(path)
             for path in data_dir.rglob("*") if path.is_file()
