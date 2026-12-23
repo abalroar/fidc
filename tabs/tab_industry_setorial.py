@@ -80,7 +80,8 @@ _CSS = """
   }
   .st-key-setorial_nav[data-testid="stHorizontalBlock"] > div,
   .st-key-setorial_toolbar[data-testid="stHorizontalBlock"] > div,
-  .st-key-setorial_nav button,.st-key-setorial_toolbar button {width:100%!important;}
+  .st-key-setorial_nav [data-testid="stButton"] button,
+  .st-key-setorial_toolbar [data-testid="stDownloadButton"] button {width:100%!important;}
 }
 </style>
 """
