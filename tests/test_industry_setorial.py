@@ -75,6 +75,97 @@ def test_all_public_windows_are_exportable(snapshot):
             office.validate_exports(pages)
 
 
+@pytest.fixture(scope="module")
+def slides():
+    pages = reports.build_pages(json.loads(ui.DATA.read_bytes()))
+    return Presentation(BytesIO(office.build_presentation(pages)))
+
+
+def test_presentation_layout_and_sources(slides, snapshot):
+    from pptx.util import Inches, Pt
+
+    assert (slides.slide_width, slides.slide_height) == (Inches(40/3), Inches(7.5))
+    pages = reports.build_pages(snapshot)
+    for slide, page in zip(slides.slides, pages, strict=True):
+        elements = {s.name: s for s in slide.shapes}
+        title = elements["Title"]
+        assert title.text == page.slide.title and not title.text.endswith(".")
+        assert title.text_frame.paragraphs[0].font.size == Pt(18)
+        assert elements["Subtitle"].text == page.slide.subtitle
+        source = elements["Fontes"]
+        assert source.text.startswith(("Fonte: ", "Fontes: ")) and page.consulted in source.text
+        assert source.top >= Inches(6.5) and source.top + source.height <= Inches(7.4)
+        assert all(link in slide.notes_slide.notes_text_frame.text for _, link in page.links)
+        assert len([s for s in slide.shapes if s.name.startswith("Quadro · ")]) == len(page.tables)
+        for s in slide.shapes:
+            assert s.left >= 0 and s.top >= 0
+            assert s.left + s.width <= slides.slide_width and s.top + s.height <= slides.slide_height
+            if s.name.startswith("Quadro · "):
+                assert s.line.width == Pt(.75) and str(s.line.color.rgb) == "BFBFBF"
+                assert min(s.width, s.height) * s.adjustments[0] == pytest.approx(Inches(.1), abs=100)
+                assert not s._element.xpath("./p:style/a:effectRef")
+            if s.name.startswith("Nota "):
+                assert Inches(6.5) <= s.top < s.top + s.height < source.top
+            elif s.name not in ("Moldura", "Fontes"):
+                assert s.top + s.height <= Inches(6.5)
+            if s.has_text_frame and s.text:
+                font = s.text_frame.paragraphs[0].font
+                assert font.name == "Arial"
+                assert font.size >= Pt(9 if s.name.startswith(("Nota ", "Fontes")) else 10)
+                assert office._width(s.text, font.size.pt, bool(font.bold)) <= s.width.pt
+            if s.has_table:
+                for c in s.table.iter_cells():
+                    font = c.text_frame.paragraphs[0].font
+                    assert font.name == "Arial" and Pt(10) <= font.size <= Pt(10.5)
+
+
+def test_presentation_charts_and_breakdowns(slides):
+    from pptx.util import Pt
+
+    for n, slide in enumerate(slides.slides, 1):
+        charts = [s.chart for s in slide.shapes if s.has_chart]
+        for k, chart in enumerate(charts):
+            labels = chart.plots[0].data_labels
+            assert labels.font.name == "Arial" and labels.font.size >= Pt(10)
+            assert chart.category_axis.tick_labels.font.size >= Pt(10)
+            assert labels.number_format.startswith("[$-416]")
+            book = load_workbook(BytesIO(chart.part.chart_workbook.xlsx_part.blob))
+            assert len(book.worksheets) == 1
+            assert book.active.cell(book.active.max_row, 1).value.startswith(("Fonte: ", "Fontes: "))
+            for j, series in enumerate(chart.series, 2):
+                assert book.active.cell(1, j).value == series.name
+                assert list(series.values) == [book.active.cell(i, j).value for i in range(2, 2+len(series.values))]
+            book.close()
+            if n == 4:  # As faixas de tíquete somam 100% em cada série anual.
+                assert labels.number_format.endswith("0.0%")
+                assert all(sum(s.values) == pytest.approx(1) for s in chart.series)
+            if n == 8 and k in (1, 3):  # Cada coluna empilhada reúne os tipos de um único período.
+                assert labels.number_format.endswith("0.0%")
+                for values in zip(*(s.values for s in chart.series), strict=True):
+                    assert all(0 <= v <= 1 for v in values)
+                    assert sum(values) == pytest.approx(1)
+    totals, products, _ = [s.table for s in slides.slides[4].shapes if s.has_table]
+    row = next(r for r in products.rows if r.cells[0].text == "FIDC")
+    assert [totals.cell(1, j).text for j in (2, 3)] == [row.cells[j].text for j in (2, 3)]
+
+
+def test_presentation_wording_tracks_the_selection_and_sign(snapshot):
+    for window, rec in snapshot["offers"].items():
+        page = reports.build_pages(snapshot, offer_window=window)[5]
+        assert window in page.slide.title
+        assert reports.fmt(rec["total"]/1e9, "n2") in page.slide.title
+        assert reports.fmt(rec["total"]/rec["universe"], "pct") in page.slide.subtitle
+    for window, rows in snapshot["ranking"]["registrations"].items():
+        page = reports.build_pages(snapshot, reg_window=window)[6]
+        assert window in page.slide.subtitle
+        amount = sum(r["amount"] for r in rows if r["instrument"] == "FIDC")
+        if amount:
+            assert reports.fmt(amount/1e9, "n2") in page.slide.title
+    assert reports._movement(-.13) == "caiu 13,0%"
+    assert reports._movement(0) == "ficou estável"
+    assert reports._movement(None) != reports._movement(0)
+
+
 def test_text_is_literal_in_spreadsheet_and_pptx(snapshot):
     pages = reports.build_pages(snapshot)
     pages[0].tables[2].rows[0] = ("=1+1", "texto <&>")
