@@ -224,11 +224,23 @@ def test_source_drift_after_freeze_cannot_change_bytes_consumed_by_producers(mon
     source = Path(records["inf_mensal_fidc_202608.zip"]["path"])
     expected_sha = records[source.name]["sha256"]
     consumed = []
+    setorial_input = []
     def run(script, *arguments):
         if script == "build_fidc_industry_study.py":
             zipped(source, "external rectification during rebuild")
         if script == "build_carteira_provisao.py":
             assert "--skip-download" in arguments
+        if script == "build_fidc_setorial.py":
+            manifest = Path(arguments[arguments.index("--records") + 1])
+            frozen = Path(json.loads(manifest.read_text())[source.name]["path"])
+            assert frozen != source and file_sha256(frozen) == expected_sha
+            assert manifest.parent != Path(arguments[arguments.index("--data-dir") + 1])
+            # Aqui --cache recebe as consultas auxiliares ao BCB.
+            # As entradas da CVM são as do manifesto congelado acima.
+            cache = Path(arguments[arguments.index("--cache") + 1])
+            assert cache.parent == manifest.parent and cache != frozen.parent
+            setorial_input.append(frozen)
+            return publish_stub(script, *arguments)
         for option in ("--raw-dir", "--cvm-dir", "--cache"):
             if option in arguments:
                 frozen = Path(arguments[arguments.index(option) + 1]) / source.name
@@ -238,6 +250,7 @@ def test_source_drift_after_freeze_cannot_change_bytes_consumed_by_producers(mon
     monkeypatch.setattr(update, "run", run)
     result = update.rebuild(args, records)
     assert result["bundle_id"] == "new" and len(consumed) >= 4
+    assert setorial_input == [consumed[0]]
     assert file_sha256(source) != expected_sha
     assert (args.data_dir / "new.txt").is_file()
     assert (Path(result["dataset_backup"]) / "old.txt").is_file()

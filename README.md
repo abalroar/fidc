@@ -78,37 +78,33 @@ em `spreads_cdi_plus_aa` usando a chave `CNPJ|classe`, por exemplo:
 O arquivo `model_data.json` contém os dados base extraídos do modelo original
 (premissas, feriados, curva CDI/DU e amostra de validação).
 
-## Estudo da industria de FIDCs (dados abertos CVM)
+## Dados da Indústria
 
-Pipeline que reconstroi a serie mensal da industria de FIDCs (jan/2013 em diante)
-a partir do dataset publico *FIDC — Documentos: Informe Mensal* da CVM e do
-cadastro `registro_fundo_classe`:
-
-```bash
-python scripts/build_fidc_industry_study.py --report
-```
-
-- Baixa/cacheia os zips brutos em `.cache/cvm-industry-study` (nao versionado).
-- Grava agregados versionaveis em `data/industry_study/` (PL, veiculos, cotistas,
-  captacao/resgate/amortizacao, segmentos de recebiveis, inadimplencia ajustada,
-  subordinacao, rankings e concentracao de prestadores, universo por veiculo).
-- `--report` renderiza o relatorio executivo `reports/fidc_industry_study.md`
-  (com secao "Por que os numeros nao batem?" reconciliando CVM x ANBIMA x Uqbar).
-- `--report-only` re-renderiza o relatorio a partir dos CSVs ja gerados.
-
-A atualização corrente, incluindo retificações de competências antigas e
-ofertas encerradas, usa:
+A [aba do setorial de FIDCs](docs/industry_setorial.md) reúne dez páginas, com
+os mesmos gráficos e tabelas no Streamlit, no PowerPoint e no Excel. O material
+distingue PL, carteira, ofertas registradas, volume encerrado e créditos
+atribuídos pelo ranking da ANBIMA. A página 08 mantém a
+[abertura de Outros e a cobertura dos tipos](docs/fidc/industry-anbima-classification.md).
 
 ```bash
-python scripts/update_fidc_industry.py --check-only
-python scripts/update_fidc_industry.py --apply
+python scripts/build_fidc_setorial.py
+python scripts/build_fidc_setorial.py --check-only
 ```
 
-O primeiro comando verifica os arquivos oficiais. O segundo só reconstrói o
-pacote quando há mudança de fonte. Os comparativos usam a última competência
-consolidada e o mesmo intervalo nos anos anteriores; competências preliminares
-continuam identificadas. O pacote anterior é preservado até a validação do
-novo Excel e PowerPoint. Veja [o fluxo de atualização](docs/industry_automatic_update.md).
+O primeiro comando consulta as fontes da aba, valida os totais e gera
+`data/industry_study/setorial.json`. O segundo verifica a edição local
+e os dois formatos de exportação sem baixar dados. A aplicação usa o
+arquivo validado e identifica as ofertas pelo registro público.
+
+### Histórico e auditoria
+
+A [reconstrução integral](docs/industry_automatic_update.md) inclui retificações
+históricas, painéis compartilhados, o pacote de revisão e o setorial.
+Use `python scripts/update_fidc_industry.py --check-only` para verificar as
+fontes e `python scripts/update_fidc_industry.py --apply` para reconstruir
+a base local quando houver mudanças. A rotina de auditoria histórica
+`python scripts/build_fidc_industry_study.py --report` mantém o relatório
+em `reports/fidc_industry_study.md`.
 
 ## Pipeline Fundos.NET (CVM)
 

@@ -147,7 +147,7 @@ def _is_annex_data_row(row: tuple[object, ...]) -> bool:
     if len(row) <= _PARTICIPANT_COLUMN:
         return False
     closing = _text(row[0])
-    if not closing or pd.isna(pd.to_datetime(closing, errors="coerce", dayfirst=True)):
+    if not closing or pd.isna(pd.to_datetime(closing, format="mixed", errors="coerce", dayfirst=True)):
         return False
     return bool(_text(row[_PARTICIPANT_COLUMN]))
 
