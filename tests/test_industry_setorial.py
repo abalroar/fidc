@@ -1,6 +1,7 @@
 """Contratos do setorial exibido em Dados da Indústria."""
 from __future__ import annotations
 
+from dataclasses import replace
 from io import BytesIO
 import json
 from types import SimpleNamespace
@@ -164,6 +165,46 @@ def test_presentation_wording_tracks_the_selection_and_sign(snapshot):
     assert reports._movement(-.13) == "caiu 13,0%"
     assert reports._movement(0) == "ficou estável"
     assert reports._movement(None) != reports._movement(0)
+
+
+def test_slide_edits_preserve_shared_tables_and_speaker_sources(snapshot, slides):
+    pages = reports.build_pages(snapshot)
+    for page, slide in zip(pages, slides.slides, strict=True):
+        tables = {shape.name: shape.table for shape in slide.shapes if shape.has_table}
+        originals = [list(t.rows) for t in page.tables]
+        office._slide_tables(page)
+        assert [t.rows for t in page.tables] == originals
+        for t in page.tables:
+            for (label, header), text in t.slide_cells.items():
+                i = next(i for i, row in enumerate(t.rows) if row[0] == label)
+                j = t.headers.index(header)
+                assert t.rows[i][j] != text
+                assert tables[t.title].cell(i+1, j).text == text
+        paragraphs = list(page.detail)
+        for i, text in page.slide.detail.items():
+            assert paragraphs[i] != text
+            paragraphs[i] = text
+        assert slide.notes_slide.notes_text_frame.text.split("\n\n") == [
+            office._source(page), *page.notes, *paragraphs, *(f"{label} · {url}" for label, url in page.links),
+        ]
+    risk = pages[8].tables[0]
+    question = risk.slide_cells["Fluxo de caixa", "O que verificar"]
+    assert "recebimentos previstos até cada vencimento" in question
+    sheet = load_workbook(BytesIO(office.build_workbook(pages)))[pages[8].sheet]
+    row = next(row for row in sheet.values if row[0] == "Fluxo de caixa")
+    assert row[1] == next(r[1] for r in risk.rows if r[0] == row[0])
+
+
+@pytest.mark.parametrize("change", [
+    {"chart": "stack"}, {"formats": ("txt", "n2")}, {"rows": [("A", "x"), ("A", "y")]},
+    {"headers": ("Item", "Outro")}, {"headers": ("Texto", "Texto")}, {"rows": [("B", "x")]},
+    {"slide_cells": {("A", "Item"): "Novo rótulo"}},
+])
+def test_slide_edits_are_limited_to_unique_descriptive_cells(change):
+    table = reports.Table("Quadro", ("Item", "Texto"), ("txt", "txt"), [("A", "x")],
+                          slide_cells={("A", "Texto"): "Nova redação"})
+    with pytest.raises(ValueError, match="Redação de célula"):
+        replace(table, **change)
 
 
 def test_text_is_literal_in_spreadsheet_and_pptx(snapshot):

@@ -1,7 +1,7 @@
 """Uma ordem e uma memória de cálculo para a tela, o Excel e o PowerPoint."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from services.industry_setorial_data import (
@@ -65,10 +65,19 @@ class Table:
     rows: list
     chart: str = ""
     highlights: tuple = ()
+    # Rótulo da linha e cabeçalho da coluna. Só os quadros de texto admitem variações.
+    slide_cells: dict[tuple[str, str], str] = field(default_factory=dict)
 
     def __post_init__(self):
         if len(self.headers) != len(self.formats) or any(len(r) != len(self.headers) for r in self.rows):
             raise ValueError(f"Colunas inconsistentes em {self.title}.")
+        if self.slide_cells:
+            labels = [row[0] for row in self.rows]
+            if self.chart or any(kind != "txt" for kind in self.formats) or any(
+                labels.count(label) != 1 or self.headers.count(header) != 1 or header == self.headers[0]
+                for label, header in self.slide_cells
+            ):
+                raise ValueError(f"Redação de célula inválida em {self.title}.")
 
 
 @dataclass(frozen=True)
@@ -79,6 +88,8 @@ class SlideText:
     subtitle: str
     source: str
     notes: tuple[str, ...] = ()
+    # Parágrafos de apoio cuja redação para o apresentador difere da tela.
+    detail: dict[int, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -162,7 +173,9 @@ def _industry(d):
             ("Ago/22", "A Lei 14.430 definiu regras gerais de securitização."),
             ("Dez/22", "A CVM publicou a Resolução 175 sobre fundos e classes."),
             ("Mai/25", "O Decreto 12.466 alterou o IOF sobre crédito. Houve revisões posteriores."),
-        ]),
+        ], slide_cells={
+            ("Mai/25", "Mudança"): "O Decreto 12.466 alterou o IOF sobre crédito, com revisões posteriores.",
+        }),
     ]
     notes = (f'CVM · Tabela IV. Dos {fmt(meta["vehicles"], "n0")} CNPJs com PL, '
              f'{fmt(last["count"], "n0")} compõem a série ex-FIC. Cada ano fechado usa dezembro.',
@@ -175,8 +188,9 @@ def _industry(d):
                     f'O saldo {_movement(rates[-1][1])} desde {period(prev["comp"], stock=True)}',
                     f'Fontes: CVM, Informe Mensal de FIDCs, Tabela IV, {period(last["comp"], stock=True)}, e atos normativos citados.',
                     (f'Dos {fmt(meta["vehicles"], "n0")} CNPJs com PL, {fmt(last["count"], "n0")} integram a série. '
-                     'Cada ano fechado usa o saldo de dezembro. As taxas anuais de 2015–2018 e 2018–2023 são compostas.',
-                     *notes[1:]),
+                     'O estudo exclui os fundos de cotas que identifica pela denominação ou pela composição da carteira.',
+                     'Nos anos completos, a série usa o saldo de dezembro. As taxas de 2015–2018 e 2018–2023 indicam o crescimento anual composto.',
+                     *notes[2:]),
                 ),
                 links=(CVM, *LAWS),
                 detail=(f'O PL total é de R$ {fmt(meta["raw_pl"]/1e9)} bi. A exclusão de FICs retira '
@@ -214,8 +228,8 @@ def _credit(d):
                     f'A carteira dos FIDCs {_movement(growth[-1][2])} no ano até {now}',
                     f'No mesmo período, o crédito ampliado sem títulos públicos {_movement(growth[-1][1])}',
                     f'Fontes: BCB, séries SGS 28183 a 28192, e CVM, Informe Mensal de FIDCs, Tabela I. Último mês comum em {now}.',
-                    (f'O BCB informou R$ {fmt(last["securitization_brl"]/1e9, "n0")} bi em securitizações. '
-                     f'A estimativa para os direitos creditórios dos FIDCs é de R$ {fmt(last[fidc]/1e9, "n0")} bi, com base na Tabela I da CVM.',
+                    (f'O BCB informou R$ {fmt(last["securitization_brl"]/1e9, "n0")} bi em securitizações. Com base na Tabela I da CVM, '
+                     f'o estudo estima em R$ {fmt(last[fidc]/1e9, "n0")} bi o saldo de direitos creditórios dos FIDCs.',
                      'O saldo das demais securitizações corresponde à diferença entre esses valores. O arredondamento pode afetar a soma das parcelas.'),
                 ),
                 links=(SGS, CVM), detail=("O crédito ampliado abrange empréstimos, títulos e dívida externa do setor não financeiro. "
@@ -257,9 +271,9 @@ def _market(d):
                     f'O valor registrado das ofertas primárias de FIDCs atingiu R$ {fmt(bridge["cvm"]/1e9)} bi em {label}',
                     f'No mesmo período, o Boletim da ANBIMA apurou R$ {fmt(bridge["bulletin"]/1e9)} bi em ofertas encerradas de FIDCs',
                     f'Fontes: CVM, Ofertas de Distribuição, {period(current)}, e ANBIMA, Boletim de Mercado de Capitais, {label}.',
-                    ('A CVM considera o valor registrado no mês de encerramento das ofertas primárias.'
+                    ('Na série da CVM, o estudo contabiliza o valor registrado de cada oferta primária no mês em que ela se encerra.'
                      + (' A cobertura da CVM em 2023 é parcial.' if any(x["comp"] == "2023-12" for x in rows) else ''),
-                     'O Boletim pode incluir ofertas secundárias. Os valores das duas séries não se somam.'),
+                     'O Boletim da ANBIMA pode incluir ofertas secundárias. Os valores das duas séries não se somam.'),
                 ),
                 links=(OFFER, BULLETIN),
                 detail=("Demais elegíveis reúne debêntures simples, CRI, CRA, notas comerciais e promissórias, CPR-F, CDCA e outros certificados e títulos de securitização. "
@@ -297,7 +311,9 @@ def _tickets(d):
                     f'Fonte: CVM, Ofertas de Distribuição, ofertas primárias de FIDCs encerradas em {last["label"]}.',
                     ('Cada faixa inclui o limite inferior.' + (' ¹ A amostra da CVM é parcial.' if data[0]["label"] in ("2022", "2023") else ''),
                      '* A estimativa da participação de pessoas físicas (PF) usa o preço médio por cota e a quantidade informada.',
-                     '** A parcela destinada ao público profissional considera o volume registrado com público-alvo identificado.'),
+                     '** A parcela destinada ao público profissional tem como base o volume registrado das ofertas com público-alvo identificado.'),
+                    detail={1: 'Os percentuais distinguem a participação das pessoas físicas na colocação do público-alvo da oferta. '
+                               'Uma pessoa física também pode ser investidor profissional.'},
                 ),
                 links=(OFFER,), detail=("A estimativa usa quantidade informada × preço médio de registro e limita cada valor ao registrado. "
                          "A cobertura considera o volume registrado com dados utilizáveis. N/D indica ausência de informação.",
@@ -345,12 +361,18 @@ def _ranking(d):
                  "Emissões privadas ficam fora. Na oferta pública, a originação ligada vai, em regra, ao Tipo 3, separado do ranking de FIDCs.",
                  "Compra vinculada fica fora da distribuição, salvo a parcela do coordenador acima da própria garantia firme. A diferença entre totais não mede retenção."),
                 slide=SlideText(
-                    f'As três primeiras posições concentram {fmt(concentration, "pct")} da originação de FIDCs',
+                    f'Os coordenadores nas três primeiras posições concentram {fmt(concentration, "pct")} da originação de FIDCs',
                     f'A ANBIMA contabilizou {fmt(r["operations"], "n0")} operações de FIDCs em {name}',
                     f'Fontes: ANBIMA, Ranking de Renda Fixa e Híbridos (metodologia, itens 6 a 26) e Boletim. CVM, Ofertas de Distribuição. Dados de {name}.',
-                    ('A originação atribui crédito pela estruturação e coordenação. A distribuição mede a colocação elegível no mercado. A diferença entre elas não mede retenção.',
-                     'O ranking exclui emissões privadas e, em regra, separa a originação de empresas ligadas no Tipo 3. Uma operação pode contar para mais de um coordenador.',
-                     'A distribuição exclui compras vinculadas, salvo a parcela que o coordenador aloca acima da própria garantia firme.'),
+                    ('Na originação, o coordenador recebe crédito pela estruturação e pela coordenação da oferta. A distribuição mede a parcela elegível colocada no mercado.',
+                     'O ranking exclui emissões privadas e, em regra, classifica a originação de empresas ligadas no Tipo 3. Uma operação pode contar para mais de um coordenador.',
+                     'A distribuição exclui compras vinculadas, salvo a parcela que o coordenador aloca acima da própria garantia firme. A diferença entre originação e distribuição não mede retenção.'),
+                    detail={
+                        0: 'Para o mesmo período, a CVM informa o valor registrado das ofertas primárias encerradas e o Boletim da ANBIMA divulga o valor encerrado. '
+                           'Os rankings de originação e distribuição consideram as operações elegíveis informadas e aceitas pela ANBIMA.',
+                        1: 'Na originação, a garantia firme segue a proporção contratada. Em melhores esforços, vale a divisão da comissão de coordenação ou estruturação. '
+                           'Como cada coordenador com crédito conta a operação, somar as quantidades por casa pode gerar dupla contagem.',
+                    },
                 ),
                 links=(RANK, RULES, OFFER, BULLETIN),
                 detail=("O valor registrado na CVM é o das ofertas primárias encerradas. O Boletim mede o valor encerrado. "
@@ -389,11 +411,11 @@ def _offers(d, window):
                 slide=SlideText(
                     (f'As {len(selected)} maiores ofertas de FIDCs somaram' if len(selected) > 1 else
                      'A maior oferta de FIDCs somou') + f' R$ {fmt(amount/1e9, "n2")} bi {_when(window)}',
-                    f'A seleção representa {fmt(amount/rows["universe"], "pct")} do valor registrado '
+                    f'Esse valor corresponde a {fmt(amount/rows["universe"], "pct")} do total registrado '
                     f'nos {fmt(rows["count"], "n0")} requerimentos de FIDCs encerrados no período',
                     f'Fontes: CVM, Ofertas de Distribuição, {window}, e ANBIMA, cadastro Fundos 175 de {br_date(d["taxonomy_date"])}.',
-                    ('Um requerimento pode reunir várias séries. O regime de colocação vale para a oferta inteira.',
-                     '* A descrição da CVM identifica o ativo citado. O tipo vem do cadastro da ANBIMA. N/D indica informação indisponível.'),
+                    ('O regime de colocação vale para toda a oferta, mesmo quando o requerimento reúne várias séries.',
+                     '* O estudo usa a descrição da CVM para identificar o ativo citado e o cadastro da ANBIMA para classificar o FIDC. N/D indica informação indisponível.'),
                 ),
                 links=(OFFER, REGISTER), detail=(
                     "A ordenação considera o valor registrado por requerimento, com desempate pelo identificador. O mesmo fundo pode ter mais de uma oferta.",
@@ -427,7 +449,7 @@ def _registrations(d, window):
                     + (f'inclui {count} {"registro" if count == 1 else "registros"} de FIDCs' if count else
                        'inclui as originações elegíveis do período'),
                     f'Fontes: ANBIMA, anexo de originação do Ranking de Renda Fixa e Híbridos, {window}, e CVM, Ofertas de Distribuição.',
-                    ('* O Tipo 3 reúne originações de empresas ligadas. A maior parcela corresponde à participação do coordenador com maior volume no registro.',
+                    ('* O Tipo 3 reúne originações de empresas ligadas. A coluna “Maior parcela” mostra a maior participação individual de um coordenador em cada registro.',
                      'Uma oferta pode ter vários registros. A data indica o último encerramento de cada registro no período.'),
                 ),
                 links=(RANK, RULES, OFFER),
@@ -505,9 +527,9 @@ def _types(d):
                     f'O cadastro da ANBIMA cobre {fmt(stock["coverage"], "pct")} do PL e {fmt(issues["coverage"], "pct")} das emissões ex-FIC',
                     f'Em {current}, os fundos do tipo “Outros” somavam R$ {fmt(scaled(stock["amounts"]["Outros"]), "n2")} bi em PL',
                     f'Fontes: CVM, Informe Mensal (Tabelas II e IV) e Ofertas de Distribuição. ANBIMA, Fundos 175 de {photo} e Circular 2026/000033.',
-                    (f'O estudo aplica o cadastro por CNPJ a todos os períodos. As emissões abrangem as ofertas primárias encerradas em {issues["label"]}.'
+                    (f'O estudo aplica o cadastro por CNPJ a todos os períodos. O último período de emissões inclui as ofertas primárias encerradas em {issues["label"]}.'
                      + (' A série de 2023 é parcial.' if any(x["comp"] == "2023-12" for x in d["issues"]) else ''),
-                     '“Outros” é um tipo da ANBIMA. “Sem foco” indica que só o tipo está disponível. N/D indica falta de vínculo ou conflito.',
+                     '“Outros” é um tipo de FIDC no cadastro da ANBIMA. O estudo usa “Sem foco” quando só há informação sobre o tipo. N/D indica falta de vínculo ou conflito.',
                      foot[2]),
                 ),
                 links=(REGISTER, CVM, OFFER, CIRCULAR, DRAFT, SUPPLEMENT),
@@ -543,11 +565,14 @@ def _risk():
                      "Testar atrasos na cobrança e comparar o caixa disponível com os vencimentos."),
                     ("Subordinação", "Quais classes absorvem primeiro as perdas?",
                      "Conferir a ordem de pagamentos e simular o efeito de perdas sobre cada classe."),
-                ])], ("Os informes agregados orientam a revisão. A confirmação de cada condição depende dos documentos do fundo.",),
+                ], slide_cells={
+                    ("Fluxo de caixa", "O que verificar"): "Os recebimentos previstos até cada vencimento cobrem as amortizações?",
+                })], ("Os informes agregados orientam a revisão. A confirmação de cada condição depende dos documentos do fundo.",),
                 slide=SlideText(
                     'A análise de risco começa pela origem dos recebíveis e pela cobrança',
                     'A revisão inclui a concentração dos pagamentos, o calendário de amortizações e a ordem de absorção das perdas',
                     'Fontes: CVM, Informe Mensal de FIDCs, Suplemento G da Resolução CVM 175 e documentos das ofertas.',
+                    ('Use os informes agregados para orientar a análise e consulte os documentos do fundo para confirmar cada condição.',),
                 ),
                 links=(CVM, SUPPLEMENT, OFFER))
 
@@ -567,11 +592,23 @@ def _lessons():
                      "Confira os códigos antes de somar os valores de duas fontes."),
                     ("Tipos de FIDC", "Outros é uma categoria da ANBIMA. N/D identifica uma lacuna de classificação.",
                      "Acompanhe a cobertura e abra Outros por foco e segmento da carteira."),
-                ])], ("Os cortes de cada série aparecem nas páginas correspondentes. O ano corrente inclui somente os meses disponíveis.",),
+                ], slide_cells={
+                    ("PL e carteira", "O que a fonte mede"):
+                        "A carteira reúne os ativos informados. O cálculo do PL desconta as obrigações do fundo.",
+                    ("Emissões", "O que a fonte mede"):
+                        "A CVM registra o valor da oferta, enquanto o Boletim da ANBIMA informa o valor encerrado.",
+                    ("Ranking", "O que a fonte mede"):
+                        "A originação indica o crédito atribuído aos coordenadores, e a distribuição mede a colocação elegível.",
+                    ("Tipos de FIDC", "O que a fonte mede"):
+                        "“Outros” é uma categoria da ANBIMA. O estudo usa N/D quando não há classificação disponível.",
+                    ("Tipos de FIDC", "Como comparar"):
+                        "Acompanhe a cobertura e examine a composição de “Outros” por foco e segmento da carteira.",
+                })], ("Os cortes de cada série aparecem nas páginas correspondentes. O ano corrente inclui somente os meses disponíveis.",),
                 slide=SlideText(
                     'A comparação depende do período e da unidade de contagem de cada fonte',
                     'Consulte os slides 01 e 02 para comparar os saldos e os slides 06 e 07 para conferir ofertas e registros',
                     'Fontes: CVM, Informe Mensal e Ofertas de Distribuição. BCB, SGS. ANBIMA, Boletim, Ranking de Renda Fixa e Híbridos e Fundos 175.',
+                    ('Cada slide informa a data de referência da série. Os dados do ano corrente incluem apenas os meses disponíveis.',),
                 ),
                 links=(CVM, OFFER, SGS, RANK, RULES, REGISTER))
 
