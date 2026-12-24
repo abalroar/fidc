@@ -217,12 +217,20 @@ def _panel(slide, label, x, y, w, h):
 
 
 def _slide_tables(page):
-    if page.number != 5:
-        return page.tables
-    totals, products, peers = page.tables
-    # As duas aberturas de originação e distribuição mostram os mesmos centésimos de bilhão.
-    formats = tuple("n2" if k == "n1" else k for k in products.formats)
-    return [totals, replace(products, formats=formats), peers]
+    tables = list(page.tables)
+    for i, t in enumerate(tables):
+        if t.slide_cells:
+            rows = [list(row) for row in t.rows]
+            labels = [row[0] for row in rows]
+            for (label, header), text in t.slide_cells.items():
+                rows[labels.index(label)][t.headers.index(header)] = text
+            tables[i] = replace(t, rows=[tuple(row) for row in rows])
+    if page.number == 5:
+        # As duas aberturas de originação e distribuição mostram os mesmos centésimos de bilhão.
+        products = tables[1]
+        formats = tuple("n2" if k == "n1" else k for k in products.formats)
+        tables[1] = replace(products, formats=formats)
+    return tables
 
 
 def _table(slide, t, x, y, w, h, widths, *, caption=None, risk=False, summary=False):
@@ -503,7 +511,8 @@ def _assemble(slide, page):
     source = _source(page)
     _text(slide, "Fontes", source, LEFT + .06, 7.19, BODY - .12, .19, 9.5, color=CAPTION)
     notes = slide.notes_slide.notes_text_frame
-    notes.text = "\n\n".join([source, *page.notes, *page.detail, *(f"{label} · {url}" for label, url in page.links)])
+    detail = [copy.detail.get(i, paragraph) for i, paragraph in enumerate(page.detail)]
+    notes.text = "\n\n".join([source, *page.notes, *detail, *(f"{label} · {url}" for label, url in page.links)])
     for paragraph in notes.paragraphs:
         _style(paragraph.font, 10, TEXT)
 
