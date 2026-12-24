@@ -3,6 +3,10 @@
 Uso (da raiz do repositório):
     python scripts/render_portfolio_decks.py OUT_DIR "Nome da carteira" [...]
     python scripts/render_portfolio_decks.py OUT_DIR --all
+    python scripts/render_portfolio_decks.py --jobs 4 OUT_DIR --all
+
+``--jobs N`` divide as carteiras entre N processos, as maiores primeiro. Cada
+processo pode chegar a 2 GB na "Carteira 1": use no máximo RAM livre / 2 GB.
 
 Variáveis de ambiente:
     CACHE=<dir>      onde guardar/ler a análise carregada (.analysis.pkl); padrão OUT_DIR
@@ -13,14 +17,17 @@ Variáveis de ambiente:
 Serve para comparar o deck antes/depois de uma mudança: carregue uma vez
 (FETCH_ONLY) e gere com cada versão do código usando o mesmo CACHE.
 """
+import argparse
 import json
 import logging
+import multiprocessing
 import os
 import pickle
 import sys
 import time
 import traceback
 import warnings
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import replace
 from pathlib import Path
 
@@ -52,38 +59,60 @@ def _analysis(record, period):
     return replace(analysis, outputs=display, monitor_outputs=monitor, research_outputs=build_meli_research_outputs(monitor))
 
 
+def _render(p, out, cache_dir, period):
+    """Gera uma carteira e devolve a linha de resultado; uma falha não interrompe as outras."""
+
+    name = p["name"]
+    started = time.time()
+    try:
+        record = PortfolioRecord(id=p["id"], name=name, funds=tuple(PortfolioFund.from_dict(f) for f in p["funds"]),
+                                 created_at=p.get("created_at", ""), updated_at=p.get("updated_at", ""))
+        token = pp._safe_file_token(name)
+        cache = cache_dir / f"{token}.analysis.pkl"
+        if cache.exists():
+            analysis = pickle.loads(cache.read_bytes())
+        else:
+            analysis = _analysis(record, period)
+            cache.write_bytes(pickle.dumps(analysis))
+        if os.environ.get("FETCH_ONLY"):
+            return f"OK {name} {time.time() - started:.0f}s fetched"
+        kwargs = {"table_placement": os.environ["PLACEMENT"]} if os.environ.get("PLACEMENT") else {}
+        prepared = pp._prepare_complete_portfolio_pptx(analysis=analysis, selected_portfolio=record, period=period, **kwargs)
+        (out / f"{token}.pptx").write_bytes(prepared.data)
+        return f"OK {name} {time.time() - started:.0f}s warnings={len(prepared.warnings)}"
+    except Exception as exc:  # noqa: BLE001 — one basket never stops the batch.
+        traceback.print_exc(limit=3)
+        return f"FAIL {name}: {type(exc).__name__}: {exc}"
+
+
 def main(argv):
-    out = Path(argv[1])
-    out.mkdir(parents=True, exist_ok=True)
-    cache_dir = Path(os.environ.get("CACHE", out))
+    parser = argparse.ArgumentParser(description="Gera o PPT completo de carteiras fora do Streamlit.")
+    parser.add_argument("--jobs", type=int, default=1, help="processos em paralelo (padrão: 1)")
+    parser.add_argument("--all", action="store_true", help="todas as carteiras")
+    parser.add_argument("out", type=Path)
+    parser.add_argument("names", nargs="*")
+    args = parser.parse_intermixed_args(argv[1:])
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    cache_dir = Path(os.environ.get("CACHE", args.out))
     cache_dir.mkdir(parents=True, exist_ok=True)
     data = json.loads(Path(os.environ.get("PORTFOLIOS", "portfolios.json")).read_text())
     records = {p["name"]: p for p in data["portfolios"]}
-    names = list(records) if argv[2:] == ["--all"] else argv[2:]
+    chosen = [records[name] for name in (records if args.all else args.names)]
     period = build_preset_period(end_month=current_default_end_month(), months=12)
-    for name in names:
-        p = records[name]
-        record = PortfolioRecord(id=p["id"], name=p["name"], funds=tuple(PortfolioFund.from_dict(f) for f in p["funds"]),
-                                 created_at=p.get("created_at", ""), updated_at=p.get("updated_at", ""))
-        token = pp._safe_file_token(name)
-        started = time.time()
-        try:
-            cache = cache_dir / f"{token}.analysis.pkl"
-            if cache.exists():
-                analysis = pickle.loads(cache.read_bytes())
-            else:
-                analysis = _analysis(record, period)
-                cache.write_bytes(pickle.dumps(analysis))
-            if os.environ.get("FETCH_ONLY"):
-                print(f"OK {name} {time.time() - started:.0f}s fetched", flush=True)
-                continue
-            kwargs = {"table_placement": os.environ["PLACEMENT"]} if os.environ.get("PLACEMENT") else {}
-            prepared = pp._prepare_complete_portfolio_pptx(analysis=analysis, selected_portfolio=record, period=period, **kwargs)
-            (out / f"{token}.pptx").write_bytes(prepared.data)
-            print(f"OK {name} {time.time() - started:.0f}s warnings={len(prepared.warnings)}", flush=True)
-        except Exception as exc:  # noqa: BLE001 — one basket never stops the batch.
-            print(f"FAIL {name}: {type(exc).__name__}: {exc}", flush=True)
-            traceback.print_exc(limit=3)
+    if args.jobs <= 1:
+        for p in chosen:
+            print(_render(p, args.out, cache_dir, period), flush=True)
+        return
+
+    chosen.sort(key=lambda p: len(p["funds"]), reverse=True)
+    with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
+        futures = {pool.submit(_render, p, args.out, cache_dir, period): p["name"] for p in chosen}
+        for future in as_completed(futures):
+            try:
+                print(future.result(), flush=True)
+            except Exception as exc:  # noqa: BLE001 — processo morto, em geral por falta de memória.
+                print(f"FAIL {futures[future]}: {type(exc).__name__}: {exc}", flush=True)
 
 
 if __name__ == "__main__":
