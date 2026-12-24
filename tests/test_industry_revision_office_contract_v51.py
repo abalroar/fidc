@@ -40,6 +40,7 @@ from services.industry_revision_export import (
     STRUCTURAL_MVP_SLIDE_SEQUENCE,
     TYPE_RANKING_SLIDE_SEQUENCE,
     RevisionExportUnavailable,
+    _validate_no_mojibake_office_archive,
     _contains_blocked_rgb_color,
     _validate_no_blocked_audience_copy,
     validate_revision_portfolio_xlsx,
@@ -1684,3 +1685,32 @@ def test_revision_workbook_accepts_schema_only_source_repairs_with_explicit_zero
     validate_revision_xlsx(patch_workbook_bytes(buffer.getvalue()))
     with pytest.raises(RevisionExportUnavailable, match="Cedentes · reparos fonte está vazia"):
         validate_revision_xlsx(source)
+
+
+@pytest.mark.parametrize(
+    ("part", "message"),
+    [
+        ('<?xml version="1.0" encoding="UTF-8"?><a b="NÃO · CÂMBIO">ação</a>', None),
+        ("<a>&amp; &#10;</a>", None),
+        ("<a>Ã£</a>", "corrompido"),
+        ('<a b="√"/>', "corrompido"),
+        ("<a>&#195;&#163;</a>", "corrompido"),
+        ("<a>Ã<!-- nota -->£</a>", "corrompido"),
+        ('<?xml version="1.0" encoding="ISO-8859-1"?><a>ã</a>', "corrompido"),
+        ("<a><b></a>", "inválida"),
+        ("<p:a/>", "inválida"),
+    ],
+)
+def test_office_text_validation_reads_the_values_when_the_raw_xml_is_not_enough(
+    part: str, message: str | None
+) -> None:
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as archive:
+        archive.writestr("xl/sharedStrings.xml", part.encode("utf-8"))
+
+    with ZipFile(buffer) as archive:
+        if message is None:
+            _validate_no_mojibake_office_archive(archive, "XLSX")
+            return
+        with pytest.raises(RevisionExportUnavailable, match=message):
+            _validate_no_mojibake_office_archive(archive, "XLSX")
