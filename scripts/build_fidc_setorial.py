@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from datetime import date
 import fcntl
+from itertools import product
 import json
 from pathlib import Path
 import sys
@@ -92,6 +93,14 @@ def sanitize(value):
     return value.item() if hasattr(value, "item") else value
 
 
+def validate_windows(data):
+    """Confere também os períodos que só aparecem após mudar os seletores da aba."""
+    windows = product(data["offers"], data["ranking"]["registrations"])
+    # A validação estrutural de build_pages também recusa edições sem janelas.
+    for offer, registration in list(windows) or [(None, None)]:
+        validate_exports(build_pages(data, offer_window=offer, reg_window=registration))
+
+
 def build(data_dir, records, cache, *, as_of, online, output):
     sources = source_files(records, ComparisonCut.from_data_dir(data_dir).competence, as_of)
     def check_inputs():
@@ -102,7 +111,7 @@ def build(data_dir, records, cache, *, as_of, online, output):
     check_inputs()
     data = sanitize(make_dataset(data_dir, sources, cache, as_of=as_of, online=online))
     serialized = json.loads(json.dumps(data, allow_nan=False))
-    validate_exports(build_pages(serialized))
+    validate_windows(serialized)
     if output.is_file():
         previous = json.loads(output.read_text())
         for key, get_date in [("consulta", lambda r: r["as_of"]), ("cadastro", lambda r: r["taxonomy_date"]),
@@ -133,7 +142,7 @@ def main(argv=None):
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.check_only:
             data = json.loads(output.read_text())
-            validate_exports(build_pages(data))
+            validate_windows(data)
         else:
             as_of = (args.as_of or date.today()).isoformat()
             if args.offline:

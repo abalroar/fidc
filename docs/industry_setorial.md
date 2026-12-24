@@ -17,7 +17,19 @@ O Streamlit, o Excel e o PowerPoint usam os mesmos dez quadros, na mesma ordem.
 
 O seletor permite ir direto à página desejada. **Anterior** e **Próxima** percorrem as dez páginas. As escolhas de período nas páginas 06 e 07 permanecem nos dois arquivos, mesmo ao mudar de página. O Excel reúne as tabelas, as bases dos gráficos e os links de origem. O PowerPoint contém gráficos nativos com dados editáveis, tabelas e critérios nas notas.
 
-A página carrega somente `data/industry_study/setorial.json`. O formato admite números, datas, códigos públicos, categorias previstas e resumos de verificação. Campos adicionais e texto livre interrompem a validação antes de a página liberar os downloads. Os arquivos são gerados em memória. Os códigos de requerimento e de registro permitem a conferência nas fontes públicas.
+A página carrega somente `data/industry_study/setorial.json`. O formato v3 admite os dados numéricos, as datas, os códigos públicos, as categorias previstas, os resumos de verificação e um índice de denominações dos emissores selecionados. A validação recusa campos adicionais e alterações no índice ou nos vínculos que divirjam do resumo calculado na coleta. Os arquivos são gerados em memória.
+
+### Emissores no PowerPoint
+
+O slide 06 usa o campo `Nome_Emissor` do requerimento em `oferta_resolucao_160.csv` da [CVM](https://dados.cvm.gov.br/dataset/oferta-distrib). Vale o nome da oferta, inclusive se o cadastro posterior do fundo ou da classe já tiver outra denominação. A rotina abrevia expressões como “Fundo de Investimento em Direitos Creditórios” e preserva os identificadores de cada operação.
+
+O slide 07 parte do registro do anexo de originação da ANBIMA. O arquivo da CVM contém o número do requerimento. O vínculo exige um único requerimento primário encerrado com o mesmo CNPJ de emissor, as mesmas datas de registro e de último encerramento e um instrumento compatível. O valor registrado precisa cobrir a originação do registro. Um requerimento pode corresponder a mais de um registro. Cada linha conserva o valor do próprio registro.
+
+O índice é construído depois de ordenar e selecionar as operações. A associação acrescenta uma coluna ao PowerPoint e mantém as chaves, a ordem e os valores da tela e do Excel. Se faltar uma identificação segura, a célula mostra N/D e o log indica o código e o período da pendência. Campos de coordenador, cedente, gestor e administrador não participam da identificação.
+
+### Precisão da apresentação
+
+O gerador conserva as medidas originais nos cálculos e nos dados editáveis dos gráficos. Os valores em bilhões usam uma casa decimal nos comparativos, duas por oferta e nenhuma nos grandes agregados de crédito. Tíquetes em milhões usam uma casa, e os valores individuais em milhões usam números inteiros. Participações e variações usam uma casa decimal. A rotina aumenta a precisão do conjunto para distinguir frações pequenas e usa um limite explícito quando o arredondamento ocultaria um valor positivo. O zero indica um valor efetivamente nulo. N/D indica indisponibilidade.
 
 ## Qual medida usar
 
@@ -47,7 +59,7 @@ python scripts/build_fidc_setorial.py --check-only
 python scripts/build_fidc_setorial.py --offline --output .cache/industry-setorial/replay.json
 ```
 
-A primeira execução consulta as fontes e, após validar as contas e reabrir os dois formatos de exportação, grava `data/industry_study/setorial.json` por substituição atômica. A segunda verifica a edição local, sem rede. A terceira reprocessa a última coleta local, com a data original. Os caminhos e as respostas auxiliares ficam em `.cache/industry-setorial`. O JSON distribuível contém agregados, operações públicas, datas e resumos de verificação das fontes.
+A primeira execução consulta as fontes e grava `data/industry_study/setorial.json` por substituição atômica após validar as contas e reabrir os dois formatos em cada combinação de períodos. A conferência inclui a largura das células dos emissores e dos códigos. A segunda execução verifica a edição local sem rede. A terceira reprocessa a última coleta local com a data original. Os caminhos e as respostas auxiliares ficam em `.cache/industry-setorial`.
 
 O histórico até a competência consolidada do painel usa `vehicle_monthly.csv.gz`. A atualização curta examina os meses posteriores em sequência. Para saldo e tipo, exige as Tabelas I, II e IV, a mesma cobertura por CNPJ e o critério de completude da indústria. Uma competência com menos de 85% dos veículos ou do PL do mês anterior fica preliminar. Retificações anteriores à base histórica exigem a [reconstrução integral](industry_automatic_update.md). O Boletim, o ranking e o BCB mantêm suas próprias datas de referência. As ofertas encerradas têm como limite o último mês civil fechado na data da consulta. O início do ano pode ter apenas o acumulado do novo exercício disponível no anexo.
 

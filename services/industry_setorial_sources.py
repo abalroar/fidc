@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
+import re
+import unicodedata
 from zipfile import ZipFile
 
 import pandas as pd
@@ -19,10 +22,12 @@ from services.industry_comparative_period import ComparisonCut
 from services.industry_intelligence import build_competence_status
 from services.industry_public_offers import FIDC_CANONICAL, load_public_primary_closed_offers, normalize_text
 from services.industry_setorial_data import (
-    FOCI, ND, SCHEMA, SEGMENT_FIELDS, classify, comparisons, market, matched_month, mix, ranking,
-    ticket, top_offers, type_lookup,
+    FOCI, ND, SCHEMA, SEGMENT_FIELDS, classify, comparisons, issuer_digest, market, matched_month,
+    mix, ranking, ticket, top_offers, type_lookup, valid_issuer,
 )
 from services.industry_source_refresh import file_sha256
+
+logger = logging.getLogger(__name__)
 
 
 def registry_counts(path: Path) -> dict:
@@ -218,33 +223,78 @@ _INSTRUMENT_CVM = {
 }
 
 
-def link_offers(ranks: dict, path: Path) -> None:
-    """Só informa o valor total no encontro único entre o registro e o requerimento da CVM."""
+def issuer_label(raw: str) -> str:
+    """Abrevia somente expressões societárias na denominação da oferta da CVM."""
+    if not isinstance(raw, str) or not raw or not raw.isprintable():
+        return ND
+    name = " ".join(unicodedata.normalize("NFC", raw).upper().split())
+    if not valid_issuer(name):
+        return ND
+    name = re.sub(r"\bFUNDO DE INVESTIMENTOS? EM DIREITOS CREDIT[ÓO]RIOS\b", "FIDC", name)
+    name = re.sub(r"\bFUNDO DE INVESTIMENTO IMOBILI[ÁA]RIO\b", "FII", name)
+    if re.search(r"\b(?:FIDC|FII)\b", name):
+        # O campo de algumas ofertas termina no meio do sufixo de responsabilidade.
+        name = re.sub(r"[\s-]+(?:DE )?(?:RESPONSABILID(?:ADE)?|(?:RESPONSABILIDADE|RESP\.?) "
+                      r"(?:LIMITADA|LTDA)\.?|RL)$", "", name)
+        name = name.replace("SEGMENTO ", "SEG. ")
+    name = re.sub(r"\bS\.?A\.?$", "S.A.", name)
+    return name if valid_issuer(name) else ND
+
+
+def link_offers(ranks: dict, path: Path, *, selections: dict | None = None) -> dict[str, str]:
+    """Indexa denominações por requerimento sem juntar linhas às séries financeiras."""
+    columns = {"Numero_Requerimento", "Data_Registro", "Data_Encerramento", "CNPJ_Emissor",
+               "Nome_Emissor", "Valor_Total_Registrado", "Valor_Mobiliario", "Tipo_Oferta",
+               "Status_Requerimento"}
     with ZipFile(path) as archive:
         frame = pd.read_csv(archive.open("oferta_resolucao_160.csv"), sep=";", encoding="latin1",
-                            dtype=str, keep_default_na=False, usecols=[
-                                "Numero_Requerimento", "Data_Registro", "Data_Encerramento", "CNPJ_Emissor",
-                                "Valor_Total_Registrado", "Valor_Mobiliario", "Tipo_Oferta",
-                                "Status_Requerimento",
-                            ])
+                            dtype=str, keep_default_na=False, usecols=columns.__contains__)
     frame = frame.loc[frame.Status_Requerimento.eq("Oferta Encerrada") & frame.Tipo_Oferta.eq("PRIMARIA")].copy()
-    frame["cnpj"] = frame.CNPJ_Emissor.str.replace(r"[^A-Za-z0-9]", "", regex=True).str.upper()
+    frame["cnpj"] = frame.CNPJ_Emissor.str.replace(r"[./\s-]", "", regex=True).str.upper()
+    frame["Numero_Requerimento"] = frame.Numero_Requerimento.str.strip()
+    frame["instrument"] = frame.Valor_Mobiliario.map(normalize_text)
+    frame["unique_request"] = ~frame.Numero_Requerimento.duplicated(keep=False)
+    complete = frame.cnpj.str.fullmatch(r"[A-Z0-9]{12}[0-9]{2}") & frame.Numero_Requerimento.str.fullmatch(r"\d+")
+    frame = frame.loc[complete]
+    by_request = frame[frame.unique_request].set_index("Numero_Requerimento", verify_integrity=True)
     by_key = frame.groupby(["cnpj", "Data_Registro", "Data_Encerramento"], sort=False)
-    for period in ranks["registrations"].values():
+    issuers = {}
+
+    def identify(request, instrument):
+        if request in by_request.index:
+            record = by_request.loc[request]
+            if record.instrument in _INSTRUMENT_CVM.get(instrument, ()):
+                return issuer_label(record.get("Nome_Emissor"))
+        return ND
+
+    for window, selection in (selections or {}).items():
+        for row in selection["rows"]:
+            request = row["id"]
+            issuers[request] = identify(request, "FIDC")
+            if issuers[request] == ND:
+                logger.warning("Emissor N/D no requerimento %s (%s). Confira a identificação da CVM.", request, window)
+
+    for window, period in ranks["registrations"].items():
         for row in period:
             key = (row.pop("cnpj"), row["registered"], row["date"])
-            if not key[0] or not key[1] or key not in by_key.indices:
-                continue
-            group = by_key.get_group(key)
-            compatible = _INSTRUMENT_CVM.get(row["instrument"], set())
-            match = group[group.Valor_Mobiliario.map(normalize_text).isin(compatible)]
-            if len(match) != 1:
-                continue
-            offer = match.iloc[0]
-            amount = pd.to_numeric(offer.Valor_Total_Registrado, errors="coerce")
-            if pd.isna(amount) or amount + .01 < row["amount"] or not offer.Numero_Requerimento:
-                continue
-            row.update(offer_id=offer.Numero_Requerimento, offer_amount=float(amount))
+            reason = "CNPJ, datas ou instrumento sem correspondência única"
+            row.update(offer_id=None, offer_amount=None)
+            if key[0] and key[1] and key in by_key.indices:
+                group = by_key.get_group(key)
+                match = group[group.instrument.isin(_INSTRUMENT_CVM.get(row["instrument"], ()))]
+                if len(match) == 1 and match.iloc[0].unique_request:
+                    offer = match.iloc[0]
+                    amount = pd.to_numeric(offer.Valor_Total_Registrado, errors="coerce")
+                    reason = "valor do requerimento ausente ou inferior à originação"
+                    if pd.notna(amount) and amount + .01 >= row["amount"]:
+                        request = offer.Numero_Requerimento
+                        row.update(offer_id=request, offer_amount=float(amount))
+                        issuers[request] = identify(request, row["instrument"])
+                        if issuers[request] != ND:
+                            continue
+                        reason = "denominação ausente ou não publicável"
+            logger.warning("Emissor N/D no registro %s (%s). Motivo: %s.", row.get("id", ND), window, reason)
+    return issuers
 
 
 def _bulletin(path: Path, url: str, cut: str, as_of: str) -> tuple[dict, str]:
@@ -302,7 +352,7 @@ def make_dataset(data_dir: Path, files: dict, cache: Path, *, as_of: str, online
         raise ValueError("Ranking e anexo têm datas diferentes.")
     ranks = ranking(parse_ranking_workbook(source("ranking")), parse_ranking_totals(source("ranking")),
                     parse_annex_workbook(source("annex")), ranking_cut)
-    link_offers(ranks, source("offers"))
+    issuers = link_offers(ranks, source("offers"), selections=flows["offers"])
     bulletin, available = _bulletin(source("bulletin"), files["bulletin"]["url"], comp, as_of)
     common = min(comp, available)
     compare = {"comp": common, "cvm": market(offers, common)["FIDCs"], "bulletin": bulletin[common]}
@@ -318,11 +368,12 @@ def make_dataset(data_dir: Path, files: dict, cache: Path, *, as_of: str, online
             joined["bulletin"] = aligned[ranking_cut]
     ranks["comparison"] = joined
     lineage = {k: file_sha256(source(k)) for k in ("registry", "offers", "ranking", "annex", "bulletin")}
+    lineage["issuers"] = issuer_digest(issuers, ranks["registrations"], lineage)
     if digest != lineage["offers"]:
         raise ValueError("Arquivo de ofertas alterado durante a leitura.")
     lineage.update(vehicles=file_sha256(data_dir / "vehicle_monthly.csv.gz"),
                    fic=file_sha256(data_dir / "fic_perimeter_overrides.csv"),
                    classification=file_sha256(mapping_file), bcb=bcb_hashes)
-    return dict(schema=SCHEMA, as_of=as_of, **stocks, **flows, ranking=ranks, bulletin=bulletin,
+    return dict(schema=SCHEMA, as_of=as_of, **stocks, **flows, ranking=ranks, issuers=issuers, bulletin=bulletin,
                 bulletin_comp=common, bulletin_available=available, comparison=compare,
                 taxonomy_date=photo, registry=reg, lineage=lineage)

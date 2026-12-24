@@ -5,6 +5,8 @@ A observação no informe é um CNPJ por mês, com preferência por classe.
 from __future__ import annotations
 
 from datetime import date
+from hashlib import sha256
+import json
 import math
 import re
 
@@ -14,7 +16,7 @@ from services.industry_anbima import ANBIMA_FOCUS_BY_TYPE, ANBIMA_TYPES
 from services.industry_comparative_period import ComparisonCut, MONTH_LABELS
 from services.industry_public_offers import FIDC_CANONICAL, normalize_text
 
-SCHEMA = "fidc-setorial-publico-v2"
+SCHEMA = "fidc-setorial-publico-v3"
 FILENAME = "setorial.json"
 ND = "N/D"
 FOCI = ("Poder Público", "Multicarteira Outros", "Recuperação", "Sem foco")
@@ -281,8 +283,42 @@ def ranking(official: pd.DataFrame, totals: pd.DataFrame, annex: pd.DataFrame, c
                 products=products, peers=peers, registrations=top_registrations(annex, comp))
 
 
-# O arquivo de publicação tem formato fechado. Apenas datas, códigos, categorias
-# previstas, resumos SHA-256 e números podem vir das bases de origem.
+# Os nomes institucionais excluídos da publicação são verificados sem gravar as
+# marcas nos artefatos. A comparação usa a grafia normalizada, inclusive siglas.
+_EXCLUDED_TERMS = frozenset({
+    "cfeb7dec6a21eb4de14df0161a44de22d92c3bb406921c0c790a1daa55ab9b1b",
+    "4750622eb187faecfa6618c9e6c3ef3d286c50346cf3079d5ebbeda95499103b",
+    "735ff2109a063ee1178abd3203153f92f8dc83a9ae7c93b7a77fce34372c65a8",
+})
+
+
+def valid_issuer(value: object) -> bool:
+    """Admite só uma denominação empresarial, sem fórmulas, contatos ou notas."""
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[A-ZÀ-ÖØ-Þ0-9][A-ZÀ-ÖØ-Þ0-9 '&.,()/ºª°+-]{1,159}", value
+    ):
+        return False
+    plain = normalize_text(value)
+    if value != " ".join(value.split()) or re.search(
+        r"(?<!\w)(?:SIGILOS[OA]|CONFIDENCIAL|INTERN[OA]|RESTRIT[OA]|HTTP[S]?|WWW|CPF|CNPJ)(?!\w)"
+        r"|\d(?:[./ -]*\d){10}|\.(?:COM|BR)\b", plain
+    ):
+        return False
+    words = re.findall("[A-Z0-9]+", plain)
+    if not re.search("[A-Z]{2}", plain) or plain in {"NAO INFORMADO", "NAO DISPONIVEL", "FIDC", "FII", "N/A"}:
+        return False
+    return all(sha256("".join(words[i:i+n]).encode()).hexdigest() not in _EXCLUDED_TERMS
+               for i in range(len(words)) for n in range(1, min(4, len(words)-i) + 1))
+
+
+def issuer_digest(issuers: dict, registrations: dict, lineage: dict) -> str:
+    """Detecta mudanças no índice ou nos vínculos depois de processar os dois arquivos."""
+    links = sorted((window, r["id"], r["offer_id"]) for window, rows in registrations.items() for r in rows)
+    payload = [lineage["offers"], lineage["annex"], issuers, links]
+    return sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+# A única denominação admitida é a do emissor dos requerimentos selecionados.
 SEGMENT_FIELDS = {
     "Industrial": "TAB_II_A_VL_INDUST", "Imobiliário": "TAB_II_B_VL_IMOBIL",
     "Comercial": "TAB_II_C_VL_COMERC", "Serviços": "TAB_II_D_VL_SERV",
@@ -328,7 +364,7 @@ def _validate_schema(data: dict) -> None:
     day = month + r"-[0-9]{2}"
     digest = r"[0-9a-f]{64}"
     number = r"[0-9]{1,12}"
-    fields(data, other="schema as_of meta pl credit stocks evidence offers_comp issues offers tickets market "
+    fields(data, other="schema as_of meta pl credit stocks evidence offers_comp issues offers issuers tickets market "
                        "ranking bulletin bulletin_comp bulletin_available comparison taxonomy_date registry lineage")
     meta, rank, evidence = data["meta"], data["ranking"], data["evidence"]
     fields(meta, "possible_fic possible_fic_pl vehicles tab2 raw_pl", "base comp preliminary monthly base_created")
@@ -351,7 +387,7 @@ def _validate_schema(data: dict) -> None:
         matches(key, month)
         numeric(value)
     hashes = data["lineage"]
-    fields(hashes, other="registry offers ranking annex bulletin vehicles fic classification bcb")
+    fields(hashes, other="registry offers ranking annex bulletin vehicles fic classification bcb issuers")
     exact(hashes["bcb"], (str(i) for i in range(28183, 28193)))
     for key, value in hashes.items():
         if key != "bcb":
@@ -398,11 +434,13 @@ def _validate_schema(data: dict) -> None:
     for item in rows(rank["peers"]):
         fields(item, "rank volume_brl share operations")
     exact(data["offers"], windows(data["offers_comp"]))
+    requests = set()
     for selection in data["offers"].values():
         fields(selection, "universe count total", "rows")
         for item in rows(selection["rows"]):
             fields(item, "amount", "id date type focus regime asset")
             matches(item["id"], number)
+            requests.add(item["id"])
             matches(item["date"], day)
             require(item["asset"] in (ND, *(tag for _, tag in _ASSET_MENTIONS)))
             require(item["type"] in TYPES)
@@ -420,8 +458,12 @@ def _validate_schema(data: dict) -> None:
                 matches(item["registered"], day)
             if item["offer_id"] is not None:
                 matches(item["offer_id"], number)
+                requests.add(item["offer_id"])
             require(item["instrument"] in ("FIDC", "CPR-F", "Notas comerciais", "Debênture", "FII",
                                            "CRI", "CRA", "CR", "FIAGRO", "FIP-IE"))
+    exact(data["issuers"], requests)
+    require(all(value == ND or valid_issuer(value) for value in data["issuers"].values()))
+    require(hashes["issuers"] == issuer_digest(data["issuers"], rank["registrations"], hashes))
 
 
 def validate(data: dict) -> None:
@@ -555,7 +597,8 @@ def validate(data: dict) -> None:
         rows = top["rows"]
         check_rows(rows, label, data["offers_comp"])
         check(sum(r["amount"] for r in rows), top["total"], "maiores ofertas")
-        if len(set(r["id"] for r in rows)) != min(15, top["count"]) or top["total"] > top["universe"] + .01:
+        if (len(rows) != min(15, top["count"]) or len({r["id"] for r in rows}) != len(rows)
+                or top["total"] > top["universe"] + .01):
             raise ValueError("Seleção de ofertas inconsistente.")
     for label, rows in rank["registrations"].items():
         check_rows(rows, label, rank["comp"])
