@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 import textwrap
 
-from services.industry_setorial_report import INDEX, Page, Table, fmt
+from services.industry_setorial_report import INDEX, NUM_FORMATS, Page, Table, chart_number_format, fmt, precision
 
 INK, SECONDARY, MUTED = "212932", "374654", "515F6D"
 ACCENT, TINT, PAPER, ALT = "BC490C", "FDEBDC", "FFFFFF", "F3F5F7"
@@ -20,10 +20,6 @@ ORANGE = "E46820"
 FONT = "Calibri"
 SLIDE_W, SLIDE_H, LEFT = 40 / 3, 7.5, .31
 BODY = SLIDE_W - LEFT * 2
-NUM_FORMATS = {
-    "n0": "#,##0", "n1": "#,##0.0", "n2": "#,##0.00", "p0": "0%",
-    "pct": "0.0%", "p2": "0.00%", "delta": "+0.0%;-0.0%;0.0%", "rank": '0"º"',
-}
 
 
 def palette(page: int, idx: int) -> tuple[str, ...]:
@@ -179,22 +175,20 @@ def _text(slide, name, value, x, y, w, h, size, *, color=TEXT, bold=False, align
     return box
 
 
-def _outline(slide, name, x, y, w, h, *, outer=False):
+def _outline(slide, name, x, y, w, h):
     from pptx.enum.shapes import MSO_SHAPE
     from pptx.util import Inches, Pt
-    kind = MSO_SHAPE.RECTANGLE if outer else MSO_SHAPE.ROUNDED_RECTANGLE
-    box = slide.shapes.add_shape(kind, *map(Inches, (x, y, w, h)))
+    box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, *map(Inches, (x, y, w, h)))
     box.name = name
     box.fill.background()
-    box.line.width = Pt(1 if outer else .75)
-    box.line.color.rgb = _rgb(HIGHLIGHT if outer else FRAME)
+    box.line.width = Pt(.75)
+    box.line.color.rgb = _rgb(FRAME)
     # Alguns leitores ainda aplicam a sombra do tema quando effectLst está vazio.
     style = box._element.find("{*}style")
     if style is not None:
         box._element.remove(style)
-    if not outer:
-        # O ajuste é uma fração do lado menor. O raio permanece em 0,1 pol.
-        box.adjustments[0] = .10 / min(w, h)
+    # O ajuste é uma fração do lado menor. O raio permanece em 0,1 pol.
+    box.adjustments[0] = .10 / min(w, h)
 
 
 def _width(value, size, bold=False):
@@ -216,20 +210,40 @@ def _panel(slide, label, x, y, w, h):
     return x + .105, y + .185, w - .21, h - .285
 
 
+def _slide_formats(number, table):
+    """Uma escala por unidade comparável, inclusive no gráfico e na planilha embutida."""
+    kinds = tuple("pct" if k == "p0" else "n1" if k == "n2" and number != 6 else k for k in table.formats)
+    chosen = {k: precision(k, (v for row in table.rows for fmt_k, v in zip(kinds, row) if fmt_k == k))
+              for k in set(kinds)}
+    return tuple(chosen[k] for k in kinds)
+
+
+def _with_issuers(page, table):
+    """Insere só a coluna nominal no PPT, na chave da própria linha."""
+    column, key = ("Emissor / FIDC", "Requerimento") if page.number == 6 else ("Emissor", "Registro CVM")
+    pos = table.headers.index(key)
+    names = page.slide.issuers
+    if len(names) != len(table.rows) or set(names) != {r[pos] for r in table.rows}:
+        raise ValueError("Emissores e identificadores de operações divergentes.")
+
+    def insert(row, value):
+        return (*row[:pos], value, *row[pos:])
+
+    return replace(table, headers=insert(table.headers, column), formats=insert(table.formats, "txt"),
+                   rows=[insert(row, names[row[pos]]) for row in table.rows])
+
+
 def _slide_tables(page):
     tables = list(page.tables)
     for i, t in enumerate(tables):
+        t = replace(t, formats=_slide_formats(page.number, t))
         if t.slide_cells:
             rows = [list(row) for row in t.rows]
             labels = [row[0] for row in rows]
             for (label, header), text in t.slide_cells.items():
                 rows[labels.index(label)][t.headers.index(header)] = text
-            tables[i] = replace(t, rows=[tuple(row) for row in rows])
-    if page.number == 5:
-        # As duas aberturas de originação e distribuição mostram os mesmos centésimos de bilhão.
-        products = tables[1]
-        formats = tuple("n2" if k == "n1" else k for k in products.formats)
-        tables[1] = replace(products, formats=formats)
+            t = replace(t, rows=[tuple(row) for row in rows])
+        tables[i] = _with_issuers(page, t) if page.number in (6, 7) else t
     return tables
 
 
@@ -248,18 +262,21 @@ def _table(slide, t, x, y, w, h, widths, *, caption=None, risk=False, summary=Fa
     shape.name = t.title
     table = shape.table
     table.first_row = table.horz_banding = table.vert_banding = False
+    if len(widths) != len(headers):
+        raise ValueError(f"Larguras incompatíveis com as colunas de {t.title}.")
     col_widths = [w * value / sum(widths) for value in widths]
     for j, col in enumerate(table.columns):
         col.width = Inches(col_widths[j])
 
-    margin = 3 if w < 8 else 6
+    margin = 3 if w < 8 or len(headers) >= 8 else 6
+    left_margins = [6 if name == "Regime" else margin for name in headers]
     size = 10 if w < 8 or len(headers) >= 7 else 10.5
     weights = []
     for i, row in enumerate(rows):
         lines = 1
         for j, value in enumerate(row):
-            bold = i == 0 or i - 1 in t.highlights or j == 0
-            available = col_widths[j] * 72 - 2 * margin
+            bold = i == 0 or i - 1 in t.highlights or summary or (j == 0 and len(headers) <= 3)
+            available = col_widths[j] * 72 - left_margins[j] - margin
             if risk and i and j == 2:
                 available -= 15
             font = "Helvetica-Bold" if bold else "Helvetica"
@@ -279,7 +296,8 @@ def _table(slide, t, x, y, w, h, widths, *, caption=None, risk=False, summary=Fa
             cell.fill.solid()
             cell.fill.fore_color.rgb = _rgb(bg)
             cell.margin_top = cell.margin_bottom = Pt(0)
-            cell.margin_left = cell.margin_right = Pt(margin)
+            cell.margin_left = Pt(left_margins[j])
+            cell.margin_right = Pt(margin)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             pr = cell._tc.get_or_add_tcPr()
             for side in ("B", "T", "R", "L"):
@@ -346,12 +364,16 @@ def _chart_sheet(chart, page, t, number_format):
         doc = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
     values = {cell.get("r"): cell.findtext("{*}v") for cell in doc.iterfind(".//{*}c")}
     for j, series in enumerate(chart.series, 2):
+        # O serializador inicial não escapa o "<" dos formatos condicionais.
+        # Atribuir o código ao nó de texto preserva os limites e o XML válido.
+        for code in series._ser.xpath("./c:val/c:numRef/c:numCache/c:formatCode"):
+            code.text = number_format
         for point in series._ser.xpath("./c:val/c:numRef/c:numCache/c:pt"):
             ref = f'{get_column_letter(j)}{int(point.get("idx")) + 2}'
             point.find("{*}v").text = values[ref]
 
 
-def _chart(slide, page, idx, x, y, w, h, *, caption=None, legend=True):
+def _chart(slide, page, idx, t, x, y, w, h, *, caption=None, legend=True):
     from copy import deepcopy
     from pptx.chart.data import CategoryChartData
     from pptx.enum.chart import (XL_CHART_TYPE, XL_DATA_LABEL_POSITION, XL_LEGEND_POSITION,
@@ -359,24 +381,27 @@ def _chart(slide, page, idx, x, y, w, h, *, caption=None, legend=True):
     from pptx.oxml.xmlchemy import OxmlElement
     from pptx.util import Inches
 
-    t = page.tables[idx]
     x, y, w, h = _panel(slide, caption or t.title, x, y, w, h)
     data = CategoryChartData()
     data.categories = [str(r[0]) for r in t.rows]
     colors = _slide_palette(page.number, idx)
     stacked = t.chart in ("stack", "share")
     kind = t.formats[1]
-    if page.number == 4:
-        kind = "pct"
-    elif page.number == 8 and t.chart == "stack":
-        kind = "n2"
-    number_format = NUM_FORMATS[kind]
+    number_format = chart_number_format(kind, (v for row in t.rows for v in row[1:]))
     for j, label in enumerate(t.headers[1:], 1):
-        data.add_series(label, [row[j] for row in t.rows], number_format=number_format)
+        data.add_series(label, [row[j] for row in t.rows], number_format=NUM_FORMATS[kind])
     chart_type = XL_CHART_TYPE.COLUMN_STACKED if stacked else XL_CHART_TYPE.COLUMN_CLUSTERED
     shape = slide.shapes.add_chart(chart_type, *map(Inches, (x, y, w, h)), data)
     shape.name = t.title
     chart = shape.chart
+    # O modelo de colunas pode trazer IDs negativos. Os eixos e seus cruzamentos
+    # precisam compartilhar identificadores válidos ao reabrir o gráfico nativo.
+    refs = chart._chartSpace.xpath(".//c:axId | .//c:crossAx")
+    if any(int(ref.get("val")) < 0 for ref in refs):
+        axis_ids = {}
+        for ref in refs:
+            axis_id = axis_ids.setdefault(ref.get("val"), len(axis_ids) + 1)
+            ref.set("val", str(axis_id))
     lang = OxmlElement("c:lang")
     lang.set("val", "pt-BR")
     chart._chartSpace.insert_element_before(lang, "c:chart")
@@ -458,28 +483,27 @@ def _assemble(slide, page):
     n, t, copy = page.number, _slide_tables(page), page.slide
     half = (BODY - GUTTER) / 2
     right = LEFT + half + GUTTER
-    _outline(slide, "Moldura", .06, .06, SLIDE_W - .12, SLIDE_H - .12, outer=True)
     _text(slide, "Página", f"{n:02}", LEFT, .15, .52, .35, 18, color=HIGHLIGHT, bold=True, align="center")
     _text(slide, "Title", copy.title, 1.08, .15, SLIDE_W - LEFT - 1.08, .35, 18, color=TITLE, bold=True)
     _text(slide, "Subtitle", copy.subtitle, 1.08, .515,
           (7.4 if n == 4 else SLIDE_W - LEFT - 1.08), .23, 11, color=TEXT)
 
     if n == 1:
-        _chart(slide, page, 0, LEFT, TOP, 8.86, 3.42, caption="Patrimônio líquido dos FIDCs ex-FIC (R$ bi)")
+        _chart(slide, page, 0, t[0], LEFT, TOP, 8.86, 3.42, caption="Patrimônio líquido dos FIDCs ex-FIC (R$ bi)")
         _table(slide, t[1], LEFT + 9.08, TOP, BODY - 9.08, 3.42, [65, 35])
         _table(slide, t[2], LEFT, 4.65, BODY, BOTTOM - 4.65, [12, 88], caption="Marcos regulatórios")
     elif n == 2:
-        _chart(slide, page, 0, LEFT, TOP, BODY, 3.84)
+        _chart(slide, page, 0, t[0], LEFT, TOP, BODY, 3.84)
         _table(slide, t[1], LEFT, 5.07, BODY, BOTTOM - 5.07, [16, 26, 15, 28, 15],
                caption="Saldos e variações desde dezembro do ano anterior")
     elif n == 3:
         for j, x in enumerate((LEFT, right)):
-            _chart(slide, page, j, x, TOP, half, 2.98)
+            _chart(slide, page, j, t[j], x, TOP, half, 2.98)
         _table(slide, t[2], LEFT, 4.21, BODY, BOTTOM - 4.21, [54, 23, 23])
     elif n == 4:
         _legend(slide, page, 8.55, .51, SLIDE_W - LEFT - 8.55)
         for j, y in enumerate((TOP, 2.95)):
-            _chart(slide, page, j, LEFT, y, BODY, 1.73, legend=False,
+            _chart(slide, page, j, t[j], LEFT, y, BODY, 1.73, legend=False,
                    caption=t[j].title + " por faixa de valor (R$ MM)")
         _table(slide, t[2], LEFT, 4.93, BODY, BOTTOM - 4.93, [14, 12, 15, 16, 21, 22])
     elif n == 5:
@@ -491,12 +515,12 @@ def _assemble(slide, page):
         _table(slide, t[2], LEFT + split + GUTTER, 2.28, BODY - split - GUTTER, BOTTOM - 2.28,
                [24, 30, 25, 21], caption="Originação de FIDCs por coordenador")
     elif n == 6:
-        _table(slide, t[0], LEFT, TOP, BODY, BOTTOM - TOP, [4, 12, 20, 17, 12, 7, 10, 18])
+        _table(slide, t[0], LEFT, TOP, BODY, BOTTOM - TOP, [3, 31, 8.6, 14.2, 12.1, 8.6, 4.5, 6.5, 11.5])
     elif n == 7:
-        _table(slide, t[0], LEFT, TOP, BODY, BOTTOM - TOP, [29, 14, 13, 8, 13, 12, 11])
+        _table(slide, t[0], LEFT, TOP, BODY, BOTTOM - TOP, [31.5, 19.75, 9.85, 9.15, 5.25, 9.5, 8.65, 6.35])
     elif n == 8:
         for i, x in enumerate((LEFT, right, LEFT, right)):
-            _chart(slide, page, i, x, TOP if i < 2 else 3.05, half, 1.83, legend=False)
+            _chart(slide, page, i, t[i], x, TOP if i < 2 else 3.05, half, 1.83, legend=False)
         _legend(slide, page, LEFT, 4.94, BODY)
         _table(slide, t[4], LEFT, 5.36, BODY, BOTTOM - 5.36, [19, 13, 18, 12, 11, 14, 13],
                caption="Patrimônio e emissões do tipo “Outros” por foco da ANBIMA (R$ bi)")
@@ -504,7 +528,7 @@ def _assemble(slide, page):
         _table(slide, t[0], LEFT, TOP, BODY, BOTTOM - TOP, [16, 36, 48], risk=True)
     elif n == 10:
         _table(slide, t[0], LEFT, TOP, BODY, BOTTOM - TOP, [17, 42, 41],
-               caption="Critérios de comparação entre CVM, BCB e ANBIMA")
+               caption="Definições e critérios por indicador")
 
     for j, note in enumerate(copy.notes or page.notes):
         _text(slide, f"Nota {j + 1}", note, LEFT + .06, 6.535 + .202*j, BODY - .12, .198, 9.5, color=CAPTION)
@@ -512,7 +536,7 @@ def _assemble(slide, page):
     _text(slide, "Fontes", source, LEFT + .06, 7.19, BODY - .12, .19, 9.5, color=CAPTION)
     notes = slide.notes_slide.notes_text_frame
     detail = [copy.detail.get(i, paragraph) for i, paragraph in enumerate(page.detail)]
-    notes.text = "\n\n".join([source, *page.notes, *detail, *(f"{label} · {url}" for label, url in page.links)])
+    notes.text = "\n\n".join([source, *(copy.notes or page.notes), *detail, *(f"{label} · {url}" for label, url in page.links)])
     for paragraph in notes.paragraphs:
         _style(paragraph.font, 10, TEXT)
 
@@ -586,6 +610,24 @@ def public_exports(pages: list[Page]) -> tuple[bytes, bytes]:
     return deck, workbook
 
 
+def _check_issuer_layout(table, number: int) -> None:
+    """Verifica o espaço da razão social e impede que os códigos sejam partidos."""
+    from reportlab.lib.utils import simpleSplit
+
+    first = 1 if number == 6 else 0
+    for i, row in enumerate(table.rows):
+        for j in (first, first + 1):
+            cell = row.cells[j]
+            font = cell.text_frame.paragraphs[0].font
+            face = "Helvetica-Bold" if font.bold else "Helvetica"
+            width = table.columns[j].width.pt - cell.margin_left.pt - cell.margin_right.pt
+            wrapped = simpleSplit(cell.text, face, font.size.pt, width)
+            if (not wrapped or any(_width(s, font.size.pt, font.bold) > width for s in wrapped)
+                    or len(wrapped) * 1.15 * font.size.pt > row.height.pt
+                    or (j == first + 1 and len(wrapped) != 1)):
+                raise ValueError(f"Nome ou código sem espaço na página {number}, linha {i}.")
+
+
 def validate_exports(pages: list[Page]) -> None:
     """Reabre os arquivos durante a atualização e confere números e objetos nativos."""
     from math import isclose
@@ -608,8 +650,10 @@ def validate_exports(pages: list[Page]) -> None:
         if len(charts) + len(tables) != len(page.tables):
             raise ValueError(f"Quadros ou gráficos ausentes na página {page.number}.")
         texts = {s.name: s.text for s in slide.shapes if s.has_text_frame}
-        if texts.get("Title") != page.slide.title or texts.get("Fontes") != _source(page):
-            raise ValueError(f"Título ou fonte divergente na página {page.number}.")
+        if ("Moldura" in texts or texts.get("Title") != page.slide.title
+                or texts.get("Subtitle") != page.slide.subtitle or texts.get("Fontes") != _source(page)
+                or any(texts.get(f"Nota {i}") != n for i, n in enumerate(page.slide.notes, 1))):
+            raise ValueError(f"Texto ou moldura divergente na página {page.number}.")
         for t in _slide_tables(page):
             if t.chart:
                 chart = charts[t.title]
@@ -629,6 +673,11 @@ def validate_exports(pages: list[Page]) -> None:
                 embedded.close()
             else:
                 table = tables[t.title]
+                headers = tuple(v.replace("R$ mi", "R$ MM") for v in t.headers)
+                if len(table.rows) != len(t.rows) + 1 or tuple(c.text for c in table.rows[0].cells) != headers:
+                    raise ValueError(f"Dimensões ou cabeçalho divergentes em {t.title}.")
+                if page.number in (6, 7):
+                    _check_issuer_layout(table, page.number)
                 for i, row in enumerate(t.rows, 1):
                     for j, v in enumerate(row):
                         if table.cell(i, j).text != fmt(v, t.formats[j]):

@@ -89,6 +89,8 @@ def test_presentation_layout_and_sources(slides, snapshot):
     pages = reports.build_pages(snapshot)
     for slide, page in zip(slides.slides, pages, strict=True):
         elements = {s.name: s for s in slide.shapes}
+        assert "Moldura" not in elements
+        assert str(elements["Página"].text_frame.paragraphs[0].font.color.rgb) == office.HIGHLIGHT
         title = elements["Title"]
         assert title.text == page.slide.title and not title.text.endswith(".")
         assert title.text_frame.paragraphs[0].font.size == Pt(18)
@@ -107,7 +109,7 @@ def test_presentation_layout_and_sources(slides, snapshot):
                 assert not s._element.xpath("./p:style/a:effectRef")
             if s.name.startswith("Nota "):
                 assert Inches(6.5) <= s.top < s.top + s.height < source.top
-            elif s.name not in ("Moldura", "Fontes"):
+            elif s.name != "Fontes":
                 assert s.top + s.height <= Inches(6.5)
             if s.has_text_frame and s.text:
                 font = s.text_frame.paragraphs[0].font
@@ -126,15 +128,22 @@ def test_presentation_charts_and_breakdowns(slides):
     for n, slide in enumerate(slides.slides, 1):
         charts = [s.chart for s in slide.shapes if s.has_chart]
         for k, chart in enumerate(charts):
+            ids = [int(ref.get("val")) for ref in chart._chartSpace.xpath(".//c:axId")]
+            crossed = [int(ref.get("val")) for ref in chart._chartSpace.xpath(".//c:crossAx")]
+            assert set(ids) == set(crossed) and len(set(ids)) == 2 and min(ids) >= 0
             labels = chart.plots[0].data_labels
             assert labels.font.name == "Arial" and labels.font.size >= Pt(10)
             assert chart.category_axis.tick_labels.font.size >= Pt(10)
             assert labels.number_format.startswith("[$-416]")
+            expected = {1: "#,##0.0", 2: "#,##0", 3: "#,##0.0", 4: "0.0%",
+                        8: "0.0%" if k % 2 else "#,##0.0"}[n]
+            assert labels.number_format == "[$-416]" + expected
             book = load_workbook(BytesIO(chart.part.chart_workbook.xlsx_part.blob))
             assert len(book.worksheets) == 1
             assert book.active.cell(book.active.max_row, 1).value.startswith(("Fonte: ", "Fontes: "))
             for j, series in enumerate(chart.series, 2):
                 assert book.active.cell(1, j).value == series.name
+                assert book.active.cell(2, j).number_format == expected
                 assert list(series.values) == [book.active.cell(i, j).value for i in range(2, 2+len(series.values))]
             book.close()
             if n == 4:  # As faixas de tíquete somam 100% em cada série anual.
@@ -154,14 +163,15 @@ def test_presentation_wording_tracks_the_selection_and_sign(snapshot):
     for window, rec in snapshot["offers"].items():
         page = reports.build_pages(snapshot, offer_window=window)[5]
         assert window in page.slide.title
-        assert reports.fmt(rec["total"]/1e9, "n2") in page.slide.title
+        assert reports.fmt(rec["total"]/1e9) in page.slide.title
+        assert reports.fmt(rec["count"], "n0") in page.slide.subtitle
         assert reports.fmt(rec["total"]/rec["universe"], "pct") in page.slide.subtitle
     for window, rows in snapshot["ranking"]["registrations"].items():
         page = reports.build_pages(snapshot, reg_window=window)[6]
         assert window in page.slide.subtitle
         amount = sum(r["amount"] for r in rows if r["instrument"] == "FIDC")
         if amount:
-            assert reports.fmt(amount/1e9, "n2") in page.slide.title
+            assert reports.fmt(amount/1e9) in page.slide.title
     assert reports._movement(-.13) == "caiu 13,0%"
     assert reports._movement(0) == "ficou estável"
     assert reports._movement(None) != reports._movement(0)
@@ -185,14 +195,97 @@ def test_slide_edits_preserve_shared_tables_and_speaker_sources(snapshot, slides
             assert paragraphs[i] != text
             paragraphs[i] = text
         assert slide.notes_slide.notes_text_frame.text.split("\n\n") == [
-            office._source(page), *page.notes, *paragraphs, *(f"{label} · {url}" for label, url in page.links),
+            office._source(page), *page.slide.notes, *paragraphs, *(f"{label} · {url}" for label, url in page.links),
         ]
+        projected = " ".join([page.slide.title, page.slide.subtitle, *page.slide.notes, *paragraphs,
+                              *(cell.text for table in tables.values() for cell in table.iter_cells())])
+        assert "o estudo " not in projected.lower()
+        assert "Consulte os slides" not in projected
     risk = pages[8].tables[0]
     question = risk.slide_cells["Fluxo de caixa", "O que verificar"]
     assert "recebimentos previstos até cada vencimento" in question
     sheet = load_workbook(BytesIO(office.build_workbook(pages)))[pages[8].sheet]
     row = next(row for row in sheet.values if row[0] == "Fluxo de caixa")
     assert row[1] == next(r[1] for r in risk.rows if r[0] == row[0])
+
+
+def test_issuer_columns_only_add_names_and_keep_each_numeric_value(snapshot):
+    for window, selected in snapshot["offers"].items():
+        p = reports.build_pages(snapshot, offer_window=window)[5]
+        source, shown = p.tables[0], office._slide_tables(p)[0]
+        assert shown.headers == ("#", "Emissor / FIDC", *source.headers[1:])
+        assert shown.formats[6:8] == ("n2", "pct")
+        assert [r[:1] + r[2:] for r in shown.rows] == source.rows
+        assert [r[1] for r in shown.rows] == [snapshot["issuers"][r["id"]] for r in selected["rows"]]
+        assert sum(r[6] for r in shown.rows) == pytest.approx(selected["total"] / 1e9)
+        assert sum(r[7] for r in shown.rows) == pytest.approx(selected["total"] / selected["universe"])
+    for window, selected in snapshot["ranking"]["registrations"].items():
+        p = reports.build_pages(snapshot, reg_window=window)[6]
+        source, shown = p.tables[0], office._slide_tables(p)[0]
+        assert shown.headers == ("Emissor", *source.headers)
+        assert shown.formats[4:] == ("n0", "n0", "pct", "pct")
+        assert [r[1:] for r in shown.rows] == source.rows
+        assert [r[0] for r in shown.rows] == [snapshot["issuers"].get(r["offer_id"], data.ND) for r in selected]
+        assert shown.highlights == source.highlights
+        if snapshot["as_of"] == "2026-12-23":
+            assert all(r[0] != data.ND for r in shown.rows)
+    if snapshot["as_of"] == "2026-12-23":
+        assert data.ND not in snapshot["issuers"].values()
+
+
+@pytest.mark.parametrize("value,kind,expected", [
+    (290.74850965939, "n1", "290,7"), (0.25, "n1", "0,3"), (1.005, "n2", "1,01"),
+    (14045.2, "n0", "14.045"), (0.113, "delta", "+11,3%"), (-0.113, "delta", "-11,3%"),
+    (8, "rank", "8º"), (None, "n1", "N/D"), (float("nan"), "pct", "N/D"),
+    (0, "pct", "0,0%"), (-0.0, "delta", "0,0%"), (0.0002, "pct", "< 0,1%"),
+    (0.00001, "p2", "< 0,01%"), (0.012, "n1", "< 0,1"), (-0.001, "n1", "> -0,1"),
+])
+def test_rendering_uses_one_rounding_step(value, kind, expected):
+    assert reports.fmt(value, kind) == expected
+
+
+def test_small_values_share_precision_in_native_charts(snapshot):
+    assert reports.precision("n1", [0.121, 0.132]) == "n2"
+    assert reports.precision("pct", [0.176, 0.0004]) == "p2"
+    pages = reports.build_pages(snapshot)
+    chart_table = pages[3].tables[0]
+    row = chart_table.rows[0]
+    chart_table.rows[0] = (row[0], 0., 0.00001, 0.0002)
+    slide = Presentation(BytesIO(office.build_presentation(pages))).slides[3]
+    chart = next(s.chart for s in slide.shapes if s.has_chart)
+    assert [s.values[0] for s in chart.series] == [0., 0.00001, 0.0002]
+    code = chart.plots[0].data_labels.number_format
+    assert '"<0,01%"' in code
+    sheet = load_workbook(BytesIO(chart.part.chart_workbook.xlsx_part.blob)).active
+    assert code == "[$-416]" + sheet["C2"].number_format
+
+
+def test_refresh_checks_each_window_and_rejects_oversize_names(snapshot, monkeypatch):
+    from itertools import product
+
+    checked = []
+    monkeypatch.setattr(builder, "validate_exports", lambda pages: checked.append(
+        tuple(p.source.split(" · ")[-1] for p in pages[5:7])))
+    builder.validate_windows(snapshot)
+    assert checked == list(product(snapshot["offers"], snapshot["ranking"]["registrations"]))
+    pages = reports.build_pages(snapshot)
+    first = next(iter(pages[5].slide.issuers))
+    pages[5].slide.issuers[first] = "X" * 150
+    with pytest.raises(ValueError, match="sem espaço"):
+        office.validate_exports(pages)
+
+
+def test_others_uses_the_unrounded_balance_across_the_deck(snapshot):
+    page = reports.build_pages(snapshot)[7]
+    value = snapshot["stocks"][-1]["amounts"]["Outros"] / 1e9
+    stock, _, _, _, detail = office._slide_tables(page)
+    assert stock.rows[-1][stock.headers.index("Outros")] == detail.rows[0][-2] == value
+    assert reports.fmt(value, detail.formats[-2]) in page.slide.subtitle
+    assert len(page.slide.notes) == 3
+    assert str(len(reports.NATURES)) in page.slide.notes[-1]
+    if snapshot["as_of"] == "2026-12-23":
+        assert "R$ 290,7 bi" in page.slide.subtitle
+        assert "do mesmo mês" in page.slide.notes[-1]
 
 
 @pytest.mark.parametrize("change", [
@@ -290,6 +383,79 @@ def test_matching_rejects_ambiguous_and_insufficient_offers(tmp_path, duplicated
                 instrument="FIDC", amount=100, offer_id=None, offer_amount=None)
     sources.link_offers({"registrations": {"jan/26": [item]}}, file)
     assert item["offer_id"] == expected and "cnpj" not in item
+
+
+def test_issuer_comes_from_cvm_and_one_offer_can_have_multiple_registrations(tmp_path):
+    row = dict(Numero_Requerimento="80", Data_Registro="2026-02-01", Data_Encerramento="2026-03-01",
+               CNPJ_Emissor="00.000.000/0001-00", Valor_Total_Registrado=900, Valor_Mobiliario="Cotas de FIDC",
+               Tipo_Oferta="PRIMARIA", Status_Requerimento="Oferta Encerrada", Nome_Lider="COORDENADOR S.A.",
+               Nome_Emissor="Classe Única Fundo de Investimento em Direitos Creditórios Principal II - RL")
+    # Mesmo valor e datas não vinculam o outro CNPJ. Nenhum papel de prestador entra no índice.
+    frame = pd.DataFrame([row, {**row, "Numero_Requerimento": "82", "CNPJ_Emissor": "00.000.000/0002-00",
+                                "Nome_Emissor": "OUTRO FIDC"}])
+    file = tmp_path / "ofertas.zip"
+    with ZipFile(file, "w") as archive:
+        archive.writestr("oferta_resolucao_160.csv", frame.to_csv(index=False, sep=";").encode("latin1"))
+    regs = [dict(id=f"FDC/2026/{i}", cnpj="00000000000100", date=row["Data_Encerramento"],
+                 registered=row["Data_Registro"], instrument="FIDC", amount=v, largest=.6, linked=.25)
+            for i, v in enumerate([125.123456, 325.987654], 1)]
+    before = [(r["id"], r["amount"], r["largest"], r["linked"]) for r in regs]
+    selection = {"mar/26": {"rows": [{"id": "80"}]}}
+    names = sources.link_offers({"registrations": {"mar/26": regs}}, file, selections=selection)
+    assert names == {"80": "CLASSE ÚNICA FIDC PRINCIPAL II"}
+    assert [r["offer_id"] for r in regs] == ["80", "80"]
+    assert [(r["id"], r["amount"], r["largest"], r["linked"]) for r in regs] == before
+
+
+@pytest.mark.parametrize("case", ["other_cnpj", "ambiguous", "instrument", "no_name", "no_match", "date"])
+def test_unconfirmed_issuer_is_logged_without_guessing_or_exposing_other_roles(tmp_path, caplog, case):
+    row = dict(Numero_Requerimento="45", Data_Registro="2026-01-04", Data_Encerramento="2026-01-14",
+               CNPJ_Emissor="00.000.000/0001-00", Valor_Total_Registrado=100, Nome_Emissor="EMISSOR EXEMPLO SA",
+               Nome_Lider="COORDENADOR S.A.", Valor_Mobiliario="Debêntures", Tipo_Oferta="PRIMARIA",
+               Status_Requerimento="Oferta Encerrada")
+    if case == "no_name":
+        row["Nome_Emissor"] = ""
+    if case == "instrument":
+        row["Valor_Mobiliario"] = "Cotas de FIDC"
+    if case == "date":
+        row["Data_Registro"] = "2026-01-03"
+    if case == "other_cnpj":
+        row["CNPJ_Emissor"] = "00.000.000/0002-00"
+    rows = [row, {**row, "Numero_Requerimento": "46"}] if case == "ambiguous" else [row]
+    file = tmp_path / "ofertas.zip"
+    with ZipFile(file, "w") as archive:
+        archive.writestr("oferta_resolucao_160.csv", pd.DataFrame(rows).to_csv(index=False, sep=";").encode("latin1"))
+    item = dict(id="DEB/2026/101", cnpj="" if case == "no_match" else "00000000000100",
+                date="2026-01-14", registered="2026-01-04", instrument="Debênture", amount=100)
+    names = sources.link_offers({"registrations": {"jan/26": [item]}}, file)
+    assert names.get(item["offer_id"], data.ND) == data.ND
+    assert "Emissor N/D" in caplog.text and "DEB/2026/101" in caplog.text and "jan/26" in caplog.text
+    assert "COORDENADOR" not in caplog.text and "EMISSOR EXEMPLO" not in caplog.text
+
+
+@pytest.mark.parametrize("name", ["", "FIDC", "A" * 200, "=SOMA(1)", "NOME\nS.A.", "EMPRESA@EXEMPLO.COM",
+                                  "01.123.456/0001-90", "EMPRESA | INFORMAÇÃO", "HTTPS://EXEMPLO.BR"])
+def test_issuer_only_admits_public_denomination(name):
+    assert sources.issuer_label(name) == data.ND
+
+
+@pytest.mark.parametrize("case", ["extra", "altered", "link", "removed", "source"])
+def test_issuer_index_is_bound_to_public_sources_and_linked_identifiers(snapshot, case):
+    names = snapshot["issuers"]
+    key = next(iter(names))
+    if case == "extra":
+        names["999999999999"] = "OUTRA S.A."
+    elif case == "altered":
+        names[key] = "OUTRA S.A."
+    elif case == "removed":
+        del names[key]
+    elif case == "link":
+        r = next(iter(snapshot["ranking"]["registrations"].values()))[0]
+        r["offer_id"] = next(k for k in names if k != r["offer_id"])
+    else:
+        snapshot["lineage"]["offers"] = "0" * 64
+    with pytest.raises(ValueError):
+        reports.build_pages(snapshot)
 
 
 def test_published_ranking_retains_its_order_and_uses_its_own_window(snapshot):
