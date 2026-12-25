@@ -106,3 +106,22 @@ def test_explicit_period_takes_precedence_over_legacy_months(monkeypatch):
     monkeypatch.setenv("MONTHS", "-1")
     with pytest.raises(ValueError):
         batch._period(end, None)
+
+
+def test_validator_checks_all_ids_and_reports_missing_or_changed_files(cli, tmp_path):
+    from scripts.check_portfolio_decks import check_batch
+
+    out, _ = cli
+    out.mkdir()
+    catalog = tmp_path / "portfolios.json"
+    manifest = out / "manifest.json"
+    items = [{"id": key, "status": "ok", "file": f"{key}.pptx", "sha256": "old"} for key in ("1", "2", "b")]
+    (out / "1.pptx").write_bytes(b"changed")
+    items[-1]["file"] = "../outside.pptx"
+    manifest.write_text(json.dumps({"portfolios": items}))
+    totals, errors = check_batch(out, catalog)
+    assert not totals and len(errors) == 3
+    assert "SHA-256" in errors[0] and "2.pptx" in errors[1] and "inválido" in errors[2]
+    manifest.write_text(json.dumps({"portfolios": items[:-1]}))
+    with pytest.raises(ValueError, match="IDs"):
+        check_batch(out, catalog)

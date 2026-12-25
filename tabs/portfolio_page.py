@@ -1464,7 +1464,7 @@ def _portfolio_download_context_signature(
         "services/portfolio_presentation_context.py", "services/pptx_merge.py",
         "services/portfolio_ppt_presentation.py", "services/portfolio_document_display.py",
         "services/portfolio_presentation_state.py", "services/portfolio_export_metadata.py",
-        "services/portfolio_ppt_export.py", "services/portfolio_ppt_content.py",
+        "services/portfolio_ppt_export.py", "services/portfolio_ppt_content.py", "services/presentation_properties.py",
         "services/portfolio_ppt_style.py", "services/portfolio_ppt_charts.py",
         "services/portfolio_ppt_metrics.py", "services/portfolio_data_quality.py",
         "services/portfolio_supplements.py", "services/portfolio_supplement_ppt.py",

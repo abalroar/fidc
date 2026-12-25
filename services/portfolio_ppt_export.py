@@ -25,6 +25,7 @@ from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
+from services.presentation_properties import prepare_presentation
 from services.portfolio_ppt_metrics import largest_size, text_width
 from services.portfolio_ppt_style import DEFAULT_STYLE, PortfolioPptStyle, series_color
 
@@ -1376,8 +1377,7 @@ def _groups(spec):
 def _render(spec, style, dividers=None):
     prs = Presentation()
     prs.slide_width, prs.slide_height = Pt(style.width), Pt(style.height)
-    prs.core_properties.title = spec.title
-    prs.core_properties.author = "Toma Conta"
+    prepare_presentation(prs, title=_display_text(spec.title), author="Toma Conta", subject="Análise de carteira")
     _cover(prs, spec, style)
     counts = []
     for index, group in enumerate(_merge_small_themes(_groups(spec), style)):

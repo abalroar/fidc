@@ -6,7 +6,6 @@ de um aplicativo Office no servidor.
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import datetime, timezone
 from io import BytesIO
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -534,28 +533,13 @@ def _assemble(slide, page):
 
 def build_presentation(pages: list[Page]) -> bytes:
     from pptx import Presentation
-    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+    from services.presentation_properties import prepare_presentation
     from pptx.util import Inches
 
     _sequence(pages)
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(SLIDE_W), Inches(SLIDE_H)
-    deck._element.sldSz.set("type", "screen16x9")
-    # O modelo embutido inclui opções de impressora, miniatura e propriedades
-    # de um documento anterior. Esses itens são opcionais no arquivo de saída.
-    package = deck.part.package
-    for rel in list(package._rels.values()):
-        if rel.reltype in {RT.THUMBNAIL, RT.EXTENDED_PROPERTIES}:
-            package.drop_rel(rel.rId)
-    for rel in list(deck.part.rels.values()):
-        if rel.reltype == RT.PRINTER_SETTINGS:
-            deck.part.drop_rel(rel.rId)
-    deck.core_properties.author = "toma.conta fidcs"
-    deck.core_properties.last_modified_by = deck.core_properties.author
-    deck.core_properties.comments = ""
-    deck.core_properties.created = deck.core_properties.modified = datetime.now(timezone.utc).replace(tzinfo=None)
-    deck.core_properties.title = "Dados da Indústria de FIDCs"
-    deck.core_properties.subject = "Dados públicos"
+    prepare_presentation(deck, title="Dados da Indústria de FIDCs", author="toma.conta fidcs", subject="Dados públicos")
     for page in pages:
         _assemble(deck.slides.add_slide(deck.slide_layouts[6]), page)
     output = BytesIO()

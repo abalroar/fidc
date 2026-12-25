@@ -383,3 +383,43 @@ def test_dense_table_pagination_rechecks_width_and_height_after_each_slice():
             assert shape.left>=0 and shape.top>=0
             assert shape.left+shape.width<=presentation.slide_width
             assert shape.top+shape.height<=presentation.slide_height
+
+
+def test_current_package_has_no_template_author_printer_or_stale_thumbnail():
+    payload = _build(_inputs())
+    deck = Presentation(BytesIO(payload))
+    assert deck.core_properties.author == deck.core_properties.last_modified_by == "Toma Conta"
+    assert not deck.core_properties.comments
+    assert deck._element.sldSz.get("type") == "screen16x9"
+    with ZipFile(BytesIO(payload)) as package:
+        assert not any("printerSettings" in p or "thumbnail" in p for p in package.namelist())
+
+
+def test_offline_chart_check_finds_a_zero_filled_gap_in_the_embedded_excel():
+    from scripts.check_portfolio_decks import check_presentation
+
+    payload = _build(_inputs(missing=True))
+    totals = check_presentation(payload)
+    assert totals["points"] > 0 and totals["tables"] > 0
+    deck = Presentation(BytesIO(payload))
+    for slide in deck.slides:
+        for shape in slide.shapes:
+            if not shape.has_chart:
+                continue
+            for series in shape.chart.series:
+                if None not in series.values:
+                    continue
+                from openpyxl.utils.cell import range_to_tuple
+                formula, = series._ser.xpath("./c:val/c:numRef/c:f")
+                sheet, (column, start, _, _) = range_to_tuple(formula.text)
+                part = shape.chart.part.chart_workbook.xlsx_part
+                book = load_workbook(BytesIO(part.blob))
+                book[sheet].cell(row=start + series.values.index(None), column=column, value=0)
+                altered = BytesIO()
+                book.save(altered)
+                part.blob = altered.getvalue()
+                deck.save(altered := BytesIO())
+                with pytest.raises(ValueError, match="gráfico None, planilha 0"):
+                    check_presentation(altered.getvalue())
+                return
+    pytest.fail("a série sintética precisa ter uma lacuna")
