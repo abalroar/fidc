@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 import json
+import os
 import re
 from typing import Any
 
@@ -34,11 +36,51 @@ class CuratedRegulatoryProfile:
         return not self.emissions_df.empty or not self.criteria_df.empty
 
 
+@dataclass(frozen=True)
+class _CuratedCsv:
+    """Linhas de um CSV de curadoria, localizáveis por CNPJ. Uso interno: não expor `frame`."""
+
+    kind: str
+    frame: pd.DataFrame
+    positions: dict[str, Any]
+
+    def rows(self, cnpj: str) -> pd.DataFrame | None:
+        # `take` devolve uma cópia; quem recebe pode alterá-la sem afetar o cache.
+        positions = self.positions.get(cnpj)
+        return None if positions is None else self.frame.take(positions)
+
+
+@lru_cache(maxsize=64)
+def _read_curated_csv(path: str, mtime_ns: int, size: int) -> _CuratedCsv | None:
+    """Lê e indexa o CSV uma vez por versão do arquivo."""
+
+    _ = (mtime_ns, size)
+    frame = pd.read_csv(path, dtype=str, keep_default_na=False)
+    columns = set(frame.columns)
+    if "CNPJ" not in columns:
+        return None
+    if {"Cota/Classe", "Amortização principal"} <= columns:
+        kind = "emissions"
+    elif {"Critério", "Monitorabilidade IME"} <= columns:
+        kind = "criteria"
+    else:
+        return None
+    return _CuratedCsv(kind, frame, frame.groupby(frame["CNPJ"].map(normalize_cnpj), sort=False).indices)
+
+
 def load_curated_regulatory_profile(
     cnpj: str,
     *,
     base_dir: Path = REGULATORY_PROFILES_DIR,
+    emissions_only: bool = False,
 ) -> CuratedRegulatoryProfile | None:
+    """Curadoria do fundo.
+
+    Com `emissions_only`, um fundo que tem emissões volta com `criteria_df`
+    vazio: os critérios exigem abrir o JSON documental, que chega a 0,5 MB por
+    fundo. Sem emissões, a carga é a completa.
+    """
+
     digits = normalize_cnpj(cnpj)
     if len(digits) != 14 or not base_dir.exists():
         return None
@@ -55,30 +97,33 @@ def load_curated_regulatory_profile(
 
     for path in sorted(base_dir.glob("*.csv")):
         try:
-            frame = pd.read_csv(path, dtype=str, keep_default_na=False)
+            stat = path.stat()
+            curated_csv = _read_curated_csv(os.path.abspath(path), stat.st_mtime_ns, stat.st_size)
         except (OSError, pd.errors.ParserError):
             continue
-        if "CNPJ" not in frame.columns:
-            continue
-        frame = frame[frame["CNPJ"].map(normalize_cnpj) == digits].copy()
-        if frame.empty:
+        frame = curated_csv.rows(digits) if curated_csv is not None else None
+        if frame is None:
             continue
         is_triage = path.name.startswith("all_fidcs_")
         is_reviewed = path.name.startswith("documentary_review_")
         sources = reviewed_sources if is_reviewed else triage_sources if is_triage else manual_sources
         emissions_frames = reviewed_emissions_frames if is_reviewed else triage_emissions_frames if is_triage else manual_emissions_frames
         criteria_frames = reviewed_criteria_frames if is_reviewed else triage_criteria_frames if is_triage else manual_criteria_frames
-        if {"Cota/Classe", "Amortização principal"}.issubset(frame.columns):
-            sources.append(path)
-            emissions_frames.append(frame)
-        elif {"Critério", "Monitorabilidade IME"}.issubset(frame.columns):
-            sources.append(path)
-            criteria_frames.append(frame)
+        sources.append(path)
+        (emissions_frames if curated_csv.kind == "emissions" else criteria_frames).append(frame)
 
     emissions_frames = reviewed_emissions_frames or manual_emissions_frames or triage_emissions_frames
     criteria_frames = reviewed_criteria_frames or manual_criteria_frames or triage_criteria_frames
     sources = reviewed_sources or manual_sources or triage_sources
     emissions_df = _concat_or_empty(emissions_frames)
+    if emissions_only and not emissions_df.empty:
+        return CuratedRegulatoryProfile(
+            cnpj=digits,
+            emissions_df=emissions_df,
+            criteria_df=pd.DataFrame(),
+            source_files=tuple(dict.fromkeys(sources)),
+            profile_type=_profile_type_from_sources(sources),
+        )
     criteria_df = _concat_or_empty(criteria_frames)
     # The typed documentary corpus supersedes old heuristic criteria. Emission
     # calendars keep their independently curated provenance and consumer rules.
@@ -139,8 +184,9 @@ def load_regulatory_profile(
     *,
     curated_dir: Path = REGULATORY_PROFILES_DIR,
     knowledge_dir: Path = REGULATORY_KNOWLEDGE_DIR,
+    emissions_only: bool = False,
 ) -> CuratedRegulatoryProfile | None:
-    curated = load_curated_regulatory_profile(cnpj, base_dir=curated_dir)
+    curated = load_curated_regulatory_profile(cnpj, base_dir=curated_dir, emissions_only=emissions_only)
     if curated is not None and curated.available:
         return curated
 

@@ -164,6 +164,31 @@ def test_ambiguous_series_are_blocked_instead_of_double_counted(tmp_path: Path) 
     assert result.coverage_df.iloc[0]["status"] == "Curadoria ambígua; séries bloqueadas"
 
 
+def test_ambiguity_in_one_fund_does_not_block_the_same_series_of_another(tmp_path: Path) -> None:
+    pd.DataFrame(
+        [
+            _emission_row(fund="FIDC A", cnpj="08.417.544/0001-65", spread="CDI + 1,00% a.a."),
+            _emission_row(fund="FIDC B", cnpj="34.408.539/0001-04", spread="CDI + 2,00% a.a."),
+            _emission_row(fund="FIDC A", cnpj="08.417.544/0001-65", spread="CDI + 3,00% a.a."),
+        ]
+    ).to_csv(tmp_path / "dedicado_cotas_emissoes_pagamentos.csv", index=False)
+
+    result = resolve_scope_curation(
+        scope_from_cnpjs(["08417544000165", "34408539000104", "11222333000181"]),
+        curated_dir=tmp_path,
+        knowledge_dir=tmp_path,
+    )
+
+    coverage = result.coverage_df.set_index("cnpj")
+    assert coverage["ambiguous_rows_blocked"].to_dict() == {
+        "08417544000165": 2,
+        "34408539000104": 0,
+        "11222333000181": 0,
+    }
+    assert coverage["series_found"].to_dict() == {"08417544000165": 0, "34408539000104": 1, "11222333000181": 0}
+    assert result.emissions_df["Fundo"].tolist() == ["FIDC B"]
+
+
 def test_manual_override_is_exact_per_fund_and_keeps_curated_value() -> None:
     frame = pd.DataFrame(
         [

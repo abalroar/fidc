@@ -13,6 +13,7 @@ import pandas as pd
 from services.fidc_model.b3_cdi import B3CdiMonthlyRate, compound_monthly_cdi
 from services.fidc_model.calendar import b3_market_holidays_for_dates, networkdays
 from services.ime_loader import DEFAULT_PORTABLE_CACHE_ROOT, DEFAULT_RUNTIME_CACHE_ROOT, materialize_latest_portable_cache_for_cnpj
+from services.ime_manifest_index import ImeManifestIndex, load_ime_manifest_index
 from services.waterfall_schedule import (
     DEFAULT_CLOUDWALK_EMISSIONS,
     DEFAULT_REFERENCE_DATE,
@@ -216,9 +217,10 @@ def load_ime_financial_snapshots(
     runtime_cache_root = Path(cache_root)
     portable_root = Path(portable_cache_root) if portable_cache_root is not None else None
     output: list[ImeFinancialSnapshot] = []
+    manifest_index = load_ime_manifest_index(runtime_cache_root)
     for cnpj in sorted({only_digits(item) for item in cnpjs if only_digits(item)}):
         fund_name = names.get(cnpj, cnpj)
-        cached = _find_latest_cached_ime(cnpj, runtime_cache_root, as_of_date=as_of_date)
+        cached = _find_latest_cached_ime(cnpj, runtime_cache_root, as_of_date=as_of_date, manifest_index=manifest_index)
         if cached is None and portable_root is not None:
             materialized = materialize_latest_portable_cache_for_cnpj(
                 cnpj,
@@ -226,7 +228,8 @@ def load_ime_financial_snapshots(
                 portable_cache_root=portable_root,
             )
             if materialized is not None:
-                cached = _find_latest_cached_ime(cnpj, runtime_cache_root, as_of_date=as_of_date)
+                manifest_index = load_ime_manifest_index(runtime_cache_root)
+                cached = _find_latest_cached_ime(cnpj, runtime_cache_root, as_of_date=as_of_date, manifest_index=manifest_index)
         if cached is None:
             output.append(
                 ImeFinancialSnapshot(
@@ -848,23 +851,18 @@ def _find_latest_cached_ime(
     cache_root: Path,
     *,
     as_of_date: date | None = None,
+    manifest_index: ImeManifestIndex | None = None,
 ) -> dict[str, Any] | None:
-    if not cache_root.exists():
-        return None
+    if manifest_index is None:
+        manifest_index = load_ime_manifest_index(cache_root)
     candidates: list[dict[str, Any]] = []
-    for manifest_path in cache_root.glob("*/manifest.json"):
-        try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        if only_digits(manifest.get("cnpj_fundo")) != cnpj:
-            continue
-        files = manifest.get("files") or {}
-        wide_path = manifest_path.parent / str(files.get("wide_csv_path") or "informes_wide.csv")
-        listas_path = manifest_path.parent / str(files.get("listas_csv_path") or "estruturas_lista.csv")
+    for entry in manifest_index.get(cnpj, ()):
+        files = entry.content.files
+        wide_path = entry.cache_dir / str(files.get("wide_csv_path") or "informes_wide.csv")
+        listas_path = entry.cache_dir / str(files.get("listas_csv_path") or "estruturas_lista.csv")
         if not wide_path.exists():
             continue
-        competencias = [str(value) for value in manifest.get("competencias") or []]
+        competencias = [str(value) for value in entry.content.competencias]
         if as_of_date is not None:
             cutoff = (as_of_date.year, as_of_date.month)
             competencias = [value for value in competencias if _competencia_sort_key(value) <= cutoff]
@@ -873,7 +871,7 @@ def _find_latest_cached_ime(
             continue
         candidates.append(
             {
-                "cache_dir": manifest_path.parent,
+                "cache_dir": entry.cache_dir,
                 "wide_csv_path": wide_path,
                 "listas_csv_path": listas_path if listas_path.exists() else None,
                 "competencia": competencia,
@@ -888,7 +886,12 @@ def _find_latest_cached_ime(
 def _ime_snapshot_from_cache(cnpj: str, fund_name: str, cached: dict[str, Any]) -> ImeFinancialSnapshot:
     competencia = str(cached["competencia"])
     try:
-        wide_df = pd.read_csv(cached["wide_csv_path"], dtype=str, keep_default_na=False)
+        wide_df = pd.read_csv(
+            cached["wide_csv_path"],
+            dtype=str,
+            keep_default_na=False,
+            usecols=lambda column: column in ("tag_path", competencia),
+        )
         wide_lookup = wide_df.set_index("tag_path", drop=False) if "tag_path" in wide_df.columns else pd.DataFrame()
         caixa = _wide_numeric_value(wide_lookup, "DOC_ARQ/LISTA_INFORM/APLIC_ATIVO/VL_DISPONIB", competencia) or 0.0
         titpub = _wide_numeric_value(wide_lookup, "DOC_ARQ/LISTA_INFORM/APLIC_ATIVO/VL_TITPUB_FED", competencia) or 0.0
