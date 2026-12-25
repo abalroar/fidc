@@ -481,3 +481,14 @@ def test_peak_coverage_identifies_a_small_but_valid_denominator():
     assert _coverage_peak_base(credit) == "Em jul/26, o NPL acima de 90 dias somava R$ 920,00 (0,005% da carteira ex-360)."
     credit.loc[7, "npl_over90_ex360"] = .09
     assert not _coverage_peak_base(credit)
+
+
+def test_short_return_summary_reserves_space_for_observed_series_only():
+    from services.portfolio_ppt_content import _visible_return_rows
+
+    frame = pd.DataFrame({"Série": list("ABCDEFGHIJK"), "No ano": [None] * 10 + [0.0],
+                          "Até 12 meses": [None] * 11})
+    block = TableBlock("Acumulados", frame, numeric_columns=("No ano", "Até 12 meses"))
+    assert _visible_return_rows(block) == 1
+    assert len(block.frame) == 11
+    assert not _visible_return_rows(None)

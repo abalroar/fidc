@@ -25,6 +25,7 @@ from services.fund_return_matrix import (
     RETURN_TRAILING_12M_COLUMN,
     RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN,
     RETURN_TRAILING_12M_SPREAD_GAP_COLUMN,
+    RETURN_YTD_CDI_COLUMN,
     RETURN_YTD_COLUMN,
     RETURN_YTD_IMPLIED_SPREAD_COLUMN,
     RETURN_YTD_SPREAD_GAP_COLUMN,
@@ -1705,6 +1706,15 @@ def _monthly_return_charts(matrix: pd.DataFrame, months: list[str], *, room_for_
     return charts
 
 
+def _visible_return_rows(block: Any) -> int:
+    """Size an accumulation or history table after dropping unavailable series."""
+    if not isinstance(block, TableBlock):
+        return 0
+    if not block.numeric_columns:
+        return len(block.frame)
+    return len(block.frame.dropna(how="all", subset=list(block.numeric_columns)))
+
+
 def _short_returns(results, names) -> TableBlock | None:
     """Use the same recent columns for every fund, even if one closed early."""
     months = sorted({m for result in results.values() if "monthly_block" in result
@@ -1909,8 +1919,19 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
         result["monthly_block"] = TableBlock("Retorno mensal por série · %", monthly_frame,
             {str(c): "percent:2" for c in month_columns}, cdi_notes, tuple(map(str, month_columns)), keep_rows=keep_rows)
     if rest_columns:
-        result["rest_block"] = TableBlock("Acumulados YTD, CDI e emissão", matrix[[RETURN_SERIES_COLUMN, *rest_columns]].copy(),
-            {str(c): formats[str(c)] for c in rest_columns}, cdi_notes, tuple(map(str, rest_columns)))
+        with_data = [column for column in rest_columns if matrix[column].notna().any()]
+        title = ("CDI e remuneração de emissão" if any("Emissão" in c for c in with_data) else
+                 "CDI e spread no ano" if any("Spread" in c for c in with_data) else "CDI no ano")
+        headings = {
+            RETURN_YTD_CDI_COLUMN: "CDI no ano (%)",
+            RETURN_YTD_IMPLIED_SPREAD_COLUMN: "Spread sobre CDI no ano (% a.a.)",
+            RETURN_YTD_SPREAD_GAP_COLUMN: "Diferença no ano vs. emissão (bps)",
+        }
+        rest_frame = matrix[[RETURN_SERIES_COLUMN, *rest_columns]].rename(columns=headings)
+        result["rest_block"] = TableBlock(
+            title, rest_frame, {headings.get(c, c): formats[c] for c in rest_columns},
+            cdi_notes, tuple(rest_frame.columns[1:]),
+        )
     return result
 
 
@@ -2512,7 +2533,7 @@ def build_portfolio_deck_spec(
                     return_texts.append(block)
                 else:
                     coverage_notes.append(block.text)
-            elif table_placement == "appendix" and len(block.frame) <= 8:
+            elif table_placement == "appendix" and _visible_return_rows(block) <= 8:
                 return_texts.append(block)
                 history = result.get("history_charts", [])
                 if history:
@@ -2521,7 +2542,8 @@ def build_portfolio_deck_spec(
                 # usable rows. Present them with the comparison base and
                 # list the exclusions, without manufacturing a time series.
                 elif (result.get("monthly_block") is not None and len(result["monthly_block"].numeric_columns) <= 6
-                      and len(block.frame) <= 6):
+                      and _visible_return_rows(block) <= 6 and sum(
+                          _visible_return_rows(result.get(k)) for k in ("summary_block", "monthly_block", "rest_block")) <= 16):
                     for slot in ("monthly_block", "rest_block"):
                         if slot in result:
                             return_texts.append(result.pop(slot))
@@ -2539,17 +2561,6 @@ def build_portfolio_deck_spec(
                 theme_tables["rentabilidade"].append(block)
                 if table_placement == "appendix":
                     distribution = True
-        if not theme_pairs["rentabilidade"] and return_texts and not distribution:
-            causes = {}
-            for issue in recent:
-                if issue.kind in LOST_RETURNS:
-                    causes.setdefault((issue.subject, issue.kind), []).append(issue.month)
-            if 0 < len(causes) <= 8:
-                from services.portfolio_data_quality import RETURN_REASONS
-                records = [{"Série": label, "Competências": month_ranges(dates),
-                            "Motivo da exclusão": RETURN_REASONS[kind].capitalize()}
-                           for (label, kind), dates in causes.items()]
-                return_texts.append(TableBlock("Retornos sem conciliação", pd.DataFrame(records), compact=True))
         theme_tables["rentabilidade"].extend(result[k] for k in ("monthly_block", "rest_block") if k in result)
     else:
         # One table across funds (a "Fundo" column) instead of one header
@@ -2577,7 +2588,7 @@ def build_portfolio_deck_spec(
             if len(funds) <= FUND_ANNEX_MAX_FUNDS or fund_annex == "full":
                 theme_tables["rentabilidade"].append(combined_block)
                 if table_placement == "appendix" and fund_annex != "full" and len(combined) <= BODY_TABLE_ROWS:
-                    size = len(combined_block.frame.dropna(how="all", subset=list(combined_block.numeric_columns)))
+                    size = _visible_return_rows(combined_block)
                     short = _short_returns(returns_by_fund, fund_names)
                     if short is not None and len(short.frame) + size <= 15:
                         theme_tables["rentabilidade"].append(short)
@@ -2694,6 +2705,19 @@ def build_portfolio_deck_spec(
         elif not theme_tables["rentabilidade"]:
             coverage_notes.extend(block.text for block in return_texts if isinstance(block, TextBlock))
             return_texts = []
+    if single_fund and return_texts and not theme_pairs["rentabilidade"]:
+        # Count the visible rows, including when a short table replaced
+        # a distribution. The calculation can require earlier observations.
+        causes = {}
+        for issue in recent:
+            if issue.kind in LOST_RETURNS:
+                causes.setdefault((issue.subject, issue.kind), []).append(issue.month)
+        if 0 < len(causes) <= 8 and (not distribution or sum(map(_visible_return_rows, return_texts)) + len(causes) <= 14):
+            from services.portfolio_data_quality import RETURN_REASONS
+            records = [{"Série": label, "Competências": month_ranges(dates),
+                        "Motivo da exclusão": RETURN_REASONS[kind].capitalize()}
+                       for (label, kind), dates in causes.items()]
+            return_texts.append(TableBlock("Retornos excluídos da base de cálculo", pd.DataFrame(records), compact=True))
     for theme, title in THEMES:
         pairs, kpis = _panel_pairs(theme_pairs[theme])
         for panels in pairs:
@@ -2777,6 +2801,22 @@ def build_portfolio_deck_spec(
                                 caveat=(funds_ageing_sentence(recent, fund_names) if _has_older_position(annex_comparison) else "",),
                                 notes=(f"Com mais de {FUND_ANNEX_MAX_FUNDS} fundos o anexo traz uma linha por fundo; "
                                        "as séries mensais de cada fundo ficam na página da carteira.",)))
+
+    # A very short comparison belongs next to the consolidated appendix.
+    # Keep the different perimeter explicit on each table and in the title.
+    if table_placement == "appendix" and any(appendix_tables) and fund_annex:
+        brief = []
+        for page in reversed(fund_annex):
+            if page is None or page.layout != "metrics" or any(
+                    len(b.frame) > 3 or len(b.numeric_columns) > 9 for b in page.blocks):
+                break
+            brief.append(page)
+        if 1 <= len(brief) <= 3:
+            for page in brief:
+                fund_annex.pop()
+                blocks = tuple(replace(b, title=f"Por fundo · {b.title}") for b in page.blocks)
+                appendix_tables.insert(0, replace(page, title="Apêndice · séries", blocks=blocks,
+                                                  layout="flow", section=SECTION_APPENDIX))
 
     # ---- Documents: one sheet, then emissions and the complete matrices.
     # A summarized large basket keeps fund-level detail (emissions, full

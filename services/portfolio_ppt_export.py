@@ -1186,7 +1186,7 @@ def _shelf_height(shelf):
                 for col in shelf["cols"] if col), default=0)
 
 
-def _balance_last_tables(slides, style):
+def _balance_last_tables(slides, style, items=()):
     """Keep a short final summary with the series to which it belongs."""
     if len(slides) < 2:
         return
@@ -1201,6 +1201,26 @@ def _balance_last_tables(slides, style):
     first = last[0]["full"] or last[0]["cols"][0][0]
     if not hasattr(first.block, "frame"):
         return
+    # Short histories often leave a single small table on the last
+    # page. Repack only complete appendix tables, in their original order.
+    if items and first.group == "Apêndice · séries" and height(last) < .38 * limit:
+        parts = [item for shelf in (*previous, *last)
+                 for col in (shelf["cols"] or [[shelf["full"]]]) for item in col]
+        ids = {id(item) for item in parts}
+        original = [item for item in items if id(item) in ids]
+        if len(original) == len(parts) and all(item.group == first.group and hasattr(item.block, "frame")
+                                               and not item.follows for item in original):
+            best = min(height(previous), height(last))
+            for split in range(1, len(original)):
+                if original[split].block.title.endswith("(cont.)"):
+                    continue
+                left, right = _pack(original[:split], style), _pack(original[split:], style)
+                if len(left) == len(right) == 1:
+                    score = min(height(left[0]), height(right[0]))
+                    if score > best:
+                        slides[-2:] = [left[0], right[0]]
+                        best = score
+            return
     while len(previous) > 1:
         item = previous[-1]["full"]
         if not item or not hasattr(item.block, "frame") or item.group != first.group:
@@ -1217,6 +1237,16 @@ def _place(shelves, style):
     """Positions for one slide, top to bottom. Side-by-side blocks start on
     one line; a chart beside a single taller table takes its height."""
     half = _half(style)
+
+    # Two short tables alone are easier to scan from top to bottom.
+    # Align the series column along the same left margin.
+    if len(shelves) == 1 and (cols := shelves[0]["cols"]) and all(len(col) == 1 for col in cols):
+        pair = [col[0] for col in cols]
+        if all(item.group == "Apêndice · séries" and hasattr(item.block, "frame")
+               and item.block.title.startswith("Rentabilidade") and len(item.block.frame) <= 3 for item in pair):
+            wide = [replace(i, full=True, height=_measure(i.block, style.content_width, style, i.compact)) for i in pair]
+            if sum(i.height for i in wide) + BLOCK_GAP <= style.content_bottom - style.content_top:
+                shelves = [{"full": item, "cols": None} for item in wide]
 
     def monthly_returns(item):
         return item.chart and any(s.key.startswith("returns:") for s in item.block.series)
@@ -1448,7 +1478,7 @@ def _render(spec, style, dividers=None):
             _draw_grid(prs, pages[0], style)
         else:
             packed = _pack(group["items"], style)
-            _balance_last_tables(packed, style)
+            _balance_last_tables(packed, style, group["items"])
             slides = [_place(shelves, style) for shelves in packed]
             # A slide shared by two sections names both.
             titles = [" · ".join(dict.fromkeys(item.group for item in placed if item.group)) or group["title"] for placed in slides]
@@ -1553,6 +1583,26 @@ def _place_credit_summary(groups, style):
         return groups
     credit = {THEME_TITLES["atraso"], THEME_TITLES["migracao"]}
     selected = [g for g in groups if g["label"] in credit]
+    for group in selected:
+        items = [i for i in group["items"] if i.block is not None]
+        comments = [i for i in items if isinstance(i.block, TextBlock)]
+        tables = [i for i in items if isinstance(i.block, TableBlock)]
+        if (len(tables) != 1 or not tables[0].block.title.startswith("Safras")
+                or len(comments) not in range(2, 6) or len(items) != len(comments) + 1):
+            continue
+        # A short cohort has few observable diagonals. Group constant or
+        # residual indicators in a table instead of disconnected text boxes.
+        frame = pd.DataFrame([{"Indicador": i.block.title.removesuffix(" · %"), "Histórico no período": i.block.text}
+                              for i in comments])
+        summary = TableBlock("Indicadores de atraso", frame)
+        notes = tuple(dict.fromkeys(n for i in comments for n in i.page.notes))
+        page = replace(comments[0].page, notes=notes, blocks=(summary,),
+                       reading=tuple(dict.fromkeys(r for i in comments for r in i.page.reading)),
+                       caveat=tuple(dict.fromkeys(c for i in comments for c in i.page.caveat)))
+        pair = [replace(comments[0], block=summary, page=page), tables[0]]
+        full = [replace(i, full=True, height=_measure(i.block, style.content_width, style, i.compact)) for i in pair]
+        if len(_pack(full, style)) == 1:
+            group["items"] = full
     records = [item for g in selected for item in g["items"] if item.block is not None]
     if not records or len(records) > 7 or not all(isinstance(i.block, TextBlock) for i in records):
         return groups

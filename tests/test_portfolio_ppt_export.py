@@ -338,7 +338,10 @@ def test_cdi_benchmark_comparison_keeps_accumulated_spreads_and_bps_precision():
     payload=_build(kwargs)
     observed={cell.text for table in _tables(payload) for row in table.rows for cell in row.cells}
     headings = {'CDI Ac. Últ. 12m (%)': 'CDI 12m (%)',
-                'Spread CDI Impl. Últ. 12m (% a.a.)': 'Spread sobre CDI (% a.a.)'}
+                'Spread CDI Impl. Últ. 12m (% a.a.)': 'Spread sobre CDI (% a.a.)',
+                'CDI Acumulado YTD (%)': 'CDI no ano (%)',
+                'Spread CDI Impl. YTD (% a.a.)': 'Spread sobre CDI no ano (% a.a.)',
+                'Gap YTD vs Emissão (bps)': 'Diferença no ano vs. emissão (bps)'}
     for column in expected:
         if any(term in column for term in ('CDI','Spread','Gap')):
             assert headings.get(column, column) in observed

@@ -171,3 +171,17 @@ def test_low_monthly_return_does_not_cut_the_cdi_reference():
                       (ChartSeries("return_12m", "Retorno", (0.02, 0.1)),
                        ChartSeries("cdi_12m", "CDI", (0.04, 0.97))), kind="bar")
     assert export._chart_notes(pair)[2] is None
+
+
+def test_last_half_width_tables_share_the_two_pages_without_reordering():
+    page = SlideSpec("Apêndice", "", (), section="Apêndice")
+    items = [
+        export._Item(TableBlock(f"Indicador {i}", pd.DataFrame({"Fundo": ["A"], "mar/26": [i]})),
+                     page, False, 85, group="Apêndice · séries") for i in range(9)
+    ]
+    pages = export._pack(items, STYLE)
+    assert len(pages) == 2 and export._shelf_height(pages[-1][0]) == 85
+    export._balance_last_tables(pages, STYLE, items)
+    assert all(len(shelves) == 1 and export._shelf_height(shelves[0]) > 85 for shelves in pages)
+    ordered = [part for shelves in pages for part in sorted(export._place(shelves, STYLE), key=lambda it: (it.y, it.x))]
+    assert [part.block.title for part in ordered] == [part.block.title for part in items]
