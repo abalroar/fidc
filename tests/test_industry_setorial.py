@@ -700,6 +700,25 @@ def test_app_uses_only_the_setorial_entry_point():
     )
 
 
+def test_files_are_built_only_on_click_with_the_period_on_screen(monkeypatch):
+    built, buttons = [], {}
+    monkeypatch.setattr(ui, "public_exports", lambda pages: built.append(pages) or (b"pptx", b"xlsx"))
+    monkeypatch.setattr(ui.st, "download_button", lambda label, data, **_: buttons.update({label: data}))
+    ui._public_downloads.clear()
+    app = AppTest.from_function(_app, default_timeout=20).run()
+    app.selectbox(key="setorial_pagina").set_value(6).run()
+    first = buttons["PowerPoint"]
+    windows = list(json.loads(ui.DATA.read_bytes())["offers"])
+    app.session_state["setorial_ofertas"] = windows[-1]
+    app.run()
+    assert not app.exception and not app.error and not built
+    assert (buttons["PowerPoint"](), buttons["Excel"]()) == (b"pptx", b"xlsx")
+    assert buttons["PowerPoint"]() == b"pptx" and len(built) == 1  # um só cálculo para os dois arquivos
+    first()
+    assert len(built) == (2 if len(windows) > 1 else 1)  # cada botão guarda o período da sua tela
+    ui._public_downloads.clear()
+
+
 def test_invalid_snapshot_disables_both_downloads(snapshot, tmp_path, monkeypatch):
     marker = "conteúdo adicional não previsto"
     snapshot["ranking"]["peers"][0]["extra"] = marker

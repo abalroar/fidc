@@ -1,0 +1,112 @@
+"""Layout rules of the portfolio deck that depend on the real figures of a basket."""
+import pandas as pd
+import pytest
+from pptx import Presentation
+
+from services import portfolio_ppt_export as export
+from services.portfolio_ppt_charts import _labels_below, legend_layout
+from services.portfolio_ppt_content import ChartBlock, ChartSeries, SlideSpec, TableBlock
+from services.portfolio_ppt_metrics import largest_size, text_width
+from services.portfolio_ppt_style import DEFAULT_STYLE as STYLE
+
+MONTHS = tuple(f"{month}/26" for month in ("jan", "fev", "mar", "abr", "mai", "jun"))
+
+
+def _slide(*sentences):
+    presentation = Presentation()
+    presentation.slide_width, presentation.slide_height = export.Pt(STYLE.width), export.Pt(STYLE.height)
+    page = SlideSpec("Atraso e provisão", "Fundo · nov/25–nov/26", (), "CVM", caveat=sentences[:1], reading=sentences[1:])
+    slide = export._header(presentation, page, STYLE)
+    return [shape for shape in (slide or presentation.slides[0]).shapes if shape.has_text_frame and shape.text_frame.text.strip()]
+
+
+def test_caveat_and_reading_take_up_to_two_lines_above_the_content():
+    caveat = ("Retorno N/D em 10 séries: a variação da cota não confirma o retorno informado; em 2 delas, além disso, "
+              "o retorno informado não inclui a amortização paga no mês.")
+    fall = ("Mezanino 1 · Série 1 e Mezanino 2 · Série 1 tiveram queda de cota (-23,69% em jun/26) com a subordinada ainda positiva; "
+            "o informe não registra amortização no mês.")
+    text = next(shape for shape in _slide(caveat, fall) if shape.text_frame.text.startswith("Retorno N/D"))
+    assert fall in text.text_frame.text
+    assert text.top.pt + text.height.pt <= STYLE.content_top
+    # A third long sentence stays in the notes instead of running into the charts.
+    assert "terceira" not in next(shape for shape in _slide(caveat, fall, "A terceira " + fall) if shape.text_frame.text.startswith("Retorno")).text_frame.text
+
+
+def test_one_bar_far_beyond_the_others_is_cut_and_said():
+    assert export._bar_cap([20.9, 20.5, 11.0, 14.1, 851.5]) == 30
+    assert export._bar_cap([20.9, 20.5, 51.3]) is None
+    assert export._bar_cap([1.2, 7.0]) is None
+    chart = ChartBlock("Retorno 12m por série · %", ("Sênior 1", "Sênior 2", "Subordinada"),
+                       (ChartSeries("return_12m", "Retorno 12m", (20.9, 20.5, 851.5), "%", 1),), "%", kind="bar")
+    _, lines, cap = export._chart_notes(chart)
+    assert cap == 30 and lines == ["Eixo limitado a 30% para legibilidade; pico de 851,5% em Subordinada."]
+
+
+def test_snapshot_is_never_cut_between_its_columns():
+    frame = pd.DataFrame({"Indicador": ["PL total", "Cobertura provisão / vencidos · IME (out/26)"], "Valor": ["R$ 5,63 bi", "N/A · sem vencidos"],
+                          "Var. mensal": ["8,7%", "N/D"], "Var. anual": ["-4,4%", "N/D"]})
+    half = (STYLE.content_width - STYLE.gap) / 2
+    pieces = list(export._table_chunks(TableBlock("Fundo", frame, numeric_columns=("Valor", "Var. mensal", "Var. anual"), snapshot=True), STYLE, half))
+    assert [list(piece.frame.columns) for piece in pieces] == [list(frame.columns)]
+
+
+def test_row_labels_stay_on_one_line_when_the_other_columns_have_room():
+    label = "Cobertura provisão / vencidos · IME"
+    frame = pd.DataFrame({"Indicador": [label, "PL total"], "Valor": ["73,5%", "R$ 264,4 mm"], "Var. mensal": ["-11,6 p.p.", "9,6%"], "Var. anual": ["N/D", "107,3%"]})
+    half = (STYLE.content_width - STYLE.gap) / 2
+    widths, _, heights, size = export._table_layout(TableBlock("Fundo", frame, numeric_columns=("Valor", "Var. mensal", "Var. anual"), snapshot=True), half, STYLE)
+    assert widths[0] >= text_width(label, size, bold=True) and heights[0] == heights[1]
+    assert sum(widths) <= half + .01
+
+
+def test_rest_of_a_table_is_never_to_the_left_of_its_beginning():
+    long = TableBlock("Retorno", pd.DataFrame({"Série": [f"Sênior · Série {index}" for index in range(30)], "12m": ["1,0%"] * 30}), numeric_columns=("12m",))
+    chart = ChartBlock("Roll rates · %", MONTHS, (ChartSeries("a", "A", (1.0, 2.0, 3.0, 2.0, 1.0, 2.0), "%", 1),), "%")
+    slides = export._pack(list(export._items(SlideSpec("Rentabilidade", "Fundo", (chart, long), "CVM"), STYLE)), STYLE)
+    order = []
+    for number, shelves in enumerate(slides):
+        for shelf in shelves:
+            for side, column in enumerate(shelf["cols"] or ()):
+                order += [(number, side, position, item.block.title) for position, item in enumerate(column) if item.block.title.startswith("Retorno")]
+    assert len(order) >= 2
+    assert not order[0][3].endswith("(cont.)") and all(place[3].endswith("(cont.)") for place in order[1:])
+
+
+@pytest.mark.parametrize(("values", "below"), [
+    ([10.0, 2.0, 10.0], [1]),          # the bottom of a "V"
+    ([2.0, 10.0, 2.0], [0, 2]),        # both ends come from, or go to, a peak
+    ([5.0, 5.0, 5.0], []),
+    ([None, 4.0, None], []),
+])
+def test_label_goes_to_the_outer_side_of_the_bend(values, below):
+    assert _labels_below(values, 10.0) == below
+
+
+def test_share_of_the_whole_never_has_an_axis_above_one_hundred():
+    block = ChartBlock("Fundo", MONTHS, (ChartSeries("a", "Fundo", (100.0, 12.0, 13.0, 14.0, 15.0, 16.0), "%", 1),), "%", axis_range=(0.0, 100.0))
+    presentation = Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[6])
+    export._chart(slide, block, 30, 100, 270, 170, STYLE, compact=True)
+    chart = next(shape.chart for shape in slide.shapes if shape.has_chart)
+    assert chart.value_axis.maximum_scale == 100
+
+
+def test_legend_goes_under_a_title_that_leaves_no_room():
+    names = ["Até 30d", "31–90d", "91–180d", "181–360d", "> 360d"]
+    assert legend_layout("Aging dos vencidos (IME) · % dos vencidos", names, 438)[1] == 1
+    assert legend_layout("PL por classe · R$ milhões", ["Sênior", "Subordinada"], 438)[1] == 0
+
+
+def test_text_width_grows_with_weight_and_size():
+    assert text_width("Subordinação", 11, bold=True) > text_width("Subordinação", 11) > text_width("Subordinação", 9)
+    assert largest_size(["100,0%"], 60, (8, 7.5, 7)) == 8 and largest_size(["1.000.000,0%"], 30, (8, 7.5, 7)) == 7
+
+
+def test_wide_comparison_keeps_every_column_on_the_slide():
+    names = [f"FUNDO DE NOME BASTANTE LONGO PARA A COLUNA {index}" for index in range(6)]
+    frame = pd.DataFrame({"Fundo": names, "Posição": ["nov/26"] * 6, "PL (R$ mm)": [10_971.8] * 6, "Carteira ex-360 (R$ mm)": [9_408.2] * 6,
+                          "Subordinação ex-360 (%)": [22.4] * 6, "NPL > 90d ex-360 (%)": [0.0] * 6,
+                          "Cobertura PDD / NPL > 90d (%)": ["N/A · NPL zero"] * 6, "Duration (meses)": [3.1] * 6})
+    numeric = tuple(frame.columns[2:])
+    pieces = list(export._table_chunks(TableBlock("Comparação entre fundos", frame, {column: "number:1" for column in numeric}, numeric_columns=numeric), STYLE))
+    assert [len(piece.frame.columns) for piece in pieces] == [8]

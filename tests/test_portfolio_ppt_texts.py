@@ -1,0 +1,146 @@
+"""What the portfolio deck writes: documentary texts, dated values and partial windows."""
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
+
+from services.portfolio_ppt_content import (
+    ChartBlock, ChartSeries, TableBlock, _classes_against_total, _deck_units, _documented_part, _months_counted, _prune_empty,
+    _roll_matrix, _Row, _short_citation, _snapshot, _with_partial_windows,
+)
+
+FNET = "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id="
+
+
+@pytest.mark.parametrize(("citation", "shown"), [
+    (f"Fundos.NET ID 1237281; comunicado S&P 30/06/2026; data/raw/42154687000160/1237281_rating.txt; pp.1–2; {FNET}1237281",
+     "Fundos.NET ID 1237281 · 30/06/2026 · pp.1–2"),
+    ("data/raw/35689601000138/1073041_regulamento.pdf | Fundos.NET ID 1073041 | 24/11/2025", "Fundos.NET ID 1073041 · 24/11/2025"),
+    # The day of the search is not the date of the document.
+    ("Consulta Fundos.NET em 07/10/2026; Fundos.NET ID 1045232 | 21/11/2025 | p. 43–44; Fundos.NET ID 999999 | 01/01/2020",
+     "Fundos.NET ID 1045232 · 21/11/2025 · p. 43–44 (+1 documento nas notas)"),
+    ("CNPJ 47640584000123 · falha Fundos.NET registrada em data/raw/x/access_status.txt", "CNPJ 47640584000123"),
+])
+def test_citation_shows_number_date_and_pages_never_a_local_path(citation, shown):
+    assert _short_citation(citation) == shown
+
+
+@pytest.mark.parametrize(("curated", "shown"), [
+    ("Vencimento indicado 09/2027; cronograma de parcelas não localizado", "Vencimento indicado 09/2027"),
+    ("Cronograma fechado não identificado nesta revisão; conferir série/suplemento.", None),
+    ("Remetida ao item 15.2 do regulamento", "Item 15.2 do regulamento"),
+    ("CDI + 1, 42% a.a.", "CDI + 1,42% a.a."),
+    ("DI +0,85%a.a.", "DI + 0,85% a.a."),
+    ("31/08/2027: 16, 6667%; 30/09: 20%", "31/08/2027: 16,6667%; 30/09: 20%"),
+    ("15/04, 15/05 e 15/09/2029; percentuais não localizados", "15/04, 15/05 e 15/09/2029"),
+    ("Taxa DI + 6,65% (texto histórico; conferir vigência)", "Taxa DI + 6,65% (texto histórico; conferir vigência)"),
+])
+def test_curated_text_keeps_what_the_document_says(curated, shown):
+    assert _deck_units(_documented_part(curated)) == shown
+
+
+def test_units_of_the_deck_do_not_change_numbers():
+    assert _deck_units("0,04% a.a. até R$ 200 mi; mín. R$ 1 mil/mês") == "0,04% a.a. até R$ 200 mm; mín. R$ 1 mil/mês"
+    assert _deck_units("mediana R$ 500 mil (R$ 400 mil–R$ 850 mil), n=5") == "mediana R$ 500 mil (R$ 400 mil–850 mil), n=5"
+
+
+def _by_class(*columns):
+    months = ("set/26", "out/26")
+    return ChartBlock("PL por classe · R$ milhões", months, tuple(ChartSeries(name, name, values, "R$ mm") for name, values in columns), "R$ mm", kind="stacked")
+
+
+def test_classes_that_do_not_add_up_to_the_pl_are_said_under_the_chart():
+    chart = _by_class(("Sênior", (5583.0, 8286.0)), ("Subordinada", (2346.0, 2648.0)))
+    line, note = _classes_against_total(chart, _Row("PL total", {"set/26": 8_823_000_000.0, "out/26": 10_934_000_000.0}))
+    assert line == "Em set/26, as classes somam R$ 7.929 mm e o PL é de R$ 8.823 mm."
+    assert "out/26" not in note
+    assert _classes_against_total(chart, _Row("PL total", {"set/26": 7_929_000_000.0, "out/26": 10_934_000_000.0})) == ("", "")
+
+
+def test_window_shorter_than_a_year_says_its_months():
+    summary = pd.DataFrame([{"class_label": "Sênior · Série 1", "trailing_12m_competencias_utilizadas": "10/2026, 11/2026"},
+                            {"class_label": "Sênior · Série 2", "trailing_12m_competencias_utilizadas": ", ".join(f"{m:02d}/2026" for m in range(1, 13))}])
+    assert _months_counted(summary) == {"Sênior · Série 1": 2, "Sênior · Série 2": 12}
+    table = TableBlock("Retorno", pd.DataFrame({"Série": ["A", "B"], "Meses": [2, 12]}), numeric_columns=("Meses",))
+    assert "Meses" in _with_partial_windows(table).frame
+    whole = TableBlock("Retorno", pd.DataFrame({"Série": ["A", "B"], "Meses": [12, 12]}), numeric_columns=("Meses",))
+    assert "Meses" not in _with_partial_windows(whole).frame
+
+
+def test_series_left_without_return_keeps_its_row():
+    frame = pd.DataFrame({"Série": ["A", "B", "C"], "12m": [1.0, None, None]}, index=[0, 1, 2])
+    kept, said = _prune_empty(TableBlock("Retorno", frame, numeric_columns=("12m",), keep_rows=(1,)))
+    assert kept.frame["Série"].tolist() == ["A", "B"] and "C" in said[0]
+
+
+def test_empty_key_does_not_break_the_table():
+    frame = pd.DataFrame({"Fundo": ["A", "A"], "Série / classe": [None, "Sênior"], "Volume": [None, 10.0]}, dtype=object)
+    kept, _ = _prune_empty(TableBlock("Emissões", frame, numeric_columns=("Volume",), key_columns=2))
+    assert len(kept.frame) == 1
+
+
+def _snapshot_of(npl, coverage, overdue):
+    months = ["09/2026", "10/2026", "11/2026"]
+    base = pd.DataFrame({"competencia": months, "pl_total": [80e6, 90e6, 87e6], "npl_over90_ex360_pct": npl})
+    history = pd.DataFrame({"competencia": months, "cobertura_pct": coverage, "inadimplencia_pct": overdue})
+    dashboard = SimpleNamespace(summary={"cobertura_pct": coverage[-1]}, default_history_df=history, latest_competencia="11/2026")
+    table = _snapshot([("1", "Fundo", base, base, pd.DataFrame())], dashboard).frame
+    return dict(zip(table["Indicador"], table["Valor"]))
+
+
+def test_snapshot_shows_the_last_month_informed_with_its_date():
+    shown = _snapshot_of([3.6, 3.3, None], [40.0, 38.1, None], [13.0, 13.5, None])
+    assert shown["NPL > 90d ex-360 (out/26)"] == "3,3%"
+    assert shown["Cobertura provisão / vencidos · IME (out/26)"] == "38,1%"
+    assert shown["PL total"] == "R$ 87,0 mm"
+
+
+def test_coverage_without_overdue_balance_is_not_applicable():
+    assert _snapshot_of([0.0, 0.0, 0.0], [None, None, None], [0.0, 0.0, 0.0])["Cobertura provisão / vencidos · IME"] == "N/A · sem vencidos"
+
+
+def test_seasonal_rolls_follow_the_age_and_keep_their_own_values():
+    names = {"Roll 121-150 M-5": 121.0, "Roll 61-90 M-3": 61.0, "Roll 91-120 M-4": 91.0}
+    source = pd.DataFrame([{"scope": "fund", "cnpj": "1", "metric_name": name, "year": year, "month": month, "value_pct": value + year / 10_000 + month / 100}
+                           for name, value in names.items() for year in (2025, 2026) for month in (11, 12)])
+    table = _roll_matrix(source)
+    assert [label.split(" ")[1] for label in table["Série"]] == ["61-90", "61-90", "91-120", "91-120", "121-150", "121-150"]
+    for row in table.to_dict("records"):
+        name, year = row["Série"].split(" · ")
+        assert row["nov"] == pytest.approx(names[name] + int(year) / 10_000 + .11)
+
+
+@pytest.mark.parametrize(("volume", "expected"), [("R$ 800,00", None), ("R$ 100 milhões", 100.0), ("Até R$ 85 mi", 85.0), ("R$ 500.000,00", 0.5)])
+def test_price_of_a_quota_is_not_an_issued_volume(volume, expected):
+    from services.fidc_analytical_slide import _money_mm
+
+    assert _money_mm(volume) == expected
+
+
+def test_funds_of_the_same_family_keep_whole_and_distinct_names():
+    from services.fund_name_display import short_fund_name
+
+    legal = [f"{name} FIDC SEGMENTO MEIOS DE PAGAMENTO DE RESPONSABILIDADE LIMITADA" for name in (
+        "SUMUP SMART I", "SUMUP SMART II", "SUMUP SMART III", "SUMUP SMART IV", "MT INSS RECEIVABLES V", "MT INSS RECEIVABLES VI",
+        "SOL AGORA GREEN ESG", "IS SOL AGORA GREEN II ESG", "SOL AGORA GREEN III ESG")]
+    shown = [short_fund_name(name) for name in legal]
+    assert len(set(shown)) == len(shown) and not any(name.endswith("...") for name in shown)
+
+
+def test_fund_sheets_share_the_columns_whatever_the_position():
+    from services.portfolio_ppt_content import _fund_sheets_frame
+
+    rows = [("A", {"Posição": "nov/26", "PL": "R$ 80,2 mm"}, ()), ("B", {"Posição documental": "out/26", "PL documental": "R$ 9,0 mm"}, ())]
+    frame = _fund_sheets_frame(rows, lambda name: "")
+    assert list(frame.columns) == ["Fundo", "Posição", "PL"]
+    assert frame.values.tolist() == [["A", "nov/26", "R$ 80,2 mm"], ["B", "out/26", "R$ 9,0 mm"]]
+
+
+def test_dated_values_do_not_split_the_comparison_by_columns():
+    from services.portfolio_ppt_export import DEFAULT_STYLE, _table_chunks
+
+    numeric = ("PL (R$ mm)", "Carteira ex-360 (R$ mm)", "Subordinação ex-360 (%)", "NPL > 90d ex-360 (%)", "Cobertura PDD / NPL > 90d (%)", "Duration (meses)")
+    frame = pd.DataFrame([["LEO MADEIRAS MEIOS PAGAMENTO", "nov/26", "1.576,4", "1.120,4", "0,0 (out/26)", "0,0 (jan/26)", "> 1.000 (out/26)", "12,0 (jul/26)"]] * 6,
+                         columns=["Fundo", "Posição", *numeric])
+    chunks = _table_chunks(TableBlock("Comparação entre fundos", frame, {}, (), numeric), DEFAULT_STYLE)
+    assert [list(chunk.frame.columns) for chunk in chunks] == [list(frame.columns)]

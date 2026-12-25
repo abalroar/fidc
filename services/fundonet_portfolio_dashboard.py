@@ -372,6 +372,10 @@ def _aggregate_scalar_history(
 ) -> pd.DataFrame:
     rows: list[dict[str, object]] = []
     total_funds = len(dashboards_by_cnpj)
+    fund_values = [
+        (fund_name, _latest_values_by_competencia(getattr(dashboard, attr_name), value_columns))
+        for fund_name, dashboard in dashboards_by_cnpj.values()
+    ]
     for competencia in competencias:
         missing_funds: set[str] = set()
         row: dict[str, object] = {
@@ -380,14 +384,9 @@ def _aggregate_scalar_history(
         }
         for column in value_columns:
             values: list[float] = []
-            for fund_name, dashboard in dashboards_by_cnpj.values():
-                frame = getattr(dashboard, attr_name)
-                if not isinstance(frame, pd.DataFrame) or frame.empty or "competencia" not in frame.columns or column not in frame.columns:
-                    missing_funds.add(fund_name)
-                    continue
-                match = frame[frame["competencia"] == competencia]
-                value = pd.to_numeric(match[column], errors="coerce").iloc[-1] if not match.empty else pd.NA
-                if pd.isna(value):
+            for fund_name, values_by_column in fund_values:
+                value = values_by_column.get(column, {}).get(competencia)
+                if value is None or pd.isna(value):
                     missing_funds.add(fund_name)
                     continue
                 values.append(float(value))
@@ -403,6 +402,18 @@ def _aggregate_scalar_history(
         )
         rows.append(row)
     return pd.DataFrame(rows)
+
+
+def _latest_values_by_competencia(frame: object, value_columns: list[str]) -> dict[str, dict[str, object]]:
+    """Por coluna, o valor numérico de cada competência; repetida, vale a última linha."""
+    if not isinstance(frame, pd.DataFrame) or frame.empty or "competencia" not in frame.columns:
+        return {}
+    competencias = frame["competencia"].tolist()
+    return {
+        column: dict(zip(competencias, pd.to_numeric(frame[column], errors="coerce").tolist(), strict=True))
+        for column in value_columns
+        if column in frame.columns
+    }
 
 
 def _aggregate_subordination_history(
@@ -632,46 +643,33 @@ def _aggregate_status_long_history(
         key_columns=key_columns,
         order_lookup=order_lookup,
     )
+    fund_entries = [
+        (fund_name, _latest_status_entries(getattr(dashboard, attr_name), key_columns))
+        for fund_name, dashboard in dashboards_by_cnpj.values()
+    ]
     rows: list[dict[str, object]] = []
     for competencia in competencias:
         missing_funds: set[str] = set()
         for spec in specs:
+            entry_key = (competencia, *(spec[column] for column in key_columns))
             values: list[float] = []
-            complete = True
-            for fund_name, dashboard in dashboards_by_cnpj.values():
-                frame = getattr(dashboard, attr_name)
-                if not isinstance(frame, pd.DataFrame) or frame.empty or "competencia" not in frame.columns:
-                    complete = False
+            for fund_name, entries in fund_entries:
+                raw_status, raw_value = entries.get(entry_key, (None, None))
+                value = single._to_numeric(raw_value)
+                if str(raw_status or "") not in _VALID_SOURCE_STATUSES or value is None:
                     missing_funds.add(fund_name)
                     continue
-                subset = frame[frame["competencia"] == competencia].copy()
-                for key, value in spec.items():
-                    if key not in subset.columns:
-                        complete = False
-                        missing_funds.add(fund_name)
-                        subset = subset.iloc[0:0]
-                        break
-                    subset = subset[subset[key] == value]
-                if subset.empty:
-                    complete = False
-                    missing_funds.add(fund_name)
-                    continue
-                latest = subset.iloc[-1]
-                status = str(latest.get("source_status") or "")
-                value = pd.to_numeric(pd.Series([latest.get("valor")]), errors="coerce").iloc[0]
-                if status not in _VALID_SOURCE_STATUSES or pd.isna(value):
-                    complete = False
-                    missing_funds.add(fund_name)
-                    continue
-                values.append(float(value))
+                values.append(value)
+            complete = len(values) == funds_total
+            total = float(sum(values)) if complete else pd.NA
             output_row = {
                 "competencia": competencia,
                 "competencia_dt": single._competencia_to_timestamp(competencia),
                 **spec,
                 "ordem": order_lookup.get(str(spec.get("faixa") or ""), pd.NA),
-                "valor": float(sum(values)) if complete and len(values) == funds_total else pd.NA,
-                "valor_raw": float(sum(values)) if complete and len(values) == funds_total else pd.NA,
-                "source_status": "reported_value" if complete and len(values) == funds_total else "not_available",
+                "valor": total,
+                "valor_raw": total,
+                "source_status": "reported_value" if complete else "not_available",
                 "source_paths": pd.NA,
                 "present_source_paths": pd.NA,
             }
@@ -686,6 +684,21 @@ def _aggregate_status_long_history(
             )
         )
     return pd.DataFrame(rows)
+
+
+def _latest_status_entries(
+    frame: object,
+    key_columns: list[str],
+) -> dict[tuple[object, ...], tuple[object, object]]:
+    """(competência, chaves) -> (source_status, valor); repetida, vale a última linha."""
+    lookup_columns = ["competencia", *key_columns]
+    if not isinstance(frame, pd.DataFrame) or frame.empty or any(column not in frame.columns for column in lookup_columns):
+        return {}
+    empty_column = [None] * len(frame)
+    statuses = frame["source_status"].tolist() if "source_status" in frame.columns else empty_column
+    values = frame["valor"].tolist() if "valor" in frame.columns else empty_column
+    keys = zip(*(frame[column].tolist() for column in lookup_columns), strict=True)
+    return dict(zip(keys, zip(statuses, values, strict=True), strict=True))
 
 
 def _build_long_specs(

@@ -11,6 +11,8 @@ class PortfolioPptStyle:
     title_top: float = 17
     title_size: float = 25
     context_top: float = 61
+    reading_top: float = 79
+    reading_size: float = 11
     context_size: float = 12
     content_top: float = 105
     content_bottom: float = 478
@@ -49,6 +51,8 @@ SERIES_COLORS = {
     "subordinacao_total_ex360_pct": "EC7000", "subordinacao_pct": "1F1F1F",
     "npl_1_90_pct": "1F1F1F", "npl_91_360_pct": "EC7000",
     "npl_over30_ex360_pct": "EC7000", "npl_over90_ex360_pct": "1F1F1F",
+    "npl_over30_pl_pct": "EC7000", "npl_over90_pl_pct": "1F1F1F",
+    "npl_over30_pct": "EC7000", "npl_over90_pct": "1F1F1F",
     "inadimplencia_pct": "1F1F1F", "provisao_pct_direitos": "EC7000",
     "cobertura_pct": "626970", "pdd_npl_over90_ex360_pct": "8B9199",
     "carteira_ex360": "8B9199", "pl_total": "1F1F1F", "duration_months": "626970",

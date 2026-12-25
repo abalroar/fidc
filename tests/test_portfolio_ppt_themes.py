@@ -115,14 +115,19 @@ def test_ime_coverage_is_in_the_snapshot_not_a_chart():
 
 
 def test_snapshot_drops_comparison_columns_without_data_and_negative_zero():
-    kwargs = _inputs(months=13)
+    kwargs = _inputs(months=6)
     cnpj = kwargs["funds"][0].cnpj
     for frame in (kwargs["outputs"].fund_monthly[cnpj], kwargs["monitor_outputs"].fund_monitor[cnpj]):
         frame["carteira_ex360_yoy_pct"] = float("nan")
-        frame["subordinacao_total_ex360_pct"] = [30.0] * 12 + [29.99]
+        frame["subordinacao_total_ex360_pct"] = [30.0] * 5 + [29.99]
     snapshot = next(page for page in _spec(kwargs).slides if page.title == "Snapshot").blocks[0]
     assert "Var. anual" not in snapshot.frame.columns
     assert not any("-0,0" in str(value) for value in snapshot.frame.to_numpy().ravel())
+
+
+def test_snapshot_compares_with_the_same_month_of_the_previous_year():
+    snapshot = next(page for page in _spec(_inputs(months=13)).slides if page.title == "Snapshot").blocks[0]
+    assert snapshot.frame.set_index("Indicador").loc["PL total", "Var. anual"] != "N/D"
 
 
 def _notes_text(payload):

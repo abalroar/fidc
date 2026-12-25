@@ -18,6 +18,9 @@ from services.identifier_utils import normalize_cnpj_digits
 
 
 COMPETENCIA_COLUMN_RE = re.compile(r"^\d{2}/\d{4}$")
+_PLAIN_NUMBER_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
+# Até 15 dígitos (mais o ponto) o float é exato: float() e pd.to_numeric coincidem.
+_PLAIN_NUMBER_MAX_LEN = 16
 EVENT_SIGN = {
     "emissao": 1.0,
     "resgate": -1.0,
@@ -484,6 +487,11 @@ def _display_value(value: object) -> str:
 
 
 def _to_numeric(value: object) -> float | None:
+    # Os dois casos comuns dispensam montar uma Series por célula.
+    if isinstance(value, float):
+        return None if pd.isna(value) else float(value)
+    if isinstance(value, str) and len(value) <= _PLAIN_NUMBER_MAX_LEN and _PLAIN_NUMBER_RE.fullmatch(value):
+        return float(value)
     if _is_blank(value):
         return None
     parsed = pd.to_numeric(pd.Series([value]), errors="coerce").iloc[0]
@@ -492,13 +500,26 @@ def _to_numeric(value: object) -> float | None:
     return float(parsed)
 
 
+def _wide_row_position(wide_lookup: pd.DataFrame, tag_path: str) -> int | None:
+    """Posição da primeira linha do campo, ou None se ele não veio no informe."""
+    try:
+        location = wide_lookup.index.get_loc(tag_path)
+    except KeyError:
+        return None
+    if isinstance(location, slice):
+        return int(location.start)
+    if pd.api.types.is_integer(location):
+        return int(location)
+    return int(location.argmax())
+
+
 def _get_wide_series(wide_lookup: pd.DataFrame, competencias: list[str], tag_path: str) -> pd.Series:
-    if tag_path not in wide_lookup.index:
+    position = _wide_row_position(wide_lookup, tag_path)
+    if position is None:
         return pd.Series([pd.NA] * len(competencias), index=competencias, dtype="object")
-    row = wide_lookup.loc[tag_path]
-    if isinstance(row, pd.DataFrame):
-        row = row.iloc[0]
-    return pd.Series([row.get(competencia, pd.NA) for competencia in competencias], index=competencias, dtype="object")
+    row = wide_lookup.iloc[position]
+    values = dict(zip(row.index, row.tolist(), strict=True))
+    return pd.Series([values.get(competencia, pd.NA) for competencia in competencias], index=competencias, dtype="object")
 
 
 def _numeric_series(wide_lookup: pd.DataFrame, competencias: list[str], tag_path: str) -> pd.Series:
@@ -517,9 +538,12 @@ def _latest_path_value(
     competencia: str,
     tag_path: str,
 ) -> tuple[float | None, str]:
-    if tag_path not in wide_lookup.index:
+    position = _wide_row_position(wide_lookup, tag_path)
+    if position is None:
         return None, "missing_field"
-    raw = _get_wide_series(wide_lookup, [competencia], tag_path).iloc[0]
+    if competencia not in wide_lookup.columns:
+        return None, "not_reported"
+    raw = wide_lookup.iat[position, wide_lookup.columns.get_loc(competencia)]
     if _is_blank(raw):
         return None, "not_reported"
     value = _to_numeric(raw)
