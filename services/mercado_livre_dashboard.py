@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from functools import wraps
 import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
 import re
+import threading
 from zipfile import ZIP_DEFLATED, ZipFile
 from typing import Any
 
@@ -26,6 +28,7 @@ from services.fund_return_matrix import (
     RETURN_YTD_COLUMN,
     build_fund_return_matrix,
 )
+from services.ime_loader import informe_source_is_current
 from openpyxl.styles import Alignment, Font, PatternFill, Side, Border
 from openpyxl.utils import get_column_letter
 
@@ -377,6 +380,21 @@ def order_period_columns_desc(columns: list[object] | pd.Index) -> list[str]:
     return sorted(period_columns, key=lambda column: _period_label_to_timestamp(column) or pd.Timestamp.min, reverse=True)
 
 
+_OUTPUTS_CACHE_LOCK = threading.RLock()
+
+
+def _one_outputs_cache_access_at_a_time(func):  # noqa: ANN001, ANN202
+    """Impede que uma sessão leia ou misture os arquivos que outra está gravando."""
+
+    @wraps(func)
+    def locked(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        with _OUTPUTS_CACHE_LOCK:
+            return func(*args, **kwargs)
+
+    return locked
+
+
+@_one_outputs_cache_access_at_a_time
 def save_outputs_to_cache(
     outputs: MercadoLivreOutputs,
     *,
@@ -384,6 +402,7 @@ def save_outputs_to_cache(
     period_key: str,
     portfolio_funds: list[dict[str, str]] | tuple[Any, ...] | None = None,
     base_dir: Path | str = ".cache/mercado-livre",
+    ime_sources: dict[str, dict[str, Any]] | None = None,
 ) -> Path:
     identity_key = portfolio_identity_key(portfolio_funds, fallback=portfolio_id)
     requested_cnpjs = _cnpjs_from_portfolio_funds(portfolio_funds)
@@ -410,6 +429,7 @@ def save_outputs_to_cache(
             "requested_funds": requested_cnpjs,
             "loaded_funds": loaded_cnpjs,
             "cache_complete": not requested_cnpjs or requested_cnpjs == loaded_cnpjs,
+            "ime_sources": dict(ime_sources or {}),
         }
     )
     (root / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -440,6 +460,7 @@ def cache_dir_for_outputs(
     return Path(base_dir) / identity_key / _safe_path_token(period_key)
 
 
+@_one_outputs_cache_access_at_a_time
 def load_outputs_from_cache(
     *,
     portfolio_id: str,
@@ -471,6 +492,8 @@ def load_outputs_from_cache(
         cached_loaded = metadata_loaded or metadata_funds
         if cached_requested != requested_cnpjs or cached_loaded != requested_cnpjs:
             return None
+    if not _ime_sources_are_current(metadata, period_key=period_key):
+        return None
     fund_monthly: dict[str, pd.DataFrame] = {}
     fund_wide: dict[str, pd.DataFrame] = {}
     fund_return_history: dict[str, pd.DataFrame] = {}
@@ -517,6 +540,26 @@ def load_outputs_from_cache(
         metadata=metadata,
         fund_return_history=fund_return_history,
         fund_return_summary=fund_return_summary,
+    )
+
+
+def _ime_sources_are_current(metadata: dict[str, Any], *, period_key: str) -> bool:
+    """Só reaproveita saídas derivadas enquanto os informes que as geraram continuam valendo."""
+
+    # Saídas gravadas antes deste registro podem ter um mês com falha lido como zero
+    # ou um informe atrasado de fora: recalcula uma vez a partir do cache IME.
+    if "ime_sources" not in metadata:
+        return False
+    sources = metadata["ime_sources"] or {}
+    if not sources:
+        return True
+    try:
+        data_inicial, data_final = (date.fromisoformat(value) for value in str(period_key).split("::"))
+    except ValueError:
+        return False
+    return all(
+        informe_source_is_current(source, cnpj_fundo=cnpj, data_inicial=data_inicial, data_final=data_final)
+        for cnpj, source in sources.items()
     )
 
 
@@ -630,6 +673,7 @@ def build_excel_export_bytes(outputs: MercadoLivreOutputs) -> bytes:
                 "valor": json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else value,
             }
             for key, value in outputs.metadata.items()
+            if key != "ime_sources"  # controle interno do cache, não é dado do relatório
         ]
     )
     _write_dataframe_sheet(workbook.create_sheet("Metadados"), metadata_df)

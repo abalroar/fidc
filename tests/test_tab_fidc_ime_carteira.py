@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,10 +10,12 @@ from unittest.mock import patch
 import pandas as pd
 
 from services.portfolio_store import PortfolioFund, PortfolioRecord
+from tabs import tab_fidc_ime as ime_tab
 from tabs.tab_fidc_ime_carteira import (
     _apply_pending_portfolio_selection,
     _build_portfolio_selector_label_lookup,
     _build_loaded_dashboards_by_cnpj,
+    _competencias_not_loaded,
     _execute_portfolio_load_for_funds,
     _is_cache_ready_for_portfolio_load,
     _load_single_portfolio_fund,
@@ -23,6 +26,7 @@ from tabs.tab_fidc_ime_carteira import (
     _resolve_active_analysis_portfolio,
     _sync_portfolio_fund_names_from_results,
     build_temporary_portfolio_from_cnpj,
+    competencias_not_loaded_by_fund,
     ensure_portfolio_ime_data,
 )
 
@@ -621,6 +625,48 @@ class TabFidcImeCarteiraTests(unittest.TestCase):
         stored_payload = runtime_state["results"][fund.cnpj]
         self.assertIs(successful_result, stored_payload["result"])
         self.assertTrue(stored_payload["context"]["automatic_retry_attempted"])
+
+    def test_not_loaded_months_exclude_what_was_not_published_yet(self) -> None:
+        docs_df = pd.DataFrame(
+            [
+                {"competencia": "01/2026", "processamento": "erro"},
+                {"competencia": "02/2026", "processamento": "ok"},
+            ]
+        )
+        cached = SimpleNamespace(
+            result=SimpleNamespace(docs_df=docs_df, competencias=["02/2026"])
+        )
+        missing = ["01/2026", "03/2026"]
+        self.assertEqual(
+            ["01/2026"], _competencias_not_loaded(cached=cached, missing_competencias=missing, source_unverified=False)
+        )
+        # Sem resposta da fonte, março pode já ter saído: a página não pode calar.
+        self.assertEqual(
+            missing, _competencias_not_loaded(cached=cached, missing_competencias=missing, source_unverified=True)
+        )
+
+    def test_not_loaded_months_join_the_window_and_the_yoy_history(self) -> None:
+        fund = PortfolioFund(cnpj="12345678000199", display_name="FIDC A")
+        months = competencias_not_loaded_by_fund(
+            selected_portfolio=SimpleNamespace(funds=(fund,)),
+            results={fund.cnpj: {"context": {"not_loaded_competencias": ["01/2026"]}}},
+            ime_sources={fund.cnpj: {"not_loaded_competencias": ["12/2025", "01/2026"]}},
+        )
+        self.assertEqual({fund.cnpj: ("12/2025", "01/2026")}, months)
+
+    def test_dashboard_cache_follows_a_file_rewritten_at_the_same_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            paths = [str(Path(tmp_dir) / name) for name in ("wide.csv", "listas.csv", "docs.csv")]
+            for path in paths:
+                Path(path).write_text("a", encoding="utf-8")
+            with patch(
+                "tabs.tab_fidc_ime.build_dashboard_data",
+                side_effect=lambda **kwargs: Path(kwargs["wide_csv_path"]).read_text(encoding="utf-8"),
+            ) as build:
+                first = [ime_tab._load_dashboard_data(*paths, 1) for _ in range(2)]
+                Path(paths[0]).write_text("bb", encoding="utf-8")
+                second = ime_tab._load_dashboard_data(*paths, 1)
+        self.assertEqual((["a", "a"], "bb", 2), (first, second, build.call_count))
 
     def test_build_loaded_dashboards_by_cnpj_skips_funds_with_dashboard_error(self) -> None:
         portfolio = PortfolioRecord(

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from html import escape
 import re
 from typing import Any, Callable
@@ -85,6 +85,7 @@ class PortfolioAnalysisData:
     dashboard_errors: dict[str, str]
     load_errors: dict[str, str]
     reference_context: Any = None
+    not_loaded_competencias: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 class PortfolioAnalysisUnavailable(RuntimeError):
@@ -943,7 +944,7 @@ def _load_portfolio_analysis_data(
                 "Tente outro período ou faça uma nova tentativa."
             )
         details = tuple(
-            f"{fund.display_name} ({fund.cnpj}): {load_errors[fund.cnpj]}"
+            f"{short_fund_name(fund.display_name)} ({fund.cnpj}): {load_errors[fund.cnpj]}"
             for fund in selected_portfolio.funds
             if fund.cnpj in load_errors
         ) + tuple(
@@ -1003,7 +1004,7 @@ def _load_portfolio_analysis_data(
                 "Tente novamente para recalcular os indicadores."
             ),
             details=tuple(
-                f"{fund.display_name} ({fund.cnpj}): {load_errors[fund.cnpj]}"
+                f"{short_fund_name(fund.display_name)} ({fund.cnpj}): {load_errors[fund.cnpj]}"
                 for fund in selected_portfolio.funds
                 if fund.cnpj in load_errors
             ),
@@ -1017,6 +1018,11 @@ def _load_portfolio_analysis_data(
         verification_report=None,
         dashboard_errors=dashboard_errors,
         load_errors=load_errors,
+        not_loaded_competencias=carteira_tab.competencias_not_loaded_by_fund(
+            selected_portfolio=selected_portfolio,
+            results=results,
+            ime_sources=(getattr(outputs, "metadata", None) or {}).get("ime_sources") or {},
+        ),
     )
 
 
@@ -1055,6 +1061,21 @@ def _filter_analysis_dashboards_to_outputs(
     )
 
 
+def _not_loaded_months_note(*, analysis: PortfolioAnalysisData, selected_portfolio: PortfolioRecord) -> str:
+    entries = [
+        f"{short_fund_name(fund.display_name)} ({', '.join(map(_month_label, analysis.not_loaded_competencias[fund.cnpj]))})"
+        for fund in selected_portfolio.funds
+        if fund.cnpj in analysis.not_loaded_competencias
+    ]
+    remaining = len(entries) - 5
+    return (
+        f"Informe mensal não carregado por falha na fonte: {'; '.join(entries[:5])}"
+        f"{f'; e mais {remaining} fundo(s)' if remaining > 0 else ''}. "
+        "Esses meses ficam fora dos cálculos e não são tratados como zero. "
+        "Recarregue a página em alguns minutos para nova tentativa."
+    )
+
+
 def _render_analysis_coverage_alert(
     *,
     analysis: PortfolioAnalysisData,
@@ -1082,6 +1103,8 @@ def _render_analysis_coverage_alert(
             f"Análise parcial · {len(analysis.load_errors)} fundo(s) não carregado(s). "
             "Ausências não são tratadas como zero."
         )
+    if analysis.not_loaded_competencias:
+        notes.append(_not_loaded_months_note(analysis=analysis, selected_portfolio=selected_portfolio))
     dashboard_cnpjs = {scope.cnpj for scope in analysis.scopes if scope.kind == "fund"}
     output_cnpjs = set(getattr(analysis.outputs, "fund_monthly", {}) or {})
     if dashboard_cnpjs != output_cnpjs:

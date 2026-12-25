@@ -517,6 +517,22 @@ class PortfolioPageTests(unittest.TestCase):
         )
 
 
+    def test_coverage_alert_names_the_months_that_failed_to_load(self) -> None:
+        funds = tuple(PortfolioFund(cnpj=f"{index:014d}", display_name=f"FIDC Alfa {index}") for index in range(1, 8))
+        analysis = portfolio_page.PortfolioAnalysisData(
+            scopes=(), aggregate_bundle=None, outputs=SimpleNamespace(fund_monthly={}), monitor_outputs=None,
+            research_outputs=None, verification_report=None, dashboard_errors={}, load_errors={},
+            not_loaded_competencias={fund.cnpj: ("10/2026", "11/2026") for fund in funds},
+        )
+        with patch("tabs.portfolio_page.st.warning") as warning:
+            portfolio_page._render_analysis_coverage_alert(
+                analysis=analysis, selected_portfolio=SimpleNamespace(funds=funds)
+            )
+        text = warning.call_args.args[0]
+        self.assertIn("não carregado por falha na fonte: Alfa 1 (out/26, nov/26)", text)
+        self.assertIn("e mais 2 fundo(s)", text)
+        self.assertIn("não são tratados como zero", text)
+
     def test_period_line_states_window_count_and_position_once(self) -> None:
         context = SimpleNamespace(historical_window="set-25 → set-26", common_position="09/2026")
         months = ["2025-09-01", *[f"2026-{month:02d}-01" for month in range(1, 10)]]

@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import base64
 from collections.abc import Iterable
+import http.client
 from http.cookiejar import CookieJar
 import html as html_lib
 import json
 import random
 import re
-import socket
 import time
 from typing import Any, Optional
 import urllib.error
@@ -292,7 +292,7 @@ class FundosNetClient:
                 with self.opener.open(request, timeout=timeout_seconds) as response:
                     return response.read()
             except urllib.error.HTTPError as exc:
-                body = exc.read() if exc.fp else b""
+                body = _read_error_body(exc)
                 if exc.code == 403:
                     raise AuthenticationRequiredError(
                         f"Requisição bloqueada pelo provedor (HTTP 403) em {path}.",
@@ -321,7 +321,10 @@ class FundosNetClient:
                         "timeout_seconds": timeout_seconds,
                     },
                 ) from exc
-            except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
+            except (OSError, http.client.HTTPException) as exc:
+                # O urllib só converte em URLError as falhas ao enviar o pedido. Um corpo
+                # cortado (IncompleteRead) ou uma conexão derrubada na resposta
+                # (RemoteDisconnected, ConnectionResetError) chegam crus e também são transitórios.
                 last_error = exc
                 if attempt < retry_limit:
                     time.sleep(self._retry_sleep_seconds(attempt, error_stage))
@@ -376,6 +379,15 @@ class FundosNetClient:
             safe="[]",
         )
         return f"{base}?{query}"
+
+
+def _read_error_body(exc: urllib.error.HTTPError) -> bytes:
+    if not exc.fp:
+        return b""
+    try:
+        return exc.read()
+    except (OSError, http.client.HTTPException):
+        return b""
 
 
 def _iter_params(

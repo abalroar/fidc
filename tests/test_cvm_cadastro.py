@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import io
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import pandas as pd
 
 from services import cvm_cadastro
+from tabs.ime_portfolio_support import load_fidc_catalog_cached
 
 
 class CvmCadastroTests(unittest.TestCase):
@@ -154,6 +158,43 @@ class CvmCadastroTests(unittest.TestCase):
         self.assertEqual("", participantes["nm_admin"])
         self.assertEqual("", participantes["nm_gestor"])
         self.assertEqual("", participantes["nm_custodiante"])
+
+    def test_failed_catalog_fetch_is_retried_and_replaced_when_the_cvm_returns(self) -> None:
+        legacy = "TP_FUNDO;CNPJ_FUNDO;DENOM_SOCIAL;SIT\nFIDC;12.345.678/0001-90;FIDC TESTE;Ativo\n".encode("latin-1")
+        answers = {"now": OSError("fora do ar")}
+        clock = {"now": 1000.0}
+
+        def urlopen(request, timeout=None):  # noqa: ANN001, ANN202
+            if isinstance(answers["now"], Exception):
+                raise answers["now"]
+            return io.BytesIO(answers["now"])
+
+        with (
+            tempfile.TemporaryDirectory() as tmp_dir,
+            patch.object(cvm_cadastro, "_DISK_CACHE_DIR", Path(tmp_dir)),
+            patch.object(cvm_cadastro.urllib.request, "urlopen", side_effect=urlopen) as fetch,
+            patch.object(cvm_cadastro.time, "monotonic", side_effect=lambda: clock["now"]),
+        ):
+            self.assertTrue(load_fidc_catalog_cached().empty)
+            self.assertTrue(load_fidc_catalog_cached().empty)
+            self.assertEqual(2, fetch.call_count)  # um pedido por arquivo, sem repetir a cada rerun
+
+            # Página de erro com HTTP 200: não pode ficar gravada como cadastro por 7 dias.
+            answers["now"] = b"<html>manutencao</html>"
+            clock["now"] += cvm_cadastro._FAILED_LOAD_RETRY_SECONDS + 1
+            self.assertTrue(load_fidc_catalog_cached().empty)
+            self.assertEqual([], list(Path(tmp_dir).iterdir()))
+
+            answers["now"] = legacy
+            clock["now"] += cvm_cadastro._FAILED_LOAD_RETRY_SECONDS + 1
+            self.assertEqual(["FIDC TESTE"], load_fidc_catalog_cached()["nome_fundo"].tolist())
+
+    def test_reading_without_network_reuses_the_loaded_registry(self) -> None:
+        with patch.object(cvm_cadastro, "_download_bytes", return_value=b"CNPJ_FUNDO;SIT\n1;Ativo\n") as download:
+            loaded = cvm_cadastro._load_fi_cad_legacy()
+            self.assertIs(loaded, cvm_cadastro._load_fi_cad_legacy(False))
+            self.assertIs(loaded, cvm_cadastro._load_fi_cad_legacy(True))
+        download.assert_called_once()
 
     def test_list_fidc_catalog_prefers_active_and_longer_name(self) -> None:
         fundo_df = pd.DataFrame(

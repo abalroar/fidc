@@ -20,14 +20,17 @@ from __future__ import annotations
 
 import io
 import hashlib
+import os
+import threading
 import time
 from pathlib import Path
 import re
 import urllib.error
 import urllib.request
+import uuid
 import zipfile
-from functools import lru_cache
-from typing import Any
+from functools import wraps
+from typing import Any, Callable
 
 import pandas as pd
 
@@ -37,6 +40,7 @@ _REGISTRO_FUNDO_CLASSE_URL = "https://dados.cvm.gov.br/dados/FI/CAD/DADOS/regist
 _REQUEST_TIMEOUT = 20
 _DISK_CACHE_DIR = Path(".cache/cvm-cadastro")
 _DISK_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
+_FAILED_LOAD_RETRY_SECONDS = 5 * 60
 _ACTIVE_STATUSES = {"EM FUNCIONAMENTO NORMAL", "Em Funcionamento Normal"}
 
 
@@ -99,12 +103,64 @@ def _read_cached_bytes(url: str, *, max_age_seconds: int | None) -> bytes | None
 def _write_cached_bytes(url: str, payload: bytes) -> None:
     try:
         _DISK_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        _cache_path_for_url(url).write_bytes(payload)
+        path = _cache_path_for_url(url)
+        temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+        temporary.write_bytes(payload)
+        os.replace(temporary, path)
     except OSError:
         return
 
 
-@lru_cache(maxsize=1)
+def _discard_cached_bytes(url: str) -> None:
+    """Um arquivo ilegível (página de erro, download cortado) não pode valer por 7 dias."""
+
+    try:
+        _cache_path_for_url(url).unlink(missing_ok=True)
+    except OSError:
+        return
+
+
+def _cache_successful_load(loaded: Callable[[Any], bool]) -> Callable:
+    """Guarda na memória só o cadastro que carregou; uma falha é tentada de novo em minutos.
+
+    Uma leitura sem rede reaproveita o que a leitura com rede já trouxe.
+    """
+
+    def decorator(func: Callable) -> Callable:
+        lock = threading.RLock()
+        values: dict[bool, Any] = {}
+        failure: dict[str, Any] = {}
+
+        @wraps(func)
+        def wrapper(allow_network: bool = True) -> Any:
+            allow_network = bool(allow_network)
+            with lock:
+                for source in (True,) if allow_network else (True, False):
+                    if source in values:
+                        return values[source]
+                if allow_network and time.monotonic() < failure.get("retry_at", 0.0):
+                    return failure["value"]
+                value = func(allow_network)
+                if loaded(value):
+                    values.clear()
+                    values[allow_network] = value
+                    failure.clear()
+                elif allow_network:
+                    failure.update(value=value, retry_at=time.monotonic() + _FAILED_LOAD_RETRY_SECONDS)
+                return value
+
+        def cache_clear() -> None:
+            with lock:
+                values.clear()
+                failure.clear()
+
+        wrapper.cache_clear = cache_clear  # type: ignore[attr-defined]
+        return wrapper
+
+    return decorator
+
+
+@_cache_successful_load(lambda value: value is not None)
 def _load_fi_cad_legacy(allow_network: bool = True) -> pd.DataFrame | None:
     raw = _download_bytes(_CAD_FI_URL, allow_network=allow_network)
     if raw is None:
@@ -117,13 +173,16 @@ def _load_fi_cad_legacy(allow_network: bool = True) -> pd.DataFrame | None:
             dtype=str,
             keep_default_na=False,
         )
+        if "CNPJ_FUNDO" not in {str(column).strip() for column in df.columns}:
+            raise ValueError("cad_fi.csv sem a coluna CNPJ_FUNDO")
     except Exception:  # noqa: BLE001
+        _discard_cached_bytes(_CAD_FI_URL)
         return None
     df.columns = [str(column).strip() for column in df.columns]
     return df
 
 
-@lru_cache(maxsize=1)
+@_cache_successful_load(lambda value: value[0] is not None)
 def _load_registro_fundo_classe(allow_network: bool = True) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
     raw = _download_bytes(_REGISTRO_FUNDO_CLASSE_URL, allow_network=allow_network)
     if raw is None:
@@ -147,6 +206,7 @@ def _load_registro_fundo_classe(allow_network: bool = True) -> tuple[pd.DataFram
                 keep_default_na=False,
             )
     except Exception:  # noqa: BLE001
+        _discard_cached_bytes(_REGISTRO_FUNDO_CLASSE_URL)
         return None, None
     fundo_df.columns = [str(column).strip() for column in fundo_df.columns]
     classe_df.columns = [str(column).strip() for column in classe_df.columns]
@@ -454,6 +514,12 @@ def _catalog_from_registro() -> pd.DataFrame:
     output = output[output["cnpj_fundo"].str.len() == 14].copy()
     output = output[output["nome_fundo"].astype(str).str.strip() != ""].copy()
     return output
+
+
+def loaded_catalog_sources() -> tuple[bool, bool]:
+    """Quais cadastros da CVM estão disponíveis agora (registro vigente, legado)."""
+
+    return _load_registro_fundo_classe()[0] is not None, _load_fi_cad_legacy() is not None
 
 
 def list_fidc_catalog() -> pd.DataFrame:
