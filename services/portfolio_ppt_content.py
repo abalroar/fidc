@@ -1185,6 +1185,33 @@ _AGING_GROUPS = (("Até 30d", 0, 30), ("31–90d", 31, 90), ("91–180d", 91, 18
 COVERAGE_LIMIT = 1000.0
 
 
+def _sparse_capital(amounts, shares, subordination) -> TableBlock | None:
+    """Keep the few reconciled observations together when a history has gaps."""
+    if amounts is None or shares is None:
+        return None
+    charts = [chart for chart in (amounts, shares, subordination) if chart is not None]
+    months = sorted({m for c in charts for line in c.series if not line.reference
+                     for m, v in zip(c.categories, line.values) if v is not None}, key=_month_key)
+    if not 1 <= len(months) <= 2:
+        return None
+    rows = []
+    for chart in charts:
+        for line in chart.series:
+            if line.reference or all(v is None for v in line.values):
+                continue
+            label = line.label + (" / soma das classes" if chart is shares else "")
+            by_month = dict(zip(chart.categories, line.values))
+            row = {"Indicador": label}
+            for month in months:
+                value = by_month.get(month)
+                row[month] = ("N/D" if value is None else _format_brl_compact(value * 1_000_000)
+                              if chart is amounts else _shown_pct(value, 2))
+            rows.append(row)
+    return TableBlock("PL e subordinação nas competências conciliadas", pd.DataFrame(rows),
+                      notes=tuple(note for chart in charts for note in chart.notes),
+                      numeric_columns=tuple(months), compact=True, snapshot=True)
+
+
 def _limited_coverage(chart: ChartBlock | None) -> ChartBlock | TextBlock | None:
     """A provision over ten times the overdue balance is not read by its size:
     the axis stops there, and a series always above it becomes a sentence."""
@@ -1258,9 +1285,10 @@ def _trivial_sentence(chart: ChartBlock) -> TextBlock:
         if spec.reference:
             continue
         valid = [(month, value) for month, value in zip(chart.categories, spec.values) if value is not None]
-        suffix = "%" if spec.unit == "%" else f" {spec.unit}"
         def shown_value(value):
-            return _shown_pct(value, spec.decimals) if spec.unit == "%" else _br(value, spec.decimals) + suffix
+            if spec.unit == "R$ mm":
+                return _format_brl_compact(value * 1_000_000)
+            return _shown_pct(value, spec.decimals) if spec.unit == "%" else f"{_br(value, spec.decimals)} {spec.unit}"
         shown = {_br(value, spec.decimals) for _, value in valid}
         if not valid:
             parts.append(f"{spec.label}: sem dados no período.")
@@ -2357,13 +2385,16 @@ def build_portfolio_deck_spec(
         # A second source cannot silently bridge the gap left in the first.
         subordination_series = [(code, label, replace(row, values={m: None if m in gaps else v for m, v in row.values.items()}))
                                 for code, label, row in filter(None, subordination_series)]
-    theme_pairs["estrutura"].append((pl_by_class, pl_share))
-    theme_pairs["estrutura"].append((
-        _chart_from_rows("Subordinação · %", [s for s in subordination_series if s], "%",
-                         notes=("Ex-360: derivada da base mensal. Reportada: informe mensal (IME).",)),
-        _chart_from_rows("Carteira bruta ex-360 · R$ milhões", [s for s in (series("carteira_ex360", "Carteira ex-360"),) if s], "R$ mm", kind="column",
-                         notes=("Último mês em laranja.",)),
-    ))
+    sub_chart = _chart_from_rows("Subordinação · %", [s for s in subordination_series if s], "%",
+                                 notes=("Ex-360: derivada da base mensal. Reportada: informe mensal (IME).",))
+    book_chart = _chart_from_rows("Carteira bruta ex-360 · R$ milhões",
+                                  [s for s in (series("carteira_ex360", "Carteira ex-360"),) if s],
+                                  "R$ mm", kind="column", notes=("Último mês em laranja.",))
+    reconciled = _sparse_capital(pl_by_class, pl_share, sub_chart) if gaps else None
+    if reconciled is not None:
+        theme_pairs["estrutura"].append((reconciled, book_chart))
+    else:
+        theme_pairs["estrutura"].extend(((pl_by_class, pl_share), (sub_chart, book_chart)))
     # Distinct bases, even when two measures happen to have the same value.
     theme_pairs["atraso"] = _credit_panels(rows_main, ime_rows, credit, main_dashboard, key)
     over_panels = _overdue_panels(rows_main, key)
@@ -2451,7 +2482,12 @@ def build_portfolio_deck_spec(
                 # Missing 12m or YTD does not invalidate the valid monthly cells.
                 history = result.get("history_charts", [])
                 if history:
-                    theme_pairs["rentabilidade"].extend(_pairs([*history, block]))
+                    # A missing total is a qualification of the monthly
+                    # charts. It does not need a separate chart quadrant.
+                    history = list(history)
+                    i = min(range(len(history)), key=lambda i: len(history[i].caption))
+                    history[i] = replace(history[i], caption=(*history[i].caption, block.text))
+                    theme_pairs["rentabilidade"].extend(_pairs(history))
                 elif result.get("monthly_block") is not None:
                     distribution = True
                     return_texts.append(block)

@@ -135,3 +135,28 @@ def test_last_pair_of_funds_stays_together_if_it_fits():
     pieces = list(export._split_table(block, STYLE, height=height))
     assert [len(p.frame) for p in pieces] == [3, 2]
     assert pd.concat(p.frame for p in pieces).equals(block.frame)
+
+
+@pytest.mark.parametrize("three_charts", [True, False])
+def test_unpaired_plot_gets_the_row_above_a_table_or_below_a_pair(three_charts):
+    chart = ChartBlock("Retorno mensal", MONTHS, (ChartSeries("returns:0", "Sênior", tuple(range(6))),))
+    page = SlideSpec("Rentabilidade", "", (chart,), layout="panels")
+    def plot():
+        return next(export._items(page, STYLE))
+    if three_charts:
+        items = [plot(), plot(), plot()]
+    else:
+        table = TableBlock("Acumulado", pd.DataFrame({"Série": ["Sênior"], "Valor": ["1,3%"]}))
+        items = [plot(), export._Item(table, page, True, 100)]
+    shelves, = export._pack(items, STYLE)
+    placed = export._place(shelves, STYLE)
+    wide, = [item for item in placed if item.chart and item.full]
+    assert wide.width == STYLE.content_width
+    assert len(placed) == len(items)
+    if three_charts:
+        left, right = [item for item in placed if not item.full]
+        assert left.y == right.y and wide.y >= left.y + left.height
+    else:
+        assert wide.height > export._chart_height(STYLE)
+        assert placed[1].y >= wide.y + wide.height
+    assert max(item.y + item.height for item in placed) <= STYLE.content_bottom + .1

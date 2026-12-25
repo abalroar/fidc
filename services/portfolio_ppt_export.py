@@ -1211,6 +1211,35 @@ def _place(shelves, style):
     one line; a chart beside a single taller table takes its height."""
     half = _half(style)
 
+    def monthly_returns(item):
+        return item.chart and any(s.key.startswith("returns:") for s in item.block.series)
+
+    # A third monthly series can use the whole row below a pair. Keep
+    # small supplementary tables with the data they qualify in other cases.
+    if len(shelves) == 1 and (cols := shelves[0]["cols"]) and all(cols):
+        if sorted(map(len, cols)) == [1, 2]:
+            bottom = max(cols, key=len)[1]
+            if monthly_returns(bottom) and any(col[0].chart for col in cols):
+                top_cols = [[col[0]] for col in cols]
+                required = max(col[0].height for col in top_cols) + BLOCK_GAP + bottom.height
+                if required <= style.content_bottom - style.content_top + .1:
+                    shelves = [{**shelves[0], "cols": top_cols}, {"cols": [[bottom], []], "full": None}]
+
+    # Match a single monthly return history to the full-width table below.
+    if len(shelves) > 1:
+        singletons = []
+        for i, shelf in enumerate(shelves):
+            items = [item for col in shelf["cols"] or () for item in col]
+            if len(items) == 1 and monthly_returns(items[0]):
+                singletons.append(i)
+        spare = style.content_bottom - style.content_top - BLOCK_GAP * (len(shelves) - 1)
+        spare = max(0., spare - sum(_shelf_height(s) for s in shelves))
+        for i in singletons:
+            item = next(col[0] for col in shelves[i]["cols"] if col)
+            wide = replace(item, full=True, height=item.height + spare / len(singletons),
+                           band=_chart_band(item.block, style.content_width))
+            shelves[i] = {**shelves[i], "full": wide, "cols": None}
+
     # A small table below a full-width table no longer has a neighbour.
     # Recheck its text at the new width before sharing the spare space.
     if len(shelves) > 1 and any(s["full"] for s in shelves):

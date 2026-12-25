@@ -449,3 +449,24 @@ def test_early_endpoint_goes_in_legend_and_volatile_junior_does_not_flatten_mezz
     assert names[0] == "Sênior 1" and "out/26" in names[1] and "1,24%" in names[1]
     together = _monthly_return_charts(df, months)
     assert len(together) == 2 and len(together[1].series) == 2
+
+
+def test_sparse_composition_preserves_values_by_reconciled_month_only():
+    from services.portfolio_ppt_content import ChartSeries, _share_chart, _sparse_capital
+    from dataclasses import replace
+
+    months = ("jan/26", "fev/26", "mar/26")
+    pl = ChartBlock("PL", months, (
+        ChartSeries("sr", "Sênior", (45., None, 60.), "R$ mm"),
+        ChartSeries("sub", "Subordinada", (5., None, 20.), "R$ mm"),
+    ), "R$ mm", notes=("Referência do PL",), kind="stacked")
+    shares = _share_chart("%", pl)
+    sub = ChartBlock("Subordinação", months, (ChartSeries("sub", "Subordinação", (10., None, 25.)),))
+    table = _sparse_capital(pl, shares, sub)
+    assert table.snapshot and table.numeric_columns == ("jan/26", "mar/26")
+    assert table.notes == pl.notes
+    assert table.frame.iloc[0, 1].startswith("R$ 45")
+    assert table.frame.iloc[2].tolist() == ["Sênior / soma das classes", "90,00%", "75,00%"]
+    assert table.frame.iloc[-1].tolist() == ["Subordinação", "10,00%", "25,00%"]
+    full = replace(sub, series=(replace(sub.series[0], values=(10., 20., 25.)),))
+    assert _sparse_capital(pl, shares, full) is None
