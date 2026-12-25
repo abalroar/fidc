@@ -1,18 +1,24 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import csv
+from dataclasses import dataclass, replace
 from datetime import date
 import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
+import threading
 import time
+from typing import Any, Iterable
 from urllib import error, request
+import uuid
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 
 import pandas as pd
 
+from services.fundonet_export import build_excel_from_csvs
+from services.fundonet_errors import NoDocumentsFoundError
 from services.fundonet_service import InformeMensalResult, InformeMensalService
 
 
@@ -21,6 +27,15 @@ DEFAULT_RUNTIME_CACHE_ROOT = Path(".cache/fundonet-ime")
 DEFAULT_PORTABLE_CACHE_ROOT = Path("data/ime_cache/fundonet-ime")
 REMOTE_CACHE_BASE_URL_ENV = "FIDC_IME_CACHE_BASE_URL"
 MISSING_COMPETENCE_REFRESH_TTL_SECONDS = 24 * 60 * 60
+# Espera antes de repetir uma busca que falhou. Uma queda passageira se resolve na
+# próxima visita; um documento sempre inválido na origem cai para uma busca por dia.
+FAILED_REFRESH_RETRY_SECONDS = (60, 5 * 60, 30 * 60, 2 * 60 * 60, 12 * 60 * 60, 24 * 60 * 60)
+# Quantas buscas seguidas podem perder o mesmo mês já salvo antes de valerem no lugar do cache.
+# Sem limite, um documento retificado e ilegível seguraria para sempre os meses novos.
+KEEP_CACHE_FAILED_REFRESHES = 3
+REFRESH_STATE_FILENAME = "refresh_state.json"
+_DASHBOARD_FILE_ATTRS = ("wide_csv_path", "listas_csv_path", "docs_csv_path")
+_CACHE_WRITE_LOCK = threading.RLock()
 REQUIRED_CACHE_FILE_KEYS = {
     "docs_csv_path",
     "contas_csv_path",
@@ -40,6 +55,10 @@ class CachedInformeLoad:
     cache_status: str
     cache_source: str = ""
     source_refresh_attempted: bool = False
+    # Preenchidos quando a última busca falhou: hora da próxima tentativa e se faltou
+    # confirmar na fonte o que já foi publicado.
+    refresh_retry_at: float = 0.0
+    source_unverified: bool = False
 
 
 @dataclass(frozen=True)
@@ -62,24 +81,138 @@ def missing_competence_refresh_reason(
 ) -> str:
     """Decide whether an incomplete cached period should query Fundos.NET again."""
 
-    if not missing_competences:
+    docs_df = getattr(getattr(cached, "result", None), "docs_df", None)
+    return _refresh_reason(
+        cache_status=str(getattr(cached, "cache_status", "") or ""),
+        cache_dir=Path(getattr(cached, "cache_dir", "") or ""),
+        source_refresh_attempted=bool(getattr(cached, "source_refresh_attempted", False)),
+        refresh_retry_at=float(getattr(cached, "refresh_retry_at", 0.0) or 0.0),
+        missing_competences=missing_competences,
+        failed_competences=failed_document_competences(docs_df),
+        now_timestamp=now_timestamp,
+    )
+
+
+def _refresh_reason(
+    *,
+    cache_status: str,
+    cache_dir: Path,
+    source_refresh_attempted: bool,
+    refresh_retry_at: float,
+    missing_competences: list[str],
+    failed_competences: list[str],
+    now_timestamp: float | None = None,
+) -> str:
+    if not missing_competences or cache_status in {"miss", "refresh"}:
         return ""
-    cache_status = str(getattr(cached, "cache_status", "") or "")
-    if cache_status in {"miss", "refresh"}:
+    now = now_timestamp if now_timestamp is not None else time.time()
+    if now < refresh_retry_at:
         return ""
+    if set(missing_competences) & set(failed_competences):
+        return "cache_requested_competencies_failed_to_load"
     if cache_status in {"partial_hit", "github_cache_partial"}:
         return "cache_partial_or_compatible_missing_requested_competencies"
-    if not bool(getattr(cached, "source_refresh_attempted", False)):
+    if not source_refresh_attempted:
         return "cache_missing_requested_competencies_without_prior_source_refresh"
-    cache_dir = Path(getattr(cached, "cache_dir", "") or "")
+    if refresh_retry_at:
+        return "cache_previous_source_refresh_failed"
     manifest_path = cache_dir / "manifest.json"
     try:
-        cache_age_seconds = (now_timestamp if now_timestamp is not None else time.time()) - manifest_path.stat().st_mtime
+        cache_age_seconds = now - manifest_path.stat().st_mtime
     except OSError:
         return ""
     if cache_age_seconds >= MISSING_COMPETENCE_REFRESH_TTL_SECONDS:
         return "cache_missing_requested_competencies_stale_after_prior_refresh"
     return ""
+
+
+def failed_document_competences(docs_df: pd.DataFrame | None) -> list[str]:
+    """Competências publicadas cujo documento não pôde ser baixado ou lido."""
+
+    if docs_df is None or docs_df.empty or not {"competencia", "processamento"}.issubset(docs_df.columns):
+        return []
+    status = docs_df["processamento"].astype(str)
+    competencias = docs_df["competencia"].astype(str)
+    loaded = set(competencias[status == "ok"])
+    return [value for value in dict.fromkeys(competencias[status == "erro"]) if value not in loaded]
+
+
+def informe_files_signature(paths: Iterable[Path | str]) -> tuple[tuple[int, int], ...]:
+    """Tamanho e mtime_ns: mudam sempre que um informe é regravado no mesmo caminho."""
+
+    stats = [Path(path).stat() for path in paths]
+    return tuple((item.st_size, item.st_mtime_ns) for item in stats)
+
+
+def _file_signature(path: Path | str | None) -> list[int] | None:
+    try:
+        return list(informe_files_signature([path])[0])
+    except (OSError, TypeError):
+        return None
+
+
+def informe_source_record(cached: CachedInformeLoad, *, not_loaded: Iterable[str] = ()) -> dict[str, Any]:
+    """Registro serializável dos arquivos IME usados, guardado junto das saídas derivadas."""
+
+    return {
+        "cache_dir": str(cached.cache_dir),
+        "files": {attr: _file_signature(getattr(cached.result, attr, None)) for attr in _DASHBOARD_FILE_ATTRS},
+        "failed_competencias": failed_document_competences(cached.result.docs_df),
+        "not_loaded_competencias": list(not_loaded),
+    }
+
+
+def informe_source_is_current(
+    source: dict[str, Any],
+    *,
+    cnpj_fundo: str,
+    data_inicial: date,
+    data_final: date,
+    now_timestamp: float | None = None,
+) -> bool:
+    """Diz se uma saída derivada ainda reflete o informe em disco e nada há a buscar na fonte."""
+
+    cache_dir = Path(str(source.get("cache_dir") or ""))
+    manifest = _read_cache_manifest(cache_dir / "manifest.json")
+    files = _resolve_cache_files(cache_dir=cache_dir, manifest=manifest) if manifest is not None else None
+    if manifest is None or files is None:
+        return False
+    recorded = source.get("files") or {}
+    if any(_file_signature(files[attr]) != recorded.get(attr) for attr in _DASHBOARD_FILE_ATTRS):
+        return False
+    failed = [str(value) for value in source.get("failed_competencias") or []]
+    missing = _missing_after_first_published(
+        [str(value) for value in manifest.get("competencias") or []],
+        failed_competences=failed,
+        data_inicial=data_inicial,
+        data_final=data_final,
+    )
+    cache_key = _build_cache_key(cnpj_fundo=cnpj_fundo, data_inicial=data_inicial, data_final=data_final)
+    return not _refresh_reason(
+        cache_status="hit" if cache_dir.name == cache_key else "partial_hit",
+        cache_dir=cache_dir,
+        source_refresh_attempted=bool(manifest.get("source_refresh_attempted")),
+        refresh_retry_at=_refresh_state_fields(cache_dir, cache_dir.parent / cache_key)["refresh_retry_at"],
+        missing_competences=missing,
+        failed_competences=failed,
+        now_timestamp=now_timestamp,
+    )
+
+
+def _missing_after_first_published(
+    competencias: list[str], *, failed_competences: list[str], data_inicial: date, data_final: date
+) -> list[str]:
+    """Meses não carregados, sem contar os anteriores ao primeiro informe do fundo."""
+
+    found = set(competencias)
+    published = found | set(failed_competences)
+    labels: list[str] = []
+    year, month = data_inicial.year, data_inicial.month
+    while (year, month) <= (data_final.year, data_final.month):
+        labels.append(f"{month:02d}/{year}")
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    first = next((index for index, label in enumerate(labels) if label in published), 0)
+    return [label for label in labels[first:] if label not in found]
 
 
 def load_or_extract_informe(
@@ -108,7 +241,7 @@ def load_or_extract_informe(
             cache_source="runtime",
         )
         if cached is not None:
-            return cached
+            return _with_refresh_retry(cached, requested_dir=cache_dir)
 
         cached = _load_portable_cached_result(
             cache_key=cache_key,
@@ -120,15 +253,21 @@ def load_or_extract_informe(
             remote_cache_base_url=remote_cache_base_url,
         )
         if cached is not None:
-            return cached
+            return _with_refresh_retry(cached, requested_dir=cache_dir)
 
     runtime_service = service or InformeMensalService()
-    fresh = runtime_service.run(
-        cnpj_fundo=cnpj_fundo,
-        data_inicial=data_inicial,
-        data_final=data_final,
-        progress_callback=progress_callback,
-    )
+    try:
+        fresh = runtime_service.run(
+            cnpj_fundo=cnpj_fundo,
+            data_inicial=data_inicial,
+            data_final=data_final,
+            progress_callback=progress_callback,
+        )
+    except Exception as exc:
+        if force_refresh:
+            # Quem força a atualização já tem dados salvos: espaça a próxima tentativa.
+            _register_failed_refresh(cache_dir, source_unverified=not isinstance(exc, NoDocumentsFoundError))
+        raise
     _persist_result_to_cache(
         result=fresh,
         cache_dir=cache_dir,
@@ -155,6 +294,7 @@ def load_or_extract_informe(
         cache_status=cache_status,
         cache_source="fundonet",
         source_refresh_attempted=True,
+        **_refresh_state_fields(cache_dir),
     )
 
 
@@ -596,6 +736,133 @@ def export_cached_informe_package(
     return package_path
 
 
+def repair_cached_informes(cache_root: Path | None = None) -> int:
+    """Corrige caches antigos que registraram como carregado um mês cujo documento falhou.
+
+    A carga da carteira corrige cada cache que lê. Esta varredura serve às telas que leem os
+    manifestos direto, sem passar por ``load_or_extract_informe``.
+    """
+
+    repaired = 0
+    for manifest_path in (cache_root or DEFAULT_RUNTIME_CACHE_ROOT).resolve().glob("*/manifest.json"):
+        manifest = _read_cache_manifest(manifest_path)
+        if manifest is None or manifest.get("failed_competencias") is not None:
+            continue
+        repaired += _repair_failed_competences(manifest_path.parent)
+    return repaired
+
+
+def _repair_failed_competences(cache_dir: Path) -> bool:
+    """Tira do cache o mês com falha que versões anteriores gravaram como coluna vazia."""
+
+    with _CACHE_WRITE_LOCK:
+        try:
+            return _drop_failed_competences(cache_dir)
+        except (OSError, ValueError):
+            return False
+
+
+def _drop_failed_competences(cache_dir: Path) -> bool:
+    manifest_path = cache_dir / "manifest.json"
+    manifest = _read_cache_manifest(manifest_path)
+    files = _resolve_cache_files(cache_dir=cache_dir, manifest=manifest) if manifest is not None else None
+    if manifest is None or files is None:
+        return False
+    failed = failed_document_competences(pd.read_csv(files["docs_csv_path"], dtype=str, keep_default_na=False))
+    listed = [str(value) for value in manifest.get("competencias") or []]
+    poisoned = set(listed) & set(failed)
+    if not poisoned and manifest.get("failed_competencias") is not None:
+        return False
+    if poisoned:
+        wide_tmp, excel_tmp = _temporary_sibling(files["wide_csv_path"]), _temporary_sibling(files["excel_path"])
+        with files["wide_csv_path"].open("r", encoding="utf-8", newline="") as source, wide_tmp.open(
+            "w", encoding="utf-8", newline=""
+        ) as target:
+            reader, writer = csv.reader(source), csv.writer(target)
+            header = next(reader, [])
+            kept = [index for index, column in enumerate(header) if column not in poisoned]
+            writer.writerow([header[index] for index in kept])
+            writer.writerows([row[index] for index in kept] for row in reader)
+        build_excel_from_csvs(
+            wide_csv_path=wide_tmp,
+            listas_csv_path=files["listas_csv_path"],
+            docs_csv_path=files["docs_csv_path"],
+            audit_csv_path=files["audit_csv_path"],
+            output_path=excel_tmp,
+        )
+        os.replace(excel_tmp, files["excel_path"])
+        os.replace(wide_tmp, files["wide_csv_path"])
+    stat = manifest_path.stat()
+    manifest["competencias"] = [value for value in listed if value not in poisoned]
+    manifest["failed_competencias"] = failed
+    _write_text_atomically(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2))
+    if not poisoned:
+        # A idade do manifesto controla quando buscar meses ainda não publicados.
+        os.utime(manifest_path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    return bool(poisoned)
+
+
+def _temporary_sibling(path: Path) -> Path:
+    return path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+
+
+def _write_text_atomically(path: Path, text: str) -> None:
+    temporary = _temporary_sibling(path)
+    temporary.write_text(text, encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def _read_refresh_state(cache_dir: Path) -> dict[str, Any]:
+    try:
+        state = json.loads((cache_dir / REFRESH_STATE_FILENAME).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return state if isinstance(state, dict) else {}
+
+
+def _refresh_state_fields(*cache_dirs: Path) -> dict[str, Any]:
+    states = [_read_refresh_state(cache_dir) for cache_dir in cache_dirs]
+    return {
+        "refresh_retry_at": max(float(state.get("retry_at") or 0.0) for state in states),
+        "source_unverified": any(bool(state.get("source_unverified")) for state in states),
+    }
+
+
+def _with_refresh_retry(cached: CachedInformeLoad, *, requested_dir: Path) -> CachedInformeLoad:
+    return replace(cached, **_refresh_state_fields(requested_dir, cached.cache_dir))
+
+
+def _repeated_failures(cache_dir: Path, failed_competences: list[str]) -> int:
+    """Buscas seguidas que falharam nos mesmos meses; uma falha diferente recomeça a conta."""
+
+    state = _read_refresh_state(cache_dir)
+    return int(state.get("failures") or 0) if state.get("failed_competencias") == sorted(failed_competences) else 0
+
+
+def _register_failed_refresh(
+    cache_dir: Path, *, source_unverified: bool, failed_competences: Iterable[str] = ()
+) -> None:
+    with _CACHE_WRITE_LOCK:
+        failed = sorted(failed_competences)
+        failures = _repeated_failures(cache_dir, failed) + 1
+        wait_seconds = FAILED_REFRESH_RETRY_SECONDS[min(failures, len(FAILED_REFRESH_RETRY_SECONDS)) - 1]
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            _write_text_atomically(
+                cache_dir / REFRESH_STATE_FILENAME,
+                json.dumps(
+                    {
+                        "failures": failures,
+                        "failed_competencias": failed,
+                        "retry_at": time.time() + wait_seconds,
+                        "source_unverified": source_unverified,
+                    }
+                ),
+            )
+        except OSError:
+            return
+
+
 def _persist_result_to_cache(
     *,
     result: InformeMensalResult,
@@ -606,7 +873,7 @@ def _persist_result_to_cache(
     data_inicial: date,
     data_final: date,
 ) -> None:
-    cache_dir.mkdir(parents=True, exist_ok=True)
+    failed = failed_document_competences(result.docs_df)
     file_map = {
         "docs_csv_path": result.docs_csv_path,
         "contas_csv_path": result.contas_csv_path,
@@ -616,13 +883,6 @@ def _persist_result_to_cache(
         "audit_json_path": result.audit_json_path,
         "audit_csv_path": result.workspace_dir / "audit_log.csv",
     }
-    manifest_files: dict[str, str] = {}
-    for logical_name, source_path in file_map.items():
-        destination_name = source_path.name
-        destination_path = cache_dir / destination_name
-        shutil.copy2(source_path, destination_path)
-        manifest_files[logical_name] = destination_name
-
     manifest = {
         "schema_version": IME_CACHE_SCHEMA_VERSION,
         "cache_key": cache_key,
@@ -630,13 +890,43 @@ def _persist_result_to_cache(
         "data_inicial": data_inicial.isoformat(),
         "data_final": data_final.isoformat(),
         "competencias": list(result.competencias),
+        "failed_competencias": failed,
         "source_refresh_attempted": True,
         "contas_row_count": int(result.contas_row_count),
         "listas_row_count": int(result.listas_row_count),
         "wide_row_count": int(result.wide_row_count),
-        "files": manifest_files,
+        "files": {logical_name: source_path.name for logical_name, source_path in file_map.items()},
     }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    with _CACHE_WRITE_LOCK:
+        previous = _load_cached_result(cache_dir=cache_dir, manifest_path=manifest_path, cache_key=cache_key)
+        # Uma nova busca que perdeu um mês já salvo não substitui o cache; tenta de novo depois.
+        keep_previous = (
+            previous is not None
+            and bool(set(previous.result.competencias) & set(failed))
+            and _repeated_failures(cache_dir, failed) < KEEP_CACHE_FAILED_REFRESHES
+        )
+        if not keep_previous:
+            _replace_cache_files(file_map.values(), cache_dir=cache_dir)
+            _write_text_atomically(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2))
+        if failed:
+            _register_failed_refresh(cache_dir, source_unverified=keep_previous, failed_competences=failed)
+        else:
+            (cache_dir / REFRESH_STATE_FILENAME).unlink(missing_ok=True)
+
+
+def _replace_cache_files(source_paths: Iterable[Path], *, cache_dir: Path) -> None:
+    """Copia tudo antes de trocar: outra sessão pode estar lendo os arquivos atuais."""
+
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    staged = [(path, _temporary_sibling(cache_dir / path.name)) for path in source_paths]
+    try:
+        for source_path, temporary in staged:
+            shutil.copy2(source_path, temporary)
+        for source_path, temporary in staged:
+            os.replace(temporary, cache_dir / source_path.name)
+    finally:
+        for _, temporary in staged:
+            temporary.unlink(missing_ok=True)
 
 
 def _load_cached_result(
@@ -655,11 +945,15 @@ def _load_cached_result(
         return None
 
     docs_df = pd.read_csv(resolved_files["docs_csv_path"], dtype=str, keep_default_na=False)
+    failed = set(failed_document_competences(docs_df))
+    if failed & {str(value) for value in manifest.get("competencias") or []}:
+        _repair_failed_competences(cache_dir)
+        manifest = _read_cache_manifest(manifest_path) or manifest
     audit_df = pd.read_csv(resolved_files["audit_csv_path"], dtype=str, keep_default_na=False)
     result = InformeMensalResult(
         docs_df=docs_df,
         audit_df=audit_df,
-        competencias=list(manifest.get("competencias") or []),
+        competencias=[value for value in manifest.get("competencias") or [] if str(value) not in failed],
         workspace_dir=cache_dir,
         docs_csv_path=resolved_files["docs_csv_path"],
         contas_csv_path=resolved_files["contas_csv_path"],

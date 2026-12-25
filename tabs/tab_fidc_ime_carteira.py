@@ -14,9 +14,15 @@ import streamlit as st
 
 from services.cvm_cadastro import fetch_fidc_reporting_statuses
 from services.dashboard_ui import diagnostics_enabled
-from services.fundonet_errors import FundosNetError, ProviderUnavailableError
+from services.fundonet_errors import FundosNetError, NoDocumentsFoundError, ProviderUnavailableError
 from services.fundonet_portfolio_dashboard import PortfolioDashboardBundle, build_portfolio_dashboard_bundle
-from services.ime_loader import load_or_extract_informe, missing_competence_refresh_reason, peek_cached_informe
+from services.ime_loader import (
+    failed_document_competences,
+    informe_source_record,
+    load_or_extract_informe,
+    missing_competence_refresh_reason,
+    peek_cached_informe,
+)
 from services.ime_period import ImePeriodSelection
 from services.portfolio_store import PortfolioFund, PortfolioRecord
 from tabs import tab_fidc_ime as ime_tab
@@ -874,6 +880,7 @@ def _load_single_portfolio_fund(fund: PortfolioFund, period: ImePeriodSelection)
     refresh_reason = _cache_refresh_reason(cached=cached, missing_competencias=missing_before_refresh)
     refresh_attempted = bool(refresh_reason)
     refresh_error = ""
+    source_unverified = False
     if refresh_reason:
         try:
             cached = load_or_extract_informe(
@@ -884,11 +891,17 @@ def _load_single_portfolio_fund(fund: PortfolioFund, period: ImePeriodSelection)
             )
         except Exception as exc:  # noqa: BLE001
             refresh_error = f"{type(exc).__name__}: {exc}"
+            source_unverified = not isinstance(exc, NoDocumentsFoundError)
 
     found_competencias = list(cached.result.competencias or [])
     missing_after_refresh = _missing_expected_competencias(
         expected_competencias=expected_competencias,
         found_competencias=found_competencias,
+    )
+    not_loaded = _competencias_not_loaded(
+        cached=cached,
+        missing_competencias=missing_after_refresh,
+        source_unverified=source_unverified or bool(getattr(cached, "source_unverified", False)),
     )
     elapsed_seconds = (datetime.now(timezone.utc) - start_ts).total_seconds()
     return {
@@ -904,6 +917,8 @@ def _load_single_portfolio_fund(fund: PortfolioFund, period: ImePeriodSelection)
             "found_competencias": found_competencias,
             "missing_competencias_before_refresh": missing_before_refresh,
             "missing_competencias_after_refresh": missing_after_refresh,
+            "not_loaded_competencias": not_loaded,
+            "ime_source": informe_source_record(cached, not_loaded=not_loaded),
             "portfolio_fund_name": fund.display_name,
             "portfolio_fund_name_resolved": _extract_loaded_fund_name(cached.result, fallback_name=fund.display_name),
             "elapsed_seconds": round(elapsed_seconds, 3),
@@ -1042,6 +1057,46 @@ def _cache_refresh_reason(*, cached, missing_competencias: list[str]) -> str:  #
     )
 
 
+def _competencias_not_loaded(*, cached, missing_competencias: list[str], source_unverified: bool) -> list[str]:  # noqa: ANN001
+    """Meses que faltam por falha na fonte, e não por ainda não terem sido publicados."""
+
+    failed = set(failed_document_competences(cached.result.docs_df))
+    found = [str(value) for value in cached.result.competencias or []]
+    if source_unverified:
+        # Sem resposta da fonte não há como saber se os meses após o último informe já saíram.
+        latest = max(found, key=lambda value: (value[3:], value[:2]), default="")
+        failed.update(
+            value for value in missing_competencias if (value[3:], value[:2]) > (latest[3:], latest[:2])
+        )
+    return [value for value in missing_competencias if value in failed]
+
+
+def ime_sources_from_results(results: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Arquivos IME que alimentaram cada fundo, para validar as saídas derivadas depois."""
+
+    sources = {cnpj: (payload.get("context") or {}).get("ime_source") for cnpj, payload in results.items()}
+    return {cnpj: source for cnpj, source in sources.items() if source}
+
+
+def competencias_not_loaded_by_fund(
+    *,
+    selected_portfolio: PortfolioRecord,
+    results: dict[str, dict[str, Any]],
+    ime_sources: dict[str, dict[str, Any]],
+) -> dict[str, tuple[str, ...]]:
+    """Meses que falharam na janela pedida ou no histórico usado nas variações anuais."""
+
+    output: dict[str, tuple[str, ...]] = {}
+    for fund in selected_portfolio.funds:
+        months = {
+            *((results.get(fund.cnpj) or {}).get("context") or {}).get("not_loaded_competencias", ()),
+            *(ime_sources.get(fund.cnpj) or {}).get("not_loaded_competencias", ()),
+        }
+        if months:
+            output[fund.cnpj] = tuple(sorted(months, key=lambda value: (value[3:], value[:2])))
+    return output
+
+
 def _cache_refresh_skipped_reason(
     *,
     cached,  # noqa: ANN001
@@ -1057,6 +1112,8 @@ def _cache_refresh_skipped_reason(
         return "source_refreshed_but_competencies_still_unavailable"
     if cached.cache_status in {"miss", "refresh"}:
         return "source_refresh_already_attempted_in_this_load"
+    if getattr(cached, "refresh_retry_at", 0.0):
+        return "source_refresh_waiting_after_failure"
     if getattr(cached, "source_refresh_attempted", False):
         return "source_refresh_previously_attempted_for_this_cache"
     return "not_applicable"
@@ -1081,6 +1138,7 @@ def _portfolio_payload_needs_cache_refresh(payload: dict[str, Any], period: ImeP
         return False
     if context.get("cache_refresh_skipped_reason") in {
         "source_refresh_already_attempted_in_this_load",
+        "source_refresh_waiting_after_failure",
         "source_refresh_previously_attempted_for_this_cache",
         "source_refreshed_but_competencies_still_unavailable",
     }:

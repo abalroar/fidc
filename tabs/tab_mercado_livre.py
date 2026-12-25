@@ -66,6 +66,7 @@ from tabs.tab_fidc_ime_carteira import (
     _build_loaded_dashboards_by_cnpj,
     _clear_portfolio_runtime_states,
     ensure_portfolio_ime_data,
+    ime_sources_from_results,
 )
 
 
@@ -364,6 +365,7 @@ def render_tab_somatorio_fidcs(
         period_label=period.label,
         official_pl_by_cnpj=official_pl_by_cnpj,
     )
+    outputs.metadata["ime_sources"] = ime_sources_from_results(results)
     outputs = _tag_outputs_requested_period(
         outputs,
         requested_period=period,
@@ -374,6 +376,7 @@ def render_tab_somatorio_fidcs(
         portfolio_id=selected_portfolio.id,
         period_key=calculation_period.cache_key,
         portfolio_funds=selected_portfolio.funds,
+        ime_sources=outputs.metadata["ime_sources"],
     )
     st.session_state[cache_session_key] = outputs
     st.session_state[f"{cache_session_key}::source"] = "recalculado"
@@ -433,11 +436,13 @@ def resolve_somatorio_outputs(
             period_label=period.label,
             official_pl_by_cnpj=official_pl_by_cnpj,
         )
+        outputs.metadata["ime_sources"] = ime_sources_from_results(results)
         save_outputs_to_cache(
             outputs,
             portfolio_id=selected_portfolio.id,
             period_key=calculation_period.cache_key,
             portfolio_funds=selected_portfolio.funds,
+            ime_sources=outputs.metadata["ime_sources"],
         )
         source = "recalculado"
     outputs = _tag_outputs_requested_period(

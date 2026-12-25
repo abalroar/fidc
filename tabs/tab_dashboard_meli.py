@@ -67,6 +67,7 @@ from tabs.tab_fidc_ime_carteira import (
     _build_loaded_dashboards_by_cnpj,
     _execute_portfolio_load_for_funds,
     _get_portfolio_runtime_state,
+    ime_sources_from_results,
 )
 
 
@@ -312,6 +313,7 @@ def render_tab_dashboard_meli(period: ImePeriodSelection | None = None) -> None:
         portfolio_id=selected_portfolio.id,
         period_key=selected_period.cache_key,
         portfolio_funds=selected_portfolio.funds,
+        ime_sources=ime_sources_from_results(results),
     )
     st.session_state[session_key] = outputs
     st.session_state[f"{session_key}::source"] = "recalculado"

@@ -34,7 +34,7 @@ from services.fundonet_executive_compare import (
 from services.fundonet_errors import FundosNetError
 from services.identifier_utils import format_cnpj
 from services.fundonet_service import InformeMensalResult
-from services.ime_loader import load_or_extract_informe
+from services.ime_loader import informe_files_signature, load_or_extract_informe
 from services.ime_period import (
     DEFAULT_PRESET_MONTHS,
     ImePeriodSelection,
@@ -643,9 +643,13 @@ div[data-testid="stMetricLabel"] {
 _cache_data = getattr(st, "cache_data", None)
 if callable(_cache_data):
     _cache_data_decorator = _cache_data(show_spinner=False)
+    # Cada regravação de um informe cria uma entrada; o limite cobre 101 fundos em duas janelas.
+    _dashboard_cache_decorator = _cache_data(show_spinner=False, max_entries=256)
 else:
     def _cache_data_decorator(func):  # type: ignore[misc]
         return func
+
+    _dashboard_cache_decorator = _cache_data_decorator
 
 
 def _init_progress_bar(initial_value: float, message: str, status_box=None) -> object:
@@ -1252,14 +1256,27 @@ def _dashboard_for_context_display_window(
     return filtered
 
 
-@_cache_data_decorator
 def _load_dashboard_data(
     wide_csv_path: str,
     listas_csv_path: str,
     docs_csv_path: str,
     dashboard_schema_version: int,
 ) -> FundonetDashboardData:
-    _ = dashboard_schema_version
+    # Um informe atrasado ou recuperado é regravado no mesmo caminho: só o caminho não
+    # identifica o conteúdo.
+    paths = (wide_csv_path, listas_csv_path, docs_csv_path)
+    return _load_dashboard_data_cached(*paths, dashboard_schema_version, informe_files_signature(paths))
+
+
+@_dashboard_cache_decorator
+def _load_dashboard_data_cached(
+    wide_csv_path: str,
+    listas_csv_path: str,
+    docs_csv_path: str,
+    dashboard_schema_version: int,
+    files_signature: tuple[tuple[int, int], ...],
+) -> FundonetDashboardData:
+    _ = dashboard_schema_version, files_signature
     return build_dashboard_data(
         wide_csv_path=Path(wide_csv_path),
         listas_csv_path=Path(listas_csv_path),

@@ -17,6 +17,7 @@ from services.fundonet_errors import (
     FundosNetError,
     InvalidCnpjError,
     NoDocumentsFoundError,
+    ProviderUnavailableError,
 )
 from services.fundonet_export import (
     append_dataframe_to_csv,
@@ -160,6 +161,8 @@ class InformeMensalService:
         contas_row_count = 0
         listas_row_count = 0
 
+        provider_error: ProviderUnavailableError | None = None
+
         total_docs = len(documentos_selecionados)
         total_steps = total_docs + 2
         for index, doc in enumerate(documentos_selecionados, start=1):
@@ -226,6 +229,8 @@ class InformeMensalService:
                     linhas_lista=len(list_df),
                 )
             except Exception as exc:  # noqa: BLE001
+                if isinstance(exc, ProviderUnavailableError):
+                    provider_error = exc
                 docs_status_rows.append(
                     self._build_doc_status_row(
                         doc,
@@ -248,10 +253,16 @@ class InformeMensalService:
         docs_df.to_csv(docs_csv_path, index=False)
 
         if contas_row_count == 0:
-            raise DocumentParseError(
-                "Todos os documentos selecionados falharam no download ou parse.",
-                trace=audit_rows,
-            )
+            message = "Todos os documentos selecionados falharam no download ou parse."
+            if provider_error is not None:
+                raise ProviderUnavailableError(
+                    f"{message} {provider_error}", details=provider_error.details, trace=audit_rows
+                ) from provider_error
+            raise DocumentParseError(message, trace=audit_rows)
+
+        # Um mês cujo documento falhou não foi carregado: listá-lo criaria uma coluna
+        # vazia, lida adiante como zero, e esconderia a falha de quem decide a nova busca.
+        competencias_ordenadas = [c for c in competencias_ordenadas if c in period_scalar_paths]
 
         _report_progress(progress_callback, total_docs, total_steps, "Montando Tabela Completa final em disco...")
         wide_row_count = build_wide_csv_from_period_csvs(
