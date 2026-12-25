@@ -29,7 +29,17 @@ def test_meutudo_portfolio_has_expected_scope_and_class_substitution():
 def test_slide_data_reconciles_latest_snapshot_and_rdb_evidence():
     data = build_slide_data(_portfolio().funds)
     assert len(data) == 10
-    assert {item.competence for item in data} == {"06/2026"}
+    # The public monthly snapshot advances independently of the June dossier.
+    from services.fidc_analytical_slide import _vehicle_monthly_rows
+    source = _vehicle_monthly_rows({item.cnpj for item in data})
+    latest = source.groupby("_cnpj")["_date"].max()
+    assert set(latest.index) == {item.cnpj for item in data}
+    for item in data:
+        observed = latest.loc[item.cnpj]
+        assert observed.strftime("%Y-%m") >= "2026-06"
+        assert item.competence == observed.strftime("%m/%Y")
+        row = source[source["_cnpj"].eq(item.cnpj) & source["_date"].eq(observed)].iloc[-1]
+        assert abs(item.pl_mm * 1e6 - float(row.pl)) < .01
     explicit = next(item for item in data if item.cnpj == "54464892000100")
     assert explicit.rdb_status == "Explícito"
     assert "RDB Parati" in explicit.rdb_finding
@@ -93,3 +103,27 @@ def test_vehicle_rows_reads_only_requested_cnpjs_and_keeps_latest(tmp_path, monk
     assert data.competence == "06/2026"
     assert data.pl_mm == 200.0 / 1_000_000
     assert data.subordinated_pct_pl == 0.25
+
+
+def test_latest_position_cache_respects_file_replacement_and_historical_cuts(tmp_path, monkeypatch):
+    from datetime import date
+    import pandas as pd
+    from types import SimpleNamespace
+    from services import fidc_analytical_slide as analytical
+
+    path = tmp_path / "vehicle_monthly.csv.gz"
+    rows = pd.DataFrame({"competencia": ["2026-06", "2026-05", "2026-07", "2026-06", "invalid"],
+                         "cnpj": ["01123456000189"] * 5, "pl": [100, 80, 150, 120, 250]})
+    rows.to_csv(path, index=False)
+    monkeypatch.setattr(analytical, "VEHICLE_MONTHLY", path)
+    monkeypatch.setattr(analytical, "_VEHICLE_CHUNK_ROWS", 2)
+    funds = [SimpleNamespace(cnpj="01.123.456/0001-89", display_name="Teste")]
+    latest, = analytical.build_slide_data(funds)
+    assert latest.pl_mm == 150 / 1e6
+    previous, = analytical.build_slide_data(funds, through=date(2026, 6, 1))
+    assert previous.pl_mm == 120 / 1e6
+    assert analytical.build_slide_data(funds, through=date(2026, 4, 1))[0].pl_mm is None
+    replacement = tmp_path / "new.csv.gz"
+    rows.iloc[[1]].to_csv(replacement, index=False)
+    replacement.replace(path)
+    assert analytical.build_slide_data(funds)[0].pl_mm == 80 / 1e6

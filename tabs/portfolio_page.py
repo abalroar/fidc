@@ -1563,7 +1563,9 @@ def _prepare_complete_portfolio_pptx(
             if len(dashboard_cnpjs) < total else "IME agregado indisponível para o conjunto completo no período exibido."
         )
     try:
-        analytical_data = build_slide_data(selected_portfolio.funds)
+        end = getattr(period, "end_month", None)
+        analytical_data = (build_slide_data(selected_portfolio.funds, through=end)
+                           if isinstance(end, date) else build_slide_data(selected_portfolio.funds))
     except Exception as exc:  # noqa: BLE001
         analytical_data = ()
         warnings.append(f"Estrutura, emissões e RDB: {exc}")

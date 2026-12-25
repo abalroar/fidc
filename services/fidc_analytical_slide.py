@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import date, datetime
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 import re
@@ -161,38 +162,60 @@ _VEHICLE_TEXT_COLUMNS = ("cnpj", "competencia", "denominacao", "classificacao_an
 _VEHICLE_CHUNK_ROWS = 50_000
 
 
-def _vehicle_monthly_rows(cnpjs: set[str]) -> pd.DataFrame:
-    """Rows of the requested CNPJs only, with the columns the slide uses.
-
-    The file holds every FIDC since 2013 (~240k rows × ~95 columns). Reading it
-    whole costs ~1.5 GB of transient memory per request, enough to kill the
-    Streamlit Cloud process. Reading in chunks keeps the peak to one chunk of
-    seven columns; rows keep the file order, so the latest-row choice below is
-    unchanged.
-    """
-    path = VEHICLE_MONTHLY
-    if not cnpjs or not path.exists():
-        return pd.DataFrame()
+def _vehicle_chunks(path: Path):
+    """Read seven of ~95 columns in bounded chunks, even for a single CNPJ."""
     header = pd.read_csv(path, nrows=0).columns
     usecols = [column for column in _VEHICLE_COLUMNS if column in header]
     dtype = {column: str for column in _VEHICLE_TEXT_COLUMNS if column in usecols}
-    parts = []
     with pd.read_csv(path, usecols=usecols, dtype=dtype, chunksize=_VEHICLE_CHUNK_ROWS) as reader:
         for chunk in reader:
-            normalized = chunk["cnpj"].map(normalize_cnpj)
-            selected = chunk[normalized.isin(cnpjs)]
-            if not selected.empty:
-                parts.append(selected.assign(_cnpj=normalized[selected.index]))
-    if not parts:
+            chunk["_cnpj"] = chunk["cnpj"].map(normalize_cnpj)
+            chunk["_date"] = pd.to_datetime(chunk["competencia"], errors="coerce")
+            yield chunk
+
+
+def _vehicle_monthly_rows(cnpjs: set[str]) -> pd.DataFrame:
+    """Full monthly series for reconciliation or a historical cut."""
+    if not cnpjs or not VEHICLE_MONTHLY.exists():
         return pd.DataFrame()
-    monthly = pd.concat(parts, ignore_index=True)
-    monthly["_date"] = pd.to_datetime(monthly["competencia"], errors="coerce")
-    return monthly
+    parts = [chunk.loc[chunk["_cnpj"].isin(cnpjs)] for chunk in _vehicle_chunks(VEHICLE_MONTHLY)]
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
 
-def build_slide_data(funds: Iterable[object]) -> list[FidcSlideData]:
+def _last_by_cnpj(frame: pd.DataFrame) -> pd.DataFrame:
+    return frame.dropna(subset=["_date"]).sort_values("_date", kind="stable").drop_duplicates("_cnpj", keep="last")
+
+
+@lru_cache(maxsize=1)
+def _latest_balances(path: Path, signature: tuple[int, int, int]) -> pd.DataFrame:
+    """One public position per CNPJ, not a cached copy of a user's portfolio."""
+    parts = [_last_by_cnpj(chunk) for chunk in _vehicle_chunks(path)]
+    return _last_by_cnpj(pd.concat(parts, ignore_index=True)) if parts else pd.DataFrame()
+
+
+def _positions(cnpjs: set[str], through: date | None) -> pd.DataFrame:
+    if not cnpjs or not VEHICLE_MONTHLY.exists():
+        return pd.DataFrame()
+    info = VEHICLE_MONTHLY.stat()
+    current = _latest_balances(VEHICLE_MONTHLY, (info.st_ino, info.st_mtime_ns, info.st_size))
+    if current.empty:
+        return current
+    selected = current.loc[current["_cnpj"].isin(cnpjs)]
+    if through is None or selected.empty:
+        return selected
+    end = pd.Timestamp(through) + pd.offsets.MonthEnd(0)
+    newer = selected["_date"] > end
+    if not newer.any():
+        return selected
+    # Only retrieve older history for a fund whose latest row is too recent.
+    history = _vehicle_monthly_rows(set(selected.loc[newer, "_cnpj"]))
+    past = _last_by_cnpj(history.loc[history["_date"] <= end])
+    return pd.concat([selected.loc[~newer], past], ignore_index=True)
+
+
+def build_slide_data(funds: Iterable[object], *, through: date | None = None) -> list[FidcSlideData]:
     funds = tuple(funds)
-    monthly = _vehicle_monthly_rows({normalize_cnpj(getattr(fund, "cnpj", "")) for fund in funds})
+    monthly = _positions({normalize_cnpj(getattr(fund, "cnpj", "")) for fund in funds}, through)
     evidence = pd.read_csv(RDB_EVIDENCE, dtype=str, keep_default_na=False) if RDB_EVIDENCE.exists() else pd.DataFrame()
     if not evidence.empty:
         evidence["_cnpj"] = evidence["CNPJ"].map(normalize_cnpj)
@@ -201,7 +224,7 @@ def build_slide_data(funds: Iterable[object]) -> list[FidcSlideData]:
         cnpj = normalize_cnpj(getattr(fund, "cnpj", ""))
         name = _display(getattr(fund, "display_name", ""))
         data = FidcSlideData(name=_short_name(name), cnpj=cnpj)
-        rows = monthly[monthly["_cnpj"].eq(cnpj)].sort_values("_date") if not monthly.empty else pd.DataFrame()
+        rows = monthly[monthly["_cnpj"].eq(cnpj)] if not monthly.empty else pd.DataFrame()
         if not rows.empty:
             row = rows.iloc[-1]
             if data.name == "N/D":
@@ -219,6 +242,8 @@ def build_slide_data(funds: Iterable[object]) -> list[FidcSlideData]:
             for _, row in profile.emissions_df.iterrows():
                 date_value = _date(row.get("Data emissão / 1ª integralização")) or _date(row.get("Data deliberação"))
                 if profile.profile_type in {"heurístico", "triagem estruturada"}:
+                    continue
+                if through and date_value is not None and (date_value.year, date_value.month) > (through.year, through.month):
                     continue
                 series = _display(row.get("Cota/Classe")); volume_text = _display(row.get("Volume")); source = _display(row.get("Fonte"))
                 key = (date_value.strftime("%Y-%m-%d") if date_value is not None else "", series.lower(), volume_text, source.split(";")[0])
