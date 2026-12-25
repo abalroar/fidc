@@ -1,0 +1,135 @@
+"""What changed between the regulation a reading cites and a newer one.
+
+Word-by-word comparison, no language model. ``relocate`` finds a published
+passage in the newer document and lists the words that differ; ``new_runs``
+lists every stretch of the newer document that the older one did not have.
+Page numbers and running headers are ignored, since they move with any edit.
+"""
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+from difflib import SequenceMatcher
+
+_WORD = re.compile(r"[a-z0-9]+(?:[.,][0-9]+)*")
+_GRAM = 5
+_HEADER_REPEATS = 8
+# A change with one of these can alter the answer. "3.2.1" is a clause reference and does not count.
+_MATERIAL = re.compile(r"(?!\d+(?:\.\d{1,2})+$)\d|(?:nao|sem|nunca|exceto|salvo|vedad[oa]s?|ate|minim[oa]|maxim[oa]|superior|inferior)$")
+_SIGNATURE = re.compile(r"(?:\d+ )*docusign envelope id(?: [0-9a-f]+){5}(?: \d+)*|clicksign(?: [0-9a-f]+){5}")
+
+
+@dataclass
+class Tokens:
+    """Words of a document with their character positions."""
+    words: list[str]
+    starts: list[int]
+    ends: list[int]
+    index: dict[tuple, list[int]] = field(default_factory=dict)
+
+    @classmethod
+    def of(cls, folded: str) -> "Tokens":
+        found = [(m.group(), m.start(), m.end()) for m in _WORD.finditer(folded)]
+        tokens = cls([f[0] for f in found], [f[1] for f in found], [f[2] for f in found])
+        for i in range(len(found) - _GRAM + 1):
+            tokens.index.setdefault(tuple(tokens.words[i:i + _GRAM]), []).append(i)
+        return tokens
+
+    def repeated(self, words: list[str]) -> bool:
+        """A running header or footer: the same words on many pages."""
+        if len(words) < _GRAM:
+            return False
+        grams = [tuple(words[i:i + _GRAM]) for i in range(len(words) - _GRAM + 1)]
+        return all(len(self.index.get(gram, ())) >= _HEADER_REPEATS for gram in grams)
+
+
+@dataclass
+class Passage:
+    left: int
+    right: int
+    changes: list[tuple[str, str]]  # (before, now)
+    size: int = 0  # words compared
+
+    @property
+    def same(self) -> bool:
+        return not self.changes
+
+    @property
+    def wording_only(self) -> bool:
+        """Few words changed, none of them a number, a negation or an exception."""
+        words = [word for change in self.changes for side in change for word in side.split()]
+        return len(words) <= 0.15 * self.size and not any(_MATERIAL.match(word) for word in words)
+
+
+def _page_number(words: list[str], page: int) -> bool:
+    return len(words) == 1 and words[0].isdigit() and abs(int(words[0]) - page) <= 3
+
+
+def relocate(excerpt: str, old_page: int, tokens: Tokens, page_at, older: Tokens | None = None) -> Passage | None:
+    """Where the excerpt is in the newer document; None when it is not there."""
+
+    def noise(words: list[str], page: int, source: Tokens | None) -> bool:
+        return not words or _page_number(words, page) or bool(_SIGNATURE.fullmatch(" ".join(words))) or bool(source and source.repeated(words))
+
+    # The first and last words of an excerpt may be cut in half.
+    words = _WORD.findall(excerpt)[1:-1]
+    if len(words) < _GRAM + 1:
+        return None
+    votes: Counter = Counter()
+    for i in range(len(words) - _GRAM + 1):
+        for position in tokens.index.get(tuple(words[i:i + _GRAM]), ())[:200]:
+            votes[(position - i) // 20] += 1
+    if not votes:
+        return None
+    bucket, _ = max(votes.items(), key=lambda item: (item[1] + votes.get(item[0] + 1, 0), -item[0]))
+    begin = max(0, bucket * 20 - 40)
+    end = min(len(tokens.words), bucket * 20 + int(len(words) * 1.4) + 60)
+    window = tokens.words[begin:end]
+    matcher = SequenceMatcher(None, words, window, autojunk=False)
+    blocks = [b for b in matcher.get_matching_blocks() if b.size]
+    solid = [b for b in blocks if b.size >= 3] or blocks
+    if not solid or sum(b.size for b in blocks) < 0.35 * len(words):
+        return None
+    first, last = solid[0], solid[-1]
+    low, high = begin + first.b, begin + last.b + last.size - 1
+    changes = []
+    if not noise(words[:first.a], old_page, older):
+        changes.append((" ".join(words[:first.a]), ""))
+    for tag, a1, a2, b1, b2 in SequenceMatcher(None, words[first.a:last.a + last.size], tokens.words[low:high + 1], autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        before, now = words[first.a + a1:first.a + a2], tokens.words[low + b1:low + b2]
+        page = page_at(tokens.starts[min(low + b1, len(tokens.starts) - 1)])
+        if noise(before, old_page, older) and noise(now, page, tokens):
+            continue
+        changes.append((" ".join(before), " ".join(now)))
+    if not noise(words[last.a + last.size:], old_page, older):
+        changes.append((" ".join(words[last.a + last.size:]), ""))
+    # Give back the edge words left out of the comparison: one of them may be the figure in the answer.
+    low, high = max(0, low - 2), min(len(tokens.words) - 1, high + 2)
+    return Passage(tokens.starts[low], tokens.ends[high], changes, len(words))
+
+
+def new_runs(old: Tokens, new: Tokens, page_at, *, gap: int = 4) -> list[tuple[int, int]]:
+    """Character spans of the newer document that are absent from the older one."""
+    covered = [False] * len(new.words)
+    for i in range(len(new.words) - _GRAM + 1):
+        if tuple(new.words[i:i + _GRAM]) in old.index:
+            for j in range(i, i + _GRAM):
+                covered[j] = True
+    runs: list[list[int]] = []
+    for i, known in enumerate(covered):
+        if known:
+            continue
+        if runs and i - runs[-1][1] <= gap:
+            runs[-1][1] = i
+        else:
+            runs.append([i, i])
+    out = []
+    for first, last in runs:
+        words = new.words[first:last + 1]
+        if _page_number(words, page_at(new.starts[first])) or _SIGNATURE.fullmatch(" ".join(words)) or new.repeated(words):
+            continue
+        out.append((new.starts[first], new.ends[last]))
+    return out
