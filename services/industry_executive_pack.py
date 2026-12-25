@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 import unicodedata
-from typing import Iterable, Mapping
+from typing import Callable, Iterable, Mapping
 
 import pandas as pd
 
@@ -163,6 +163,33 @@ def _join_warnings(values: Iterable[object]) -> str:
     return " | ".join(warnings)
 
 
+def _map_distinct(series: pd.Series, function: Callable[[object], object]) -> pd.Series:
+    """``series.map(function)`` evaluated once per distinct value.
+
+    The CVM columns repeat a few thousand names over hundreds of thousands of
+    rows, so the text rules run on the names instead of on the rows.
+    """
+
+    codes, uniques = pd.factorize(series, use_na_sentinel=False)
+    mapped = pd.Series([function(value) for value in uniques], dtype=object)
+    return pd.Series(mapped.to_numpy()[codes], index=series.index, name=series.name)
+
+
+def _distinct_text_by_group(base: pd.DataFrame, keys: list[str], column: str) -> tuple[pd.Series, pd.Series]:
+    """Per group: how many distinct non-empty texts, and those texts sorted and joined."""
+
+    pairs = base.loc[base[column].ne(""), [*keys, column]].drop_duplicates()
+    pairs = pairs.sort_values([*keys, column], kind="stable")
+    groups = pairs.groupby(keys, dropna=False)[column]
+    counts, joined = groups.size(), groups.first()
+    repeated = counts.index[counts.gt(1)]
+    if len(repeated):
+        several = pairs.set_index(keys)[column]
+        several = several[several.index.isin(repeated)]
+        joined.loc[repeated] = several.groupby(level=keys, dropna=False).agg(" | ".join).reindex(repeated)
+    return counts, joined
+
+
 def select_executive_competences(competence_status: pd.DataFrame) -> ExecutiveCompetences:
     """Select Dec/24, Dec/25 and the last competence explicitly marked complete."""
 
@@ -217,15 +244,15 @@ def aggregate_vehicle_monthly_by_fund(vehicle_monthly: pd.DataFrame) -> pd.DataF
         raise ValueError("vehicle_monthly precisa conter cnpj_fundo ou cnpj")
 
     base = vehicle_monthly.copy().reset_index(drop=True)
-    base["competencia"] = base["competencia"].map(_competence_key)
+    base["competencia"] = _map_distinct(base["competencia"], _competence_key)
     base = base[base["competencia"].ne("")].copy()
-    identifier = base.get("cnpj_fundo", pd.Series("", index=base.index)).map(_normalize_cnpj)
+    identifier = _map_distinct(base.get("cnpj_fundo", pd.Series("", index=base.index)), _normalize_cnpj)
     if "cnpj" in base.columns:
-        fallback = base["cnpj"].map(_normalize_cnpj)
+        fallback = _map_distinct(base["cnpj"], _normalize_cnpj)
         identifier = identifier.where(identifier.ne(""), fallback)
     base["cnpj_fundo"] = identifier
     base["cnpj_classe"] = (
-        base["cnpj"].map(_normalize_cnpj) if "cnpj" in base.columns else identifier
+        fallback if "cnpj" in base.columns else identifier
     )
     base["cnpj_valid"] = identifier.ne("")
     base["_row_order"] = range(len(base))
@@ -259,9 +286,9 @@ def aggregate_vehicle_monthly_by_fund(vehicle_monthly: pd.DataFrame) -> pd.DataF
         base.get("tab4_duplicate_rows_dropped", pd.Series(0, index=base.index)),
         errors="coerce",
     ).fillna(0)
-    base["_tab4_warning"] = base.get(
-        "tab4_warning", pd.Series("", index=base.index)
-    ).map(_clean_text)
+    base["_tab4_warning"] = _map_distinct(
+        base.get("tab4_warning", pd.Series("", index=base.index)), _clean_text
+    )
 
     text_columns = [
         "denominacao",
@@ -276,7 +303,7 @@ def aggregate_vehicle_monthly_by_fund(vehicle_monthly: pd.DataFrame) -> pd.DataF
     for column in text_columns:
         if column not in base.columns:
             base[column] = ""
-        base[column] = base[column].map(_clean_text)
+        base[column] = _map_distinct(base[column], _clean_text)
 
     keys = ["competencia", "fund_key"]
     dominant = (
@@ -284,37 +311,41 @@ def aggregate_vehicle_monthly_by_fund(vehicle_monthly: pd.DataFrame) -> pd.DataF
         .drop_duplicates(keys)
         [keys + ["cnpj_fundo", "cnpj_classe", "cnpj_valid", *text_columns]]
     )
-    grouped = (
-        base.groupby(keys, dropna=False)
-        .agg(
-            pl=("_pl", lambda values: values.sum(min_count=1)),
-            cotistas=("_cotistas", lambda values: values.sum(min_count=1)),
-            is_fic_fidc=("_is_fic", "any"),
-            source_rows=("fund_key", "size"),
-            pl_source_rows=("_pl", "count"),
-            cotistas_source_rows=("_cotistas", "count"),
-            fic_value_count=("_is_fic", "nunique"),
-            tab4_duplicate_detected=("_tab4_duplicate_detected", "any"),
-            tab4_type_conflict=("_tab4_type_conflict", "any"),
-            tab4_pl_conflict=("_tab4_pl_conflict", "any"),
-            tab4_duplicate_rows_dropped=("_tab4_duplicate_rows_dropped", "sum"),
-            tab4_warning=("_tab4_warning", _join_warnings),
-            admin_value_count=("admin_nome", lambda values: values[values.ne("")].nunique()),
-            gestor_value_count=("gestor_nome", lambda values: values[values.ne("")].nunique()),
-            custodiante_value_count=("custodiante_nome", lambda values: values[values.ne("")].nunique()),
-            segmento_value_count=("segmento_principal", lambda values: values[values.ne("")].nunique()),
-            segmento_cvm_values=(
-                "segmento_principal",
-                lambda values: " | ".join(sorted(set(values[values.ne("")].astype(str)))),
-            ),
-            cnpj_classe_count=("cnpj_classe", lambda values: values[values.ne("")].nunique()),
-            cnpj_classes=(
-                "cnpj_classe",
-                lambda values: " | ".join(sorted(set(values[values.ne("")].astype(str)))),
-            ),
-        )
-        .reset_index()
+    groups = base.groupby(keys, dropna=False)
+    grouped = pd.DataFrame(
+        {
+            "pl": groups["_pl"].sum(min_count=1),
+            "cotistas": groups["_cotistas"].sum(min_count=1),
+            "is_fic_fidc": groups["_is_fic"].any(),
+            "source_rows": groups.size(),
+            "pl_source_rows": groups["_pl"].count(),
+            "cotistas_source_rows": groups["_cotistas"].count(),
+            "fic_value_count": groups["_is_fic"].nunique(),
+            "tab4_duplicate_detected": groups["_tab4_duplicate_detected"].any(),
+            "tab4_type_conflict": groups["_tab4_type_conflict"].any(),
+            "tab4_pl_conflict": groups["_tab4_pl_conflict"].any(),
+            "tab4_duplicate_rows_dropped": groups["_tab4_duplicate_rows_dropped"].sum(),
+        }
     )
+    # Only a handful of groups carry a Tab IV warning; the rest is empty by definition.
+    warned = base.loc[base["_tab4_warning"].ne("")]
+    grouped["tab4_warning"] = (
+        warned.groupby(keys, dropna=False)["_tab4_warning"].agg(_join_warnings).reindex(grouped.index, fill_value="")
+        if len(warned)
+        else ""
+    )
+    for count_column, text_column, joined_column in (
+        ("admin_value_count", "admin_nome", None),
+        ("gestor_value_count", "gestor_nome", None),
+        ("custodiante_value_count", "custodiante_nome", None),
+        ("segmento_value_count", "segmento_principal", "segmento_cvm_values"),
+        ("cnpj_classe_count", "cnpj_classe", "cnpj_classes"),
+    ):
+        counts, joined = _distinct_text_by_group(base, keys, text_column)
+        grouped[count_column] = counts.reindex(grouped.index, fill_value=0)
+        if joined_column:
+            grouped[joined_column] = joined.reindex(grouped.index, fill_value="")
+    grouped = grouped.reset_index()
     output = grouped.merge(dominant, on=keys, how="left", validate="one_to_one")
 
     def aggregation_warning(row: pd.Series) -> str:
@@ -340,7 +371,22 @@ def aggregate_vehicle_monthly_by_fund(vehicle_monthly: pd.DataFrame) -> pd.DataF
             )
         return " | ".join(warnings)
 
-    output["aggregation_warning"] = output.apply(aggregation_warning, axis=1)
+    needs_warning = (
+        ~output["cnpj_valid"].astype(bool)
+        | output["pl"].isna()
+        | output["tab4_duplicate_detected"].astype(bool)
+    )
+    for count_column in (
+        "fic_value_count",
+        "admin_value_count",
+        "gestor_value_count",
+        "custodiante_value_count",
+        "segmento_value_count",
+    ):
+        needs_warning |= output[count_column].gt(1)
+    output["aggregation_warning"] = ""
+    if needs_warning.any():
+        output.loc[needs_warning, "aggregation_warning"] = output[needs_warning].apply(aggregation_warning, axis=1)
     output["aggregation_status"] = output["aggregation_warning"].eq("").map({True: "ok", False: "atenção"})
     output["cotistas_aggregation_method"] = (
         "soma das classes; contas não deduplicadas entre classes"

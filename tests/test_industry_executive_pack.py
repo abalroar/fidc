@@ -231,6 +231,39 @@ def test_fund_aggregation_sums_classes_and_preserves_class_identifiers() -> None
     }
 
 
+def test_fund_aggregation_joins_distinct_texts_and_warns_only_where_needed() -> None:
+    rows = pd.DataFrame(
+        {
+            "competencia": ["2026-06"] * 4,
+            "cnpj_fundo": ["11111111000111"] * 3 + ["22222222000122"],
+            "cnpj": ["33333333000133", "44444444000144", None, "55555555000155"],
+            "pl": [10.0, 30.0, None, 5.0],
+            "cotistas": [1, None, 2, 3],
+            "admin_nome": ["Admin B", "Admin A", "", "Admin A"],
+            "segmento_principal": ["Comercial", "Agro", "Comercial", None],
+            "tab4_duplicate_detected": [False, True, False, False],
+            "tab4_warning": ["", "linha repetida", None, None],
+        }
+    )
+
+    result = aggregate_vehicle_monthly_by_fund(rows).set_index("cnpj_fundo")
+    several, single = result.loc["11111111000111"], result.loc["22222222000122"]
+
+    assert several["pl"] == 40.0
+    assert several["cotistas"] == 3.0
+    assert several["source_rows"] == 3
+    assert several["admin_value_count"] == 2
+    assert several["segmento_cvm_values"] == "Agro | Comercial"
+    assert several["cnpj_classes"] == "33333333000133 | 44444444000144"
+    assert several["tab4_warning"] == "linha repetida"
+    assert several["aggregation_status"] == "atenção"
+    assert single["segmento_value_count"] == 0
+    assert single["segmento_cvm_values"] == ""
+    assert single["tab4_warning"] == ""
+    assert single["aggregation_warning"] == ""
+    assert single["aggregation_status"] == "ok"
+
+
 def test_anbima_precedence_is_class_then_fund_then_published_then_proxy_then_nd() -> None:
     aggregated = aggregate_vehicle_monthly_by_fund(
         _vehicle_rows().query("competencia == '2026-05'")

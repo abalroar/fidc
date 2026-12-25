@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from datetime import date, datetime, timezone
 import io
 import re
+from functools import lru_cache
 import unicodedata
 from pathlib import Path
 from zipfile import ZipFile
@@ -116,7 +117,12 @@ def clean_text(value: object) -> str:
 
 
 def canonical_provider(value: object) -> str:
-    original = clean_text(value)
+    return _canonical_provider(clean_text(value))
+
+
+# The rules run dozens of regexes per name and depend on the name alone; the CVM base has a few thousand names.
+@lru_cache(maxsize=65_536)
+def _canonical_provider(original: str) -> str:
     if not original:
         return "Não informado"
     normalized = normalize_text(original)
