@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from services.documentary_facts import (
-    FACTS_DIR, IME_NOTE, build_view, competence_label, facts_csv_bytes, facts_zip_bytes, view_frames,
+    FACTS_DIR, IME_NOTE, build_view, competence_label, facts_csv_bytes, facts_zip_bytes, view_frames, latest_review,
 )
 
 NOTE_CSS = (
@@ -130,7 +130,8 @@ def facts_comparison_content(portfolio: Any, view=None):
     funds = [{"cnpj": c.cnpj, "name": c.name, "short_name": c.short} for c in view.columns]
     manifest = DeepDiveManifest.from_dict({
         "schema_version": 1, "deep_dive_id": f"documentary_facts_{getattr(portfolio, 'id', 'carteira')}",
-        "title": "Documentos · " + str(getattr(portfolio, "name", "Carteira")), "generated_at": "",
+        "title": "Documentos · " + str(getattr(portfolio, "name", "Carteira")),
+        "generated_at": latest_review(c.cnpj for c in view.columns),
         "portfolio_id": getattr(portfolio, "id", ""), "source": "Leitura documental por fundo; IME " + competence_label(view.competence),
         "funds": funds}, package_dir=FACTS_DIR.parent.parent)
     pages = []
@@ -140,8 +141,14 @@ def facts_comparison_content(portfolio: Any, view=None):
             pages.append(DocumentComparisonPage("Comparativo da cesta", frame.iloc[start:start + 20].reset_index(drop=True),
                                                 (IME_NOTE,), (), preserve_typed_statuses=True))
     else:
+        numbers = {(c.short, f"{d.get('kind', 'Documento')} {d.get('date', '')}"): d.get("document_id") for c in view.columns for d in c.documents.values()}
         for (title, frame, notes), section in zip(view_frames(view), view.sections):
-            pages.append(DocumentComparisonPage(title, frame, tuple(notes) + tuple(section.differences), tuple(section.sources),
+            # The number finds the document at Fundos.NET.
+            sources = []
+            for source in section.sources:
+                fund, _, documents = source.partition(": ")
+                sources.append(f"{fund}: " + "; ".join(f"{name} (ID {numbers[(fund, name)]})" if numbers.get((fund, name)) else name for name in documents.split(", ")))
+            pages.append(DocumentComparisonPage(title, frame, tuple(notes) + tuple(section.differences), tuple(sources),
                                                 preserve_typed_statuses=True))
     return manifest, pages
 

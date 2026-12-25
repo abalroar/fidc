@@ -13,7 +13,7 @@ import statistics
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 from services.documentary_facts_catalog import ROW_BY_ID, ROWS, SECTIONS, row_applies, rows_for_types
 
@@ -67,6 +67,20 @@ def fund_approved(cnpj: object) -> bool:
     return bool(payload and payload.get("validation", {}).get("approved"))
 
 
+def minimum_subordination(cnpj: object) -> str:
+    """"Sênior: 20% · subord./PL; Mezanino: ..." from the approved reading;
+    "" when it has no confirmed minimum."""
+    facts = (load_facts(cnpj) or {}).get("facts") or {} if fund_approved(cnpj) else {}
+    parts = [f"{label}: {fact['display']}" for key, label in (("sub_senior", "Sênior"), ("sub_mezz", "Mezanino"))
+             if (fact := facts.get(key) or {}).get("status") == "confirmed" and fact.get("display")]
+    return "; ".join(parts)
+
+
+def latest_review(cnpjs: Iterable[object]) -> str:
+    """Timestamp of the most recent reading among these funds; "" without one."""
+    return max((str((load_facts(cnpj) or {}).get("reviewed_at") or "") for cnpj in cnpjs), default="")
+
+
 def portfolio_cnpjs(portfolio: Any) -> list[str]:
     return [_digits(getattr(f, "cnpj", None) or (f.get("cnpj") if isinstance(f, Mapping) else f)) for f in getattr(portfolio, "funds", [])]
 
@@ -103,13 +117,18 @@ def _peer_index(signature: tuple) -> dict:
 
 def _peer_unit(fact: dict) -> str:
     # PL/sênior ratios (≥ 100%) are not comparable with subordination shares of the PL.
-    return "pl_sr" if fact.get("basis") == "PL/sr" else _unit_kind(fact.get("display", ""))
+    return "pl_sr" if fact.get("basis") == "PL/sr" else _unit_kind(fact.get("display", ""), fact.get("value"))
 
 
-def _unit_kind(display: str) -> str:
+def _unit_kind(display: str, value: float | None = None) -> str:
     if "cobertura" in display.casefold():
         return "cov"
     if "R$" in display:
+        # "Menor entre 0,5% do PL e R$ 800 mil": the stored value says which
+        # of the two limits it is; a share never joins amounts in reais.
+        number = "" if value is None else re.escape(f"{value:g}".replace(".", ","))
+        if number and re.search(rf"(?<![\d.,]){number}(?:,0+)?\s?%", display):
+            return "pct"
         return "brl"
     if "%" in display:
         return "pct"
@@ -338,11 +357,54 @@ def _differences(rows: list[tuple[str, list[str]]], columns: list[Column], numer
     return notes[:5]
 
 
-def build_view(portfolio: Any) -> BasketView:
+def monthly_positions(fund_monthly: Mapping[str, Any]) -> dict[str, dict[str, dict]]:
+    """{cnpj: {"aaaamm": values}} from the monthly base in use, with the names
+    and the reconciliation rule of the stored IME documents."""
+    import pandas as pd
+
+    positions: dict[str, dict[str, dict]] = {}
+    for cnpj, frame in (fund_monthly or {}).items():
+        if not isinstance(frame, pd.DataFrame) or frame.empty or not {"competencia_dt", "pl_total_oficial", "carteira_bruta"} <= set(frame):
+            continue
+        for _, row in frame.iterrows():
+            month = pd.to_datetime(row["competencia_dt"], errors="coerce")
+            if pd.isna(month):
+                continue
+
+            def number(column: str) -> float | None:
+                value = pd.to_numeric(row.get(column), errors="coerce")
+                return None if value is None or pd.isna(value) else float(value)
+
+            official = number("pl_total_oficial")
+            values = {"net_asset_value": official, "credit_rights": number("carteira_bruta"), "pdd": number("pdd_total")}
+            layers = {"senior_quotas": number("pl_senior"), "subordinated_quotas": number("pl_subordinada_strict"),
+                      "subordinated_and_mezzanine_quotas": number("pl_subordinada_mezz")}
+            filed = number("pl_total_classes")
+            if official and official > 0 and filed is not None and abs(filed - official) <= max(1.0, official * .001):
+                values.update(layers)
+            positions.setdefault(_digits(cnpj), {})[month.strftime("%Y%m")] = values
+    return positions
+
+
+def _common_position(columns: list[Column], positions: Mapping[str, Mapping[str, Mapping]]) -> str | None:
+    """Latest month every fund has in the monthly base. A FIC needs the
+    balance of FIDC quotas, which only the stored document carries."""
+    if not columns or any(column.fund_type == "FIC" or not positions.get(column.cnpj) for column in columns):
+        return None
+    common = set.intersection(*(set(positions[column.cnpj]) for column in columns))
+    return max(common) if common else None
+
+
+def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | None = None) -> BasketView:
+    """``positions`` (see ``monthly_positions``) replaces the stored monthly
+    documents when it brings every fund to a later common month."""
     columns, missing = _columns(portfolio)
     cnpjs = [c.cnpj for c in columns]
     competence = common_competence(cnpjs)
     values = {c: (_ime_values(c, competence) if competence else {}) for c in cnpjs}
+    recent = _common_position(columns, positions or {})
+    if recent and recent > (competence or ""):
+        competence, values = recent, {c: positions[c][recent] for c in cnpjs}
     size = len(columns)
     layout = "single" if size == 1 else "side_by_side" if size <= SIDE_BY_SIDE_MAX else "transposed"
     types = {c.fund_type for c in columns if c.fund_type}
@@ -366,7 +428,8 @@ def build_view(portfolio: Any) -> BasketView:
                 cells = cells + [_peer_cell(peers, columns[0], row.id)]
             section.rows.append((row.label, cells))
             if row.numeric:
-                numeric[row.label] = [((c.facts.get(row.id) or {}).get("value"), _unit_kind((c.facts.get(row.id) or {}).get("display", "")))
+                numeric[row.label] = [((c.facts.get(row.id) or {}).get("value"),
+                                       _unit_kind((c.facts.get(row.id) or {}).get("display", ""), (c.facts.get(row.id) or {}).get("value")))
                                       if (c.facts.get(row.id) or {}).get("status") == "confirmed" and (c.facts.get(row.id) or {}).get("value") is not None else None
                                       for c in columns]
             if row.ime:
@@ -427,7 +490,8 @@ def _peer_cell(peers: dict, column: Column, row_id: str) -> str:
     if len(values) < 3:
         return "pares insuficientes" if values or column.facts.get(row_id, {}).get("value") is not None else ""
     unit = _peer_unit(column.facts.get(row_id) or {})
-    fmt = (lambda v: f"{v:g}%".replace(".", ",")) if unit in {"pct", "pl_sr"} else (lambda v: f"{v:,.0f}".replace(",", "."))
+    fmt = ((lambda v: f"{v:g}%".replace(".", ",")) if unit in {"pct", "pl_sr"} else (lambda v: _fmt_value(v, "brl")) if unit == "brl"
+           else (lambda v: f"{v:,.0f}".replace(",", ".")))
     return f"mediana {fmt(statistics.median(values))} ({fmt(min(values))}–{fmt(max(values))}), n={len(values)}"
 
 

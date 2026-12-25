@@ -38,6 +38,7 @@ class Issuance:
     remuneration: str
     amortization: str
     source: str
+    volume_text: str = ""  # as reviewed, when it is not a single number
 
 
 @dataclass
@@ -78,16 +79,48 @@ def _number(value: object) -> float | None:
     return None if pd.isna(number) else number
 
 
+_AMOUNT = re.compile(r"R\$\s*(\d[\d.]*(?:,\s?\d+)?)\s*(mil\b|milh(?:ão|ões|oes)\b|mi\b|mm\b|bi\b|bilh(?:ão|ões|oes)\b)?", re.I)
+# Amounts of the text that are not the volume of the issuance.
+_OTHER_AMOUNT = re.compile(r"\bVNU\b|mínim|máxim|anterior|autorizad|preço|\bcom (?:sênior|mezanino|júnior)", re.I)
+# The reviewer left the volume open: a number would hide it.
+_UNRECONCILED = re.compile(r"incompatíve|divergente|não reconciliad|pendente|não confirmad|\bcada\b", re.I)
+
+
 def _money_mm(value: object) -> float | None:
+    """Volume in R$ mm when the text states a single one, unit included.
+
+    Documents say "R$ 100 milhões", "Até R$ 85 mi", "3ª sênior: R$ 60 mi; 60 mil
+    cotas; VNU R$ 1 mil". Several volumes in one text (one per class) or a
+    pending reconciliation return None: the text stays available to the reader.
+    """
     text = str(value or "").strip()
-    if not text:
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d+", text):  # 1.500.000,00
+        return float(text.replace(".", "").replace(",", ".")) / 1_000_000
+    if re.fullmatch(r"\d+(?:\.\d+)?", text):  # a number read from the file
+        return float(text) / 1_000_000
+    if _UNRECONCILED.search(text):
         return None
-    # A number starts with a digit; a lone "." (e.g. "...") is not a volume.
-    match = re.search(r"(?:R\$\s*)?(\d[\d\.]*(?:,\d+)?)", text)
-    if not match:
-        return None
-    number = float(match.group(1).replace(".", "").replace(",", "."))
-    return number / 1_000_000
+    found: list[tuple[str, float]] = []
+    for clause in text.split(";"):
+        amounts = list(_AMOUNT.finditer(clause))
+        for index, amount in enumerate(amounts):
+            before = clause[amounts[index - 1].end() if index else 0:amount.start()]
+            after = clause[amount.end():amounts[index + 1].start() if index + 1 < len(amounts) else None].split(",")[0]
+            # The words before the next amount belong to it, not to this one.
+            context = before + ("" if index + 1 < len(amounts) else after)
+            if _OTHER_AMOUNT.search(context):
+                continue
+            number = float(amount.group(1).replace(" ", "").rstrip(".").replace(".", "").replace(",", "."))
+            unit = (amount.group(2) or "").casefold()
+            scale = 1 if not unit else 1e3 if unit == "mil" else 1e9 if unit.startswith("bi") else 1e6
+            if number * scale < 10_000:
+                continue  # the price of a quota, not an issuance
+            found.append((before + after, number * scale / 1_000_000))
+    for word in (r"\btotal", r"distribuíd"):
+        chosen = [number for context, number in found if re.search(word, context, re.I)]
+        if len(chosen) == 1:
+            return chosen[0]
+    return found[0][1] if len(found) == 1 else None
 
 
 def _date(value: object) -> pd.Timestamp | None:
@@ -192,14 +225,16 @@ def build_slide_data(funds: Iterable[object]) -> list[FidcSlideData]:
                 if key in seen:
                     continue
                 seen.add(key)
+                volume = _money_mm(row.get("Volume"))
                 data.issuances.append(Issuance(
                     date=date_value.strftime("%m/%Y") if date_value is not None else "N/D",
                     series=series,
                     quota_class=_display(row.get("Tipo")),
-                    volume_mm=_money_mm(row.get("Volume")),
+                    volume_mm=volume,
                     remuneration=_clean_remuneration(row.get("Remuneração")),
                     amortization=_display(row.get("Amortização principal")),
                     source=source,
+                    volume_text=volume_text if volume is None and "R$" in volume_text else "",
                 ))
             dated = [(_date(i.date), i) for i in data.issuances if i.date != "N/D"]
             data.issuances.sort(key=lambda item: (_date(item.date) or pd.Timestamp.max, item.series))
