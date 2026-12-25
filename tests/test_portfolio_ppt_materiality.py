@@ -346,3 +346,33 @@ def test_two_observations_use_a_table_while_different_zero_states_are_explicit()
     summary = _overdue_panels(rows, "F")[0].text
     assert "30d abaixo de 0,005%" in summary and "90d zero" in summary
     assert _shown_pct(99.9991) == ">99,9%" and _shown_pct(100.) == "100,0%"
+
+
+def test_roll_base_applies_to_charts_roll_table_and_seasonality_without_erasing_a_missing_month():
+    from services.portfolio_ppt_content import _roll_matrix
+    from services.portfolio_ppt_materiality import MIGRATION_NOTE
+    key = "roll_121_150_m5_pct"
+    raw = pd.DataFrame({"competencia": ["11/2023", "12/2023", "01/2024"], "carteira_bruta": [188_982_542., 1.e7, 1.e7],
+                        "roll_121_150_m5_den": [11.39, 500., 1.], key: [75_956_111.5, 13., None]})
+    view = presentation_frame(raw)
+    assert view[key].isna().tolist() == [True, False, True]
+    table = _theme_tables(pd.DataFrame(), raw)[0]["migracao"][0]
+    assert table.frame.at[0, "nov/23"] == "N/R" and table.frame.at[0, "dez/23"] == 13.
+    assert pd.isna(table.frame.at[0, "jan/24"]) and MIGRATION_NOTE in table.notes
+    assert any("11,39" in s and "75.956.111,50%" in s for s in table.notes)
+    season = raw.rename(columns={"roll_121_150_m5_den": "denominator", key: "value_pct"})
+    season = season.assign(year=[2023, 2023, 2024], month=[11, 12, 1], metric_name="Roll 121-150 M-5")
+    rolled = _roll_matrix(season, raw)
+    assert rolled.at[0, "nov"] == "N/R" and rolled.at[0, "dez"] == 13. and pd.isna(rolled.at[1, "jan"])
+    assert raw.at[0, key] == 75_956_111.5 and season.at[0, "value_pct"] == 75_956_111.5
+
+
+def test_cohort_materiality_uses_month_of_origin_only_and_preserves_unobserved_cycles():
+    from services.portfolio_ppt_content import _cohort_matrix
+    monitor = pd.DataFrame({"competencia": ["01/2026", "02/2026"], "carteira_bruta": [10e6, 1e6]})
+    cohorts = pd.DataFrame({"cohort": ["Jan-26", "Jan-26", "Fev-26"],
+        "cohort_dt": pd.to_datetime(["2026-01-01", "2026-01-01", "2026-02-01"]),
+        "mes_ciclo": ["M1", "M2", "M1"], "denominador": [100., 100., 100.], "valor_pct": [4., None, 0.]})
+    report = _cohort_matrix(cohorts, recent=False, monitor=monitor)
+    assert report.at[0, "M1"] == "N/R" and pd.isna(report.at[0, "M2"])
+    assert report.at[1, "M1"] == 0. and cohorts.at[0, "valor_pct"] == 4.

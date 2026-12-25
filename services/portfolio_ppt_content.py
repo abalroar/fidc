@@ -35,7 +35,8 @@ from services.portfolio_data_quality import (
 )
 from services.portfolio_ppt_materiality import (
     COVERAGE_NOTE, COVERAGES, GROWTH_NOTE, RESIDUAL_PCT, ROLL_FLOOR_PCT, class_gap, coverage_status,
-    near_profiles, presentation_frame, residual_growth, separate_scales,
+    MIGRATION_NOTE, ROLL_COLUMNS as _ROLL_COLUMNS, near_profiles, presentation_frame, residual_base, residual_growth,
+    residual_rolls, separate_scales,
 )
 from services.presentation_text import document_comparison_value, public_document_text
 from services.fundonet_ppt_export import _format_brl_compact
@@ -165,7 +166,8 @@ _ALIASES = {
 }
 _OVER_PL_COLUMNS = ("npl_over1_pl_pct", "npl_over30_pl_pct", "npl_over60_pl_pct", "npl_over90_pl_pct",
                     "npl_over180_pl_pct", "npl_over360_pl_pct")
-_ROLL_COLUMNS = ("roll_61_90_m3_pct", "roll_91_120_m4_pct", "roll_121_150_m5_pct", "roll_151_180_m6_pct")
+
+
 def _frame(value: Any) -> pd.DataFrame:
     return value.copy() if isinstance(value, pd.DataFrame) else pd.DataFrame()
 
@@ -395,8 +397,33 @@ def _state_runs(labels: list[str], states: list[str]) -> str:
     return "; ".join(f"{state}: {', '.join(spans)}" for state, spans in by_state.items())
 
 
-def _roll_matrix(frame: pd.DataFrame) -> pd.DataFrame:
-    source = _frame(frame)
+def _migration_cells(source: pd.DataFrame, monitor: pd.DataFrame | None, *, cohort: bool) -> pd.DataFrame:
+    """Keep missing cells unchanged and mark only reported rates with a residual base."""
+    amount, value = ("denominador", "valor_pct") if cohort else ("denominator", "value_pct")
+    if source.empty or not {amount, value} <= set(source):
+        return source
+    bases = {}
+    if monitor is not None and "carteira_bruta" in monitor:
+        for row in monitor.to_dict("records"):
+            month = row.get("competencia_dt", row.get("competencia"))
+            if (date := _date(month)) is not None:
+                bases[date.strftime("%m/%Y")] = row["carteira_bruta"]
+    keys = ("cohort_dt", "cohort") if cohort else ("competencia_dt", "competencia")
+    def mask(row):
+        if _number(row[value]) is None:
+            return False
+        date = _date(row.get(keys[0], row.get(keys[1])))
+        base = bases.get(date.strftime("%m/%Y")) if date is not None else None
+        return residual_base(row[amount], base)
+    marked = [mask(row) for row in source.to_dict("records")]
+    if any(marked):
+        source = source.copy()
+        source[value] = source[value].astype(object).mask(marked, "N/R")
+    return source
+
+
+def _roll_matrix(frame: pd.DataFrame, monitor: pd.DataFrame | None = None) -> pd.DataFrame:
+    source = _migration_cells(_frame(frame), monitor, cohort=False)
     if source.empty or not {"metric_name", "value_pct", "month"}.issubset(source.columns):
         return pd.DataFrame()
     identifiers = [column for column in ("scope", "fund_name", "cnpj", "metric_name", "year") if column in source]
@@ -775,8 +802,8 @@ def _fund_comparison(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd
                       notes=tuple(dict.fromkeys(notes)))
 
 
-def _cohort_matrix(frame: pd.DataFrame, *, recent: bool) -> pd.DataFrame:
-    source = _frame(frame)
+def _cohort_matrix(frame: pd.DataFrame, *, recent: bool, monitor: pd.DataFrame | None = None) -> pd.DataFrame:
+    source = _migration_cells(_frame(frame), monitor, cohort=True)
     if source.empty:
         return pd.DataFrame()
     cohort = "cohort" if "cohort" in source else "series_name" if "series_name" in source else None
@@ -980,6 +1007,23 @@ def _annotate_ratios(block: TableBlock, monthly: pd.DataFrame, monitor: pd.DataF
     return replace(block, frame=values, cell_colors=colors, notes=tuple(dict.fromkeys(notes)))
 
 
+def _annotate_rolls(block: TableBlock, monitor: pd.DataFrame) -> TableBlock:
+    disputed = [(row, key) for row in monitor.to_dict("records") for key in residual_rolls(row)]
+    if not disputed:
+        return block
+    values = block.frame.astype(object)
+    notes = [*block.notes, MIGRATION_NOTE]
+    for row, key in disputed:
+        month = _month(row["competencia"])
+        if month not in values:
+            continue
+        label = _ALIASES[key]
+        denominator = row[key.removesuffix("_pct") + "_den"]
+        notes.append(f"{label} · {month} · base de R$ {_br(denominator, 2)} · taxa calculada de {_br(row[key], 2)}%.")
+        values.loc[values["Indicador"].str.startswith(label), month] = "N/R"
+    return replace(block, frame=values, notes=tuple(notes))
+
+
 def _theme_tables(monthly: pd.DataFrame, monitor: pd.DataFrame, dashboard: Any = None) -> tuple[dict[str, list[TableBlock]], list[str]]:
     """All series of one scope, grouped by theme. Returns the tables and the
     sentences that explain each row left out for being a repetition."""
@@ -1061,6 +1105,8 @@ def _theme_tables(monthly: pd.DataFrame, monitor: pd.DataFrame, dashboard: Any =
             block = _rows_block(title, unit, rows, notes)
             if theme in {"estrutura", "atraso"}:
                 block = _annotate_ratios(block, monthly, monitor, defaults)
+            elif theme == "migracao":
+                block = _annotate_rolls(block, monitor)
             tables[theme].append(block)
     for theme, title, unit, rows, notes in ime_tables:
         rows = [row for row in rows if keep(theme, unit, row)]
@@ -2258,11 +2304,11 @@ def build_portfolio_deck_spec(
     theme_pairs["atraso"] = _credit_panels(rows_main, ime_rows, credit, main_dashboard, key)
     over_panels = _overdue_panels(rows_main, key)
     roll_chart = _roll_panel(rows_main, key)
-    complete_cohorts = _cohort_matrix(main_cohorts, recent=False) if not main_cohorts.empty else pd.DataFrame()
+    complete_cohorts = _cohort_matrix(main_cohorts, recent=False, monitor=main_monitor) if not main_cohorts.empty else pd.DataFrame()
     cohort_panel = None
     cohorts_in_panel = False
     if not complete_cohorts.empty and "Safra" in complete_cohorts:
-        latest_cohorts = _cohort_matrix(main_cohorts, recent=True)
+        latest_cohorts = complete_cohorts.tail(6)
         # The body shows the recent cohorts beside the roll rates; the full
         # matrix goes with the theme's series.
         cohorts_in_panel = len(complete_cohorts) <= 6 and len(complete_cohorts.columns) <= 8
@@ -2270,7 +2316,10 @@ def build_portfolio_deck_spec(
         cohort_panel = TableBlock("Safras · %" if cohorts_in_panel else "Safras recentes · %", view,
                                   {str(c): "percent:1" for c in view.columns[1:]}, (_raw_note(main_cohorts),), tuple(map(str, view.columns[1:])), compact=True)
         observed = [_number(v) for v in complete_cohorts.iloc[:, 1:].to_numpy().flat]
-        if any(v is not None for v in observed) and not any(observed):
+        if complete_cohorts.isin(["N/R"]).any().any():
+            # A text-only zero summary would conflate residual and zero cells.
+            cohort_panel = replace(cohort_panel, notes=(*cohort_panel.notes, MIGRATION_NOTE))
+        elif any(v is not None for v in observed) and not any(observed):
             cohorts_in_panel = False
             count = len(complete_cohorts)
             cohort_panel = TextBlock("Safras", f"Taxa zero nas observações disponíveis de {count} "
@@ -2293,7 +2342,7 @@ def build_portfolio_deck_spec(
                     # Several funds without a consolidated series: the
                     # per-fund seasonality belongs to the per-fund annex.
                     roll_source = roll_source[main_rows].copy()
-            roll = _roll_matrix(roll_source)
+            roll = _roll_matrix(roll_source, main_monitor)
             if not roll.empty and any(_number(value) is not None for value in roll_source["value_pct"]):
                 theme_tables["migracao"].append(TableBlock("Sazonalidade da migração · roll rates por mês do ano · %", roll,
                     {str(c): "percent:1" for c in roll.columns[1:]}, (_raw_note(roll_source),), tuple(map(str, roll.columns[1:]))))
@@ -2538,14 +2587,14 @@ def build_portfolio_deck_spec(
             tables, omitted = _theme_tables(monthly, monitor)
             coverage_notes.extend(f"{name}: {sentence}" for sentence in omitted)
             if not cohorts.empty:
-                matrix = _cohort_matrix(cohorts, recent=False)
+                matrix = _cohort_matrix(cohorts, recent=False, monitor=monitor)
                 tables["migracao"].append(TableBlock("Safras · %", matrix, {str(c): "percent:1" for c in matrix.columns[1:]},
                                                      (_raw_note(cohorts),), tuple(map(str, matrix.columns[1:]))))
             if research_outputs is not None:
                 roll_source = _frame(getattr(research_outputs, "roll_seasonality", None))
                 if not roll_source.empty and "cnpj" in roll_source:
                     own = roll_source[roll_source["cnpj"].map(_digits) == _digits(cnpj)]
-                    roll = _roll_matrix(own)
+                    roll = _roll_matrix(own, monitor)
                     if not roll.empty and any(_number(v) is not None for v in own["value_pct"]):
                         tables["migracao"].append(TableBlock("Sazonalidade da migração · %", roll, {str(c): "percent:1" for c in roll.columns[1:]},
                                                              (_raw_note(own),), tuple(map(str, roll.columns[1:]))))
@@ -2936,6 +2985,11 @@ def build_portfolio_deck_spec(
     if any(residual_growth(row.get("carteira_ex360"), row.get(key))
            for row in main_monitor.to_dict("records") for key in ("carteira_ex360_mom_pct", "carteira_ex360_yoy_pct")):
         base_rows.append({"Referência": "Variação da carteira", "Conteúdo": GROWTH_NOTE})
+    if (any(block.frame.isin(["N/R"]).any().any() for block in theme_tables["migracao"] if isinstance(block, TableBlock))
+            or complete_cohorts.isin(["N/R"]).any().any()
+            or any(b.frame.isin(["N/R"]).any().any() for page in fund_annex if page for b in page.blocks
+                   if isinstance(b, TableBlock) and b.title.startswith(("Roll", "Sazonalidade", "Safras")))):
+        base_rows.append({"Referência": "Migração e safras", "Conteúdo": MIGRATION_NOTE})
     if mismatch:
         base_rows.append({"Referência": "Rentabilidade informada", "Conteúdo": mismatch})
     if any(issue.kind not in {FALL, UNRECONCILED} for issue in issues):

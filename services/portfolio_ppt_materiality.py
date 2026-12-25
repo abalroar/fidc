@@ -20,6 +20,11 @@ GROWTH_NOTE = (
     "N/R na variação de saldos indica base inicial positiva inferior a R$ 1 "
     "ou a 0,005% do saldo final. Os valores calculados constam das notas."
 )
+ROLL_COLUMNS = ("roll_61_90_m3_pct", "roll_91_120_m4_pct", "roll_121_150_m5_pct", "roll_151_180_m6_pct")
+MIGRATION_NOTE = (
+    "N/R indica saldo a vencer positivo inferior a R$ 1 ou a 0,005% da carteira bruta "
+    "do mês do atraso (migração) ou de origem (safras). Saldos e razões originais nas notas."
+)
 COVERAGES = ("pdd_npl_over90_ex360_pct", "pdd_npl90_ex360_pct")
 SUBORDINATION = ("subordinacao_total_pct", "subordinacao_total_ex360_pct", "subordinacao_pct")
 
@@ -32,6 +37,17 @@ def _value(x: Any) -> float | None:
     return v if math.isfinite(v) else None
 
 
+def residual_base(denominator: Any, portfolio: Any) -> bool:
+    amount, base = _value(denominator), _value(portfolio)
+    return amount is not None and 0 < amount < max(1., (base or 0.) * RESIDUAL_PCT / 100)
+
+
+def residual_rolls(row: Mapping) -> tuple[str, ...]:
+    """A very small lagged base cannot represent migration of today's stock."""
+    return tuple(key for key in ROLL_COLUMNS if _value(row.get(key)) is not None and
+                 residual_base(row.get(key.removesuffix("_pct") + "_den"), row.get("carteira_bruta")))
+
+
 def residual_growth(amount: Any, growth_pct: Any) -> bool:
     """The comparison base may be outside the display window. Derive it only
     for this materiality test from the original, unrounded rate of change."""
@@ -39,7 +55,7 @@ def residual_growth(amount: Any, growth_pct: Any) -> bool:
     if end is None or end <= 0 or growth is None or growth <= -100:
         return False
     start = end / (1 + growth / 100)
-    return 0 < start < max(1.0, end * RESIDUAL_PCT / 100)
+    return residual_base(start, end)
 
 
 def coverage_status(row: Mapping, *, ime: bool = False) -> str:
@@ -80,15 +96,19 @@ def presentation_frame(frame: pd.DataFrame, *, ime: bool = False) -> pd.DataFram
     """Filter charts/summary only. Detailed tables use the separate filed frame."""
     if frame.empty:
         return frame
-    fields = (("cobertura_pct",) if ime else COVERAGES) + SUBORDINATION
+    fields = (("cobertura_pct",) if ime else COVERAGES + ROLL_COLUMNS) + SUBORDINATION
     if not any(col in frame for col in fields):
         return frame
     records = frame.to_dict("records")
     flags = [coverage_status(row, ime=ime) for row in records]
     gaps = [class_gap(row) for row in records]
-    if not any(gaps) and not any(flags):
+    rolls = [residual_rolls(row) for row in records] if not ime else []
+    if not any(gaps) and not any(flags) and not any(rolls):
         return frame
     view = frame.copy()
+    if any(rolls):
+        for key in {k for keys in rolls for k in keys}:
+            view[key] = view[key].mask([key in keys for keys in rolls])
     if any(flags):
         view["_coverage"] = flags
         for key in ("cobertura_pct",) if ime else COVERAGES:
