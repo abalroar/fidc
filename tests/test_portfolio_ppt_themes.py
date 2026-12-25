@@ -460,3 +460,14 @@ def test_window_end_in_accumulations_never_relabels_later_monthly_observations()
     assert "até jul/25" in result["summary_block"].frame.iloc[1, 0]
     monthly = result["monthly_block"].frame
     assert "até" not in monthly.iloc[1, 0] and monthly.at[1, "ago/25"] == 1.01
+
+
+def test_comparison_of_old_and_new_funds_marks_date_of_a_closed_funds_last_return():
+    from services.portfolio_ppt_content import _return_blocks
+    outputs = _inputs(months=3, series=2)["outputs"]
+    outputs.metadata["display_period_end"] = "2026-01-01"
+    key = next(iter(outputs.fund_monthly))
+    outputs.fund_return_summary[key]["trailing_12m_competencias_utilizadas"] = "06/2025, 07/2025, 08/2025"
+    result = _return_blocks(outputs, key, outputs.fund_monthly[key], None, None)
+    assert "até ago/25" in result["summary_block"].frame.iloc[1, 0]
+    assert "até" not in result["monthly_block"].frame.iloc[1, 0]

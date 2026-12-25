@@ -20,6 +20,7 @@ amortization in the month.
 """
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from copy import copy
 from dataclasses import dataclass, is_dataclass, replace
@@ -61,6 +62,7 @@ FALL = "queda"
 # Quota variation alone cannot explain the reported yield. Cash flows during
 # the month may account for the gap. Keep these returns labelled as filed.
 UNRECONCILED = "diferenca"
+SERIES_BREAK = "identidade"
 #: Kinds that leave a class without return on the slide although it had one.
 LOST_RETURNS = ("cota", "amortizacao")
 
@@ -387,6 +389,45 @@ def _payments(dashboard: Any, labels: Mapping[str, str], *, field: str = "valor_
     return {key: amount for key, amount in paid.items() if key not in incomplete}
 
 
+def _possible_renumbering(dashboard: Any) -> set[tuple[str, pd.Timestamp]]:
+    """Identify suspect continuity, never reassign returns from one series to another.
+
+    In some filings several numbered series move at once. Require at least two
+    distinct quantities that occur only once on each side, within the same
+    fund, seniority and consecutive pair of months, at comparable unit values.
+    A reused number is a candidate only if both months have outstanding NAV.
+    """
+    frame = getattr(dashboard, "quota_pl_history_df", None)
+    required = {"competencia", "class_key", "class_macro", "qt_cotas", "vl_cota", "pl"}
+    if not isinstance(frame, pd.DataFrame) or not required <= set(frame):
+        return set()
+    groups = defaultdict(lambda: defaultdict(list))
+    for row in frame.to_dict("records"):
+        qtd, price = _number(row["qt_cotas"]), _number(row["vl_cota"])
+        if (qtd or 0) <= 0 or (price or 0) <= 0 or (_number(row["pl"]) or 0) <= MIN_CLASS_PL:
+            continue
+        date, macro = _date(row["competencia"]), row["class_macro"]
+        if date is not None and macro in {"senior", "mezzanino", "subordinada"}:
+            groups[date, macro][qtd].append((_class_key(row), price))
+    suspects = set()
+    for (date, macro), current in groups.items():
+        prior = groups.get((date - pd.DateOffset(months=1), macro))
+        if not prior:
+            continue
+        pairs = []
+        for qty in prior.keys() & current.keys():
+            if len(prior[qty]) != 1 or len(current[qty]) != 1:
+                continue
+            (old, first), (new, last) = prior[qty][0], current[qty][0]
+            if old != new and .8 <= last / first <= 1.2:
+                pairs.append((old, new))
+        if len(pairs) >= 2:
+            active = {key for rows in current.values() for key, _ in rows}
+            existing = {key for rows in prior.values() for key, _ in rows}
+            suspects.update((key, date) for key in active & existing & set().union(*pairs))
+    return suspects
+
+
 def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dashboard: Any) -> tuple[pd.DataFrame, pd.DataFrame, list[DataIssue]]:
     if history.empty or not {"competencia", "retorno_mensal_pct"} <= set(history.columns):
         return history, summary, []
@@ -395,6 +436,8 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
     window_start = min(reported, default=None)
     junior = {date for (key, date), (_, net_worth) in quotas.items() if key.startswith("subordinada") and (net_worth or 0) > MIN_CLASS_PL}
     labels = {str(row.get("label")): _class_key(row) for row in history.to_dict("records")}
+    renumbered = _possible_renumbering(dashboard)
+    breaks: dict[str, set[pd.Timestamp]] = {}
     paid = _payments(dashboard, labels)
     per_unit = _payments(dashboard, labels, field="valor_cota")
     issues, blank = [], []
@@ -419,6 +462,14 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
             # Balances start later than returns: a class without net assets
             # when they start had nothing to earn before.
             listed = (quotas.get((key, window_start), (None, None))[1] or 0) > MIN_CLASS_PL
+        # Do not attribute a change in the value of an apparently different
+        # instrument to a return, even if the current label has a good match.
+        if ((key, date) in renumbered and change is not None
+                and abs(value - change - amortized) > max(1., .01 * abs(value))):
+            breaks.setdefault(key, set()).add(date)
+            issues.append(DataIssue(SERIES_BREAK, cnpj, month_label(date), str(row.get("class_label") or key),
+                                    _br(value, 2) + "%", change))
+            change, amortized = None, 0.
         reason = return_problem(value, macro, change=change, amortized=amortized, net_worth=net_worth, listed=listed)
         if not reason and value == 0 and month_before in reported and (net_worth or 0) > MIN_CLASS_PL >= (previous_net_worth or 0):
             reason = "estreia"
@@ -440,6 +491,11 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
         history = history.copy()
         history["retorno_mensal_pct"] = pd.to_numeric(history["retorno_mensal_pct"], errors="coerce")
         history.loc[blank, "retorno_mensal_pct"] = float("nan")
+    if breaks:
+        history = history.copy()
+        history["series_interruption"] = [
+            _date(row["competencia"]) in breaks.get(_class_key(row), ()) for row in history.to_dict("records")
+        ]
     if not summary.empty:
         summary = summary.copy()
         for value_column, status_column, used_column in (("retorno_12m_pct", "trailing_12m_status", "trailing_12m_competencias_utilizadas"),
@@ -458,6 +514,10 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
                 # net assets in the period there is nothing to accumulate.
                 invalid = (str(row.get(status_column)) in {"sem_base_pl", "incompleto"} or bool(used) and not counted
                            or any(_date(part) in flagged.get(key, set()) for part in counted))
+                if key in breaks:
+                    dates = [stamp for part in counted if (stamp := _date(part)) is not None]
+                    if dates and any(min(dates) < changed <= max(dates) for changed in breaks[key]):
+                        invalid = True
                 values.append(None if invalid else row.get(value_column))
                 windows.append(", ".join(counted))
             summary[value_column] = pd.to_numeric(pd.Series(values, index=summary.index), errors="coerce")
@@ -468,7 +528,7 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
 
 # ---- Entry point ------------------------------------------------------------
 
-def _clean_cohorts(frame: pd.DataFrame, mask: _AgeingMask) -> pd.DataFrame:
+def _clean_cohorts(frame: pd.DataFrame, mask: _AgeingMask, cutoff=None) -> pd.DataFrame:
     """A vintage is read in a later month: no value when that month has no
     reliable split by age."""
     from services.meli_credit_monitor import COHORT_STEPS
@@ -478,6 +538,10 @@ def _clean_cohorts(frame: pd.DataFrame, mask: _AgeingMask) -> pd.DataFrame:
     lags = {label: lag for label, _, lag in COHORT_STEPS}
     observed = pd.Series([None if (date := _date(month)) is None or step not in lags else date + pd.DateOffset(months=lags[step])
                           for month, step in zip(frame["cohort_dt"], frame["mes_ciclo"], strict=True)], index=frame.index, dtype=object)
+    if cutoff is not None:
+        keep = observed.notna() & (observed <= cutoff)
+        if not keep.all():
+            frame, observed = frame.loc[keep].copy(), observed.loc[keep]
     rows = observed.isin(mask.split)
     base = frame["cohort_dt"].map(_date).isin(mask.total | mask.maturities)
     if not rows.any() and not base.any():
@@ -527,20 +591,25 @@ def clean_for_presentation(outputs: Any, monitor_outputs: Any, dashboards: Mappi
     dashboards = dashboards or {}
     monthly, monitor = _table(outputs, "fund_monthly"), _table(monitor_outputs, "fund_monitor")
     cohorts = _table(monitor_outputs, "fund_cohorts")
+    cutoff = _date((getattr(outputs, "metadata", None) or {}).get("display_period_end"))
     issues: list[DataIssue] = []
     masks = []
     for cnpj, frame in monthly.items():
         mask = _ageing_mask(cnpj, frame, issues)
         if mask is None:
+            if cutoff is not None and cnpj in cohorts:
+                cohorts[cnpj] = _clean_cohorts(cohorts[cnpj], _AgeingMask.union([]), cutoff)
             continue
         masks.append(mask)
         monthly[cnpj] = _clean_ageing(frame, mask)
         if cnpj in monitor:
             monitor[cnpj] = _clean_ageing(monitor[cnpj], mask)
         if cnpj in cohorts:
-            cohorts[cnpj] = _clean_cohorts(cohorts[cnpj], mask)
+            cohorts[cnpj] = _clean_cohorts(cohorts[cnpj], mask, cutoff)
     history, summary = _table(outputs, "fund_return_history"), _table(outputs, "fund_return_summary")
     for cnpj, frame in history.items():
+        if cnpj in monthly and monthly[cnpj].empty:
+            continue  # this fund is outside the displayed perimeter
         history[cnpj], cleaned, found = _clean_returns(cnpj, frame, summary.get(cnpj, pd.DataFrame()), dashboards.get(cnpj))
         if cnpj in summary:
             summary[cnpj] = cleaned
@@ -553,8 +622,9 @@ def clean_for_presentation(outputs: Any, monitor_outputs: Any, dashboards: Mappi
             frame = getattr(container, name, None)
             if isinstance(frame, pd.DataFrame):
                 target[name] = _clean_ageing(frame, consolidated)
-        if isinstance(getattr(monitor_outputs, "consolidated_cohorts", None), pd.DataFrame):
-            monitor_changes["consolidated_cohorts"] = _clean_cohorts(monitor_outputs.consolidated_cohorts, consolidated)
+    if (masks or cutoff is not None) and isinstance(getattr(monitor_outputs, "consolidated_cohorts", None), pd.DataFrame):
+        monitor_changes["consolidated_cohorts"] = _clean_cohorts(
+            monitor_outputs.consolidated_cohorts, _AgeingMask.union(masks), cutoff)
     return (_with(outputs, **_changed(outputs, changes)), _with(monitor_outputs, **_changed(monitor_outputs, monitor_changes)), tuple(issues))
 
 
@@ -700,6 +770,11 @@ def issue_notes(issues: Iterable[DataIssue], names: Mapping[str, str]) -> list[s
             without_net_worth.setdefault((name, issue.subject), []).append(issue.month)
         elif issue.kind == "estreia":
             first_months.setdefault((name, issue.subject), []).append(issue.month)
+        elif issue.kind == SERIES_BREAK:
+            lines.append(f"{name} · {issue.subject} · {issue.month}. Retorno informado de {issue.original}. "
+                         "Duas ou mais quantidades de cotas aparecem sob outras séries em meses consecutivos. "
+                         "A variação da cota sob o mesmo número diverge do retorno após considerar amortizações. "
+                         "Os acumulados que atravessam essa mudança ficam indisponíveis.")
         elif issue.kind == UNRECONCILED:
             basis = "da cota anterior" if issue.per_unit else "do PL anterior da série"
             payment = (f"A amortização equivale a {_br(issue.payment_pct, 2)}% {basis}." if issue.payment_pct

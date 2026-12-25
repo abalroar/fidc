@@ -31,7 +31,7 @@ from services.fund_return_matrix import (
     build_fund_return_matrix,
 )
 from services.portfolio_data_quality import (
-    FALL, LOST_RETURNS, UNRECONCILED, DataIssue, ageing_sentence, fall_sentence, funds_ageing_sentence, issue_notes, month_ranges, return_sentence,
+    FALL, LOST_RETURNS, SERIES_BREAK, UNRECONCILED, DataIssue, ageing_sentence, fall_sentence, funds_ageing_sentence, issue_notes, month_ranges, return_sentence,
 )
 from services.portfolio_ppt_materiality import (
     COVERAGE_NOTE, COVERAGES, GROWTH_NOTE, RESIDUAL_PCT, ROLL_FLOOR_PCT, class_gap, coverage_status,
@@ -1550,7 +1550,7 @@ def _months_counted(summary: pd.DataFrame) -> dict[str, int]:
     return {label: count for label, count in counts.items() if count}
 
 
-def _return_windows(matrix: pd.DataFrame, summary: pd.DataFrame) -> tuple[list[tuple[str, ...]], list[str]]:
+def _return_windows(matrix: pd.DataFrame, summary: pd.DataFrame, *, through=None) -> tuple[list[tuple[str, ...]], list[str]]:
     """Mark stale/discontinuous windows and keep very short extrapolations in notes."""
     by_key = {}
     for row in summary.to_dict("records"):
@@ -1578,7 +1578,8 @@ def _return_windows(matrix: pd.DataFrame, summary: pd.DataFrame) -> tuple[list[t
             contiguous = all(a + pd.offsets.MonthBegin() == b for a, b in zip(dates, dates[1:]))
             if period == "trailing_12m":
                 extra = []
-                if (latest := _date(row.get("latest_competencia"))) and dates[-1] < latest:
+                latest = _date(through) or _date(row.get("latest_competencia"))
+                if latest is not None and dates[-1] < latest:
                     extra.append(f"até {_month(dates[-1])}")
                 if not contiguous:
                     extra.append("com intervalos")
@@ -1715,10 +1716,17 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     start = min(visual_dates) if visual_dates else min(history_dates) if history_dates else None
     end = max(end_dates) if end_dates else max(visual_dates) if visual_dates else None
     months = max(1, (end.year - start.year) * 12 + end.month - start.month + 1) if start is not None and end is not None else max(1, len(monthly))
+    interruptions = {}
+    if "series_interruption" in history:
+        for row in history.loc[history["series_interruption"]].to_dict("records"):
+            interruptions.setdefault(str(row["class_key"]), set()).add(_month(row["competencia"]))
+    benchmark = _lookup(benchmark_spreads_by_fund, cnpj) if benchmark_spreads_by_fund is not None else None
+    if interruptions and benchmark:
+        benchmark = {key: value for key, value in benchmark.items() if key not in interruptions}
     matrix = build_fund_return_matrix(
         outputs, cnpj, months=months,
         monthly_cdi_rates=_lookup(monthly_cdi_rates_by_fund, cnpj) if monthly_cdi_rates_by_fund is not None else None,
-        benchmark_spreads=_lookup(benchmark_spreads_by_fund, cnpj) if benchmark_spreads_by_fund is not None else None,
+        benchmark_spreads=benchmark,
     )
     result: dict[str, Any] = {"history": history, "summary": summary_frame, "matrix": matrix}
     if matrix.empty:
@@ -1731,7 +1739,8 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     # "Até jul/26" qualifies the cumulative window only. A later filed
     # monthly value can be valid while the corresponding total is unavailable.
     monthly_labels = matrix[RETURN_SERIES_COLUMN].copy()
-    periods, window_notes = _return_windows(matrix, summary_frame)
+    periods, window_notes = _return_windows(
+        matrix, summary_frame, through=(getattr(outputs, "metadata", None) or {}).get("display_period_end"))
     result.update(matrix=matrix, windows=periods)
     month_columns = [column for column in matrix if len(str(column)) == 6 and str(column)[3:4] == "/"]
     summary_columns = [column for column in (RETURN_SERIES_COLUMN, RETURN_TRAILING_12M_COLUMN, RETURN_TRAILING_12M_CDI_COLUMN,
@@ -1794,7 +1803,12 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     if month_columns:
         monthly_frame = matrix[[RETURN_SERIES_COLUMN, *month_columns]].copy()
         monthly_frame[RETURN_SERIES_COLUMN] = monthly_labels
-        result["history_charts"] = _monthly_return_charts(monthly_frame, month_columns)
+        chart_frame = monthly_frame.copy()
+        for index, key in zip(chart_frame.index, matrix.attrs.get("series_keys", ())):
+            for month in interruptions.get(key, ()):
+                if month in month_columns:
+                    chart_frame.at[index, month] = float("nan")
+        result["history_charts"] = _monthly_return_charts(chart_frame, month_columns)
         result["monthly_block"] = TableBlock("Retorno mensal por série · %", monthly_frame,
             {str(c): "percent:2" for c in month_columns}, cdi_notes, tuple(map(str, month_columns)), keep_rows=keep_rows)
     if rest_columns:
@@ -2504,6 +2518,13 @@ def build_portfolio_deck_spec(
         # Do not compare the end points as if they described the same funds.
         readings["estrutura"] = (perimeter,)
         readings["atraso"] = (perimeter,)
+    shifts = [i for i in recent if i.kind == SERIES_BREAK]
+    break_note = ""
+    if shifts:
+        dates = month_ranges(i.month for i in shifts)
+        when = " em " + dates if len(dates) <= 40 else ""
+        break_note = (f"Possível mudança na identificação das séries{when}. "
+                      "Acumulados que atravessam a mudança ficam N/D. Detalhes nas notas.")
     mismatches = [i for i in recent if i.kind == UNRECONCILED]
     mismatch = ""
     if mismatches:
@@ -2518,7 +2539,7 @@ def build_portfolio_deck_spec(
     gap_note = (f"Composição do PL e subordinação sem conciliação em {month_ranges(gaps)}. Valores destacados no apêndice."
                 if gaps else "")
     caveats = {"estrutura": (gap_note,), "atraso": (ageing_note,), "migracao": (ageing_note,),
-               "rentabilidade": (return_sentence(recent, funds=not single_fund), fall_sentence(recent, funds=not single_fund), mismatch)}
+               "rentabilidade": (break_note, return_sentence(recent, funds=not single_fund), fall_sentence(recent, funds=not single_fund), mismatch)}
     if not single_fund and table_placement == "appendix" and any(
         isinstance(t, TableBlock) and len(t.frame) > BODY_TABLE_ROWS for t in theme_tables["rentabilidade"]
     ):
@@ -2551,7 +2572,7 @@ def build_portfolio_deck_spec(
         for panels in pairs:
             analysis.append(slide(title, main_name, panels, layout="panels", section=title, caveat=caveats[theme], reading=readings[theme],
                                   source=_SOURCE if theme != "rentabilidade" else "CVM / Fundos.NET · rentabilidade por cota",
-                                  notes=issue_notes(mismatches, fund_names) if theme == "rentabilidade" else ()))
+                                  notes=issue_notes([*shifts, *mismatches], fund_names) if theme == "rentabilidade" else ()))
         texts = [*kpis, *(return_texts if theme == "rentabilidade" else ())]
         tables = theme_tables[theme]
         if theme == "rentabilidade" and not single_fund:
@@ -2998,7 +3019,9 @@ def build_portfolio_deck_spec(
         base_rows.append({"Referência": "Migração e safras", "Conteúdo": MIGRATION_NOTE})
     if mismatch:
         base_rows.append({"Referência": "Rentabilidade informada", "Conteúdo": mismatch})
-    if any(issue.kind not in {FALL, UNRECONCILED} for issue in issues):
+    if break_note:
+        base_rows.append({"Referência": "Identificação das séries", "Conteúdo": break_note})
+    if any(issue.kind not in {FALL, UNRECONCILED, SERIES_BREAK} for issue in issues):
         parts = [ageing_sentence(issues) if single_fund else funds_ageing_sentence(issues, fund_names),
                  "Duration sem valor em meses com todo o saldo a vencer informado acima de 1.080 dias." if any(issue.kind == "prazos" for issue in issues) else "",
                  return_sentence(recent, funds=not single_fund),

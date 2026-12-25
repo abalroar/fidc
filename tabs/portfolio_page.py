@@ -15,7 +15,7 @@ from services.dashboard_ui import analytical_components_css, diagnostics_enabled
 from services.fund_name_display import short_fund_name
 from services.fundonet_dashboard import filter_dashboard_to_competencias
 from services.fundonet_portfolio_dashboard import PortfolioDashboardBundle, build_portfolio_dashboard_bundle
-from services.ime_period import ImePeriodSelection
+from services.ime_period import ImePeriodSelection, parse_competencia_label
 from services.meli_credit_monitor import MeliMonitorOutputs, build_meli_monitor_outputs
 from services.meli_credit_research import MeliResearchOutputs, build_meli_research_outputs
 from services.meli_credit_research_verification import verify_meli_research_outputs
@@ -1498,14 +1498,48 @@ def _prepare_analytical_portfolio_xlsx(portfolio: PortfolioRecord) -> bytes:
     return build_fidc_analytical_xlsx_bytes(portfolio.funds, portfolio_name=portfolio.name, portfolio_mode=True)
 
 
+def _portfolio_ppt_history(analysis: PortfolioAnalysisData):
+    """Preserve the 12-month calculation buffer up to the displayed cutoff.
+
+    The filtered dashboard may hold only three observations. Checking a
+    trailing return needs the earlier quota balances and payments too.
+    Conversely, a user can move the visual end date back within a loaded
+    window. In that case both the return producer and CDI must end there.
+    """
+    outputs = analysis.outputs
+    metadata = getattr(outputs, "metadata", None) or {}
+    end = metadata.get("display_period_end")
+    cutoff = date.fromisoformat(end) if end else None
+    dashboards, updates = {}, {}
+    for scope in analysis.scopes:
+        if scope.kind != "fund":
+            continue
+        history = getattr(scope, "snapshot_dashboard", None)
+        if history is None:
+            history = getattr(scope, "dashboard", None)
+        months = getattr(history, "competencias", ())
+        if cutoff and months:
+            available = [m for m in months if parse_competencia_label(m) <= cutoff]
+            if available and len(available) < len(months):
+                history = filter_dashboard_to_competencias(history, available, return_window_months=12)
+                updates[scope.cnpj] = history
+        dashboards[scope.cnpj] = history
+    if updates:
+        outputs = replace(outputs, fund_return_history={
+            **outputs.fund_return_history, **{k: d.return_history_df for k, d in updates.items()}},
+            fund_return_summary={**outputs.fund_return_summary, **{k: d.return_summary_df for k, d in updates.items()}})
+    return outputs, dashboards
+
+
 def _portfolio_ppt_return_inputs(analysis: PortfolioAnalysisData) -> tuple[Any, str | None]:
     dashboard_cnpjs = {scope.cnpj for scope in analysis.scopes if scope.kind == "fund"}
     output_cnpjs = set(getattr(analysis.outputs, "fund_monthly", {}) or {})
     if dashboard_cnpjs != output_cnpjs or analysis.load_errors:
         return None, None
     try:
+        outputs, _ = _portfolio_ppt_history(analysis)
         return credit_tab.resolve_fund_return_export_inputs(
-            outputs=analysis.outputs, cnpjs=sorted(output_cnpjs),
+            outputs=outputs, cnpjs=sorted(output_cnpjs),
         ), None
     except Exception as exc:  # noqa: BLE001 — Excel and the analysis remain usable.
         return None, f"{type(exc).__name__}: {exc}"
@@ -1540,10 +1574,11 @@ def _prepare_complete_portfolio_pptx(
     consistent = dashboard_cnpjs == expected == with_data and not analysis.load_errors
     quantitative = bool(with_data)
     warnings: list[str] = []
+    calculation, history_dashboards = _portfolio_ppt_history(analysis)
     if quantitative and return_inputs_error is None and return_inputs is None:
         try:
             return_inputs = credit_tab.resolve_fund_return_export_inputs(
-                outputs=analysis.outputs, cnpjs=sorted(with_data),
+                outputs=calculation, cnpjs=sorted(with_data),
             )
         except Exception as exc:  # noqa: BLE001
             return_inputs_error = f"{type(exc).__name__}: {exc}"
@@ -1603,7 +1638,7 @@ def _prepare_complete_portfolio_pptx(
     outputs, monitor_outputs, research_outputs, data_issues = analysis.outputs, analysis.monitor_outputs, analysis.research_outputs, ()
     if quantitative:
         outputs, monitor_outputs, data_issues = clean_for_presentation(
-            outputs, monitor_outputs, {scope.cnpj: scope.dashboard for scope in analysis.scopes if scope.kind == "fund"},
+            calculation, monitor_outputs, history_dashboards,
         )
         if any(issue.kind in {"faixas", "saldo", "prazos"} for issue in data_issues):
             if len(selected_portfolio.funds) == 1:

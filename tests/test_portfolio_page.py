@@ -545,3 +545,28 @@ class PortfolioPageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_ppt_history_uses_previous_payments_for_short_window_and_excludes_future_periods(monkeypatch):
+    from dataclasses import dataclass
+
+    @dataclass
+    class Outputs:
+        metadata: dict
+        fund_return_history: dict
+        fund_return_summary: dict
+    full = SimpleNamespace(competencias=["11/2025", "12/2025", "01/2026", "02/2026"])
+    screen = SimpleNamespace(competencias=["01/2026"])
+    scope = SimpleNamespace(kind="fund", cnpj="A", dashboard=screen, snapshot_dashboard=full)
+    outputs = Outputs({"display_period_end": "2026-02-01"}, {"A": "history"}, {"A": "totals"})
+    analysis = SimpleNamespace(scopes=[scope], outputs=outputs)
+    data, dashboards = portfolio_page._portfolio_ppt_history(analysis)
+    assert data is outputs and dashboards["A"] is full
+    outputs.metadata["display_period_end"] = "2026-01-01"
+    def recompute(source, months, *, return_window_months):
+        assert source is full and months == full.competencias[:-1] and return_window_months == 12
+        return SimpleNamespace(return_history_df="jan", return_summary_df="YTD")
+    monkeypatch.setattr(portfolio_page, "filter_dashboard_to_competencias", recompute)
+    data, dashboards = portfolio_page._portfolio_ppt_history(analysis)
+    assert data.fund_return_history == {"A": "jan"} and data.fund_return_summary == {"A": "YTD"}
+    assert outputs.fund_return_summary["A"] == "totals"

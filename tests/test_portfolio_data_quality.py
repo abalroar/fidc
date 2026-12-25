@@ -189,3 +189,46 @@ def test_amortization_per_unit_handles_flows_and_keeps_unexplained_differences_v
     dashboard.event_history_df = pd.DataFrame([event, dict(event, valor_cota=None, valor_total=WORTH*.01)])
     _, _, issues = _clean_returns("1", hist, pd.DataFrame(), dashboard)
     assert "8,00% do PL anterior" in issue_notes(issues, {})[0]
+
+
+def test_reused_series_numbers_never_splice_two_different_quota_histories():
+    from services.portfolio_data_quality import SERIES_BREAK, _clean_returns, issue_notes, _possible_renumbering
+
+    # Two distinct, unique balances exchange labels. The individual quota
+    # prices remain within 2% across the two labels.
+    balances = pd.DataFrame([
+        {"competencia": month, "class_key": code, "class_macro": "senior", "qt_cotas": qty, "vl_cota": value,
+         "pl": qty * value}
+        for month, entries in [("12/2025", [("A", 2000., 10.), ("B", 5000., 100.)]),
+                               ("01/2026", [("A", 5000., 101.), ("B", 2000., 10.1)])]
+        for code, qty, value in entries])
+    history = balances[["competencia", "class_key", "class_macro"]].copy()
+    history["retorno_mensal_pct"] = 1.
+    summary = pd.DataFrame({"class_key": ["A", "B"], "retorno_ano_pct": 1., "retorno_12m_pct": 2.01,
+        "trailing_12m_status": "completo", "ytd_status": "completo",
+        "trailing_12m_competencias_utilizadas": "12/2025, 01/2026", "ytd_competencias_utilizadas": "01/2026"})
+    dashboard = SimpleNamespace(quota_pl_history_df=balances)
+    monthly, totals, issues = _clean_returns("F", history, summary, dashboard)
+    assert {issue.kind for issue in issues} == {SERIES_BREAK} and len(issues) == 2
+    assert all("outras séries" in note for note in issue_notes(issues, {}))
+    assert monthly["retorno_mensal_pct"].tolist() == [1.] * 4
+    assert monthly["series_interruption"].tolist() == [False, False, True, True]
+    assert totals["retorno_12m_pct"].isna().all() and totals["retorno_ano_pct"].tolist() == [1., 1.]
+    assert "series_interruption" not in history and summary["retorno_12m_pct"].notna().all()
+    # A single coincidence or a missing intermediate month is insufficient.
+    dashboard.quota_pl_history_df = balances.iloc[:3]
+    assert not _possible_renumbering(dashboard)
+    dashboard.quota_pl_history_df = balances.replace({"01/2026": "02/2026"})
+    assert not _possible_renumbering(dashboard)
+
+
+def test_historical_cutoff_removes_future_cohort_observations_but_keeps_calendar_gaps():
+    cohort = pd.DataFrame({"cohort_dt": [pd.Timestamp("2026-01-01")] * 3, "mes_ciclo": ["M1", "M2", "M3"],
+                           "valor_pct": [0., None, 10.]})
+    outputs = SimpleNamespace(fund_monthly={"a": pd.DataFrame()}, metadata={"display_period_end": "2026-03-01"})
+    monitor = SimpleNamespace(fund_cohorts={"a": cohort}, consolidated_cohorts=cohort)
+    _, clean, _ = clean_for_presentation(outputs, monitor)
+    for table in (clean.fund_cohorts["a"], clean.consolidated_cohorts):
+        assert table["mes_ciclo"].tolist() == ["M1", "M2"]
+        assert table.at[0, "valor_pct"] == 0. and pd.isna(table.at[1, "valor_pct"])
+    assert len(cohort) == 3
