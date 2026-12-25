@@ -113,6 +113,35 @@ class ViewTests(unittest.TestCase):
         self.assertTrue(any("Taxa de performance" in note for note in costs.common))
         self.assertTrue(any("de 1% (Alfa 22) a 5% (Alfa 11)" in note for note in protection.differences))
 
+    def test_older_or_unmatched_document_keeps_terms_but_does_not_generate_a_cushion(self):
+        from services.regulation_versions import RegulationStatus
+        key = "44444444000140"
+        with _Store() as store:
+            store.fund(key, "Consignado privado", {"sub_senior": _fact("5%", 5, basis="jr/PL")})
+            store.ime(key, "202608", {"net_asset_value": 100.0, "subordinated_quotas": 10.0})
+            for version in (RegulationStatus(key, read="2026-01-01", latest="2026-06-01", latest_id=2),
+                            RegulationStatus(key, read="2026-09-01", latest_id=3, matched=True),
+                            RegulationStatus(key, read="2026-01-01", latest_id=2, matched=True)):
+                with patch("services.regulation_versions.portfolio_regulation_status", return_value=(version,)):
+                    view = facts.build_view(_portfolio(key))
+                    rows = dict(next(s for s in view.sections if s.title == "Estrutura e proteção").rows)
+                    self.assertEqual(rows["Subordinação mínima da sênior"][0], "5%")
+                    self.assertNotIn("↳ Folga sobre o mínimo", rows)
+                    self.assertTrue(any(p["row"].startswith("IME") for p in view.pending))
+
+    def test_common_month_requires_every_fund_and_cannot_postdate_the_requested_end(self):
+        key = "44444444000140"
+        with _Store() as store:
+            store.fund(key, "Consignado privado", {})
+            store.ime(key, "202608", {"net_asset_value": 100.0})
+            self.assertIsNone(facts.common_competence([key, "11111111000111"]))
+            positions = {key: {"202607": {"net_asset_value": 90.0}}}
+            self.assertEqual(facts.build_view(_portfolio(key), positions).competence, "202607")
+        rule = _fact("50%", 50)
+        base = {"net_asset_value": 100.0, "credit_rights": 60.0}
+        self.assertIsNone(facts.observe("allocation", rule, base, "Crédito").headroom)
+        self.assertEqual(facts.observe("allocation", rule, dict(base, pdd=0.), "Crédito").headroom, 10.)
+
     def test_coverage_protection_is_not_compared_with_the_ime(self):
         with _Store() as store:
             store.fund("33333333000133", "Energia solar", {"sub_senior": _fact("Cobertura sênior ≥ 133,3%", 133.3, basis="cobertura")})

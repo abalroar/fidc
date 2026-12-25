@@ -598,6 +598,8 @@ def _render_fund_reading(
         for frame in comparison_column_chunks(shown):
             if not frame.empty:
                 st.markdown(_comparison_table_html(page.title, frame, page_number), unsafe_allow_html=True)
+        if missing:
+            st.caption("Sem informação documental para: " + ", ".join(dict.fromkeys(missing)) + ".")
         if not portfolio_mode:
             for note in page.notes:
                 st.caption(note)

@@ -1,6 +1,7 @@
 """Documentos tab: comparative table built from reviewed per-fund facts."""
 from __future__ import annotations
 
+import math
 import re
 from html import escape
 from typing import Any
@@ -147,7 +148,8 @@ def render_documentary_facts(portfolio: Any) -> None:
 
 def _downloads(portfolio: Any, view, token: str) -> None:
     from services.on_demand_download import current_download_store, download_context_signature, render_native_deferred_download
-    paths = tuple(FACTS_DIR / f"{c.cnpj}.json" for c in view.columns)
+    from services.regulation_versions import VERSIONS_PATH, HIGHLIGHTS_PATH
+    paths = (VERSIONS_PATH, HIGHLIGHTS_PATH, *(FACTS_DIR / f"{c.cnpj}.json" for c in view.columns))
     signature = download_context_signature(getattr(portfolio, "id", ""), tuple(c.cnpj for c in view.columns), view.competence, source_paths=paths)
     namespace = "documentary_facts"
     store = current_download_store(st.session_state, namespace=namespace, signature=signature)
@@ -176,17 +178,25 @@ def facts_comparison_content(portfolio: Any, view=None):
     pages = []
     if view.layout == "transposed":
         frame = pd.DataFrame(view.transposed)
-        for start in range(0, len(frame), 20):
-            pages.append(DocumentComparisonPage("Comparativo da cesta", frame.iloc[start:start + 20].reset_index(drop=True),
-                                                (IME_NOTE,), (), preserve_typed_statuses=True))
+        # Even chunks avoid a one-fund tail for baskets of 21, 41, … funds.
+        size = max(1, math.ceil(len(frame) / max(1, math.ceil(len(frame) / 20))))
+        for start in range(0, len(frame), size):
+            group = frame.iloc[start:start + size].reset_index(drop=True)
+            included = set(group["Fundo"])
+            source = tuple(f"{c.short}: {d.get('kind', 'Documento')} {d.get('date', '')} (ID {d['document_id']})"
+                           for c in view.columns if c.short in included
+                           for d in c.documents.values() if d.get("document_id"))
+            pages.append(DocumentComparisonPage("Comparativo da cesta", group, (IME_NOTE,), source,
+                                                preserve_typed_statuses=True))
     else:
-        numbers = {(c.short, f"{d.get('kind', 'Documento')} {d.get('date', '')}"): d.get("document_id") for c in view.columns for d in c.documents.values()}
         for (title, frame, notes), section in zip(view_frames(view), view.sections):
-            # The number finds the document at Fundos.NET.
-            sources = []
-            for source in section.sources:
-                fund, _, documents = source.partition(": ")
-                sources.append(f"{fund}: " + "; ".join(f"{name} (ID {numbers[(fund, name)]})" if numbers.get((fund, name)) else name for name in documents.split(", ")))
+            # Two instruments can have the same date and kind. Cite the actual
+            # source of each field instead of reconstructing its ID from a date.
+            sources = list(dict.fromkeys(
+                f"{item['fund']}: {item['row']} · {item['source']}"
+                + (f" (ID {item['document_id']})" if item.get("document_id") else "")
+                for item in section.evidence
+            )) or section.sources
             pages.append(DocumentComparisonPage(title, frame, tuple(notes) + tuple(section.differences), tuple(sources),
                                                 preserve_typed_statuses=True))
     return manifest, pages
