@@ -65,6 +65,17 @@ _CSS = """
   color:#202c38;font-weight:600;
 }
 .st-key-setorial_toolbar [data-testid="stDownloadButton"] button {min-height:2.2rem;}
+/* Se o arquivo não é gerado após o clique, o Streamlit só avisa em inglês. */
+.st-key-setorial_toolbar {position:relative;}
+.st-key-setorial_toolbar :has([data-testid="stDownloadButtonError"]) {position:static!important;}
+.st-key-setorial_toolbar [data-testid="stDownloadButtonError"] {
+  position:absolute;right:0;top:calc(100% + .3rem);z-index:10;font-size:0!important;
+  background:white;border:1px solid #d9a3a3;border-radius:.32rem;padding:.4rem .67rem;
+}
+.st-key-setorial_toolbar [data-testid="stDownloadButtonError"]::after {
+  content:"Não foi possível gerar o arquivo. Tente novamente. Os quadros seguem disponíveis para consulta.";
+  font-size:.88rem;line-height:1.4;
+}
 @media(max-width:760px) {
   .st-key-setorial .set-claim {font-size:1.04rem;}
   .st-key-setorial .set-grid {font-size:.82rem;}
@@ -255,6 +266,17 @@ def _public_downloads(pages):
     return public_exports(pages)
 
 
+def _on_click(pages, index):
+    """Os arquivos são gerados no clique, com os períodos da tela em que o botão aparece."""
+    def data():
+        try:
+            return _public_downloads(pages)[index]
+        except Exception:
+            logging.exception("Falha ao gerar o setorial.")
+            raise
+    return data
+
+
 def _toolbar(pages, data):
     with st.container(horizontal=True, key="setorial_toolbar", vertical_alignment="center"):
         status = (f'PL {period(data["meta"]["comp"], stock=True)} · Ofertas CVM {period(data["offers_comp"], stock=True)}'
@@ -262,18 +284,12 @@ def _toolbar(pages, data):
                   f' · Ranking {period(data["ranking"]["comp"], stock=True)}')
         st.html('<div class="set-head"><h1>Dados da Indústria</h1><div class="set-meta">' +
                 escape(status) + '</div></div>')
-        try:
-            ppt, xls = _public_downloads(pages)
-        except Exception:
-            logging.exception("Falha ao gerar o setorial.")
-            st.error("Os arquivos estão indisponíveis. Os quadros seguem disponíveis para consulta.")
-            return
         name = "FIDCs-" + data["as_of"]
         help_text = "As dez páginas, com os períodos selecionados."
-        st.download_button("PowerPoint", ppt, file_name=name + ".pptx", key="setorial_pptx",
+        st.download_button("PowerPoint", _on_click(pages, 0), file_name=name + ".pptx", key="setorial_pptx",
                            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
                            icon=":material/download:", help=help_text, on_click="ignore")
-        st.download_button("Excel", xls, file_name=name + ".xlsx", key="setorial_xlsx",
+        st.download_button("Excel", _on_click(pages, 1), file_name=name + ".xlsx", key="setorial_xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                            icon=":material/download:", help=help_text, on_click="ignore")
 
