@@ -623,8 +623,18 @@ def build_update(cnpj: str, work: Path) -> tuple[str, str]:
         for row_id, display, notes in group:
             report += [f"\n## {title} · {row_id}: {display}", *notes]
     if full and base:
+        runs = {doc.id: new_runs(base, tokens_of(doc), doc.page_at) for doc in full}
+        # A question left open before may be answered by the new text.
+        for row in ROWS:
+            fact = published["facts"].get(row.id)
+            if not fact or fact["sources"] or fact.get("status") == "not_applicable":
+                continue
+            for item in candidates(row, full, limit=1):
+                doc = item["doc"]
+                if any(min(right, item["right"]) - max(left, item["left"]) > 25 for left, right in runs[doc.id]):
+                    report.append(f"\n## Em aberto, com texto novo · {row.id}: {fact['display']}\n   p{doc.page_at(item['start'])} {clause_at(doc, item['start'])}: {_brief(item['text'], 700)}")
         for doc in full:
-            spans = new_runs(base, tokens_of(doc), doc.page_at)
+            spans = runs[doc.id]
             report.append(f"\n## Texto novo em id {doc.id}: {len(spans)} pontos")
             report += [f"  p{doc.page_at(left)} {clause_at(doc, left)}: …{_clean(doc.text[max(0, left - 60):left])} «{_brief(_clean(doc.text[left:right]), 420)}» {_clean(doc.text[right:right + 40])}…"
                        for left, right in spans]

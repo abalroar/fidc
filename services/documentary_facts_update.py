@@ -30,6 +30,7 @@ class Tokens:
     starts: list[int]
     ends: list[int]
     index: dict[tuple, list[int]] = field(default_factory=dict)
+    joined: str = ""
 
     @classmethod
     def of(cls, folded: str) -> "Tokens":
@@ -38,6 +39,11 @@ class Tokens:
         for i in range(len(found) - _GRAM + 1):
             tokens.index.setdefault(tuple(tokens.words[i:i + _GRAM]), []).append(i)
         return tokens
+
+    def count(self, words: list[str]) -> int:
+        if not self.joined:
+            self.joined = f" {' '.join(self.words)} "
+        return self.joined.count(f" {' '.join(words)} ")
 
     def repeated(self, words: list[str]) -> bool:
         """A running header or footer: the same words on many pages."""
@@ -75,17 +81,22 @@ def _page_number(words: list[str], page: int) -> bool:
     return bool(found) and (found[1] is None or abs(int(found[1]) - page) <= 3)
 
 
-def _layout(words: list[str], page: int) -> bool:
+def _layout(words: list[str], page: int, source: Tokens | None) -> bool:
     """Page numbers, footers and signature stamps: nothing the regulation says."""
     rest = _STAMP.sub(" ", " ".join(words)).split()
-    return not rest or _page_number(rest, page)
+    if not rest or _page_number(rest, page):
+        return True
+    if source is None:
+        return False
+    unnumbered = [word for word in rest if not (word.isdigit() and abs(int(word) - page) <= 3)]
+    return source.repeated(rest) or len(unnumbered) < len(rest) and (not unnumbered or source.count(unnumbered) >= _HEADER_REPEATS)
 
 
 def relocate(excerpt: str, old_page: int, tokens: Tokens, page_at, older: Tokens | None = None) -> Passage | None:
     """Where the excerpt is in the newer document; None when it is not there."""
 
     def noise(words: list[str], page: int, source: Tokens | None) -> bool:
-        return _layout(words, page) or bool(source and source.repeated(words))
+        return not words or _layout(words, page, source)
 
     # The first and last words of an excerpt may be cut in half.
     words = _WORD.findall(excerpt)[1:-1]
@@ -144,7 +155,7 @@ def new_runs(old: Tokens, new: Tokens, page_at, *, gap: int = 4) -> list[tuple[i
     out = []
     for first, last in runs:
         words = new.words[first:last + 1]
-        if _layout(words, page_at(new.starts[first])) or new.repeated(words):
+        if _layout(words, page_at(new.starts[first]), new):
             continue
         out.append((new.starts[first], new.ends[last]))
     return out
