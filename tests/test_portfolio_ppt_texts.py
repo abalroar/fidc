@@ -125,3 +125,22 @@ def test_funds_of_the_same_family_keep_whole_and_distinct_names():
         "SOL AGORA GREEN ESG", "IS SOL AGORA GREEN II ESG", "SOL AGORA GREEN III ESG")]
     shown = [short_fund_name(name) for name in legal]
     assert len(set(shown)) == len(shown) and not any(name.endswith("...") for name in shown)
+
+
+def test_fund_sheets_share_the_columns_whatever_the_position():
+    from services.portfolio_ppt_content import _fund_sheets_frame
+
+    rows = [("A", {"Posição": "nov/26", "PL": "R$ 80,2 mm"}, ()), ("B", {"Posição documental": "out/26", "PL documental": "R$ 9,0 mm"}, ())]
+    frame = _fund_sheets_frame(rows, lambda name: "")
+    assert list(frame.columns) == ["Fundo", "Posição", "PL"]
+    assert frame.values.tolist() == [["A", "nov/26", "R$ 80,2 mm"], ["B", "out/26", "R$ 9,0 mm"]]
+
+
+def test_dated_values_do_not_split_the_comparison_by_columns():
+    from services.portfolio_ppt_export import DEFAULT_STYLE, _table_chunks
+
+    numeric = ("PL (R$ mm)", "Carteira ex-360 (R$ mm)", "Subordinação ex-360 (%)", "NPL > 90d ex-360 (%)", "Cobertura PDD / NPL > 90d (%)", "Duration (meses)")
+    frame = pd.DataFrame([["LEO MADEIRAS MEIOS PAGAMENTO", "nov/26", "1.576,4", "1.120,4", "0,0 (out/26)", "0,0 (jan/26)", "> 1.000 (out/26)", "12,0 (jul/26)"]] * 6,
+                         columns=["Fundo", "Posição", *numeric])
+    chunks = _table_chunks(TableBlock("Comparação entre fundos", frame, {}, (), numeric), DEFAULT_STYLE)
+    assert [list(chunk.frame.columns) for chunk in chunks] == [list(frame.columns)]
