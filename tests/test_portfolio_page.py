@@ -154,6 +154,78 @@ class PortfolioPageTests(unittest.TestCase):
         self.assertEqual(calculation_period, ensure_data.call_args_list[0].kwargs["period"])
         self.assertEqual(period, ensure_data.call_args_list[1].kwargs["period"])
 
+    def test_rolling_dashboard_uses_the_calculation_files_even_on_an_output_cache_hit(self) -> None:
+        from datetime import date
+        from services.ime_period import build_preset_period, shift_month
+
+        record = SimpleNamespace(id="ime-window")
+        for size in (3, 6, 9, 12, 24, 36):
+            period = build_preset_period(end_month=date(2026, 11, 1), months=size)
+            source = portfolio_page._dashboard_load_period(period)
+            self.assertEqual(source.start_month, shift_month(period.start_month, -12))
+            self.assertEqual(source.end_month, period.end_month)
+            for hit in (False, True):
+                with (
+                    patch.object(portfolio_page, "_returns_outputs_cached", return_value=hit),
+                    patch.object(portfolio_page.carteira_tab, "ensure_portfolio_ime_data") as ensure,
+                ):
+                    portfolio_page._preload_portfolio_data(
+                        selected_portfolio=record, period=period,
+                        selected_sections=(portfolio_page.SECTION_AGING, portfolio_page.SECTION_RETURNS),
+                    )
+                    ensure.assert_called_once_with(selected_portfolio=record, period=source, show_spinner=False)
+
+    def test_first_dashboard_sees_service_providers_without_a_prior_session(self) -> None:
+        from datetime import date
+        from services.ime_period import build_preset_period
+
+        fund = PortfolioFund(cnpj="12345678000199", display_name="FIDC A")
+        portfolio = SimpleNamespace(id="cold", name="Teste", funds=(fund,))
+        period = build_preset_period(end_month=date(2026, 11, 1), months=12)
+        calls = []
+        runtime = {"results": {fund.cnpj: {"result": object()}}}
+
+        def registry(cnpjs):
+            self.assertEqual(cnpjs, {fund.cnpj})
+            calls.append("registry")
+            return {}
+
+        def load(*args, **kwargs):
+            calls.append("dashboard")
+            return {fund.cnpj: ("FIDC A", SimpleNamespace())}, {}
+
+        with (
+            patch.object(portfolio_page.carteira_tab, "ensure_portfolio_ime_data", return_value=runtime) as ensure,
+            patch.object(portfolio_page, "fetch_fidc_reporting_statuses", side_effect=registry),
+            patch.object(portfolio_page, "_load_fund_dashboards", side_effect=load),
+            patch.object(portfolio_page, "build_portfolio_dashboard_bundle", return_value=None),
+            patch.object(portfolio_page.somatorio_tab, "resolve_somatorio_outputs", return_value=SimpleNamespace(metadata={})),
+        ):
+            loaded = portfolio_page._load_portfolio_analysis_data(selected_portfolio=portfolio, period=period)
+        self.assertEqual(calls, ["registry", "dashboard"])
+        self.assertEqual(ensure.call_args.kwargs["period"].start_month, date(2024, 12, 1))
+        self.assertEqual([s.cnpj for s in loaded.scopes], [fund.cnpj])
+
+    def test_monthly_view_includes_comparison_month_and_drops_buffer_only_fund(self) -> None:
+        from datetime import date
+        import pandas as pd
+        from services.ime_period import build_custom_period
+
+        custom = build_custom_period(start_month=date(2025, 12, 1), end_month=date(2026, 11, 1))
+        self.assertEqual(portfolio_page._dashboard_load_period(custom), custom)
+        months = pd.date_range("2025-11-01", periods=13, freq="MS").strftime("%m/%Y").tolist()
+        outputs = SimpleNamespace(consolidated_monthly=pd.DataFrame({"competencia": months}))
+        scopes = tuple(portfolio_page.PortfolioAnalysisScope(cnpj, cnpj, "fund", cnpj,
+            SimpleNamespace(competencias=dates)) for cnpj, dates in (
+                ("current", ["10/2025", *months]), ("outside", ["10/2025"]),
+            ))
+        analysis = portfolio_page.PortfolioAnalysisData(scopes, None, None, None, None, None, {}, {})
+        with patch.object(portfolio_page, "filter_dashboard_to_competencias") as trim:
+            filtered = portfolio_page._filter_analysis_dashboards_to_outputs(analysis, outputs)
+        self.assertEqual([scope.cnpj for scope in filtered.scopes], ["current"])
+        trim.assert_called_once_with(scopes[0].dashboard, months)
+        self.assertIsNone(filtered.aggregate_bundle)
+
     def test_preload_skips_returns_when_output_cache_exists(self) -> None:
         portfolio = PortfolioRecord(
             id="portfolio-1",

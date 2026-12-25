@@ -697,7 +697,8 @@ def _render_portfolio_analysis_content(
             selected_portfolio=selected_portfolio,
             period=period,
             failure=PortfolioAnalysisUnavailable(
-                message="Selecione ao menos um fundo ou o consolidado para exibir a análise.",
+                message=("Selecione ao menos um fundo ou o consolidado para exibir a análise."
+                         if analysis.scopes else "Sem informe no recorte exibido. Ajuste o período."),
                 retryable=False,
             ),
         )
@@ -899,18 +900,33 @@ def _render_portfolio_context_header(
     st.html(analytical_components_css("portfolio_structure_context"))
 
 
+def _dashboard_load_period(period: ImePeriodSelection) -> ImePeriodSelection:
+    """Use the same IME files for the rolling view and its monthly calculation.
+
+    An exact cache for Dec–Nov lacks the November comparison point. A covering
+    portable archive can include it. Both loads must request the same history
+    explicitly, then trim it to the actual months shown. Custom bounds stay exact.
+    """
+    if getattr(period, "mode", None) == "preset":
+        return somatorio_tab._period_with_yoy_lookback(period)
+    return period
+
+
 def _preload_portfolio_data(
     *,
     selected_portfolio: PortfolioRecord,
     period: ImePeriodSelection,
     selected_sections: tuple[str, ...],
 ) -> None:
+    dashboard_period = _dashboard_load_period(period) if SECTION_AGING in selected_sections else None
     if SECTION_RETURNS in selected_sections:
         calculation_period = somatorio_tab._period_with_yoy_lookback(period)
-        if not _returns_outputs_cached(selected_portfolio=selected_portfolio, period=calculation_period):
+        if calculation_period != dashboard_period and not _returns_outputs_cached(
+            selected_portfolio=selected_portfolio, period=calculation_period,
+        ):
             carteira_tab.ensure_portfolio_ime_data(selected_portfolio=selected_portfolio, period=calculation_period, show_spinner=False)
-    if SECTION_AGING in selected_sections:
-        carteira_tab.ensure_portfolio_ime_data(selected_portfolio=selected_portfolio, period=period, show_spinner=False)
+    if dashboard_period is not None:
+        carteira_tab.ensure_portfolio_ime_data(selected_portfolio=selected_portfolio, period=dashboard_period, show_spinner=False)
 
 
 def _returns_outputs_cached(*, selected_portfolio: PortfolioRecord, period: ImePeriodSelection) -> bool:
@@ -972,7 +988,7 @@ def _load_portfolio_analysis_data(
 ) -> PortfolioAnalysisData:
     runtime_state = carteira_tab.ensure_portfolio_ime_data(
         selected_portfolio=selected_portfolio,
-        period=period,
+        period=_dashboard_load_period(period),
         show_spinner=False,
     )
     results = runtime_state.get("results") or {}
@@ -981,6 +997,15 @@ def _load_portfolio_analysis_data(
         for fund in selected_portfolio.funds
         if (results.get(fund.cnpj) or {}).get("result") is None
     }
+    # The dashboard resolves service providers from the local CVM register.
+    # Load it once, before the first dashboard is cached, even on a fresh install.
+    received = {f.cnpj for f in selected_portfolio.funds if f.cnpj not in load_errors}
+    registry_error = None
+    try:
+        reporting_statuses = fetch_fidc_reporting_statuses(received) if received else {}
+    except Exception as exc:  # A registration error must not hide the individual IMEs.
+        registry_error = exc
+        reporting_statuses = {}
     memo = session_memo(st.session_state, selected_portfolio.id)
     dashboards_by_cnpj, dashboard_errors = _load_fund_dashboards(
         memo, selected_portfolio=selected_portfolio, results=results,
@@ -1019,7 +1044,9 @@ def _load_portfolio_analysis_data(
         )
 
     try:
-        reporting_statuses = fetch_fidc_reporting_statuses(set(dashboards_by_cnpj))
+        if registry_error is not None:
+            raise registry_error
+        reporting_statuses = {k: v for k, v in reporting_statuses.items() if k in dashboards_by_cnpj}
         aggregate_bundle = memo.get(
             "bundle",
             (
@@ -1111,14 +1138,20 @@ def _filter_analysis_dashboards_to_outputs(
     if not competencias:
         return replace(analysis, outputs=display_outputs)
 
+    # A fund that only reported during the calculation buffer must not
+    # reappear with its old balances if the selected window has no overlap.
+    selected = set(competencias)
     filtered_scopes = tuple(
         replace(
             scope,
             dashboard=filter_dashboard_to_competencias(scope.dashboard, competencias),
         )
         for scope in analysis.scopes
+        if not selected.isdisjoint(scope.dashboard.competencias)
     )
     filtered_bundle = analysis.aggregate_bundle
+    if filtered_bundle is not None and selected.isdisjoint(filtered_bundle.dashboard.competencias):
+        filtered_bundle = None
     if filtered_bundle is not None:
         filtered_bundle = replace(
             filtered_bundle,
