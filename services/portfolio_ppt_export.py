@@ -448,7 +448,7 @@ def _table(slide, block, x, y, width, *, style, compact=False, available=None):
         title_size = largest_size((block.title,), width, (style.section_size, 12, 11, 10), bold=True)
         _text(slide, block.title, x, y, width, 19, size=title_size, bold=True, style=style)
         y += 22
-    if width <= _half(style) + 1 and width > sum(widths):
+    if width > sum(widths) and (width <= _half(style) + 1 or available or sum(widths) > .72 * width):
         widths = [w * width / sum(widths) for w in widths]
     if available and heights:
         extra = max(0, available - (22 if block.title else 0) - header_h - sum(heights))
@@ -586,7 +586,9 @@ def _chart_notes(block):
         drawn = [v for s, vals in variable if not s.reference for v in vals if v is not None]
         # A single column series caps from six months: a spike there
         # flattens every other bar.
-        cap = _axis_cap(drawn, 6)
+        # Preserve the magnitude of real changes in balances, particularly
+        # the most recent month. Only ratio plots use the outlier fence.
+        cap = _axis_cap(drawn, 6) if block.unit == "%" else None
         limit = getattr(block, "limit", None)
         if limit is not None and drawn and max(drawn) > limit:
             cap = min(cap or limit, limit)
@@ -746,6 +748,12 @@ def _fits_horizontally(block, width, style):
 def _table_chunks(block, style, width=None, height=None):
     """Pieces of a table that fit one slide each. A continuation of one or
     two rows is avoided by trying the compact font first."""
+    # Recheck the remainder as well. It may have lost its only populated
+    # row for one or more months at a vertical break on the previous page.
+    if block.numeric_columns or block.title.startswith(("Ficha dos fundos", "Emissões documentadas")):
+        block = _visible_slice(block, remove_rows=True)
+        if block is None:
+            return []
     chunks = list(_split_table(block, style, width, height))
     if (len(chunks) >= 2 and len(chunks[-1].frame) <= 2 and not getattr(block, "compact", False)
             and list(chunks[-1].frame.columns) == list(block.frame.columns)):
@@ -769,6 +777,49 @@ def _clean_break(frame, start, end, sections):
     while first < end < total and (labels[end - 1] in sections or str(frame.iat[end, 0]).lstrip().startswith("↳")):
         end -= 1
     return end
+
+
+def _visible_slice(block, *, remove_rows: bool):
+    """Remove unavailable cells only when every series/date in this piece is missing.
+
+    Row identities and section headers are preserved. Chart gaps are unaffected.
+    """
+    from services.portfolio_ppt_content import _is_missing
+
+    frame = block.frame
+    if frame.empty or len(frame.columns) <= block.key_columns:
+        return block
+    sections = set(block.section_rows)
+    names = list(frame.columns[block.key_columns:])
+    data = frame.loc[~frame.index.isin(sections), names]
+    missing = data.map(_is_missing)
+    omitted = []
+    if remove_rows:
+        redundant = missing.all(axis=1) & ~data.index.isin(block.keep_rows)
+        if redundant.all():
+            return None
+        if redundant.any():
+            removed = data.index[redundant]
+            omitted.append("Linhas sem dados neste quadro: " + ", ".join(map(str, frame.loc[removed].iloc[:, 0])))
+            frame = frame.drop(index=removed)
+            # Drop the heading too if no rows in this section survived.
+            if sections:
+                labels = frame.index.tolist()
+                orphaned = [label for pos, label in enumerate(labels) if label in sections and
+                            (pos + 1 == len(labels) or labels[pos + 1] in sections)]
+                frame = frame.drop(index=orphaned)
+    # A numeric date column or an explicit placeholder is expendable. Do not
+    # discard a legal classification when its only value is "not applicable".
+    empty = [col for col in names if missing[col].all() and
+             (col in block.numeric_columns or data[col].isna().any()
+              or data[col].isin(["N/D", "Não localizado", ""]).any())]
+    if empty and len(empty) < len(names):
+        omitted.append("Colunas sem dados neste quadro: " + ", ".join(map(str, empty)))
+        frame = frame.drop(columns=empty)
+    if not omitted:
+        return block
+    return replace(block, frame=frame, notes=(*block.notes, *omitted),
+                   numeric_columns=tuple(c for c in block.numeric_columns if c in frame))
 
 
 def _split_table(block, style, width=None, height=None):
@@ -820,12 +871,11 @@ def _split_table(block, style, width=None, height=None):
         selected = replace(block, frame=block.frame.loc[:, cols])
         # Observations in only one horizontal slice must not create an
         # entirely unavailable row in the others. Keep original row IDs.
-        if len(groups) > 1 and not sections and all(c in block.numeric_columns for c in cols[block.key_columns:]):
-            from services.portfolio_ppt_content import _prune_empty
-            selected, omitted = _prune_empty(selected)
+        if len(groups) > 1:
+            selected = _visible_slice(selected, remove_rows=True)
             if selected is None:
                 continue
-            selected = replace(selected, notes=(*selected.notes, *omitted))
+            cols = list(selected.frame.columns)
         start = 0
         while start < len(selected.frame):
             end = start
@@ -838,7 +888,10 @@ def _split_table(block, style, width=None, height=None):
                     break
             if end > start:
                 end = _clean_break(selected.frame, start, end, sections)
-                yield continued(replace(selected, frame=piece(selected.frame, start, end)))
+                chunk = replace(selected, frame=piece(selected.frame, start, end))
+                if start or end < len(selected.frame):
+                    chunk = _visible_slice(chunk, remove_rows=False)
+                yield continued(chunk)
                 start = end
             else:
                 # Split clauses too long for one page using that page's actual
@@ -1000,7 +1053,7 @@ def _split_to_fit(item, available, style):
         return None
     width = style.content_width if item.full else _half(style)
     head = next(iter(_split_table(replace(block, compact=item.compact), style, width, available)), None)
-    if head is None or list(head.frame.columns) != list(block.frame.columns):
+    if head is None or len(head.frame) >= len(block.frame):
         return None
     rows = len(head.frame)
     if rows < 3 or len(block.frame) - rows < 3 or _measure(head, width, style, item.compact) > available:
@@ -1133,6 +1186,14 @@ def _place(shelves, style):
             continue
         if len(shelves) == 1:
             _balance_panels(shelf["cols"], style.content_bottom - style.content_top)
+            # A remaining chart or table has the whole canvas to itself.
+            solo = [item for col in shelf["cols"] for item in col]
+            if len(solo) == 1 and (solo[0].chart or hasattr(solo[0].block, "frame")):
+                item = solo[0]
+                item.x, item.y, item.width = style.margin, y, style.content_width
+                item.height = style.content_bottom - y
+                placed.append(item)
+                continue
         if all(len(col) <= 1 for col in shelf["cols"]):
             charts = [col[0] for col in shelf["cols"] if col and col[0].chart]
             band = max((c.band for c in charts), default=0)
@@ -1193,12 +1254,25 @@ def _draw_items(prs, title, items, style, fallback, read=None):
 
 #: Small multiples per slide: (columns, rows) by number of charts.
 def _grid_shape(count):
-    return (2, 1) if count <= 2 else (2, 2) if count <= 4 else (3, 2) if count <= 6 else (3, 3) if count <= 9 else (4, 3)
+    return (count, 1) if count <= 2 else (2, 2) if count <= 4 else (3, 2) if count <= 6 else (3, 3) if count <= 9 else (4, 3)
 
 
 def _draw_grid(prs, page, style):
     """One small chart per fund, same size and, for ratios, the same scale."""
     charts = list(page.blocks)
+    # A zero across the observed months is a fact, not a reason to reserve
+    # an entire quadrant. Keep the funds and the common scale explicit.
+    zero = [b for b in charts if not b.caption and len(b.series) == 1
+            and any(v is not None for v in b.series[0].values)
+            and all(v in (None, 0) for v in b.series[0].values)]
+    if zero and len(zero) < len(charts):
+        names = ", ".join(b.title for b in zero)
+        text = "Valor zero nos meses informados para " + names + "."
+        if _measured_lines(" ".join((*page.caveat, *page.reading, text)), style.content_width * .985,
+                           style.reading_size) <= READING_LINES:
+            page = replace(page, reading=(*page.reading, text),
+                           notes=(*page.notes, *(note for b in zero for note in b.notes)))
+            charts = [b for b in charts if b not in zero]
     count = 0
     for start in range(0, len(charts), 12):
         group = charts[start:start + 12]
@@ -1262,7 +1336,8 @@ def _render(spec, style, dividers=None):
                 if title.startswith("Apêndice · séries"):
                     topics = list(dict.fromkeys(item.block.title.split(" · ")[0] for item in placed
                                                 if item.group == "Apêndice · séries" and item.block.title))
-                    subject = " e ".join(topics[:2]) if topics else "Indicadores"
+                    subjects = list(dict.fromkeys("Estrutura" if topic.startswith("Estrutura") else topic for topic in topics))
+                    subject = " · ".join(subjects[:3]) if subjects else "Indicadores"
                     title = title.replace("Apêndice · séries", "Apêndice · " + subject)
                 original = titles[position]
                 numbered = _numbered(title, titles[:position + 1].count(original), titles.count(original))
@@ -1282,6 +1357,8 @@ def _merge_small_themes(groups, style):
     for group in groups:
         group = {**group, "items": [] if group["pages"][0].layout == "grid" else
                  [replace(item, group=group["title"]) for page in group["pages"] for item in _items(page, style)]}
+        if group["label"] in themes and group["items"]:
+            group["items"] = _fold_short_notes(group["items"], style)
         previous = merged[-1] if merged else None
         if (previous is not None and group["label"] in themes and previous["themes"]
                 and group["label"] != THEME_TITLES["rentabilidade"] and previous["label"] != THEME_TITLES["rentabilidade"]
@@ -1298,7 +1375,74 @@ def _merge_small_themes(groups, style):
                 previous.update(items=candidate, pages=[*previous["pages"], *group["pages"]])
                 continue
         merged.append({**group, "themes": group["label"] in themes})
-    return merged
+    return _place_credit_summary(merged, style)
+
+
+def _fold_short_notes(items, style):
+    """Use the available reading line instead of a page with a single comment."""
+    from services.portfolio_ppt_content import TextBlock
+
+    text = [i for i in items if isinstance(i.block, TextBlock)]
+    others = [i for i in items if not isinstance(i.block, TextBlock)]
+    if not text or not others or len(_pack(others, style)) != 1 or len(_pack(items, style)) == 1:
+        return items
+    lines = tuple(f"{i.block.title.removesuffix(' · %')} · {i.block.text}" for i in text)
+    caveats = tuple(dict.fromkeys(c for i in items for c in i.page.caveat))
+    reading = tuple(dict.fromkeys(r for i in items for r in i.page.reading))
+    words = " ".join((*caveats, *reading, *lines)).replace("\n", " ")
+    if _measured_lines(words, style.content_width * .985, style.reading_size) > READING_LINES:
+        return items
+    first = others[0]
+    notes = tuple(dict.fromkeys(n for i in items for n in i.page.notes))
+    modified = replace(first.page, notes=notes, caveat=caveats,
+                       reading=(*reading, " ".join(lines).replace("\n", " ")))
+    return [replace(first, page=modified), *others[1:]]
+
+
+def _place_credit_summary(groups, style):
+    """Fit a wholly textual credit history next to the snapshot when possible.
+
+    Only move the whole topic. A zero, a missing observation and a residual
+    base retain their separate descriptions and presenter notes.
+    """
+    from services.portfolio_ppt_content import TableBlock, TextBlock, THEME_TITLES
+
+    if not groups or groups[0]["title"] != "Snapshot":
+        return groups
+    credit = {THEME_TITLES["atraso"], THEME_TITLES["migracao"]}
+    selected = [g for g in groups if g["label"] in credit]
+    records = [item for g in selected for item in g["items"] if item.block is not None]
+    if not records or len(records) > 7 or not all(isinstance(i.block, TextBlock) for i in records):
+        return groups
+    head = groups[0]
+    if not head["items"]:
+        return groups
+    rows = [{"Indicador": i.block.title.removesuffix(" · %"), "Histórico no período": i.block.text} for i in records]
+    block = TableBlock("Atraso, provisão e migração", pd.DataFrame(rows), compact=True)
+    notes = tuple(dict.fromkeys(t for i in records for t in (*i.page.notes, *i.page.reading, *i.page.caveat)))
+    caveats = tuple(dict.fromkeys(t for i in records for t in i.page.caveat))
+    page = replace(records[0].page, blocks=(block,), notes=notes, caveat=caveats, reading=(), layout="panels")
+    summary = [replace(i, group=head["title"]) for i in _items(page, style)]
+    candidate = [head["items"][0], *summary, *head["items"][1:]]
+    if len(_pack(candidate, style)) != 1:
+        # Both panels are in use. Attach short observations to the reading
+        # line only when that line can show *all* of them, including caveats.
+        first = head["items"][0].page
+        if len(_pack(head["items"], style)) != 1 or any(i.page is not first for i in head["items"]):
+            return groups
+        lines = []
+        for row in rows:
+            title, text = row.values()
+            label = title.split(" / ")[0]
+            lines.append(text if text.startswith(label) else f"{title} · {text}")
+        reading = (*first.reading, *lines)
+        caveats = tuple(dict.fromkeys((*first.caveat, *caveats)))
+        words = " ".join(" ".join((*caveats, *reading)).split())
+        if _measured_lines(words, style.content_width * .985, style.reading_size) > READING_LINES:
+            return groups
+        updated = replace(first, notes=(*first.notes, *notes), reading=(" ".join(" ".join(reading).split()),), caveat=caveats)
+        candidate = [replace(i, page=updated) for i in head["items"]]
+    return [{**head, "items": candidate}, *(g for g in groups[1:] if g["label"] not in credit)]
 
 
 def _section_dividers(counts, mode):

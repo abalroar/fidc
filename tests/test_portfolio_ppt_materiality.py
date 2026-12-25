@@ -89,3 +89,107 @@ def test_horizontal_monthly_table_slices_drop_series_without_a_single_value():
     chunks = _table_chunks(table, DEFAULT_STYLE)
     assert len(chunks) >= 2 and chunks[0].frame["Série"].tolist() == ["A", "B"]
     assert chunks[-1].frame["Série"].tolist() == ["A"]
+
+
+def test_growth_on_economically_residual_cash_balance_does_not_distort_the_appendix():
+    from services.portfolio_ppt_materiality import residual_growth
+    from services.portfolio_ppt_content import _theme_tables
+
+    assert residual_growth(580451797.66, 41759119500.0)
+    assert residual_growth(15., 2900.)  # initial positive amount of 50 cents
+    assert not residual_growth(647619631.93, 1881.298)
+    assert not residual_growth(0., -100.)
+    rows = pd.DataFrame({
+        "competencia": ["08/2026", "11/2026"],
+        "carteira_ex360": [580451797.66, 647619631.93],
+        "carteira_ex360_yoy_pct": [41759119500.0, 1881.298],
+    })
+    blocks, _ = _theme_tables(pd.DataFrame(), rows)
+    growth = next(b for b in blocks["estrutura"] if "crescimento" in b.title)
+    assert growth.frame["ago/26"].iloc[0] == "N/R"
+    assert growth.frame["nov/26"].iloc[0] == pytest.approx(1881.298)
+    assert rows["carteira_ex360_yoy_pct"].iat[0] == 41759119500.
+    assert any("0,005%" in n for n in growth.notes)
+
+
+def test_pruning_omits_an_empty_internal_column_and_retains_zero_and_non_applicability():
+    from services.portfolio_ppt_content import TableBlock, _prune_empty
+
+    frame = pd.DataFrame({"Classe": ["Júnior", "Sênior"], "jan/26": [0., None],
+                          "fev/26": [None, None], "mar/26": ["N/A", None]})
+    result, omitted = _prune_empty(TableBlock("Retorno", frame, numeric_columns=tuple(frame.columns[1:])))
+    assert list(result.frame.columns) == ["Classe", "jan/26", "mar/26"]
+    assert result.frame.iloc[0].to_list() == ["Júnior", 0., "N/A"]
+    assert any("fev/26" in message for message in omitted)
+
+
+def test_monthly_class_distribution_uses_each_series_once_and_no_disjoint_windows():
+    from services.portfolio_ppt_content import TableBlock
+    from services.portfolio_return_distribution import by_class
+    from services.fund_return_matrix import RETURN_TRAILING_12M_COLUMN, RETURN_TRAILING_12M_CDI_COLUMN
+
+    months = ("out/26", "nov/26")
+    complete = ("12/2025", *(f"{m:02d}/2026" for m in range(1, 12)))
+    series = pd.DataFrame({"Série": ["Sênior", "Sênior", "Júnior"], "out/26": [0., 3., -4.], "nov/26": [2., 6., None]})
+    series.attrs["series_keys"] = ("a", "b", "c")
+    raw = pd.DataFrame({"class_key": ["a", "b", "c"], "class_macro": ["senior", "senior", "mezzanino"]})
+    data = {"monthly_block": TableBlock("Mensal", series, numeric_columns=months), "history": raw,
+            "matrix": pd.DataFrame({RETURN_TRAILING_12M_COLUMN: [15., 92., 8.],
+                                    RETURN_TRAILING_12M_CDI_COLUMN: [14., 23., 13.]}),
+            "windows": (complete, ("01/2025", *complete[1:]), complete[:-1])}
+    sr, mez = by_class({"f": data}, months, "11/2026")
+    assert sr.medians == (1.5, 4.) and sr.counts == (2, 2)
+    assert sr.annual == (15.,) and sr.annual_cdi == 14.
+    assert mez.name == "Mezanino" and mez.latest == () and mez.medians == (-4., None)
+    assert not mez.annual and mez.annual_cdi is None
+
+
+def test_documentary_slice_keeps_sections_with_facts_only_and_notes_omissions():
+    from services.portfolio_ppt_content import TableBlock
+    from services.portfolio_ppt_export import _visible_slice
+
+    frame = pd.DataFrame({"Tema": ["Limites", "Grupo", "Atraso", "NPL"],
+                          "Fundo": ["", "Não localizado", "", "0%"]})
+    source = TableBlock("Regulamento", frame, section_rows=(0, 2))
+    piece = _visible_slice(source, remove_rows=True)
+    assert piece.frame.index.tolist() == [2, 3] and piece.frame.iat[-1, 1] == "0%"
+    assert "Grupo" in piece.notes[-1] and len(frame) == 4
+
+
+def test_last_vertical_piece_omits_unavailable_maturities():
+    frame = pd.DataFrame({"Safra": ["jul/26", "ago/26", "set/26"], "M1": [0., .1, .2], "M4": [None] * 3})
+    fragment = TableBlock("Safras (cont.)", frame, numeric_columns=("M1", "M4"))
+    result, = _table_chunks(fragment, DEFAULT_STYLE)
+    assert list(result.frame) == ["Safra", "M1"] and result.frame.iat[0, 1] == 0
+    assert "M4" in result.notes[-1] and "M4" in frame
+
+
+def test_credit_text_moves_to_free_space_without_replacing_absence_by_zero():
+    from services.portfolio_ppt_content import DeckSpec, SlideSpec, TextBlock, THEME_TITLES
+    from services.portfolio_ppt_export import _render
+
+    position = TableBlock("Fundo", pd.DataFrame({"Indicador": ["PL"], "Valor": ["R$ 1 MM"]}), snapshot=True)
+    credit = THEME_TITLES["atraso"]
+    pages = (SlideSpec("Snapshot", "Fundo", (position,)), SlideSpec(credit, "Fundo", (
+        TextBlock("Provisão", "Sem dados no período."), TextBlock("NPL", "Zero em dez/26.")), section=credit))
+    prs, _ = _render(DeckSpec("Fundo", "dez/26", (), pages), DEFAULT_STYLE)
+    assert len(prs.slides) == 2
+    tables = [shape.table for shape in prs.slides[1].shapes if shape.has_table]
+    assert len(tables) == 2
+    assert [row.cells[1].text for row in list(tables[1].rows)[1:]] == ["Sem dados no período.", "Zero em dez/26."]
+
+
+def test_material_coverage_over_ten_times_is_real_and_only_the_axis_is_limited():
+    from pptx import Presentation
+    from services.portfolio_ppt_content import ChartSeries
+    from services.portfolio_ppt_export import _chart
+
+    assert coverage_status({"npl_over90_ex360": 5000, "carteira_ex360": 1e6}) == ""
+    block = ChartBlock("Cobertura", ("set/26", "out/26", "nov/26"),
+                       (ChartSeries("pdd", "Cobertura", (200., 250., 1120.)),), kind="column", limit=1000.)
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    _chart(slide, block, 30, 100, 438, 180, DEFAULT_STYLE)
+    chart = next(s.chart for s in slide.shapes if s.has_chart)
+    assert chart.value_axis.maximum_scale == 1000
+    assert chart.series[0].values[-1] == 1120.

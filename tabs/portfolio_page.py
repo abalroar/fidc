@@ -1454,7 +1454,7 @@ def _portfolio_download_context_signature(
         "services/portfolio_ppt_export.py", "services/portfolio_ppt_content.py",
         "services/portfolio_ppt_style.py", "services/portfolio_ppt_charts.py",
         "services/portfolio_ppt_metrics.py", "services/portfolio_data_quality.py",
-        "services/portfolio_ppt_materiality.py", "services/fund_return_matrix.py",
+        "services/portfolio_ppt_materiality.py", "services/fund_return_matrix.py", "services/portfolio_return_distribution.py",
         "services/regulation_versions.py", "data/regulation_versions.json", "data/regulation_highlights.json",
     ))
     source_paths.update(root / "data/documentary_facts" / f"{f.cnpj}.json" for f in selected_portfolio.funds)

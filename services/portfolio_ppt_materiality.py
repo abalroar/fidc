@@ -16,6 +16,10 @@ COVERAGE_NOTE = (
     "N/R indica cobertura sem representatividade. O denominador é positivo e inferior a R$ 1 "
     "ou a 0,005% da carteira de referência. N/A indica denominador zero. N/D indica dado indisponível."
 )
+GROWTH_NOTE = (
+    "N/R na variação de saldos indica base inicial positiva inferior a R$ 1 "
+    "ou a 0,005% do saldo final. Os valores calculados constam das notas."
+)
 COVERAGES = ("pdd_npl_over90_ex360_pct", "pdd_npl90_ex360_pct")
 SUBORDINATION = ("subordinacao_total_pct", "subordinacao_total_ex360_pct", "subordinacao_pct")
 
@@ -26,6 +30,16 @@ def _value(x: Any) -> float | None:
     except (ValueError, TypeError, OverflowError):
         return None
     return v if math.isfinite(v) else None
+
+
+def residual_growth(amount: Any, growth_pct: Any) -> bool:
+    """The comparison base may be outside the display window. Derive it only
+    for this materiality test from the original, unrounded rate of change."""
+    end, growth = _value(amount), _value(growth_pct)
+    if end is None or end <= 0 or growth is None or growth <= -100:
+        return False
+    start = end / (1 + growth / 100)
+    return 0 < start < max(1.0, end * RESIDUAL_PCT / 100)
 
 
 def coverage_status(row: Mapping, *, ime: bool = False) -> str:

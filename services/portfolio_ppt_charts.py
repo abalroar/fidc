@@ -472,11 +472,9 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
     # Positive and negative portions extend independently.
     peak = max((sum(v for v in column if v is not None and v > 0) for column in
                 zip(*(values for _, values in variable))), default=0.) if stacked else max([*values_all, 0.0])
-    if cap is not None:
-        peak = min(peak, cap)
     low = min((sum(v for v in column if v is not None and v < 0) for column in
                zip(*(values for _, values in variable))), default=0.) if stacked else min([0., *values_all])
-    hide_value_axis(chart, low * 1.15 if low < 0 else 0.0, (peak or 1) * (1.22 if not stacked or show_total else 1.08))
+    hide_value_axis(chart, low * 1.15 if low < 0 else 0.0, cap or (peak or 1) * (1.22 if not stacked or show_total else 1.08))
     category_axis(chart, block.categories, font=font, width=width)
     _gaps(chart)
     if shares and stacked and dense:
