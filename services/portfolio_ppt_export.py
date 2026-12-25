@@ -1168,7 +1168,7 @@ def _balance_panels(cols, available):
             if item.chart:
                 item.height += room * .80 / len(flexible)
             else:
-                row_room = min(12., room / len(flexible) / max(1, len(item.block.frame)))
+                row_room = min(20. if len(col) == 1 else 12., room / len(flexible) / max(1, len(item.block.frame)))
                 item.height += row_room * len(item.block.frame)
 
 
@@ -1426,6 +1426,12 @@ def _merge_small_themes(groups, style):
                 and group["label"] != THEME_TITLES["rentabilidade"] and previous["label"] != THEME_TITLES["rentabilidade"]
                 and len(_pack(previous["items"], style)) == 1 and len(_pack(group["items"], style)) == 1):
             candidate = [*previous["items"], _Item(None, None, False, 0.0), *group["items"]]
+            if (previous["label"] == THEME_TITLES["atraso"] and group["label"] == THEME_TITLES["migracao"]
+                    and all(not i.chart and not i.full for i in group["items"])
+                    and len(_pack(candidate, style)) > 1):
+                # Two recent vintages and a short roll-rate note may share
+                # the lower quadrants with a constant aging observation.
+                candidate = [*previous["items"], *group["items"]]
             if len(_pack(candidate, style)) == 1:
                 previous.update(items=candidate, pages=[*previous["pages"], *group["pages"]])
                 continue

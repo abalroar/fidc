@@ -589,6 +589,8 @@ def _shown_pct(value: float, places: int = 1) -> str:
     if value and not round(value, places):
         sign = "<" if value > 0 else ">−"
         return sign + _br(10 ** -places, places) + "%"
+    if value < 100 and round(value, places) == 100 and not math.isclose(value, 100):
+        return ">" + _br(100 - 10 ** -places, places) + "%"
     return _br(value, places) + "%"
 
 
@@ -1221,8 +1223,21 @@ def _trivial_sentence(chart: ChartBlock) -> TextBlock:
         elif len(shown) > 1:
             parts.append(f"{spec.label}: " + " → ".join(f"{shown_value(value)} ({month})" for month, value in valid) + ".")
         elif spec.unit == "%" and len({v for _, v in valid}) > 1:
-            peak = max(abs(value) for _, value in valid)
-            parts.append(f"{spec.label}: até {shown_value(peak)} em valor absoluto.")
+            low, high = min(value for _, value in valid), max(value for _, value in valid)
+            if low >= 0:
+                places = max(2, spec.decimals)
+                first = _shown_pct(low, places)
+                last = _shown_pct(high, places)
+                if first == last or first.startswith(">"):
+                    text = first
+                elif last.startswith("<"):
+                    text = last
+                else:
+                    text = f"{first} a {last}"
+                parts.append(f"{spec.label} · {text}.")
+            else:
+                peak = max(abs(low), abs(high))
+                parts.append(f"{spec.label} · {_shown_pct(peak, max(2, spec.decimals))} em valor absoluto no pico.")
         else:
             qualifier = "nas competências disponíveis" if len(valid) < len(spec.values) else "em todo o período"
             parts.append(f"{spec.label}: {shown_value(valid[0][1])} {qualifier}.")
@@ -1323,11 +1338,13 @@ def _overdue_panels(rows, key):
             if not any(_number(v) is not None for _, _, row in series for v in row.values.values()):
                 continue
             if not blocks:
-                dates = {m for _, _, row in series for m, v in row.values.items() if _number(v) is not None}
-                measures = " e ".join(label for _, label, row in series if any(_number(v) is not None for v in row.values.values()))
-                message = ("Abaixo de 0,005%" if any(_peak(item[2]) for item in series) else "Zero")
-                message += f" em {len(dates)} {'mês informado' if len(dates) == 1 else 'meses informados'}."
-                blocks.append(TextBlock(f"{measures} / {base}", message))
+                lines = []
+                for _, label, row in series:
+                    n = sum(_number(v) is not None for v in row.values.values())
+                    if n:
+                        rate = "abaixo de 0,005%" if _peak(row) else "zero"
+                        lines.append(f"{label} {rate} em {n} {'mês' if n == 1 else 'meses'}.")
+                blocks.append(TextBlock(f"Atraso acumulado / {base}", " ".join(lines)))
             continue
         title = (visible[0][1] if len(visible) == 1 else "Atraso acumulado") + f" / {base} · %"
         chart = _chart_from_rows(title, visible, "%", decimals=2)
@@ -1335,6 +1352,28 @@ def _overdue_panels(rows, key):
             chart = replace(chart, caption=("O apêndice traz as duas bases de cálculo, carteira bruta e PL.",))
         blocks.append(chart)
     return blocks
+
+
+def _short_migration(rows, overdue, cohort, roll):
+    """Two observations fit a dated comparison better than a string of percentages."""
+    blocks = [*overdue, cohort, roll]
+    if any(isinstance(b, ChartBlock) and not _is_trivial(b) for b in blocks):
+        return blocks
+    fields = ("npl_over30_pct", "npl_over90_pct", "npl_over30_pl_pct", "npl_over90_pl_pct")
+    months = {m for k in (*fields, *_ROLL_COLUMNS) if k in rows for m in rows[k].values}
+    if not 2 <= len(months) <= 6:
+        return blocks
+    # Retain the textual summary for all-zero or residual series. Exact figures
+    # and the other denominator are already present in the appendix.
+    if any(isinstance(b, ChartBlock) for b in overdue):
+        comparisons = [replace(rows[k], label=_ALIASES[k]) for k in fields if k in rows and _peak(rows[k]) >= RESIDUAL_PCT]
+        if comparisons:
+            overdue = [_rows_block("Atraso acumulado", "%", comparisons)]
+    if isinstance(roll, ChartBlock):
+        rates = [replace(rows[k], label=_ALIASES[k]) for k in _ROLL_COLUMNS if k in rows]
+        if rates:
+            roll = _rows_block("Migração por faixa", "%", rates, roll.notes)
+    return [*overdue, cohort, roll]
 
 
 def _roll_panel(rows, key):
@@ -1545,6 +1584,33 @@ def _monthly_return_charts(matrix: pd.DataFrame, months: list[str]) -> list[Char
     return charts
 
 
+def _short_returns(results, names) -> TableBlock | None:
+    """Show actual observations for a short window with few usable series."""
+    frames, notes = [], []
+    for key, result in results.items():
+        block = result.get("monthly_block")
+        if block is None:
+            continue
+        if len(block.numeric_columns) > 6:
+            return None
+        frame = block.frame.dropna(how="all", subset=list(block.numeric_columns)).copy()
+        if frame.empty:
+            continue
+        if len(results) > 1:
+            frame.insert(0, "Fundo", names[key])
+        frames.append(frame)
+        notes.extend(block.notes)
+    if not frames or sum(len(frame) for frame in frames) > 10:
+        return None
+    joined = pd.concat(frames, ignore_index=True)
+    keys = 2 if len(results) > 1 else 1
+    columns = tuple(sorted(joined.columns[keys:], key=_month_key))
+    if len(columns) > 6:
+        return None
+    return TableBlock("Retorno mensal por série · %", joined[[*joined.columns[:keys], *columns]],
+                      {m: "percent:2" for m in columns}, tuple(dict.fromkeys(notes)), columns, key_columns=keys)
+
+
 def _return_distribution(results: Mapping[str, dict]) -> list[TableBlock | ChartBlock]:
     """Give a large basket a readable body without selecting winners or losers."""
     from statistics import median
@@ -1616,6 +1682,9 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
         matrix = matrix.loc[:, [column for column in matrix if not (len(str(column)) == 6 and str(column)[3:4] == "/") or str(column) in visible_months]].copy()
     raw_series = matrix[RETURN_SERIES_COLUMN].astype(str).tolist() if RETURN_SERIES_COLUMN in matrix else []
     matrix = _clean_series_labels(matrix)
+    # "Até jul/26" qualifies the cumulative window only. A later filed
+    # monthly value can be valid while the corresponding total is unavailable.
+    monthly_labels = matrix[RETURN_SERIES_COLUMN].copy()
     periods, window_notes = _return_windows(matrix, summary_frame)
     result.update(matrix=matrix, windows=periods)
     month_columns = [column for column in matrix if len(str(column)) == 6 and str(column)[3:4] == "/"]
@@ -1677,8 +1746,10 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     cdi_notes = (CVM_RETURN_REINVESTMENT_NOTE, f"CDI: {matrix.attrs.get('cdi_source', 'benchmark não solicitado')}",
                  f"CDI sem competência: {matrix.attrs.get('cdi_missing_competencias', ())}", label_note)
     if month_columns:
-        result["history_charts"] = _monthly_return_charts(matrix, month_columns)
-        result["monthly_block"] = TableBlock("Retorno mensal por série · %", matrix[[RETURN_SERIES_COLUMN, *month_columns]].copy(),
+        monthly_frame = matrix[[RETURN_SERIES_COLUMN, *month_columns]].copy()
+        monthly_frame[RETURN_SERIES_COLUMN] = monthly_labels
+        result["history_charts"] = _monthly_return_charts(monthly_frame, month_columns)
+        result["monthly_block"] = TableBlock("Retorno mensal por série · %", monthly_frame,
             {str(c): "percent:2" for c in month_columns}, cdi_notes, tuple(map(str, month_columns)), keep_rows=keep_rows)
     if rest_columns:
         result["rest_block"] = TableBlock("Acumulados YTD, CDI e emissão", matrix[[RETURN_SERIES_COLUMN, *rest_columns]].copy(),
@@ -1926,7 +1997,11 @@ def _fund_metric_charts(fund_scopes: list[tuple[str, str, pd.DataFrame, pd.DataF
 
 def _metric_table(charts: tuple[ChartBlock, ...]) -> TableBlock | None:
     """Comparable values stay legible even when one fund dominates a shared axis."""
-    if not charts or any(len(block.series) != 1 or block.unit != "%" for block in charts):
+    if not charts or any(len(b.series) != 1 or b.categories != charts[0].categories or b.unit != charts[0].unit for b in charts):
+        return None
+    short = len(charts) <= 3 and len(charts[0].categories) <= 3
+    balance = charts[0].unit == "R$ mm"
+    if charts[0].unit != "%" and not (balance and short):
         return None
     series = [b.series[0] for b in charts]
     amounts = [[v for v in line.values if v is not None] for line in series]
@@ -1935,15 +2010,19 @@ def _metric_table(charts: tuple[ChartBlock, ...]) -> TableBlock | None:
     peak = max(peaks, default=0)
     small = sum(v < peak / 8 for v in peaks)
     flat = sum(len({round(v, 1) for v in values}) < 2 for values in amounts)
-    if not (flat * 2 >= len(series) or charts[0].axis_range and small * 2 >= len(series)
+    if not (short or flat * 2 >= len(series) or charts[0].axis_range and small * 2 >= len(series)
             or metric in COVERAGES and peak > COVERAGE_LIMIT
             or metric in _ROLL_COLUMNS and peak < ROLL_FLOOR_PCT):
         return None
     months = charts[0].categories
     frame = pd.DataFrame([{"Fundo": b.title, **dict(zip(months, b.series[0].values, strict=True))} for b in charts])
-    decimals = 3 if any(v and v < .05 for v in peaks) else 2
+    decimals = 3 if any(0 < abs(v) < .05 for values in amounts for v in values) else 2
     notes = tuple(note for b in charts for note in b.notes if "escala" not in note)
-    return TableBlock("Histórico mensal por fundo · %", frame, {m: f"percent:{decimals}" for m in months},
+    if balance:
+        # The graph already uses millions. The table formatter expects BRL.
+        frame.loc[:, list(months)] = frame.loc[:, list(months)] * 1_000_000
+    unit, token = ("R$ MM", "money_value") if balance else ("%", "percent")
+    return TableBlock(f"Histórico mensal por fundo · {unit}", frame, {m: f"{token}:{decimals}" for m in months},
                       notes, months, compact=True)
 
 
@@ -2198,9 +2277,9 @@ def build_portfolio_deck_spec(
                                      f"{'safra' if count == 1 else 'safras'}. Matriz no apêndice.")
         elif len(view) < 2:
             # One cohort is a sentence, not a matrix.
-            cells = [f"{column} {_br(value, 1)}%" for column, value in zip(view.columns[1:], view.iloc[0, 1:]) if _number(value) is not None]
+            cells = [f"{column} {_shown_pct(value)}" for column, value in zip(view.columns[1:], view.iloc[0, 1:]) if _number(value) is not None]
             cohort_panel = TextBlock("Safras · %", f"Safra {view.iloc[0, 0]}: " + ("; ".join(cells) or "sem valores") + ".") if len(view) else None
-    theme_pairs["migracao"] = _pairs([*over_panels, cohort_panel, roll_chart])
+    theme_pairs["migracao"] = _pairs(_short_migration(rows_main, over_panels, cohort_panel, roll_chart))
     if not complete_cohorts.empty and not cohorts_in_panel:
         theme_tables["migracao"].append(TableBlock("Safras · %", complete_cohorts, {str(c): "percent:1" for c in complete_cohorts.columns[1:]},
                                                    (_raw_note(main_cohorts), "Safra proxy, numerador, denominador e estados originais preservados."),
@@ -2320,6 +2399,10 @@ def build_portfolio_deck_spec(
             combined_block = _with_partial_windows(combined_block)
             if len(funds) <= FUND_ANNEX_MAX_FUNDS or fund_annex == "full":
                 theme_tables["rentabilidade"].append(combined_block)
+                if (table_placement == "appendix" and fund_annex != "full"
+                        and (short := _short_returns(returns_by_fund, fund_names)) is not None
+                        and len(short.frame) + len(combined.dropna(how="all", subset=list(combined_block.numeric_columns))) <= 12):
+                    theme_tables["rentabilidade"].append(short)
             else:
                 # Hundreds of share classes are not read on slides: the
                 # values stay in the notes and the page keeps the detail.
@@ -2393,7 +2476,13 @@ def build_portfolio_deck_spec(
         distribution = True
     if distribution:
         pool = _return_distribution(returns_by_fund)
-        if pool:
+        if (single_fund and not any(isinstance(block, ChartBlock) for block in pool)
+                and (short := _short_returns(returns_by_fund, fund_names)) is not None):
+            # The individual observations are more informative than the
+            # median of a single series. Move the table, do not duplicate it.
+            theme_tables["rentabilidade"] = [b for b in theme_tables["rentabilidade"] if b.title != short.title]
+            return_texts.append(short)
+        elif pool:
             counts = sum(len(r["summary_block"].frame) for r in returns_by_fund.values()
                          if isinstance(r.get("summary_block"), TableBlock))
             location = "nas notas de cobertura" if not single_fund and not theme_tables["rentabilidade"] else "no apêndice"

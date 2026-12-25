@@ -448,3 +448,15 @@ def test_partial_return_windows_use_identity_and_show_end_dates_and_gaps():
     assert matrix[RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN].isna().tolist() == [True, False]
     assert matrix[RETURN_TRAILING_12M_SPREAD_GAP_COLUMN].isna().tolist() == [True, False]
     assert any("2.780,00" in line for line in notes)
+
+
+def test_window_end_in_accumulations_never_relabels_later_monthly_observations():
+    from services.portfolio_ppt_content import _return_blocks
+    outputs = _inputs(months=3, series=2)["outputs"]
+    key = next(iter(outputs.fund_monthly))
+    summary = outputs.fund_return_summary[key]
+    summary["trailing_12m_competencias_utilizadas"] = ["06/2025", "06/2025, 07/2025"]
+    result = _return_blocks(outputs, key, outputs.fund_monthly[key], None, None)
+    assert "até jul/25" in result["summary_block"].frame.iloc[1, 0]
+    monthly = result["monthly_block"].frame
+    assert "até" not in monthly.iloc[1, 0] and monthly.at[1, "ago/25"] == 1.01

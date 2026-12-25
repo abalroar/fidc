@@ -310,3 +310,39 @@ def test_large_basket_composition_uses_exact_month_and_verified_total():
     assert _largest_balances(scopes[:-1]) is None
     total[2]["pl_total"] = 30
     assert _largest_balances(scopes) is None
+
+
+def test_short_history_shows_only_observed_rows_and_aligns_closed_fund_by_month():
+    from services.portfolio_ppt_content import _short_returns
+    a = pd.DataFrame({"Série": ["A", "B"], "out/26": [None, 0.], "nov/26": [None, 1.]})
+    b = pd.DataFrame({"Série": ["C"], "set/26": [-2.], "out/26": [.8]})
+    blocks = {key: {"monthly_block": TableBlock("Histórico", df, numeric_columns=tuple(df.columns[1:]))}
+              for key, df in enumerate((a, b))}
+    short = _short_returns(blocks, {0: "Fundo I", 1: "Fundo II"})
+    assert list(short.frame) == ["Fundo", "Série", "set/26", "out/26", "nov/26"]
+    assert short.frame["Série"].tolist() == ["B", "C"]
+    assert short.frame["out/26"].tolist() == [0., .8]
+    assert pd.isna(short.frame.at[1, "nov/26"]) and short.key_columns == 2
+
+
+def test_short_comparison_shares_a_table_and_keeps_brl_unit():
+    from services.portfolio_ppt_content import ChartSeries, _metric_table
+    charts = (ChartBlock("Fundo", ("out/26", "nov/26"),
+                         (ChartSeries("X:pl_total", "PL", (1.5, .000002), "R$ mm"),), "R$ mm"),)
+    block = _metric_table(charts)
+    assert block.frame.at[0, "out/26"] == 1_500_000
+    assert format_cell(block.frame.at[0, "out/26"], block.formats["out/26"]) == "1,500"
+    assert format_cell(block.frame.at[0, "nov/26"], block.formats["nov/26"]) == "<0,001"
+
+
+def test_two_observations_use_a_table_while_different_zero_states_are_explicit():
+    from services.portfolio_ppt_content import _short_migration, _shown_pct
+    rows = {"npl_over30_pct": _Row("A", {"set/26": 2., "out/26": 3.}),
+            "npl_over90_pct": _Row("B", {"set/26": 0., "out/26": 0.})}
+    overdue = _overdue_panels(rows, "F")
+    panel = _short_migration(rows, overdue, None, None)[0]
+    assert isinstance(panel, TableBlock) and panel.frame["out/26"].tolist() == [3.]
+    rows["npl_over30_pct"] = _Row("A", {"set/26": .003, "out/26": .001})
+    summary = _overdue_panels(rows, "F")[0].text
+    assert "30d abaixo de 0,005%" in summary and "90d zero" in summary
+    assert _shown_pct(99.9991) == ">99,9%" and _shown_pct(100.) == "100,0%"
