@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, replace
+from datetime import date
 from html import escape
 import re
 from typing import Any, Callable
@@ -29,6 +30,9 @@ from services.mercado_livre_dashboard import (
     build_consolidated_snapshot_excel_bytes,
     build_full_variable_csv_zip_bytes,
     build_full_variable_excel_export_bytes,
+)
+from services.portfolio_session_memo import (
+    PortfolioSessionMemo, SameObject, discard_session_memo, file_version, session_memo,
 )
 from services.portfolio_store import PortfolioRecord, portfolio_basket_signature
 from services.portfolio_presentation_context import build_portfolio_presentation_context
@@ -400,6 +404,7 @@ def render_portfolio_center_page(period: ImePeriodSelection | None = None, *, pe
         compact=True,
     )
     if selected_portfolio is None:
+        discard_session_memo(st.session_state)
         return
     adjust_popover = toolbar_actions = None
     if period_renderer is not None:
@@ -569,6 +574,8 @@ def _render_portfolio_analysis_content(
                     portfolio_mode=True,
                 )
             return True
+    # Antes da carga: os resultados de outra carteira saem da memória primeiro.
+    memo = session_memo(st.session_state, selected_portfolio.id)
     try:
         _preload_portfolio_data(
             selected_portfolio=selected_portfolio,
@@ -624,6 +631,10 @@ def _render_portfolio_analysis_content(
         display_outputs = somatorio_tab._render_loaded_period_window(
             calculation_outputs, show_caption=False,
             control_label="Histórico exibido", state_namespace=selected_portfolio.id,
+            filter_outputs=lambda outputs, *, months, label, mode: memo.get(
+                "window", (SameObject(outputs), tuple(months), label, mode),
+                lambda: somatorio_tab._filter_outputs_by_competencia_months(outputs, months=months, label=label, mode=mode),
+            ),
         )
     # Preserve the producer's snapshot reference separately from the selected
     # historical window. The financial filtering rules remain unchanged.
@@ -636,20 +647,16 @@ def _render_portfolio_analysis_content(
         for scope in analysis.scopes
     ), reference_context=context)
     coverage_analysis = analysis
-    analysis = _filter_analysis_dashboards_to_outputs(analysis, display_outputs)
-    monitor_outputs = somatorio_tab._build_credit_monitor_for_display(
-        outputs=calculation_outputs,
-        display_outputs=display_outputs,
-    )
-    research_outputs = build_meli_research_outputs(monitor_outputs)
-    verification_report = verify_meli_research_outputs(monitor_outputs, research_outputs)
-    analysis = PortfolioAnalysisData(
-        scopes=analysis.scopes,
-        aggregate_bundle=analysis.aggregate_bundle,
-        outputs=display_outputs,
-        monitor_outputs=monitor_outputs,
-        research_outputs=research_outputs,
-        verification_report=verification_report,
+    # Avisos e horário da consulta vêm sempre desta execução.
+    analysis = replace(
+        memo.get(
+            "analysis",
+            (
+                SameObject(calculation_outputs), SameObject(display_outputs), SameObject(analysis.aggregate_bundle),
+                tuple((scope.value, scope.label, SameObject(scope.dashboard)) for scope in analysis.scopes),
+            ),
+            lambda: _analyze_display_window(coverage_analysis, calculation_outputs, display_outputs),
+        ),
         dashboard_errors=analysis.dashboard_errors,
         load_errors=analysis.load_errors,
         reference_context=context,
@@ -902,6 +909,44 @@ def _returns_outputs_cached(*, selected_portfolio: PortfolioRecord, period: ImeP
     )
 
 
+def _load_fund_dashboards(
+    memo: PortfolioSessionMemo,
+    *,
+    selected_portfolio: PortfolioRecord,
+    results: dict[str, dict[str, Any]],
+) -> tuple[dict[str, tuple[str, Any]], dict[str, str]]:
+    """Remonta só os fundos cujo informe, arquivos ou nome exibido mudaram.
+
+    O nome gravado na carteira fica fora da chave: a própria carga pode
+    regravá-lo, e o dashboard usa o nome resolvido pelo informe.
+    """
+    dashboards_by_cnpj: dict[str, tuple[str, Any]] = {}
+    dashboard_errors: dict[str, str] = {}
+    for fund in selected_portfolio.funds:
+        result = (results.get(fund.cnpj) or {}).get("result")
+
+        def load() -> tuple[str, Any] | None:
+            loaded, errors = carteira_tab._build_loaded_dashboards_by_cnpj(
+                selected_portfolio=replace(selected_portfolio, funds=(fund,)), results=results,
+            )
+            dashboard_errors.update(errors)
+            return loaded.get(fund.cnpj)  # Falha (None) não é guardada; a próxima execução tenta de novo.
+
+        loaded = memo.get(
+            "dashboard",
+            (
+                fund.cnpj, SameObject(result), ime_tab.DASHBOARD_SCHEMA_VERSION,
+                carteira_tab._resolve_portfolio_fund_display_name(fund.cnpj, results, fallback_name=fund.display_name),
+                *(file_version(getattr(result, name, None)) for name in ("wide_csv_path", "listas_csv_path", "docs_csv_path")),
+            ),
+            load,
+            keep=2 * len(selected_portfolio.funds),
+        )
+        if loaded is not None:
+            dashboards_by_cnpj[fund.cnpj] = loaded
+    return dashboards_by_cnpj, dashboard_errors
+
+
 def _load_portfolio_analysis_data(
     *,
     selected_portfolio: PortfolioRecord,
@@ -918,9 +963,9 @@ def _load_portfolio_analysis_data(
         for fund in selected_portfolio.funds
         if (results.get(fund.cnpj) or {}).get("result") is None
     }
-    dashboards_by_cnpj, dashboard_errors = carteira_tab._build_loaded_dashboards_by_cnpj(
-        selected_portfolio=selected_portfolio,
-        results=results,
+    memo = session_memo(st.session_state, selected_portfolio.id)
+    dashboards_by_cnpj, dashboard_errors = _load_fund_dashboards(
+        memo, selected_portfolio=selected_portfolio, results=results,
     )
     if not dashboards_by_cnpj:
         retryable = any(
@@ -957,10 +1002,19 @@ def _load_portfolio_analysis_data(
 
     try:
         reporting_statuses = fetch_fidc_reporting_statuses(set(dashboards_by_cnpj))
-        aggregate_bundle = build_portfolio_dashboard_bundle(
-            portfolio_name=selected_portfolio.name,
-            dashboards_by_cnpj=dashboards_by_cnpj,
-            reporting_status_by_cnpj=reporting_statuses,
+        aggregate_bundle = memo.get(
+            "bundle",
+            (
+                selected_portfolio.name,
+                tuple((cnpj, SameObject(loaded)) for cnpj, loaded in dashboards_by_cnpj.items()),
+                repr(reporting_statuses),
+                date.today(),  # A nota de cobertura diz se o prazo regulatório já venceu.
+            ),
+            lambda: build_portfolio_dashboard_bundle(
+                portfolio_name=selected_portfolio.name,
+                dashboards_by_cnpj=dashboards_by_cnpj,
+                reporting_status_by_cnpj=reporting_statuses,
+            ),
         )
     except Exception as exc:  # noqa: BLE001
         aggregate_bundle = None
@@ -1052,6 +1106,23 @@ def _filter_analysis_dashboards_to_outputs(
         scopes=filtered_scopes,
         aggregate_bundle=filtered_bundle,
         outputs=display_outputs,
+    )
+
+
+def _analyze_display_window(
+    analysis: PortfolioAnalysisData, calculation_outputs: Any, display_outputs: Any,
+) -> PortfolioAnalysisData:
+    monitor_outputs = somatorio_tab._build_credit_monitor_for_display(
+        outputs=calculation_outputs,
+        display_outputs=display_outputs,
+    )
+    research_outputs = build_meli_research_outputs(monitor_outputs)
+    return replace(
+        _filter_analysis_dashboards_to_outputs(analysis, display_outputs),
+        outputs=display_outputs,
+        monitor_outputs=monitor_outputs,
+        research_outputs=research_outputs,
+        verification_report=verify_meli_research_outputs(monitor_outputs, research_outputs),
     )
 
 
@@ -1358,10 +1429,18 @@ def _portfolio_download_context_signature(
     ))
     for directory in ("data/regulatory_profiles", "data/regulatory_knowledge", "data/deep_dives"):
         source_paths.update(path for path in (root / directory).rglob("*") if path.is_file())
+    # Os valores carregados são resumidos uma vez; as versões dos arquivos, a cada execução.
+    values = (
+        analysis.outputs, analysis.monitor_outputs, analysis.research_outputs,
+        analysis.aggregate_bundle, analysis.scopes,
+    )
+    values_digest = session_memo(st.session_state, selected_portfolio.id).get(
+        "download_values", tuple(SameObject(value) for value in values),
+        lambda: download_context_signature(*values),
+    )
     return download_context_signature(
         selected_portfolio, getattr(period, "cache_key", period.label),
-        analysis.outputs, analysis.monitor_outputs, analysis.research_outputs,
-        analysis.aggregate_bundle, analysis.scopes, analysis.load_errors,
+        values_digest, analysis.load_errors,
         source_paths=tuple(source_paths),
     )
 

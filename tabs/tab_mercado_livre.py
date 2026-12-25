@@ -527,7 +527,8 @@ def _tag_outputs_requested_period(outputs, *, requested_period: ImePeriodSelecti
             "calculation_lookback_months": YOY_LOOKBACK_MONTHS,
         }
     )
-    return replace(outputs, metadata=metadata)
+    # Mesmo conteúdo, mesmo objeto: a página reconhece os dados que já analisou.
+    return outputs if metadata == getattr(outputs, "metadata", None) else replace(outputs, metadata=metadata)
 
 
 def _window_option_for_period(period: ImePeriodSelection) -> str:
@@ -1013,6 +1014,7 @@ def _render_loaded_period_window(
     show_caption: bool = True,
     control_label: str = "Filtro visual (sem recarregar)",
     state_namespace: str | None = None,
+    filter_outputs=None,  # noqa: ANN001
 ):
     available = _available_competencia_months(outputs.consolidated_monthly)
     if not available:
@@ -1088,7 +1090,8 @@ def _render_loaded_period_window(
         for key in (window_key, start_key, end_key):
             if key in st.session_state:
                 st.session_state[f"{key}::selection"] = st.session_state[key]
-    return _filter_outputs_by_competencia_months(outputs, months=display_months, label=label, mode=str(selected))
+    filter_outputs = filter_outputs or _filter_outputs_by_competencia_months
+    return filter_outputs(outputs, months=display_months, label=label, mode=str(selected))
 
 
 def _display_control_key(control: str, namespace: str | None = None) -> str:
