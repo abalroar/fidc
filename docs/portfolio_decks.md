@@ -1,0 +1,66 @@
+# PowerPoint das carteiras
+
+O botão de PowerPoint da aba Carteiras e o gerador de lote usam a mesma composição. Os gráficos são nativos e têm dados editáveis. As notas guardam fontes, valores originais e explicações dos tratamentos. O cálculo e a diagramação dispensam LLM, PowerPoint, navegador, token e ferramentas de desenvolvimento. O primeiro carregamento de informes e do CDI pode exigir acesso à internet.
+
+## Gerar e conferir
+
+Na raiz do repositório, em um ambiente Python com as dependências do projeto, rode os comandos abaixo. Troque o mês final e o nome ou ID da carteira conforme a consulta.
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/render_portfolio_decks.py --through 2026-11 --months 24 outputs/marajo "Fidc Marajo"
+python scripts/check_portfolio_decks.py outputs/marajo
+python scripts/render_portfolio_decks.py --through 2026-11 --months 12 --jobs 2 outputs/lote --all
+python scripts/check_portfolio_decks.py outputs/lote --portfolios portfolios.json
+```
+
+- O cadastro padrão é `portfolios.json`. Para usar uma cópia local, passe `--portfolios CAMINHO` nos dois comandos do lote. Um nome repetido seleciona todos os homônimos. Um ID exato seleciona uma carteira. O sufixo do arquivo diferencia os homônimos.
+- As janelas de 3, 6 e 9 meses mostram o intervalo selecionado. As de 12, 24 e 36 incluem, quando disponível, o mês adicional de comparação. O intervalo solicitado e o período disponível aparecem nas referências. A janela padrão termina no último mês fechado. O histórico de IME pode começar depois do mês extra da base mensal. O parâmetro `--placement inline` coloca as tabelas depois de cada assunto.
+- O padrão é um processo. Dimensione `--jobs` pela memória disponível. Uma carteira com cerca de cem fundos pode usar 2 GB. Para lotes sucessivos, use pastas distintas. A gravação por arquivo é atômica. O `manifest.json` relaciona ID, cobertura, avisos, nome e SHA-256 dos arquivos desta execução. Um erro individual deixa o lote seguir e o comando termina com código diferente de zero. Use o índice para evitar distribuir uma versão antiga que tenha sobrado na pasta.
+- A conferência local reabre cada arquivo, verifica a proporção e os limites dos objetos e compara os pontos e as lacunas dos gráficos à planilha do próprio gráfico. Com `--portfolios`, exige todos os IDs do cadastro uma única vez. A revisão visual, a verificação da fonte financeira e a leitura das cláusulas são controles separados.
+- As apresentações têm notas e planilhas incorporadas. Mantenha os arquivos de trabalho, o cadastro local e os caches fora do Git e confira o perímetro antes de compartilhar.
+
+### Reutilizar uma carga
+
+```bash
+python scripts/render_portfolio_decks.py --cache .cache/analises-lote --fetch-only outputs/consulta --all
+python scripts/render_portfolio_decks.py --cache .cache/analises-lote outputs/revisao --all
+```
+
+O cálculo salva as cotas e amortizações necessárias para a conferência em um arquivo JSON comprimido por carteira e período. O exportador usa a mesma versão que gerou os retornos, mesmo quando a janela exibida é mais curta.
+
+A opção `--cache` aceita um diretório local de confiança, separado da pasta de entrega, para uso exclusivo do operador. Contém objetos Python serializados. Não abra caches de terceiros. A chave considera o dia em São Paulo, a versão do Python, o ID, a composição e o período. Use `--refresh` para refazer a análise após alterações no cálculo ou nos dados do dia. As fontes mantêm seus próprios caches. A chave de análise não congela o CDI, os regulamentos ou os cadastros.
+
+## Critérios de leitura
+
+| Situação | Tratamento no PowerPoint |
+| --- | --- |
+| NPL e provisão | O indicador ex-360 exclui o saldo vencido há mais de 360 dias da carteira e do vencido. A razão da provisão sobre todos os vencidos do IME tem outro denominador. A ficha identifica as duas bases. |
+| Cobertura | N/A para denominador zero. N/R quando o saldo é positivo e inferior a R$ 1 ou a 0,005% da base de referência. N/D para valor indisponível. O teste usa saldos ou razões sem arredondamento. Valores residuais ficam identificados no apêndice e as razões calculadas permanecem nas notas. |
+| PL por classe | Diferença superior a 1% do PL oficial, respeitado o piso de R$ 0,01, ou subordinação fora de 0% a 100% interrompe a exibição da composição e da subordinação naquela competência. O PL oficial permanece. Os dados originais ficam destacados no apêndice. O denominador da composição é a soma das classes. |
+| Escalas e rótulos | Vencidos e provisão usam gráficos separados se um pico for pelo menos oito vezes o outro. Picos de razões acima do limite visual ficam identificados em texto. Os rótulos priorizam pontas, extremos e mudanças. O gráfico mantém as observações válidas. |
+| Atraso acumulado | Os gráficos sobre PL e carteira bruta podem compartilhar uma figura se coincidirem em disponibilidade e se cada diferença for de até 0,10 p.p. e até 10% do pico, com pelo menos três observações. As duas bases permanecem nas tabelas. |
+| Migração e safras | Roll rates sempre inferiores a 0,05% em módulo viram texto com o maior valor observado. O saldo a vencer positivo inferior a R$ 1 ou a 0,005% da carteira bruta do mês do atraso (migração) ou de origem (safra) indica uma base residual. A taxa é identificada por N/R e o cálculo original fica nas notas. As safras são aproximações por faixa e competência. O saldo a vencer em até 30 dias no mês-base é o denominador de M1 a M6. |
+| Inconsistência nas faixas | A auditoria avalia saldos, concentração anômala e continuidade mensal. As métricas afetadas ficam indisponíveis no fundo e no consolidado, inclusive defasagens e safras dependentes. As demais competências seguem visíveis. |
+| Retorno por série | Diferenças de maiúsculas e minúsculas ou de posição na lista do informe preservam o histórico se a chave for a mesma e não houver registros simultâneos. Compara retorno informado, variação da cota e amortizações identificadas. Quando a cota e o PL são zero em dois fechamentos consecutivos e não há amortização identificada, mantém o retorno informado nas notas e mostra N/D. Prefere o pagamento por cota. Quando só há o total, usa o PL anterior como aproximação. Meses contraditórios invalidam o acumulado correspondente. Se a diferença após as amortizações exceder o maior entre 1 p.p. e 1% do retorno, o mês pode ser mantido como informado. O acumulado e o spread que dependem dele ficam indisponíveis. A composição aritmética fica nas notas. Valores de origem ficam nas notas. |
+| Continuidade de série | Se a mesma chave reaparece após 12 meses consecutivos com PL de outras classes e sem PL positivo ou retorno dessa chave, o acumulado usa apenas o trecho recente. Uma série pode mudar de número. Exige-se, no mesmo fundo e classe, que pelo menos duas quantidades distintas e únicas apareçam sob outras identificações em meses consecutivos, com valor unitário compatível (até 20% de diferença). Se o mesmo número tiver uma divergência superior a 1 p.p. ou 1% do retorno, o que for maior, após considerar amortizações, o acumulado que atravessa a mudança fica N/D. A nota identifica a hipótese e o valor informado. Nenhum saldo é transferido entre séries. |
+| CDI e spread | Cada série usa os meses do seu acumulado. Mesmo numa janela visual curta, a verificação considera as cotas e amortizações anteriores. O fim da janela exibida limita os retornos, o CDI e a maturação observável de cada safra. Janelas parciais mostram o número de meses. Estimativas de spread de menos de três meses ou com intervalos ficam nas notas. Em cestas extensas, a mediana mensal por classe pode mudar de composição. A mediana de 12 meses usa apenas janelas completas até a data de corte. |
+
+Os limiares orientam a apresentação e a triagem. Os limites contratuais dependem do regulamento e da definição de cada indicador. Os tratamentos de apresentação preservam as bases originais.
+
+## Atualizar os dados complementares
+
+A consulta usa o [cadastro da CVM](https://dados.cvm.gov.br/dataset/fi-cad), o [informe de FIDC](https://dados.cvm.gov.br/dataset/fidc-doc-inf_mensal), o [informe de FIAGRO](https://dados.cvm.gov.br/dataset/fiagro-doc-inf_mensal) e as [ofertas públicas](https://dados.cvm.gov.br/dataset/oferta-distrib). O [foco ANBIMA](fidc/industry-anbima-classification.md) exige correspondência pelo CNPJ da classe e leva a data da classificação.
+
+```bash
+python scripts/update_portfolio_supplements.py --from-month 2025-07 --through 2026-11 --offers --network
+python scripts/check_regulation_versions.py
+```
+
+O primeiro comando grava o cadastro, os saldos mensais de FIAGRO e, com `--offers`, as ofertas primárias encerradas da Resolução CVM 160 em `data/portfolio_supplements.json`. A atualização mantém os meses anteriores dos CNPJs selecionados. Use o cadastro completo ao atualizar a base compartilhada. Para trabalhar sobre um recorte, use `--output OUTRO_ARQUIVO`. Para reprocessar ZIPs locais da CVM, substitua `--network` por `--directory PASTA`. Confira os cortes, os totais, as situações cadastrais e os hashes antes de incorporar o arquivo.
+
+As ofertas mostram o volume registrado. A captação efetiva e a remuneração por série exigem evidência específica. Registros com encerramento anterior ao registro ficam fora da soma. Os fundos em liquidação ou cancelados têm situação datada. Uma apresentação exclusivamente documental exige evidência de encerramento antes da operação em `data/portfolio_closures.json`.
+
+O histórico de FIAGRO segue a classe e usa como denominador os ativos com prazo de vencimento informado. O valor acima de 90 dias inclui saldos com mais de 360 dias. Uma migração de FIDC para FIAGRO mantém os dois períodos em quadros separados. A montagem não soma as duas bases.
+
+O segundo comando confere a listagem do Fundos.NET. A [revisão dos regulamentos](documentary_diligence.md#regulamentos-na-ficha-e-na-aba-documentos) distingue a matriz aprovada da leitura dirigida de cláusulas de uma versão mais recente. Uma atualização da listagem exige nova verificação dos trechos antes de reutilizar os parâmetros.

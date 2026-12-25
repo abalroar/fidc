@@ -111,3 +111,18 @@ CSV/JSON incluem estados, fontes, regras, competência e camada própria/investi
 O PPTX usa tabelas editáveis, estados tipificados e excertos atuais completos nas notas; o histórico integral permanece no ZIP. Texto de resposta deve ser curto e material, com a condição integral na fonte. A tela conserva quantidade, datas e referências do histórico, com as passagens completas no arquivo separado. A chave de cada download inclui os arquivos dos fundos, históricos, corpora e o código de exportação.
 
 Para publicação, incluir metadados, critérios e snapshots necessários, conferir URLs/hashes e manter o acervo bruto fora do pacote quando desnecessário. Reiniciar o runtime após atualização de módulos. Conferir no fluxo público a cesta escolhida, a competência, as fontes e os downloads realmente servidos. Implementação local, commit/merge e funcionamento público são evidências separadas.
+
+## Regulamentos na ficha e na aba Documentos
+
+A listagem do Fundos.NET indica o documento ativo com a maior data de referência. A data de entrega e o número do protocolo desempatam reapresentações. O recorte considera o CNPJ, inclusive nas migrações entre FIDC e FIAGRO. A posição de cada informe continua datada separadamente. A ordem de entrega não comprova vigência jurídica.
+
+A matriz detalhada continua em `data/documentary_facts/<cnpj>.json`. Quando o regulamento muda, o comparativo anterior fica identificado como histórico. A ficha deixa de aproveitar os pisos dessa versão. A leitura dirigida de `data/regulation_highlights.json` complementa o material com parâmetros do documento novo, sem revalidar as cláusulas do anterior. Cada leitura tem data, CNPJ, ID, data de referência, entrega e SHA-256 do PDF. Cada condição aponta a página física, contada a partir da capa, e um ou mais trechos curtos de apoio. A ficha exibe até duas condições. O restante segue no quadro de regulamentos. Em carteiras com vários fundos, o quadro identifica as condições por fundo e as notas guardam as referências.
+
+Em carteiras com dois ou três fundos, a aba Documentos compara lado a lado as condições que tenham exatamente o mesmo conjunto de campos revisados em todos os regulamentos. O PowerPoint usa essa comparação quando não há uma matriz conjunta mais detalhada. Cada coluna conserva o número, a data, a página da fonte e a definição de cada índice. Essa leitura por cláusula pode complementar uma matriz individual já aprovada.
+
+Para conferir ou atualizar, siga esta ordem.
+
+1. Rode `python scripts/check_regulation_versions.py` para consultar a listagem. Um CNPJ opcional limita o escopo. Falhas preservam o resultado e a data anteriores.
+2. Confira o CNPJ, o nome da classe e o texto do PDF cadastrado no Fundos.NET. Registre só as condições verificadas e diferencie os denominadores. Se a leitura integral estiver disponível, mantenha a matriz com suas fontes por campo.
+3. Para revisar os destaques, salve o original localmente como `<cnpj>.pdf`, sem pontuação. Rode `python scripts/check_regulation_versions.py --verify-pdfs PASTA`. A conferência offline usa o `pdftotext` do Poppler e valida o arquivo, a página e cada trecho. A interpretação das cláusulas exige revisão do conteúdo.
+4. A aplicação lê os JSONs locais. Não consulta PDFs nem serviços de linguagem durante a exportação. Uma mudança de ID, referência ou entrega invalida automaticamente os destaques anteriores. Não publique os PDFs nem arquivos temporários.

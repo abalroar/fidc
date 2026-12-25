@@ -3012,6 +3012,68 @@ def _build_return_history(
     return base_df
 
 
+def _align_return_labels(history: pd.DataFrame, quotas: pd.DataFrame, latest: str) -> None:
+    """Normalize equivalent labels on the two working copies, never the filed frames.
+
+    XML list position is not identity when the filing specifies a class.
+    Join only an unambiguous key with matching type, whose labels differ by
+    case or list ordinal alone. Concurrent observations are not aliases.
+    """
+    fields = ("class_kind", "class_key", "class_label", "competencia")
+    frames = [f for f in (history, quotas) if not f.empty and set(fields) <= set(f)]
+    if not frames:
+        return
+    collisions, choices = set(), {}
+    end = _competencia_sort_key(latest)
+    for frame in frames:
+        seen = set()
+        for kind, key, label, month in frame[list(fields)].itertuples(index=False, name=None):
+            if pd.isna(key) or not str(key).strip() or pd.isna(label) or not COMPETENCIA_COLUMN_RE.fullmatch(str(month)):
+                continue
+            date = _competencia_sort_key(str(month))
+            if date > end:
+                continue
+            if (key, date) in seen:
+                collisions.add(key)
+            seen.add((key, date))
+            variants = choices.setdefault(key, {})
+            variants[kind, label] = max(date, variants.get((kind, label), date))
+    aliases = {}
+    for key, variants in choices.items():
+        if len(variants) == 1 or key in collisions:
+            continue
+        meanings = {(kind, re.sub(r"\s*·\s*item\s+\d+$", "", str(label).casefold()).strip())
+                    for kind, label in variants}
+        if len(meanings) == 1:
+            aliases[key] = max(variants, key=variants.get)[1]
+    if aliases:
+        for frame in frames:
+            frame["class_label"] = frame["class_key"].map(aliases).fillna(frame["class_label"])
+
+
+def _latest_quota_episode(quotas: pd.DataFrame, history: pd.DataFrame, observed: set[str]) -> pd.Timestamp | None:
+    """Do not splice a reused label to an earlier, remote observation.
+
+    Require a full intervening year with *other* fund balances on file, no
+    positive balance for this key and no reported return for it. A missing
+    report, or a shorter interruption, cannot establish a new episode.
+    """
+    if quotas.empty or len(observed) < 14 or "pl" not in quotas:
+        return None
+    active = sorted(set(quotas.loc[quotas["pl"] > 0, "competencia_dt"].dropna()))
+    for i in range(len(active) - 1, 0, -1):
+        first, previous = active[i], active[i - 1]
+        if (first.year - previous.year) * 12 + first.month - previous.month <= 12:
+            continue
+        prior = pd.date_range(end=first, freq="MS", periods=13)[:-1]
+        if not set(prior.strftime("%m/%Y")) <= observed:
+            continue
+        if not history.empty and history.loc[history["competencia_dt"].isin(prior), "retorno_mensal_pct"].notna().any():
+            continue
+        return first
+    return None
+
+
 def _build_return_summary(
     return_history_df: pd.DataFrame,
     latest_competencia: str,
@@ -3051,8 +3113,14 @@ def _build_return_summary(
         if "pl_reconciliacao_role" in quota_df.columns:
             quota_df = quota_df[quota_df["pl_reconciliacao_role"].astype(str) != "pl_nao_reconciliado"].copy()
         quota_df["pl"] = pd.to_numeric(quota_df.get("pl"), errors="coerce")
+    for frame in (history_df, quota_df):
+        if "competencia_dt" in frame and not pd.api.types.is_datetime64_any_dtype(frame["competencia_dt"]):
+            # The CSV cache returns ISO dates as strings.
+            frame["competencia_dt"] = pd.to_datetime(frame["competencia_dt"], errors="coerce")
+    _align_return_labels(history_df, quota_df, latest_competencia)
     active_quota_df = quota_df[quota_df["pl"] > 0].copy() if quota_has_identity and "pl" in quota_df.columns else pd.DataFrame()
 
+    observed = set(active_quota_df.get("competencia", ()))
     identity_frames: list[pd.DataFrame] = []
     if history_has_identity:
         identity_frames.append(history_df[identity_columns].drop_duplicates())
@@ -3110,6 +3178,11 @@ def _build_return_summary(
                 quota_period["competencia_dt"].notna()
                 & (quota_period["competencia_dt"] <= latest_competencia_dt)
             ].copy()
+
+        episode = _latest_quota_episode(quota_period, ordered, observed)
+        if episode is not None:
+            quota_period = quota_period[quota_period["competencia_dt"] >= episode]
+            monthly = monthly[ordered["competencia_dt"] >= episode]
 
         def _evaluate_calendar_period(
             period_start: pd.Timestamp,

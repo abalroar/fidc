@@ -1,4 +1,4 @@
-"""Dados da Indústria. A página aberta e os dois downloads usam os mesmos quadros."""
+"""Dados da Indústria. O painel e os dois downloads usam a mesma base validada."""
 from __future__ import annotations
 
 from html import escape
@@ -10,77 +10,104 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from services.industry_setorial_data import FILENAME, ND, period
-from services.industry_setorial_office import palette, public_exports
+from services.industry_setorial_office import INK, label_ink, palette, public_exports
 from services.industry_setorial_report import INDEX, Page, Table, br_date, build_pages, fmt
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "industry_study" / FILENAME
 INDUSTRY_VIEW_TABS = INDEX
-_NAVIGATION = "setorial_pagina"
+_TOPICS = ("Panorama", "Crédito", "Emissões", "Tíquetes", "Ranking", "Maiores ofertas",
+           "Originação", "Tipos de FIDC", "Riscos", "Critérios")
+_NAVIGATION = "setorial_tema"
 _CSS = """
 <style>
-.st-key-setorial { font-variant-numeric: tabular-nums; }
+.st-key-setorial { font-variant-numeric: tabular-nums;color:#262626; }
 .st-key-setorial .set-head {
   display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.2rem 1rem;
 }
 .st-key-setorial .set-head h1 {
   font-size:1.53rem!important;letter-spacing:0;font-weight:600;line-height:1.22;
-  margin:0;padding:0;color:#172431;
+  margin:0;padding:0;color:#171717;
 }
-.st-key-setorial .set-meta {color:#566576;font-size:.83rem;line-height:1.45;}
+.st-key-setorial .set-meta {color:#595959;font-size:.83rem;line-height:1.45;}
 .st-key-setorial .set-meta strong {color:#994009;}
-.st-key-setorial .set-lead {border-top:1px solid #dfe3e7;padding-top:.95rem;}
+.st-key-setorial .set-lead {padding:.12rem 0;}
 .st-key-setorial .set-source {
   color:#94400c;font-size:.84rem;letter-spacing:.012em;font-weight:600;line-height:1.4;
   margin:0 0 .28rem;
 }
-.st-key-setorial .set-claim {font-size:1.23rem;line-height:1.4;font-weight:500;color:#202d39;}
+.st-key-setorial .set-claim {font-size:1.08rem;line-height:1.4;font-weight:500;color:#262626;}
 .st-key-setorial .set-key {font-weight:600;font-size:1rem;line-height:1.4;margin:.36rem 0 0;}
 .st-key-setorial .set-scroll {max-width:100%;overflow-x:auto;scrollbar-width:thin;}
 .st-key-setorial .set-grid {
   width:100%;border-collapse:collapse;border:0;line-height:1.32;
-  font-variant-numeric:tabular-nums;font-size:.88rem;color:#243341;margin:.45rem 0 .25rem;
+  font-variant-numeric:tabular-nums;font-size:.88rem;color:#262626;margin:.45rem 0 .25rem;
 }
 .st-key-setorial .set-grid td, .st-key-setorial .set-grid th{
   padding:.45rem .67rem;border:0;text-align:left;vertical-align:middle;line-height:1.33;
 }
-.st-key-setorial .set-grid th{background:#253442;color:white;font-weight:500;font-size:.81rem;}
-.st-key-setorial .set-grid tbody tr:nth-child(even){background:#f4f6f8;}
+.st-key-setorial .set-grid th{background:#171717;color:white;font-weight:500;font-size:.81rem;}
+.st-key-setorial .set-grid tbody tr:nth-child(even){background:#f2f2f2;}
 .st-key-setorial .set-grid .set-num{text-align:right;white-space:nowrap;}
 .st-key-setorial .set-grid tbody tr.set-mark{background:#fff0e4;color:#913904;font-weight:600;}
 .st-key-setorial .set-grid tbody tr:hover{background:#fff5ed;}
-.st-key-setorial .set-grid .set-na{color:#677585;font-weight:400;}
+.st-key-setorial .set-grid .set-na{color:#666666;font-weight:400;}
 .st-key-setorial .set-fine {
-  font-size:.84rem;line-height:1.45;color:#526171;border-top:1px solid #e3e7ea;
+  font-size:.84rem;line-height:1.45;color:#595959;border-top:1px solid #e5e5e5;
   padding-top:.62rem;margin-top:.15rem;
 }
 .st-key-setorial .set-fine div+div {margin-top:.18rem;}
-.st-key-setorial .set-more {color:#3c4b59;font-size:.9rem;line-height:1.52;margin:.3rem 0;}
+.st-key-setorial .set-more {color:#383838;font-size:.9rem;line-height:1.52;margin:.3rem 0;}
 .st-key-setorial .set-links {display:flex;gap:.45rem 1.25rem;flex-wrap:wrap;}
-.st-key-setorial .set-links a {font-size:.84rem;color:#255777;text-underline-offset:3px;}
-.st-key-setorial .st-key-setorial_nav [data-baseweb="select"] > div {
-  background:white;border-color:#cdd5de;border-radius:.32rem;
+.st-key-setorial .set-links a {font-size:.84rem;color:#994009;text-underline-offset:3px;}
+.st-key-setorial_tema [role="radiogroup"] {
+  display:flex!important;flex-wrap:wrap!important;gap:.15rem .25rem;border-bottom:1px solid #dedede;
 }
-.st-key-setorial .st-key-setorial_nav [data-baseweb="select"] span {
-  color:#202c38;font-weight:600;
+.st-key-setorial_tema [role="radiogroup"] button {
+  flex:1 0 auto!important;width:auto!important;min-width:max-content!important;min-height:2.45rem;padding:.35rem .58rem;
+  border:0!important;border-radius:0!important;background:#fff!important;color:#494949!important;
 }
+.st-key-setorial_tema button p {font-size:.91rem!important;color:inherit!important;font-weight:500;}
+.st-key-setorial_tema [data-testid="stBaseButton-segmented_controlActive"],
+.st-key-setorial_tema button[aria-checked="true"] {
+  box-shadow:inset 0 -3px #ff5500!important;color:#171717!important;
+}
+.st-key-setorial_tema [data-testid="stBaseButton-segmented_controlActive"] p,
+.st-key-setorial_tema button[aria-checked="true"] p {font-weight:600;}
+.st-key-setorial_tema button:hover {background:#f5f5f5!important;color:#171717!important;}
+.st-key-setorial_tema button:focus-visible {outline:2px solid #a63d00;outline-offset:-2px;}
+.st-key-setorial .set-kpis {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:0;padding:0;
+}
+.st-key-setorial .set-kpis div {padding:.63rem .92rem;border:1px solid #dedede;border-radius:.48rem;}
+.st-key-setorial .set-kpis dt {font-size:.85rem;font-weight:500;color:#404040;}
+.st-key-setorial .set-kpis dd {margin:0;font-size:1.55rem;line-height:1.5;font-weight:600;color:#171717;}
+.st-key-setorial .set-kpis small {display:block;font-size:.78rem;line-height:1.4;color:#595959;}
 .st-key-setorial_toolbar [data-testid="stDownloadButton"] button {min-height:2.2rem;}
+@media(max-width:1000px) {
+  .st-key-setorial_tema [role="radiogroup"] {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));}
+  .st-key-setorial_tema [role="radiogroup"] button {width:100%!important;min-width:0!important;padding:.25rem!important;}
+  .st-key-setorial .set-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
 @media(max-width:760px) {
+  .st-key-setorial_tema [role="radiogroup"] {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .st-key-setorial_tema [role="radiogroup"] button {min-height:44px!important;}
+  .st-key-setorial_tema button p {font-size:.84rem!important;white-space:normal!important;line-height:1.18;}
+  .st-key-setorial .set-kpis {gap:.38rem;}
+  .st-key-setorial .set-kpis div {padding:.5rem;}
+  .st-key-setorial .set-kpis dd {font-size:clamp(1rem,4.6vw,1.4rem);}
+  .st-key-setorial .set-kpis dt, .st-key-setorial .set-kpis small {font-size:.76rem;}
   .st-key-setorial .set-claim {font-size:1.04rem;}
   .st-key-setorial .set-grid {font-size:.82rem;}
   .st-key-setorial .set-grid td,.st-key-setorial .set-grid th{padding:.44rem .52rem;}
-  .st-key-setorial .st-key-setorial_nav[data-testid="stHorizontalBlock"],
   .st-key-setorial .st-key-setorial_toolbar[data-testid="stHorizontalBlock"] {
     display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
     gap:.55rem!important;align-items:center!important;
   }
-  .st-key-setorial_nav[data-testid="stHorizontalBlock"] > div:first-child,
   .st-key-setorial_toolbar[data-testid="stHorizontalBlock"] > div:first-child {
     grid-column:1/-1;min-width:0!important;width:100%!important;flex-basis:auto!important;
   }
-  .st-key-setorial_nav[data-testid="stHorizontalBlock"] > div,
   .st-key-setorial_toolbar[data-testid="stHorizontalBlock"] > div,
-  .st-key-setorial_nav [data-testid="stButton"] button,
   .st-key-setorial_toolbar [data-testid="stDownloadButton"] button {width:100%!important;}
 }
 </style>
@@ -127,18 +154,18 @@ def _figure(page: Page, i: int) -> go.Figure:
         values = [row[j] for row in table.rows]
         color = "#" + colors[j-1]
         if page.number == 1:
-            color = ["#354758"]*(len(values)-1) + [color]
+            color = ["#" + INK]*(len(values)-1) + [color]
         raw = [fmt(v, table.formats[j]) for v in values]
         unit = "" if pct else "R$ "
         suffix = "" if pct else " bi"
         labels = ["" if v is None or (stacked and v < .065 * ceiling) else
-                  fmt(v, "p0" if page.number == 4 else table.formats[j]) for v in values]
+                  fmt(v, table.formats[j]) for v in values]
         if page.number == 4:
             name = f"{name} · faixa em R$ mi" if j == 1 else name
         fig.add_bar(name=name, x=x, y=values, marker_color=color, text=labels,
                     texttemplate="%{text}", textposition="inside" if stacked else "outside",
                     insidetextanchor="middle", textangle=0, cliponaxis=False,
-                    textfont={"size": 12, "color": "#ffffff" if stacked and j < len(colors) else "#182632"},
+                    textfont={"size": 12, "color": "#" + (label_ink(colors[j-1]) if stacked else INK)},
                     customdata=[f"{unit}{v}{suffix}" if v != ND else ND for v in raw],
                     hovertemplate=("%{x}" + (" mi" if page.number == 4 else "") +
                                    "<br>" + escape(table.headers[j]) + " · %{customdata}<extra></extra>"))
@@ -147,16 +174,16 @@ def _figure(page: Page, i: int) -> go.Figure:
         barmode="stack" if stacked else "group", bargap=.20 if page.number == 4 else .30,
         bargroupgap=.045 if not stacked else 0, showlegend=len(colors)>1,
         legend=dict(orientation="h", y=-.15, x=0, yanchor="top", font=dict(size=12)),
-        hoverlabel={"bgcolor":"#253442", "font_color":"white"},
+        hoverlabel={"bgcolor":"#171717", "font_color":"white"},
         margin=dict(l=4, r=6, t=16, b=8), separators=",.", uniformtext=dict(minsize=10, mode="hide"),
         height={1:300, 2:370, 8:290}.get(page.number, 295),
-        font=dict(family="IBM Plex Sans, Arial, sans-serif", size=12, color="#4d5b68"),
+        font=dict(family="IBM Plex Sans, Arial, sans-serif", size=12, color="#595959"),
     )
     fig.update_xaxes(type="category", tickmode="array", tickvals=x, ticktext=x, fixedrange=True,
-                     showline=True, linecolor="#d4dae0", showgrid=False, automargin=True)
-    fig.update_yaxes(rangemode="tozero", range=[0, 1 if table.chart == "share" else ceiling * (1.04 if stacked else 1.19)],
+                     showline=True, linecolor="#d4d4d4", showgrid=False, automargin=True)
+    fig.update_yaxes(rangemode="tozero", range=[0, 1 if table.chart == "share" else max(ceiling, .01) * (1.04 if stacked else 1.19)],
                      tickformat=".0%" if pct else ",.0f", fixedrange=True, nticks=5,
-                     gridcolor="#edf0f3", zeroline=False, automargin=True)
+                     gridcolor="#ededed", zeroline=False, automargin=True)
     return fig
 
 
@@ -202,9 +229,28 @@ def _details(page: Page):
             _show_table(table)
 
 
+def _overview(data):
+    """Saldos em suas competências. Os dois fluxos usam o último período comum."""
+    pl, credit, issues = data["pl"][-1], data["credit"][-1], data["comparison"]
+    window = period(issues["comp"])
+    metrics = (
+        ("PL dos FIDCs ex-FIC", pl["pl"], f'CVM · {period(pl["comp"], stock=True)}'),
+        ("Direitos creditórios", credit["fidc_receivables_brl"],
+         f'CVM e BCB · {period(credit["competencia"], stock=True)}'),
+        ("Ofertas primárias · registro", issues["cvm"], f"CVM · {window}"),
+        ("Ofertas encerradas", issues["bulletin"], f"ANBIMA · {window}"),
+    )
+    cells = []
+    for label, raw, source in metrics:
+        value = f"R$ {fmt(raw / 1e9)} bi" if raw is not None else ND
+        cells.append(f"<div><dt>{escape(label)}</dt><dd>{escape(value)}</dd><small>{escape(source)}</small></div>")
+    return '<dl class="set-kpis" aria-label="Indicadores dos FIDCs">' + "".join(cells) + "</dl>"
+
+
 def _render(page: Page):
-    st.html('<div class="set-lead">' + _text(page.source, "set-source") +
-            _text(page.headline, "set-claim") + "</div>")
+    if page.number != 1:
+        st.html('<div class="set-lead">' + _text(page.source, "set-source") +
+                _text(page.headline, "set-claim") + "</div>")
     if page.number == 1:
         chart, rates = st.columns([2.3, 1], gap="medium")
         with chart:
@@ -230,16 +276,12 @@ def _render(page: Page):
     _details(page)
 
 
-def _move(step):
-    st.session_state[_NAVIGATION] += step
-
-
 def _set_window(key, field):
     st.session_state[key] = st.session_state[field]
 
 
 def _window(key, windows, active):
-    # O período selecionado continua valendo no arquivo ao consultar outra página.
+    # O período selecionado continua valendo no arquivo ao consultar outro tema.
     field = f"_{key}"
     if st.session_state.get(key) not in windows:
         st.session_state[key] = windows[0]
@@ -282,7 +324,7 @@ def _downloads(slots, pages, data):
         ppt_slot.error("Os arquivos estão indisponíveis. Os quadros seguem disponíveis para consulta.")
         return False
     name = "FIDCs-" + data["as_of"]
-    help_text = "As dez páginas, com os períodos selecionados."
+    help_text = "Todos os temas, com os períodos escolhidos em Maiores ofertas e Originação."
     ppt_slot.download_button("PowerPoint", ppt, file_name=name + ".pptx", key="setorial_pptx",
                              mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
                              icon=":material/download:", help=help_text, on_click="ignore")
@@ -299,16 +341,11 @@ def render_tab_industry_study() -> None:
             data = json.loads(DATA.read_bytes())
             # A barra permanece acima da navegação e exporta a seleção atual.
             toolbar = st.empty()
-            with st.container(horizontal=True, key="setorial_nav", vertical_alignment="center"):
-                current = st.selectbox(
-                    "Página do setorial", range(1, len(INDEX)+1), key=_NAVIGATION,
-                    format_func=lambda n: f"{n:02d}   ·   {INDUSTRY_VIEW_TABS[n-1]}",
-                    label_visibility="collapsed",
-                )
-                st.button("Anterior", icon=":material/chevron_left:", disabled=current == 1,
-                          key="setorial_anterior", on_click=_move, args=(-1,))
-                st.button("Próxima", icon=":material/chevron_right:", icon_position="right",
-                          disabled=current == len(INDEX), key="setorial_proxima", on_click=_move, args=(1,))
+            current = st.segmented_control(
+                "Tema da indústria", range(1, len(INDEX) + 1), default=1,
+                format_func=lambda n: _TOPICS[n - 1], key=_NAVIGATION,
+                label_visibility="collapsed", required=True, width="stretch",
+            )
             offers = list(data["offers"])
             offer_window = _window("setorial_ofertas", offers, current == 6)
             reg_window = _window("setorial_registros", list(data["ranking"]["registrations"]), current == 7)
@@ -326,7 +363,9 @@ def render_tab_industry_study() -> None:
             _downloads(slots, pages, data)
         else:
             _waiting(slots)
+        if current == 1:
+            st.html(_overview(data))
         _render(pages[current - 1])
-        st.caption(f"Consulta em {br_date(data['as_of'])} · Página {current} de {len(pages)}")
+        st.caption(f"Consulta em {br_date(data['as_of'])}")
         if not ready and _downloads(slots, pages, data):
             st.session_state["setorial_arquivos"] = selection

@@ -110,3 +110,78 @@ def test_wide_comparison_keeps_every_column_on_the_slide():
     numeric = tuple(frame.columns[2:])
     pieces = list(export._table_chunks(TableBlock("Comparação entre fundos", frame, {column: "number:1" for column in numeric}, numeric_columns=numeric), STYLE))
     assert [len(piece.frame.columns) for piece in pieces] == [8]
+
+
+def test_last_summary_follows_its_history_and_uses_whole_width():
+    def item(label, height, full=True):
+        block = TableBlock(label, pd.DataFrame({"Série": ["A"], "12m": ["2,50%"]}))
+        return export._Item(block, None, full, height, group="Apêndice")
+
+    items = [item("Migração · safras", 161), item("Retorno · mensal", 112),
+             item("Retorno · mensal (cont.)", 79), item("Retorno · 12m", 90, False)]
+    pages = export._pack(items, STYLE)
+    assert len(pages) == 2 and len(pages[-1]) == 1
+    export._balance_last_tables(pages, STYLE)
+    assert [len(page) for page in pages] == [2, 2]
+    placed = [part for page in pages for part in export._place(page, STYLE)]
+    assert [part.block.title for part in placed] == [part.block.title for part in items]
+    assert all(part.width == STYLE.content_width for part in placed)
+    assert all(part.y + part.height <= STYLE.content_bottom + .5 for part in placed)
+
+
+def test_last_pair_of_funds_stays_together_if_it_fits():
+    block = TableBlock("Comparativo", pd.DataFrame({"Fundo": list("ABCDE"), "Gestão": ["Gestor"] * 5}))
+    height = export._measure(export.replace(block, frame=block.frame.iloc[:4]), STYLE.content_width, STYLE)
+    pieces = list(export._split_table(block, STYLE, height=height))
+    assert [len(p.frame) for p in pieces] == [3, 2]
+    assert pd.concat(p.frame for p in pieces).equals(block.frame)
+
+
+@pytest.mark.parametrize("three_charts", [True, False])
+def test_unpaired_plot_gets_the_row_above_a_table_or_below_a_pair(three_charts):
+    chart = ChartBlock("Retorno mensal", MONTHS, (ChartSeries("returns:0", "Sênior", tuple(range(6))),))
+    page = SlideSpec("Rentabilidade", "", (chart,), layout="panels")
+    def plot():
+        return next(export._items(page, STYLE))
+    if three_charts:
+        items = [plot(), plot(), plot()]
+    else:
+        table = TableBlock("Acumulado", pd.DataFrame({"Série": ["Sênior"], "Valor": ["1,3%"]}))
+        items = [plot(), export._Item(table, page, True, 100)]
+    shelves, = export._pack(items, STYLE)
+    placed = export._place(shelves, STYLE)
+    wide, = [item for item in placed if item.chart and item.full]
+    assert wide.width == STYLE.content_width
+    assert len(placed) == len(items)
+    if three_charts:
+        left, right = [item for item in placed if not item.full]
+        assert left.y == right.y and wide.y >= left.y + left.height
+    else:
+        assert wide.height > export._chart_height(STYLE)
+        assert placed[1].y >= wide.y + wide.height
+    assert max(item.y + item.height for item in placed) <= STYLE.content_bottom + .1
+
+
+def test_low_monthly_return_does_not_cut_the_cdi_reference():
+    assert export._bar_cap([0.20, 0.23, 0.9694]) is None
+    chart = ChartBlock("Retorno", ("I", "II", "CDI (1 mês)"),
+                       (ChartSeries("return_12m", "Retorno", (0.02, 0.1, 0.97)),), kind="bar")
+    assert export._chart_notes(chart)[2] is None
+    pair = ChartBlock("Retorno", ("I", "II"),
+                      (ChartSeries("return_12m", "Retorno", (0.02, 0.1)),
+                       ChartSeries("cdi_12m", "CDI", (0.04, 0.97))), kind="bar")
+    assert export._chart_notes(pair)[2] is None
+
+
+def test_last_half_width_tables_share_the_two_pages_without_reordering():
+    page = SlideSpec("Apêndice", "", (), section="Apêndice")
+    items = [
+        export._Item(TableBlock(f"Indicador {i}", pd.DataFrame({"Fundo": ["A"], "mar/26": [i]})),
+                     page, False, 85, group="Apêndice · séries") for i in range(9)
+    ]
+    pages = export._pack(items, STYLE)
+    assert len(pages) == 2 and export._shelf_height(pages[-1][0]) == 85
+    export._balance_last_tables(pages, STYLE, items)
+    assert all(len(shelves) == 1 and export._shelf_height(shelves[0]) > 85 for shelves in pages)
+    ordered = [part for shelves in pages for part in sorted(export._place(shelves, STYLE), key=lambda it: (it.y, it.x))]
+    assert [part.block.title for part in ordered] == [part.block.title for part in items]

@@ -1816,7 +1816,9 @@ def _resolve_existing_portfolio_for_save(
 
 def _outputs_session_key(*, selected_portfolio: PortfolioRecord, period: ImePeriodSelection) -> str:
     identity = portfolio_identity_key(selected_portfolio.funds, fallback=selected_portfolio.id)
-    return f"ml_outputs::{identity}::{period.cache_key}"
+    from services.mercado_livre_dashboard import CALCULATION_SCHEMA_VERSION
+
+    return f"ml_outputs::{CALCULATION_SCHEMA_VERSION}::{identity}::{period.cache_key}"
 
 
 def _build_official_pl_by_cnpj(

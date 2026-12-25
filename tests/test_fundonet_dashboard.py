@@ -89,6 +89,34 @@ class FundonetDashboardTests(unittest.TestCase):
         self.assertEqual(["01/2026"], filtered.return_history_df["competencia"].drop_duplicates().tolist())
         self.assertEqual(1, int(filtered.return_summary_df["retorno_periodo_meses"].iloc[0]))
 
+    def test_list_position_and_case_do_not_partition_the_same_series(self) -> None:
+        history = pd.DataFrame({
+            "competencia": ["01/2026", "02/2026", "03/2026"],
+            "competencia_dt": ["2026-01-01", "2026-02-01", "2026-03-01"],
+            "class_kind": "subordinada", "class_key": "subordinada|subordinada 1|_|_",
+            "class_label": ["Subordinada 1 · item 4", "SUBORDINADA 1 · item 12", "Subordinada 1 · item 5"],
+            "retorno_mensal_pct": [1., 2., -1.],
+        })
+        quotas = history.drop(columns=["retorno_mensal_pct"]).assign(pl=100_000.)
+        before = history.copy()
+        summary = _build_return_summary(history, "03/2026", quota_pl_history_df=quotas)
+        self.assertEqual(1, len(summary))
+        self.assertEqual("Subordinada 1 · item 5", summary.iloc[0]["class_label"])
+        self.assertAlmostEqual(100 * (1.01 * 1.02 * .99 - 1), summary.iloc[0]["retorno_12m_pct"])
+        self.assertEqual("01/2026, 02/2026, 03/2026", summary.iloc[0]["ytd_competencias_utilizadas"])
+        pd.testing.assert_frame_equal(history, before)
+        self.assertEqual(before["class_label"].tolist(), quotas["class_label"].tolist())
+
+    def test_concurrent_positions_or_distinct_labels_do_not_merge(self) -> None:
+        history = pd.DataFrame({
+            "competencia": ["01/2026", "01/2026", "02/2026", "03/2026"],
+            "class_kind": "subordinada", "class_key": ["A", "A", "B", "B"],
+            "class_label": ["Sub · item 4", "Sub · item 5", "Classe B", "Classe C"],
+            "retorno_mensal_pct": [1., 2., -1., .5],
+        })
+        summary = _build_return_summary(history, "03/2026")
+        self.assertEqual(4, len(summary))
+
     def test_build_return_summary_uses_requested_return_window(self) -> None:
         competencias = pd.date_range("2024-01-01", periods=25, freq="MS")
         history = pd.DataFrame(
@@ -345,6 +373,24 @@ class FundonetDashboardTests(unittest.TestCase):
         expected_competencias = "03/2026, 04/2026, 05/2026, 06/2026"
         self.assertEqual(expected_competencias, row["trailing_12m_competencias_utilizadas"])
         self.assertEqual(expected_competencias, row["ytd_competencias_utilizadas"])
+
+    def test_distant_label_only_restarts_after_twelve_observed_months_without_this_series(self):
+        months = pd.date_range("2024-06-01", "2026-11-01", freq="MS").strftime("%m/%Y")
+        base = pd.DataFrame({"competencia": months, "class_kind": "senior", "class_key": "senior:1",
+                             "class_label": "Sênior 1", "pl": 100.})
+        series = base.iloc[[0, *range(24, 30)]].assign(class_key="senior:2", class_label="Sênior 2")
+        history = series.assign(retorno_mensal_pct=[9., 1., 1., 1., 1., 1., 1.])
+        for reports, complete in [(base, True), (base[base.competencia != "12/2025"], False)]:
+            summary = _build_return_summary(history, "11/2026", quota_pl_history_df=pd.concat([reports, series]))
+            row = summary[summary.class_key == "senior:2"].iloc[0]
+            if complete:
+                self.assertEqual("06/2026, 07/2026, 08/2026, 09/2026, 10/2026, 11/2026",
+                                 row["trailing_12m_competencias_utilizadas"])
+                self.assertAlmostEqual(((1.01**6) - 1) * 100., row["retorno_12m_pct"])
+                self.assertEqual(row["retorno_ano_pct"], row["retorno_12m_pct"])
+            else:
+                self.assertTrue(pd.isna(row["retorno_12m_pct"]))
+                self.assertEqual("incompleto", row["trailing_12m_status"])
 
     def test_build_return_summary_falls_back_when_quota_has_no_active_pl(self) -> None:
         competencias = pd.date_range("2025-07-01", "2026-06-01", freq="MS")

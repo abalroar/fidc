@@ -1,16 +1,15 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from services.industry_issuance_taxonomy import (
-    DELTAS,
     issuance_deltas,
     periods_from_issuance_frame,
     DISPLAY_CATEGORIES,
-    PERIODS,
     IssuanceTaxonomyError,
     build_issuance_taxonomy,
     build_wide_table,
@@ -22,15 +21,27 @@ from services.industry_issuance_taxonomy import (
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data" / "industry_study"
 
-#: Volumes de referência: valor encerrado ANBIMA em 2023 e volume registrado
-#: CVM nos demais, os mesmos que o gráfico de emissões exibe.
-EMITTED_BY_PERIOD = {
-    "2023": 43_746_140_196.22,
-    "2024": 95_416_726_133.75,
-    "2025": 117_126_319_054.77,
-    "set25": 78_736_878_426.65,
-    "set26": 109_209_379_930.30,
-}
+def _registered_by_period() -> dict[str, float]:
+    """Reconcile with the separate monthly series, using its own publication cut."""
+    monthly = pd.read_csv(DATA_DIR / "industry_closed_offers_monthly.csv")
+    assert not monthly.duplicated(["year", "month"]).any()
+    periods = periods_from_issuance_frame(load_issuance_taxonomy(DATA_DIR))
+    assert max(monthly["competence"]) == f"{periods[-1]['year']}-{periods[-1]['months']:02d}"
+    # The live dashboard can already cover a later month. Only compare
+    # registrations for the same interval. The bridge to ANBIMA is separate.
+    study = json.loads((DATA_DIR / "setorial.json").read_text(encoding="utf-8"))
+    dashboard = {entry["comp"]: entry["FIDCs"] for entry in study["market"]}
+    result = {}
+    for period in periods:
+        year, end = period["year"], period["months"]
+        rows = monthly.loc[(monthly["year"] == year) & (monthly["month"] <= end)]
+        assert not rows.empty and rows["registered_volume_brl"].notna().all()
+        registered = rows["registered_volume_brl"].sum()
+        cut = f"{year}-{end:02d}"
+        if cut in dashboard:
+            assert registered == pytest.approx(dashboard[cut], abs=0.01)
+        result[period["key"]] = registered
+    return result
 
 
 def test_materialized_decomposition_is_complete_and_normalized() -> None:
@@ -51,10 +62,15 @@ def test_four_types_plus_fic_reproduce_the_issuance_chart() -> None:
 
     frame, coverage = build_issuance_taxonomy(DATA_DIR)
     audit = coverage.frame().set_index("period_key")
-    for key, emitted in EMITTED_BY_PERIOD.items():
+    registered = _registered_by_period()
+    assert set(audit.index) == set(frame["period_key"]) == set(registered)
+    for key, observed in registered.items():
+        assert audit.at[key, "observed_brl"] == pytest.approx(observed, abs=0.01)
+        # 2023 alone is scaled to the closed ANBIMA volume in this bridge.
+        emitted = 43_746_140_196.22 if key == "2023" else observed
         categories = float(frame.loc[frame["period_key"].eq(key), "volume_brl"].sum())
         fic = float(audit.at[key, "fic_excluded_brl"])
-        assert categories + fic == pytest.approx(emitted, rel=1e-6)
+        assert categories + fic == pytest.approx(emitted, abs=0.01)
 
 
 def test_2023_is_scaled_to_the_anbima_level_and_others_are_not() -> None:
@@ -62,7 +78,7 @@ def test_2023_is_scaled_to_the_anbima_level_and_others_are_not() -> None:
     audit = coverage.frame().set_index("period_key")
     assert audit.at["2023", "scale_factor"] > 1.5
     assert audit.at["2023", "observed_brl"] == pytest.approx(26_476_286_193.56)
-    for key in ("2024", "2025", "set25", "set26"):
+    for key in audit.index.difference(["2023"]):
         assert audit.at[key, "scale_factor"] == pytest.approx(1.0)
 
 
