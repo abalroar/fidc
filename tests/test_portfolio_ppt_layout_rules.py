@@ -160,3 +160,14 @@ def test_unpaired_plot_gets_the_row_above_a_table_or_below_a_pair(three_charts):
         assert wide.height > export._chart_height(STYLE)
         assert placed[1].y >= wide.y + wide.height
     assert max(item.y + item.height for item in placed) <= STYLE.content_bottom + .1
+
+
+def test_low_monthly_return_does_not_cut_the_cdi_reference():
+    assert export._bar_cap([0.20, 0.23, 0.9694]) is None
+    chart = ChartBlock("Retorno", ("I", "II", "CDI (1 mês)"),
+                       (ChartSeries("return_12m", "Retorno", (0.02, 0.1, 0.97)),), kind="bar")
+    assert export._chart_notes(chart)[2] is None
+    pair = ChartBlock("Retorno", ("I", "II"),
+                      (ChartSeries("return_12m", "Retorno", (0.02, 0.1)),
+                       ChartSeries("cdi_12m", "CDI", (0.04, 0.97))), kind="bar")
+    assert export._chart_notes(pair)[2] is None

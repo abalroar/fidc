@@ -1351,6 +1351,23 @@ def _coverage_breakdown(credit: pd.DataFrame) -> TableBlock:
                       notes=(COVERAGE_NOTE,), numeric_columns=("Meses",))
 
 
+def _coverage_peak_base(credit: pd.DataFrame) -> str:
+    """For a real coverage above 100x, identify the underlying overdue balance."""
+    ratios = next((credit[c] for c in COVERAGES if c in credit), None)
+    if ratios is None:
+        return ""
+    ratios = pd.to_numeric(ratios, errors="coerce").reset_index(drop=True).dropna()
+    if ratios.empty or ratios.max() <= 10_000:
+        return ""
+    row = credit.iloc[ratios.idxmax()]
+    balance = _number(row.get("npl_over90_ex360"))
+    if not balance or balance < 0 or coverage_status(row):
+        return ""
+    pct = _number(row.get("npl_over90_ex360_pct"))
+    size = f" ({_shown_pct(pct, 3)} da carteira ex-360)" if pct is not None else ""
+    return f"Em {_row_month(row)}, o NPL acima de 90 dias somava R$ {_br(balance, 2)}{size}."
+
+
 def _credit_panels(rows, ime, credit, dashboard, key):
     """Use separate axes for different orders of magnitude, without a dual-axis plot."""
     pieces = []
@@ -1388,6 +1405,8 @@ def _credit_panels(rows, ime, credit, dashboard, key):
         coverage = _coverage_breakdown(credit.reset_index(drop=True))
     elif residual and isinstance(coverage, ChartBlock):
         coverage = replace(coverage, caption=(*coverage.caption, f"Base residual em {residual} {'mês' if residual == 1 else 'meses'}. Ver apêndice."))
+    if isinstance(coverage, ChartBlock) and (explanation := _coverage_peak_base(credit)):
+        coverage = replace(coverage, caption=(*coverage.caption, explanation))
     pieces.extend((_aging_chart(dashboard) if dashboard is not None else None, coverage))
     return _pairs(pieces)
 

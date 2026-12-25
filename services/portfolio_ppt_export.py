@@ -553,7 +553,7 @@ def _bar_cap(values):
     """Limit for the bars when the longest is several times the second: a
     junior class that returned 850% leaves the others as slivers."""
     longest = sorted((v for v in values if v is not None and v > 0), reverse=True)
-    if len(longest) < 3 or longest[0] < 4 * longest[1]:
+    if len(longest) < 3 or longest[0] < 8 * longest[1]:
         return None
     return _axis_bounds([0, longest[1] * 1.25])[1]
 
@@ -595,6 +595,12 @@ def _chart_notes(block):
             cap = min(cap or limit, limit)
     elif block.kind == "bar":
         cap = _bar_cap([v for _, vals in variable for v in vals])
+        # The common comparison may be a category or a separate series.
+        # Keep the entire CDI bar even when the series barely earned a return.
+        if cap is not None and any(v is not None and v > cap and
+                (s.key == "cdi_12m" or str(block.categories[i]).startswith("CDI"))
+                for s, vals in variable for i, v in enumerate(vals)):
+            cap = None
     if cap is not None:
         peaks = [(v, block.categories[i], s) for s, vals in variable if not s.reference
                  for i, v in enumerate(vals) if v is not None and v > cap]
@@ -736,7 +742,8 @@ def _bar_chart(slide, block, variable, x, y, width, height, style, *, top, cap=N
         last = max((i for i, v in enumerate(vals) if v is not None), default=None)
         if last is not None:
             # Every bar labelled; no "latest" among series of one date.
-            charts.label_series(native._element, len(vals), fmt=charts.number_format("%", 1), position="outEnd",
+            decimals = charts.places(spec, vals)
+            charts.label_series(native._element, len(vals), fmt=charts.number_format("%", decimals), position="outEnd",
                                 color=charts.label_color(color), font=style.font, highlight=None, last=-1,
                                 hidden={i for i, v in enumerate(vals) if cap is not None and v is not None and v > cap})
 

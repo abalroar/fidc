@@ -470,3 +470,14 @@ def test_sparse_composition_preserves_values_by_reconciled_month_only():
     assert table.frame.iloc[-1].tolist() == ["Subordinação", "10,00%", "25,00%"]
     full = replace(sub, series=(replace(sub.series[0], values=(10., 20., 25.)),))
     assert _sparse_capital(pl, shares, full) is None
+
+
+def test_peak_coverage_identifies_a_small_but_valid_denominator():
+    from services.portfolio_ppt_content import _coverage_peak_base
+
+    credit = pd.DataFrame({"competencia": ["jun/26", "07/2026"], "npl_over90_ex360": [0., 920.0],
+                           "carteira_ex360": [0., 18_300_000.], "npl_over90_ex360_pct": [None, .005027],
+                           "pdd_npl_over90_ex360_pct": [None, 147_193.0]}, index=[1, 7])
+    assert _coverage_peak_base(credit) == "Em jul/26, o NPL acima de 90 dias somava R$ 920,00 (0,005% da carteira ex-360)."
+    credit.loc[7, "npl_over90_ex360"] = .09
+    assert not _coverage_peak_base(credit)
