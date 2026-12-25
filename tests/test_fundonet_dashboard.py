@@ -374,6 +374,24 @@ class FundonetDashboardTests(unittest.TestCase):
         self.assertEqual(expected_competencias, row["trailing_12m_competencias_utilizadas"])
         self.assertEqual(expected_competencias, row["ytd_competencias_utilizadas"])
 
+    def test_distant_label_only_restarts_after_twelve_observed_months_without_this_series(self):
+        months = pd.date_range("2024-06-01", "2026-11-01", freq="MS").strftime("%m/%Y")
+        base = pd.DataFrame({"competencia": months, "class_kind": "senior", "class_key": "senior:1",
+                             "class_label": "Sênior 1", "pl": 100.})
+        series = base.iloc[[0, *range(24, 30)]].assign(class_key="senior:2", class_label="Sênior 2")
+        history = series.assign(retorno_mensal_pct=[9., 1., 1., 1., 1., 1., 1.])
+        for reports, complete in [(base, True), (base[base.competencia != "12/2025"], False)]:
+            summary = _build_return_summary(history, "11/2026", quota_pl_history_df=pd.concat([reports, series]))
+            row = summary[summary.class_key == "senior:2"].iloc[0]
+            if complete:
+                self.assertEqual("06/2026, 07/2026, 08/2026, 09/2026, 10/2026, 11/2026",
+                                 row["trailing_12m_competencias_utilizadas"])
+                self.assertAlmostEqual(((1.01**6) - 1) * 100., row["retorno_12m_pct"])
+                self.assertEqual(row["retorno_ano_pct"], row["retorno_12m_pct"])
+            else:
+                self.assertTrue(pd.isna(row["retorno_12m_pct"]))
+                self.assertEqual("incompleto", row["trailing_12m_status"])
+
     def test_build_return_summary_falls_back_when_quota_has_no_active_pl(self) -> None:
         competencias = pd.date_range("2025-07-01", "2026-06-01", freq="MS")
         base = {

@@ -1295,6 +1295,13 @@ class MercadoLivreDashboardTests(unittest.TestCase):
                 "ytd_competencias_ausentes": [""],
             }
         )
+        dashboard.quota_pl_history_df = pd.DataFrame({
+            "competencia": ["01/2026"], "class_key": ["senior:1"], "vl_cota": [0.000123456789012345],
+            "pl": [None], "irrelevant": ["omit"],
+        })
+        dashboard.event_history_df = pd.DataFrame({
+            "event_type": ["amortizacao", "resgate"], "valor_total": [0., 130.],
+        })
         outputs = build_mercado_livre_outputs(
             portfolio_id="portfolio-1",
             portfolio_name="Carteira",
@@ -1317,12 +1324,22 @@ class MercadoLivreDashboardTests(unittest.TestCase):
                 portfolio_funds=funds,
                 base_dir=Path(tmp_dir),
             )
+            (root / "return_evidence.json.gz").write_bytes(b"truncated")
+            self.assertIsNone(load_outputs_from_cache(
+                portfolio_id="portfolio-1", period_key="2026-01-01::2026-01-01",
+                portfolio_funds=funds, base_dir=Path(tmp_dir),
+            ))
             self.assertTrue((root / "metadata.json").exists())
             metadata = json.loads((root / "metadata.json").read_text(encoding="utf-8"))
 
         self.assertIsNotNone(loaded)
         assert loaded is not None
         self.assertIn("11111111000111", loaded.fund_monthly)
+        evidence = loaded.fund_return_evidence["11111111000111"]
+        self.assertEqual([0.], evidence.event_history_df["valor_total"].tolist())
+        self.assertEqual(0.000123456789012345, evidence.quota_pl_history_df.at[0, "vl_cota"])
+        self.assertTrue(pd.isna(evidence.quota_pl_history_df.at[0, "pl"]))
+        self.assertNotIn("irrelevant", evidence.quota_pl_history_df)
         self.assertEqual(1.25, loaded.fund_return_history["11111111000111"].iloc[0]["retorno_mensal_pct"])
         self.assertEqual("01/2026", loaded.fund_return_summary["11111111000111"].iloc[0]["latest_competencia"])
         self.assertEqual(outputs.metadata["loaded_period_label"], loaded.metadata["loaded_period_label"])

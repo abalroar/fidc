@@ -1511,12 +1511,22 @@ def _portfolio_ppt_history(analysis: PortfolioAnalysisData):
     end = metadata.get("display_period_end")
     cutoff = date.fromisoformat(end) if end else None
     dashboards, updates = {}, {}
+    evidence = getattr(outputs, "fund_return_evidence", {})
     for scope in analysis.scopes:
         if scope.kind != "fund":
             continue
         history = getattr(scope, "snapshot_dashboard", None)
         if history is None:
             history = getattr(scope, "dashboard", None)
+        source = evidence.get(scope.cnpj)
+        if source is not None and source.competencias:
+            # Reuse the calculator's inputs even on a cache hit. A fresh IME
+            # query could mix vintages or rebuild a large basket twice.
+            history = replace(
+                history, competencias=source.competencias,
+                return_history_df=outputs.fund_return_history[scope.cnpj],
+                quota_pl_history_df=source.quota_pl_history_df, event_history_df=source.event_history_df,
+            )
         months = getattr(history, "competencias", ())
         if cutoff and months:
             available = [m for m in months if parse_competencia_label(m) <= cutoff]

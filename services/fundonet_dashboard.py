@@ -3051,6 +3051,29 @@ def _align_return_labels(history: pd.DataFrame, quotas: pd.DataFrame, latest: st
             frame["class_label"] = frame["class_key"].map(aliases).fillna(frame["class_label"])
 
 
+def _latest_quota_episode(quotas: pd.DataFrame, history: pd.DataFrame, observed: set[str]) -> pd.Timestamp | None:
+    """Do not splice a reused label to an earlier, remote observation.
+
+    Require a full intervening year with *other* fund balances on file, no
+    positive balance for this key and no reported return for it. A missing
+    report, or a shorter interruption, cannot establish a new episode.
+    """
+    if quotas.empty or len(observed) < 14 or "pl" not in quotas:
+        return None
+    active = sorted(set(quotas.loc[quotas["pl"] > 0, "competencia_dt"].dropna()))
+    for i in range(len(active) - 1, 0, -1):
+        first, previous = active[i], active[i - 1]
+        if (first.year - previous.year) * 12 + first.month - previous.month <= 12:
+            continue
+        prior = pd.date_range(end=first, freq="MS", periods=13)[:-1]
+        if not set(prior.strftime("%m/%Y")) <= observed:
+            continue
+        if not history.empty and history.loc[history["competencia_dt"].isin(prior), "retorno_mensal_pct"].notna().any():
+            continue
+        return first
+    return None
+
+
 def _build_return_summary(
     return_history_df: pd.DataFrame,
     latest_competencia: str,
@@ -3097,6 +3120,7 @@ def _build_return_summary(
     _align_return_labels(history_df, quota_df, latest_competencia)
     active_quota_df = quota_df[quota_df["pl"] > 0].copy() if quota_has_identity and "pl" in quota_df.columns else pd.DataFrame()
 
+    observed = set(active_quota_df.get("competencia", ()))
     identity_frames: list[pd.DataFrame] = []
     if history_has_identity:
         identity_frames.append(history_df[identity_columns].drop_duplicates())
@@ -3154,6 +3178,11 @@ def _build_return_summary(
                 quota_period["competencia_dt"].notna()
                 & (quota_period["competencia_dt"] <= latest_competencia_dt)
             ].copy()
+
+        episode = _latest_quota_episode(quota_period, ordered, observed)
+        if episode is not None:
+            quota_period = quota_period[quota_period["competencia_dt"] >= episode]
+            monthly = monthly[ordered["competencia_dt"] >= episode]
 
         def _evaluate_calendar_period(
             period_start: pd.Timestamp,

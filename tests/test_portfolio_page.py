@@ -570,3 +570,26 @@ def test_ppt_history_uses_previous_payments_for_short_window_and_excludes_future
     data, dashboards = portfolio_page._portfolio_ppt_history(analysis)
     assert data.fund_return_history == {"A": "jan"} and data.fund_return_summary == {"A": "YTD"}
     assert outputs.fund_return_summary["A"] == "totals"
+
+
+def test_ppt_history_uses_calculator_vintage_when_only_one_payment_is_before_display():
+    from dataclasses import dataclass
+    import pandas as pd
+    from services.return_evidence import ReturnEvidence
+
+    @dataclass
+    class Snapshot:
+        competencias: list
+        event_history_df: pd.DataFrame
+        quota_pl_history_df: pd.DataFrame
+        return_history_df: pd.DataFrame
+    screen = Snapshot(["02/2026"], pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+    scope = SimpleNamespace(kind="fund", cnpj="X", dashboard=screen, snapshot_dashboard=screen)
+    payments = pd.DataFrame({"competencia": ["01/2026"], "event_type": ["amortizacao"], "valor_cota": [12.]})
+    evidence = ReturnEvidence(["01/2026", "02/2026"], pd.DataFrame(), payments)
+    outputs = SimpleNamespace(metadata={"display_period_end": "2026-02-01"},
+                              fund_return_evidence={"X": evidence}, fund_return_history={"X": pd.DataFrame()})
+    _, dashboards = portfolio_page._portfolio_ppt_history(SimpleNamespace(scopes=[scope], outputs=outputs))
+    assert dashboards["X"].event_history_df.at[0, "valor_cota"] == 12.
+    assert dashboards["X"].competencias == ["01/2026", "02/2026"]
+    assert screen.event_history_df.empty and screen.competencias == ["02/2026"]
