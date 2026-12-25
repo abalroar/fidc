@@ -593,3 +593,13 @@ def test_ppt_history_uses_calculator_vintage_when_only_one_payment_is_before_dis
     assert dashboards["X"].event_history_df.at[0, "valor_cota"] == 12.
     assert dashboards["X"].competencias == ["01/2026", "02/2026"]
     assert screen.event_history_df.empty and screen.competencias == ["02/2026"]
+
+
+def test_return_download_context_uses_only_active_funds_even_when_one_failed():
+    import pandas as pd
+
+    outputs = SimpleNamespace(fund_monthly={"A": pd.DataFrame({"pl": [1.0]}), "B": pd.DataFrame()})
+    analysis = SimpleNamespace(outputs=outputs, scopes=(), load_errors={"C": "indisponível"})
+    with patch("tabs.portfolio_page.credit_tab.resolve_fund_return_export_inputs", return_value=({}, {})) as resolve:
+        assert portfolio_page._portfolio_ppt_return_inputs(analysis) == (({}, {}), None)
+    resolve.assert_called_once_with(outputs=outputs, cnpjs=["A"])

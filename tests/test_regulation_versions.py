@@ -148,6 +148,8 @@ def test_side_by_side_comparison_uses_the_same_clauses_and_preserves_prior_appro
     peer = replace(current, cnpj="98765432000100")
     rows = versions.comparable_terms((approved, peer), {cnpj: "I", peer.cnpj: "II"})
     assert rows[2]["Parâmetro"] == "Prazo" and "Cinco dias úteis" in rows[2]["I"]
+    assert versions.comparison_notice((approved, peer)) == "Comparação restrita a " + rows[1]["Parâmetro"].lower() + " e prazo."
+    assert not versions.comparison_notice((approved, replace(peer, highlights=peer.highlights[1:])))
     assert not approved.highlights and approved.matched
     assert not versions.comparable_terms((replace(approved, latest_id=201), peer), {})
     assert not versions.comparable_terms((approved, replace(peer, highlights=peer.highlights[1:])), {})

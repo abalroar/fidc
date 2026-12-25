@@ -1541,11 +1541,16 @@ def _portfolio_ppt_history(analysis: PortfolioAnalysisData):
     return outputs, dashboards
 
 
+def _funds_with_monthly_data(outputs: Any) -> set[str]:
+    """Only contributors to the displayed interval, including partial baskets."""
+    frames = getattr(outputs, "fund_monthly", {}) or {}
+    return {cnpj for cnpj, frame in frames.items() if frame is not None and not getattr(frame, "empty", False)}
+
+
 def _portfolio_ppt_return_inputs(analysis: PortfolioAnalysisData) -> tuple[Any, str | None]:
-    dashboard_cnpjs = {scope.cnpj for scope in analysis.scopes if scope.kind == "fund"}
-    output_cnpjs = set(getattr(analysis.outputs, "fund_monthly", {}) or {})
-    if dashboard_cnpjs != output_cnpjs or analysis.load_errors:
-        return None, None
+    # Use the same contributors as the producer. Otherwise a correction
+    # to the CDI can leave a prepared partial-basket PPT in session storage.
+    output_cnpjs = _funds_with_monthly_data(analysis.outputs)
     try:
         outputs, _ = _portfolio_ppt_history(analysis)
         return credit_tab.resolve_fund_return_export_inputs(
@@ -1568,7 +1573,7 @@ def _prepare_complete_portfolio_pptx(
     from services.portfolio_supplements import market_references, special_status
     from services.portfolio_supplement_ppt import supplement_pages
     from services.portfolio_ppt_export import build_portfolio_pptx_bytes
-    from services.regulation_versions import portfolio_regulation_status
+    from services.regulation_versions import comparison_notice, portfolio_regulation_status
     from services.on_demand_download import PreparedDownload
 
     regulation_status = portfolio_regulation_status(selected_portfolio.funds)
@@ -1578,7 +1583,7 @@ def _prepare_complete_portfolio_pptx(
     # A large basket almost always has a fund that fails to load. The monthly
     # base of the funds that did load is still shown, stating that the
     # consolidated sums only them; the aggregate IME needs every fund.
-    with_data = {cnpj for cnpj, frame in fund_monthly.items() if frame is not None and not getattr(frame, "empty", False)}
+    with_data = _funds_with_monthly_data(analysis.outputs)
     # An empty frame may be present for a fund whose only reports precede
     # the selected interval. It is not a contributor to that interval.
     consistent = dashboard_cnpjs == expected == with_data and not analysis.load_errors
@@ -1628,7 +1633,8 @@ def _prepare_complete_portfolio_pptx(
         # sheet. It cannot replace a missing comparison across several funds.
         has_individual_reading = len(regulation_status) == 1 and bool(regulation_status[0].highlights)
         if not documentary_pages and not has_individual_reading:
-            warnings.append("Curadoria documental: pacote comparativo não localizado para esta cesta.")
+            notice = comparison_notice(regulation_status) if len(regulation_status) == len(selected_portfolio.funds) else ""
+            warnings.append(notice or "Curadoria documental: pacote comparativo não localizado para esta cesta.")
     except Exception as exc:  # noqa: BLE001
         documentary_manifest, documentary_pages = None, ()
         warnings.append(f"Curadoria documental: {exc}")

@@ -237,3 +237,12 @@ def comparable_terms(readings: Iterable[RegulationStatus], names: Mapping[str, s
         rows.append({"Parâmetro": field, **{key: f"{lookup[field].text.rstrip('.')} · {lookup[field].citation}"
                                            for key, lookup in zip(columns, clauses)}})
     return rows
+
+
+def comparison_notice(readings: Iterable[RegulationStatus]) -> str:
+    """Identify the shared fields without claiming a complete matrix."""
+    rows = comparable_terms(readings, {})
+    if not rows:
+        return ""
+    fields = [row["Parâmetro"].lower() for row in rows[1:]]
+    return "Comparação restrita a " + ", ".join(fields[:-1]) + " e " + fields[-1] + "."

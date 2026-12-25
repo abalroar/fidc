@@ -3237,9 +3237,9 @@ def build_portfolio_deck_spec(
         if without_data and str(warning).startswith("Base mensal de FIDC com "):
             continue
         if "pacote comparativo não localizado" in str(warning):
-            warning = ("Comparação restrita a " + ", ".join(row["Parâmetro"].lower() for row in comparison[1:]) + "."
-                       if comparison else "Sem matriz documental completa. As leituras disponíveis identificam o documento e a data.")
-        base_rows.append({"Referência": "Parte indisponível", "Conteúdo": public_document_text(warning)})
+            warning = "Sem matriz documental completa. As leituras disponíveis identificam o documento e a data."
+        label = "Alcance da comparação" if str(warning).startswith("Comparação restrita a ") else "Parte indisponível"
+        base_rows.append({"Referência": label, "Conteúdo": public_document_text(warning)})
     quality_rows, quality_notes = [], []
     for frame, origin in ((main_monthly, "Base mensal"), (main_monitor, "Monitoramento")):
         quality = _quality_block(frame, origin)
