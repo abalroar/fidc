@@ -232,3 +232,10 @@ def test_historical_cutoff_removes_future_cohort_observations_but_keeps_calendar
         assert table["mes_ciclo"].tolist() == ["M1", "M2"]
         assert table.at[0, "valor_pct"] == 0. and pd.isna(table.at[1, "valor_pct"])
     assert len(cohort) == 3
+
+
+def test_reported_positive_month_with_unexplained_quota_gap_is_not_annualized_or_compounded():
+    monthly, summary, issues = _one_class([1.0, 29.32], [(101.0, WORTH), (51.0, WORTH / 2)], macro="subordinada")
+    assert monthly == [1., 29.32] and [i.kind for i in issues] == ["diferenca"]
+    assert pd.isna(summary["retorno_12m_pct"])
+    assert summary["retorno_12m_sem_conciliacao_pct"] == 5.0  # raw summary from the fixture

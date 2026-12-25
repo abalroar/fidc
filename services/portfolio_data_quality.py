@@ -441,6 +441,7 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
     paid = _payments(dashboard, labels)
     per_unit = _payments(dashboard, labels, field="valor_cota")
     issues, blank = [], []
+    unverified: dict[str, set[pd.Timestamp]] = {}
     flagged: dict[str, set[pd.Timestamp]] = {}
     empty: dict[str, set[pd.Timestamp]] = {}
     for index, row in zip(history.index, history.to_dict("records")):
@@ -483,6 +484,8 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
             blank.append(index)
             nothing_earned = reason == "estreia" or reason == "sem_pl" and value == 0
             (empty if nothing_earned else flagged).setdefault(key, set()).add(date)
+        if uncertain:
+            unverified.setdefault(key, set()).add(date)
         if reason or fell or uncertain:
             issues.append(DataIssue(reason or (FALL if fell else UNRECONCILED), cnpj, month_label(date), str(row.get("class_label") or row.get("label") or key),
                                     _br(value, 2) + "%", value if fell else (change if uncertain else (change or 0.0) + amortized),
@@ -502,7 +505,7 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
                                                          ("retorno_ano_pct", "ytd_status", "ytd_competencias_utilizadas")):
             if not {value_column, status_column} <= set(summary.columns):
                 continue
-            values, windows = [], []
+            values, windows, unconfirmed_totals = [], [], []
             for row in summary.to_dict("records"):
                 key = _class_key(row)
                 used = [part.strip() for part in str(row.get(used_column) or "").split(",") if "/" in part]
@@ -518,9 +521,18 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
                     dates = [stamp for part in counted if (stamp := _date(part)) is not None]
                     if dates and any(min(dates) < changed <= max(dates) for changed in breaks[key]):
                         invalid = True
-                values.append(None if invalid else row.get(value_column))
+                # Keep the monthly return and the arithmetic result (in the
+                # calculation notes). Neither supports a comparable cumulative
+                # performance or spread until the quota flows reconcile.
+                uncertain_period = any(_date(part) in unverified.get(key, ()) for part in counted)
+                original = _number(row.get(value_column))
+                unconfirmed_totals.append(original if uncertain_period and not invalid else None)
+                values.append(None if invalid or uncertain_period else original)
                 windows.append(", ".join(counted))
             summary[value_column] = pd.to_numeric(pd.Series(values, index=summary.index), errors="coerce")
+            if any(v is not None for v in unconfirmed_totals):
+                summary[value_column.removesuffix("_pct") + "_sem_conciliacao_pct"] = pd.Series(
+                    unconfirmed_totals, index=summary.index, dtype=float)
             if used_column in summary:
                 summary[used_column] = pd.Series(windows, index=summary.index, dtype=object)
     return history, summary, issues

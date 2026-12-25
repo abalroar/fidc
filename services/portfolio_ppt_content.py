@@ -2376,6 +2376,13 @@ def build_portfolio_deck_spec(
         if single_fund and "summary_block" in result:
             result["summary_block"] = _with_partial_windows(result["summary_block"])
         returns_by_fund[cnpj] = result
+        for field, period_name in (("retorno_12m_sem_conciliacao_pct", "até 12 meses"),
+                                   ("retorno_ano_sem_conciliacao_pct", "ano")):
+            if field in result["summary"]:
+                for record in result["summary"].dropna(subset=[field]).to_dict("records"):
+                    all_document_sources.append(
+                        f"{name} · {record['class_label']} · {period_name}. Composição aritmética dos retornos "
+                        f"informados de {_br(record[field], 2)}%, sem conciliação com a cota. Excluída da comparação.")
         for label, frame in (("Retorno mensal", result["history"]), ("Retorno acumulado", result["summary"])):
             if not frame.empty:
                 references.append({"Referência": f"{name} · {label}", "Conteúdo": "Identidades de cota, competências e estados completos nas notas da rentabilidade."})
@@ -2536,6 +2543,9 @@ def build_portfolio_deck_spec(
         else:
             mismatch = (f"Em {len(mismatches)} observações, a diferença entre o retorno informado e a variação da cota "
                         "permanece após considerar os pagamentos identificados. Detalhes nas notas.")
+    if any(field in r["summary"] for r in returns_by_fund.values()
+           for field in ("retorno_12m_sem_conciliacao_pct", "retorno_ano_sem_conciliacao_pct")):
+        mismatch = (mismatch + " Os acumulados e spreads sem conciliação ficam N/D.").strip()
     gap_note = (f"Composição do PL e subordinação sem conciliação em {month_ranges(gaps)}. Valores destacados no apêndice."
                 if gaps else "")
     caveats = {"estrutura": (gap_note,), "atraso": (ageing_note,), "migracao": (ageing_note,),
