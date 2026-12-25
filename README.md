@@ -20,6 +20,17 @@ streamlit run app.py
 
 > Execute o comando na raiz do repositório (mesma pasta de `app.py`).
 
+## PowerPoint das carteiras
+
+O [guia de exportação](docs/portfolio_decks.md) descreve a ficha do fundo,
+os critérios de rentabilidade e de atraso, os regulamentos e a conferência
+dos arquivos. O exportador também funciona na linha de comando, sem LLM.
+
+```bash
+python scripts/render_portfolio_decks.py outputs/carteiras --all
+python scripts/check_portfolio_decks.py outputs/carteiras --portfolios portfolios.json
+```
+
 ## Custo financeiro do cedente
 
 A subaba **Estimativas e Modelagem > Custo Financeiro do Cedente** roda o motor
@@ -80,10 +91,10 @@ O arquivo `model_data.json` contém os dados base extraídos do modelo original
 
 ## Dados da Indústria
 
-A [aba do setorial de FIDCs](docs/industry_setorial.md) reúne dez páginas, com
-os mesmos gráficos e tabelas no Streamlit, no PowerPoint e no Excel. O material
+A [aba do setorial de FIDCs](docs/industry_setorial.md) reúne dez abas. O PowerPoint
+e o Excel seguem a mesma ordem e os períodos escolhidos no painel. O material
 distingue PL, carteira, ofertas registradas, volume encerrado e créditos
-atribuídos pelo ranking da ANBIMA. A página 08 mantém a
+atribuídos pelo ranking da ANBIMA. A oitava aba mantém a
 [abertura de Outros e a cobertura dos tipos](docs/fidc/industry-anbima-classification.md).
 
 ```bash

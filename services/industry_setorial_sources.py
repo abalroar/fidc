@@ -256,7 +256,9 @@ def link_offers(ranks: dict, path: Path, *, selections: dict | None = None) -> d
     frame["unique_request"] = ~frame.Numero_Requerimento.duplicated(keep=False)
     complete = frame.cnpj.str.fullmatch(r"[A-Z0-9]{12}[0-9]{2}") & frame.Numero_Requerimento.str.fullmatch(r"\d+")
     frame = frame.loc[complete]
-    by_request = frame[frame.unique_request].set_index("Numero_Requerimento", verify_integrity=True)
+    # unique_request is computed before incomplete rows are dropped, so an
+    # ambiguous request never becomes a unique one during filtering.
+    by_request = frame.loc[frame.unique_request].set_index("Numero_Requerimento")
     by_key = frame.groupby(["cnpj", "Data_Registro", "Data_Encerramento"], sort=False)
     issuers = {}
 
