@@ -14,24 +14,27 @@ import textwrap
 
 from services.industry_setorial_report import INDEX, NUM_FORMATS, Page, Table, chart_number_format, fmt, precision
 
-INK, SECONDARY, MUTED = "212932", "374654", "515F6D"
-ACCENT, TINT, PAPER, ALT = "BC490C", "FDEBDC", "FFFFFF", "F3F5F7"
-ORANGE = "E46820"
+INK, SECONDARY, MUTED = "171717", "383838", "595959"
+ACCENT, TINT, PAPER, ALT = "A63D00", "FFF1E8", "FFFFFF", "F2F2F2"
+ORANGE = "FF5500"
 FONT = "Calibri"
 SLIDE_W, SLIDE_H, LEFT = 40 / 3, 7.5, .31
 BODY = SLIDE_W - LEFT * 2
 
 
+# Mesmo papel e contraste em barras, legendas e rótulos na tela e no arquivo.
 def palette(page: int, idx: int) -> tuple[str, ...]:
-    if page == 2:
-        return ("263848", "697B89", ORANGE, "5B8F90", "CAD3DA")
-    if page == 8:
-        return ("687885", "253D40", ORANGE, "6C5587", "D6DCE2")
+    if page in (2, 8):
+        return ((INK, "A0A0A0") if page == 2 else ("A0A0A0", INK)) + (ORANGE, "575757", "D9D9D9")
     if page == 3:
-        return ("354758", ORANGE) if idx == 0 else (ORANGE, "354758")
+        return (INK, ORANGE) if idx == 0 else (ORANGE, INK)
     if page == 4:
-        return ("84909A", "273643", ORANGE)
+        return ("999999", INK, ORANGE)
     return (ORANGE,)
+
+
+def label_ink(fill: str) -> str:
+    return PAPER if fill in (INK, "575757") else INK
 
 
 def _sequence(pages):
@@ -129,20 +132,8 @@ def build_workbook(pages: list[Page]) -> bytes:
 PPT_FONT = "Arial"
 TITLE, TEXT, CAPTION = "000512", "262626", "595959"
 FRAME, STRIPE, EMPHASIS = "BFBFBF", "F2F2F2", "D9D9D9"
-NAVY, HIGHLIGHT, RISK = "1F2A44", "FF5500", "C00000"
+NAVY, HIGHLIGHT, RISK = "1F2A44", ORANGE, "C00000"
 TOP, BOTTOM, GUTTER = .97, 6.47, .22
-
-
-def _slide_palette(page, idx):
-    if page == 2:
-        return (TITLE, "7F8BA6", HIGHLIGHT, "425571", EMPHASIS)
-    if page == 3:
-        return (TITLE, HIGHLIGHT) if idx == 0 else (HIGHLIGHT, TITLE)
-    if page == 4:
-        return ("7F8BA6", TITLE, HIGHLIGHT)
-    if page == 8:
-        return ("7F8BA6", TITLE, HIGHLIGHT, "425571", EMPHASIS)
-    return (HIGHLIGHT,)
 
 
 def _rgb(code):
@@ -384,7 +375,7 @@ def _chart(slide, page, idx, t, x, y, w, h, *, caption=None, legend=True):
     x, y, w, h = _panel(slide, caption or t.title, x, y, w, h)
     data = CategoryChartData()
     data.categories = [str(r[0]) for r in t.rows]
-    colors = _slide_palette(page.number, idx)
+    colors = palette(page.number, idx)
     stacked = t.chart in ("stack", "share")
     kind = t.formats[1]
     number_format = chart_number_format(kind, (v for row in t.rows for v in row[1:]))
@@ -441,7 +432,7 @@ def _chart(slide, page, idx, t, x, y, w, h, *, caption=None, legend=True):
         if page.number == 1:
             for point in list(series.points)[:-1]:
                 point.format.fill.solid()
-                point.format.fill.fore_color.rgb = _rgb(TITLE)
+                point.format.fill.fore_color.rgb = _rgb(INK)
         if stacked:
             # Os segmentos estreitos mantêm o valor na série e na planilha do gráfico.
             overrides = OxmlElement("c:dLbls")
@@ -455,7 +446,7 @@ def _chart(slide, page, idx, t, x, y, w, h, *, caption=None, legend=True):
                     child.set("val", value)
                     label.append(child)
                 overrides.append(label)
-            dark_text = colors[j] in (HIGHLIGHT, EMPHASIS, "7F8BA6")
+            dark_text = label_ink(colors[j]) == INK
             if len(overrides) or dark_text:
                 defaults = plot._element.find("{http://schemas.openxmlformats.org/drawingml/2006/chart}dLbls")
                 for child in defaults:
@@ -470,7 +461,7 @@ def _legend(slide, page, x, y, width):
     # Uma legenda identifica as séries de todos os gráficos do mesmo quadro.
     box = _text(slide, "Legenda", "", x, y, width, .23, 10, align="center")
     p = box.text_frame.paragraphs[0]
-    for i, (code, label) in enumerate(zip(_slide_palette(page.number, 0), page.tables[0].headers[1:])):
+    for i, (code, label) in enumerate(zip(palette(page.number, 0), page.tables[0].headers[1:])):
         key = p.add_run()
         key.text = ("      " if i else "") + "■"
         _style(key.font, 11, code)
