@@ -1646,7 +1646,7 @@ def _short_returns(results, names) -> TableBlock | None:
             frame.insert(0, "Fundo", names[key])
         frames.append(frame)
         notes.extend(block.notes)
-    if not frames or sum(len(frame) for frame in frames) > 10:
+    if not frames or sum(len(frame) for frame in frames) > 14:
         return None
     joined = pd.concat(frames, ignore_index=True)
     keys = 2 if len(results) > 1 else 1
@@ -2450,7 +2450,7 @@ def build_portfolio_deck_spec(
                 theme_tables["rentabilidade"].append(combined_block)
                 if (table_placement == "appendix" and fund_annex != "full"
                         and (short := _short_returns(returns_by_fund, fund_names)) is not None
-                        and len(short.frame) + len(combined.dropna(how="all", subset=list(combined_block.numeric_columns))) <= 12):
+                        and len(short.frame) + len(combined.dropna(how="all", subset=list(combined_block.numeric_columns))) <= 15):
                     theme_tables["rentabilidade"].append(short)
             else:
                 # Hundreds of share classes are not read on slides: the
@@ -2564,7 +2564,13 @@ def build_portfolio_deck_spec(
             if pairs and long:
                 coverage_notes.extend(t.text for t in texts if isinstance(t, TextBlock))
                 texts = [t for t in texts if not isinstance(t, TextBlock)]
-            analysis.append(slide(title, deck_entity, (*texts, *[t for t in tables if all(t is not other for other in long)]), section=title,
+            body = [t for t in tables if all(t is not other for other in long)]
+            side_by_side = (len(body) == 2 and body[-1].title == "Retorno mensal por série · %"
+                            and len(body[-1].numeric_columns) <= 3 and len(body[-1].frame) >= 9)
+            if side_by_side:
+                body = [replace(t, compact=True) for t in reversed(body)]
+            analysis.append(slide(title, deck_entity, (*body, *texts) if side_by_side else (*texts, *body), section=title,
+                                  layout="panels" if side_by_side else "flow",
                                   source="CVM / Fundos.NET · rentabilidade por cota", notes=(CVM_RETURN_REINVESTMENT_NOTE,),
                                   caveat=caveats[theme], reading=readings[theme]))
             if long:
