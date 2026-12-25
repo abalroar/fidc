@@ -309,7 +309,7 @@ def series_names(block, variable, *, compact=False):
     legend carries the latest value, so end labels never overlap."""
     drawn = [spec for spec, _ in variable if not spec.reference]
     if block.kind == "stacked" and len(block.categories) > 16 and 1 < len(drawn) <= 3 and block.unit == "%":
-        return [f"{s.label} {vals[-1]:.1f}%".replace(".", ",") if vals and vals[-1] is not None else s.label
+        return [f"{s.label} {format_value(vals[-1], s, 1)}" if vals and vals[-1] is not None else s.label
                 for s, vals in variable]
     if block.kind != "line" or compact or len(drawn) <= FULL_LABEL_SERIES:
         return [spec.label for spec, _ in variable]
@@ -588,7 +588,14 @@ def places(spec, values):
 
 
 def format_value(value, spec, decimals):
-    text = f"{value:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    prefix = ""
+    if value and round(value, decimals) == 0:
+        prefix = "<" if value > 0 else ">−"
+        value = 10 ** -decimals
+    elif spec.unit == "%" and round(value, decimals) == 100 and not math.isclose(value, 100):
+        prefix = ">" if value < 100 else "<"
+        value = 100 + math.copysign(10 ** -decimals, value - 100)
+    text = prefix + f"{value:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
     return text + ("%" if spec.unit == "%" else "")
 
 

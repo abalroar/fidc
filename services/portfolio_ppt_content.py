@@ -1135,9 +1135,13 @@ def _aging_chart(dashboard: Any) -> ChartBlock | None:
     # A month without a value keeps its place on the time axis.
     months = sorted(reported, key=_month_key)
     series = tuple(ChartSeries(f"aging:{name}", name, tuple(grouped[name].get(month) for month in months), "%", 0)
-                   for name, _, _ in _AGING_GROUPS if name in grouped and any(grouped[name].values()))
+                   for name, _, _ in _AGING_GROUPS
+                   if name in grouped and max(grouped[name].values()) >= RESIDUAL_PCT)
+    if not series:
+        return None
     return ChartBlock("Aging dos vencidos (IME) · % dos vencidos", tuple(months), series, "%",
-                      ("Composição dos créditos vencidos por faixa de atraso; informe mensal (IME).",), kind="stacked")
+                      ("Composição dos vencidos por faixa de atraso no IME. Faixas sempre abaixo de 0,005% "
+                       "dos vencidos permanecem no apêndice, sem reescalar as demais.",), kind="stacked")
 
 
 #: A line needs at least this many observations; fewer read better as values.
@@ -1198,6 +1202,30 @@ def _peak(row: _Row | None) -> float:
     return max((abs(v) for x in row.values.values() if (v := _number(x)) is not None), default=0) if row else 0
 
 
+def _coverage_breakdown(credit: pd.DataFrame) -> TableBlock:
+    """Explain residual cents next to the aging. Never count a gap as zero."""
+    status = credit["_coverage"].copy()
+    ratio = next((credit[col] for col in COVERAGES if col in credit), pd.Series(index=credit.index, dtype=float))
+    status = status.mask(status.eq("") & ratio.isna(), "N/D")
+    lines = []
+    for code, band, label in (("N/R", "Residual", "N/R · base residual"), ("N/A", "Zero", "N/A · base zero"),
+                              ("", "Material", "0,0%"), ("N/D", "Indisponível", "N/D")):
+        selected = status.eq(code)
+        if not selected.any():
+            continue
+        largest = "N/D"
+        if code != "N/D" and "npl_over90_ex360" in credit:
+            balances = pd.to_numeric(credit.loc[selected, "npl_over90_ex360"], errors="coerce").dropna()
+            if not balances.empty:
+                value = balances.max()
+                largest = f"R$ {_br(value, 2)}" if value < 1_000 else _format_brl_compact(value)
+                if value and "competencia" in credit:
+                    largest += " · " + _month(credit.at[balances.idxmax(), "competencia"])
+        lines.append({"NPL > 90d": band, "Meses": int(selected.sum()), "Maior saldo": largest, "PDD / NPL": label})
+    return TableBlock("Cobertura PDD / NPL > 90d ex-360", pd.DataFrame(lines), compact=True,
+                      notes=(COVERAGE_NOTE,), numeric_columns=("Meses",))
+
+
 def _credit_panels(rows, ime, credit, dashboard, key):
     """Use separate axes for different orders of magnitude, without a dual-axis plot."""
     pieces = []
@@ -1232,15 +1260,7 @@ def _credit_panels(rows, ime, credit, dashboard, key):
     status = credit.get("_coverage", pd.Series(dtype="object"))
     residual = int(status.eq("N/R").sum())
     if residual and coverage is None:
-        zeros = int(status.eq("N/A").sum())
-        parts = [f"Em {residual} {'mês' if residual == 1 else 'meses'}, a base foi residual (N/R)."]
-        if zeros:
-            parts.append(f"O NPL foi zero em {zeros} {'mês' if zeros == 1 else 'meses'} (N/A).")
-        if "npl_over90_ex360" in credit:
-            high = _number(credit.loc[status.eq("N/R"), "npl_over90_ex360"].max())
-            if high is not None:
-                parts.append(f"Maior saldo residual de R$ {_br(high, 2)}.")
-        coverage = TextBlock("Cobertura PDD / NPL > 90d ex-360", " ".join(parts))
+        coverage = _coverage_breakdown(credit.reset_index(drop=True))
     elif residual and isinstance(coverage, ChartBlock):
         coverage = replace(coverage, caption=(*coverage.caption, f"Base residual em {residual} {'mês' if residual == 1 else 'meses'}. Ver apêndice."))
     pieces.extend((_aging_chart(dashboard) if dashboard is not None else None, coverage))
@@ -1331,6 +1351,10 @@ def _theme_reading(theme: str, rows: Mapping[str, _Row]) -> str:
         extra = rows.get("pdd_npl_over90_ex360_pct")
         value = _number(extra.values.get(month)) if extra is not None and month else None
         cover = "" if value is None else f". A cobertura foi de {_shown_pct(value, 0)}"
+        late = rows.get("npl_1_360_pct")
+        total = _number(late.values.get(month)) if late and month else None
+        if total is not None and value is None and text:
+            return f"{text}. Os vencidos de 1 a 360 dias representaram {percent(total)} da carteira ex-360."
         return f"{text}{cover}." if text else ""
     return ""
 
@@ -2300,6 +2324,9 @@ def build_portfolio_deck_spec(
     ageing_note = (ageing_sentence(recent) if single_fund else
                    _consolidated_ageing_sentence(recent))
     readings = {theme: (_theme_reading(theme, rows_main),) for theme, _ in THEMES}
+    if cohort_panel is not None:
+        readings["migracao"] = ("As safras são estimativas. M1 a M6 comparam o saldo de cada faixa de atraso nos meses seguintes "
+                                 "com o saldo a vencer em até 30 dias no mês da safra.",)
     if perimeter:
         # Do not compare the end points as if they described the same funds.
         readings["estrutura"] = (perimeter,)

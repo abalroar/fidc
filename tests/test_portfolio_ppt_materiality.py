@@ -252,3 +252,44 @@ def test_a_compact_long_history_keeps_each_date_with_a_coarser_native_axis():
     assert chart._chartSpace.xpath(".//c:dateAx/c:majorTimeUnit")[0].get("val") == "months"
     assert int(chart._chartSpace.xpath(".//c:dateAx/c:majorUnit")[0].get("val")) >= 6
     assert len(chart.series[0].values) == 25
+
+
+def test_residual_table_distinguishes_actual_zero_missing_and_zero_provision():
+    from services.portfolio_ppt_content import _coverage_breakdown
+
+    data = presentation_frame(pd.DataFrame({
+        "competencia": ["05/2026", "06/2026", "07/2026", "08/2026", "09/2026"],
+        "npl_over90_ex360": [.06, .09, 0., None, 5_000.],
+        "carteira_ex360": [10_000_000.] * 5,
+        "pdd_npl_over90_ex360_pct": [478115333., 385842422., None, None, 0.],
+    }))
+    panel = _coverage_breakdown(data).frame.set_index("NPL > 90d")
+    assert panel.Meses.to_dict() == {"Residual": 2, "Zero": 1, "Indisponível": 1, "Material": 1}
+    assert panel.at["Residual", "Maior saldo"] == "R$ 0,09 · jun/26"
+    assert panel.at["Material", "PDD / NPL"] == "0,0%"
+    assert panel.at["Indisponível", "PDD / NPL"] == "N/D"
+    assert panel.at["Zero", "PDD / NPL"].startswith("N/A")
+
+
+def test_aging_legend_omits_negligible_buckets_without_rescaling_the_visible_ones():
+    from types import SimpleNamespace
+    from services.portfolio_ppt_content import _aging_chart
+
+    source = pd.DataFrame({
+        "competencia": ["05/2026", "05/2026", "06/2026", "06/2026"],
+        "faixa": ["Até 30 dias", "91 a 120 dias"] * 2,
+        "percentual_inadimplencia": [99.999, .001, 100., 0.],
+    })
+    chart = _aging_chart(SimpleNamespace(default_aging_history_df=source))
+    assert [s.label for s in chart.series] == ["Até 30d"]
+    assert chart.series[0].values == (99.999, 100.)
+
+
+def test_stack_legend_does_not_turn_a_small_overdue_balance_into_zero():
+    from services.portfolio_ppt_charts import series_names
+    from services.portfolio_ppt_content import ChartSeries
+
+    series = (ChartSeries("a", "Até 30d", (99.999,) * 24, "%", 1),
+              ChartSeries("b", "31–90d", (.001,) * 24, "%", 1))
+    block = ChartBlock("Aging", tuple(str(x) for x in range(24)), series, "%", kind="stacked")
+    assert series_names(block, [(s, s.values) for s in series]) == ["Até 30d >99,9%", "31–90d <0,1%"]
