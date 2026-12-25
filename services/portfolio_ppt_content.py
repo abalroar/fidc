@@ -1438,6 +1438,22 @@ def _position_at_deck_month(found: dict[str, str], competence: str, monthly: pd.
     return out if "Posição documental" in found else {**current, **found}
 
 
+def _fund_sheets_frame(position_rows, subordination_summary) -> pd.DataFrame:
+    """One line per fund. A fund without the monthly report of the deck keeps
+    its documentary position in the same columns, told apart by the month."""
+    columns = ("Posição", "PL", "Direitos creditórios / PL", "Cotas sênior / PL", "Cotas subordinadas / PL", "Subordinação mínima")
+    rows = []
+    for name, found, _ in position_rows:
+        values = {"Posição": found.get("Posição documental"), "PL": found.get("PL documental"), **found}
+        values["Subordinação mínima"] = subordination_summary(name) or found.get("Subordinação mínima")
+        rows.append({"Fundo": name, **{column: values.get(column) or "N/D" for column in columns}})
+    frame = pd.DataFrame(rows)
+    frame = frame.drop(columns=[column for column in columns if frame[column].eq("N/D").all()])
+    if "Posição" in frame and frame["Posição"].nunique() == 1 and not any("Posição documental" in found for _, found, _ in position_rows):
+        frame = frame.drop(columns="Posição")  # the month of the deck, already in the context line
+    return frame
+
+
 def _opening(value: str, limit: int = 160) -> str:
     """The beginning of a long clause, stopped where a sentence or a clause
     ends: the cell says what it is about instead of only pointing away."""
@@ -2113,12 +2129,7 @@ def build_portfolio_deck_spec(
             frame = _shorten_long_cells(pd.DataFrame(rows), name, clauses, target=clause_target)
             sheet_blocks.append(TableBlock("Ficha do fundo", frame, notes=validations, compact=True))
     elif position_rows:
-        columns = ("Posição", "Posição documental", "PL", "PL documental", "Direitos creditórios / PL", "Cotas sênior / PL", "Cotas subordinadas / PL", "Subordinação mínima")
-        frame = pd.DataFrame([{"Fundo": name, **{c: (subordination_summary(name) or found.get(c, "N/D")) if c == "Subordinação mínima" else found.get(c, "N/D") for c in columns}}
-                              for name, found, _ in position_rows])
-        frame = frame.drop(columns=[c for c in columns if frame[c].eq("N/D").all()])
-        if "Posição" in frame and frame["Posição"].nunique() == 1:
-            frame = frame.drop(columns="Posição")  # the month of the deck, already in the context line
+        frame = _fund_sheets_frame(position_rows, subordination_summary)
         frame = _shorten_long_cells(frame, "", clauses, target=clause_target)
         sheet_blocks.append(TableBlock("Ficha dos fundos", frame, notes=tuple(v for _, _, vs in position_rows for v in vs)))
     if len(issuance_tables) > 1:

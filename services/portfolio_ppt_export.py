@@ -312,8 +312,11 @@ def _numeric_room(block, column, size: float) -> float:
     month = bool(re.fullmatch(r"[a-z]{3}/\d{2}", str(column)))
     if not month and column not in block.numeric_columns and token not in _NUMERIC_TOKENS:
         return 0.0
-    length = max((len(format_cell(value, block.formats.get(column, "text"))) for value in block.frame[column]), default=0)
-    return max(48 if month else 0, length * size * .56 + 12)
+    texts = [format_cell(value, block.formats.get(column, "text")) for value in block.frame[column]]
+    # The estimate by length is generous with punctuation, as in "> 1.000
+    # (out/26)": the measured width decides when it is smaller.
+    needed = max((min(len(text) * size * .56 + 12, text_width(text, size) + 14) for text in texts), default=0)
+    return max(48 if month else 0, needed)
 
 
 def _natural_widths(block, width: float, style) -> list[float]:
