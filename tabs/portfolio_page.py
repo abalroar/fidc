@@ -15,7 +15,7 @@ from services.dashboard_ui import analytical_components_css, diagnostics_enabled
 from services.fund_name_display import short_fund_name
 from services.fundonet_dashboard import filter_dashboard_to_competencias
 from services.fundonet_portfolio_dashboard import PortfolioDashboardBundle, build_portfolio_dashboard_bundle
-from services.ime_period import ImePeriodSelection, parse_competencia_label
+from services.ime_period import ImePeriodSelection, parse_competencia_label, select_available_months_for_period
 from services.meli_credit_monitor import MeliMonitorOutputs, build_meli_monitor_outputs
 from services.meli_credit_research import MeliResearchOutputs, build_meli_research_outputs
 from services.meli_credit_research_verification import verify_meli_research_outputs
@@ -410,6 +410,10 @@ def render_portfolio_center_page(period: ImePeriodSelection | None = None, *, pe
     adjust_popover = toolbar_actions = None
     if period_renderer is not None:
         period, adjust_popover, toolbar_actions = period_renderer()
+        # Limpe o download antes de exibir a nova competência. Durante o
+        # recálculo o Streamlit ainda permite clicar no botão da consulta anterior.
+        if toolbar_actions is not None:
+            toolbar_actions = toolbar_actions.empty()
     _restore_portfolio_widget_choices(selected_portfolio.id)
 
     selected_sections = _render_workflow_selector()
@@ -1106,6 +1110,14 @@ def _load_portfolio_analysis_data(
                 for fund in selected_portfolio.funds
                 if fund.cnpj in load_errors
             ),
+        )
+    # O histórico de comparação pode ter informes mesmo quando não há
+    # nenhuma posição no intervalo escolhido pelo usuário.
+    if period.mode == "custom" and not select_available_months_for_period(
+        somatorio_tab._available_competencia_months(outputs.consolidated_monthly), period,
+    ):
+        raise PortfolioAnalysisUnavailable(
+            message=f"Sem informes mensais no intervalo de {period.label}. Escolha outro período.",
         )
     return PortfolioAnalysisData(
         scopes=tuple(scopes),
