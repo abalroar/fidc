@@ -9,7 +9,7 @@ from zipfile import ZipFile
 import pandas as pd
 import pytest
 
-from services.cloudwalk_pl_waterfall import _EVENT_BASE_PATH, _period_events, build_cloudwalk_pl_waterfall
+from services.cloudwalk_pl_waterfall import _EVENT_BASE_PATH, _event_sum, _period_event_history, build_cloudwalk_pl_waterfall
 from services.fundonet_dashboard import _build_event_history, _extract_competencias
 
 
@@ -17,13 +17,26 @@ ROOT = Path(__file__).resolve().parents[1]
 IME_PACKAGES = sorted((ROOT / "data/ime_cache/fundonet-ime").glob("*.zip"))
 
 
-def _reference(wide_df: pd.DataFrame, listas_df: pd.DataFrame, competencias: list[str]) -> list[tuple[str, float]]:
-    history = _build_event_history(
-        wide_lookup=wide_df.set_index("tag_path"), listas_df=listas_df, competencias=competencias
-    )
+def _rows(history: pd.DataFrame) -> list[tuple[str, str, str, float]]:
     if history.empty:
         return []
-    return list(zip(history["event_type"], pd.to_numeric(history["valor_total"]).fillna(0.0).astype(float)))
+    values = pd.to_numeric(history["valor_total"]).fillna(0.0).astype(float)
+    return list(zip(history["competencia"], history["event_type"], history["class_label"], values))
+
+
+def _period(wide_df: pd.DataFrame, listas_df: pd.DataFrame, competencias: list[str]) -> list[tuple[str, str, str, float]]:
+    return _rows(_period_event_history(wide_df=wide_df, listas_df=listas_df, competencias=competencias))
+
+
+def _reference(wide_df: pd.DataFrame, listas_df: pd.DataFrame, competencias: list[str]) -> list[tuple[str, str, str, float]]:
+    """Histórico inteiro do dashboard, cortado depois."""
+
+    history = _build_event_history(
+        wide_lookup=wide_df.set_index("tag_path"),
+        listas_df=listas_df,
+        competencias=_extract_competencias(wide_df),
+    )
+    return [row for row in _rows(history) if row[0] in competencias]
 
 
 def _wide(rows: dict[str, list[object]], competencias: list[str]) -> pd.DataFrame:
@@ -52,12 +65,10 @@ def test_events_match_dashboard_history_on_every_shipped_package() -> None:
             listas_df = pd.read_csv(BytesIO(archive.read(files["listas_csv_path"])), dtype="object")
         competencias = _extract_competencias(wide_df)
         expected = _reference(wide_df, listas_df, competencias)
-        assert _period_events(wide_df=wide_df, listas_df=listas_df, competencias=competencias) == expected, package.name
+        assert _period(wide_df, listas_df, competencias) == expected, package.name
         # Um recorte de meses devolve o mesmo que recortar o histórico inteiro.
         recent = competencias[len(competencias) // 2 :]
-        assert _period_events(wide_df=wide_df, listas_df=listas_df, competencias=recent) == _reference(
-            wide_df, listas_df, recent
-        ), package.name
+        assert _period(wide_df, listas_df, recent) == [row for row in expected if row[0] in recent], package.name
         events += len(expected)
     assert events > 100
 
@@ -89,18 +100,27 @@ def test_repeated_series_keeps_the_last_record_like_the_dashboard(last_value: st
         ]
     )
 
-    events = _period_events(wide_df=wide_df, listas_df=listas_df, competencias=competencias)
+    events = _period(wide_df, listas_df, competencias)
 
     assert events == _reference(wide_df, listas_df, competencias)
-    assert ("emissao", 10.0) not in events
-    assert (("emissao", 7.0) in events) is (last_value == "7")
-    assert ("resgate", 0.0) in events
+    january = {(event_type, value) for competencia, event_type, _, value in events if competencia == "01/2026"}
+    assert ("emissao", 10.0) not in january
+    assert (("emissao", 7.0) in january) is (last_value == "7")
+    assert ("02/2026", "resgate", "Sênior · item 1", 0.0) in events
+
+
+def test_event_without_reported_total_counts_as_zero() -> None:
+    wide_df = _wide({"CAPT_MES/CLASSE_SENIOR/SERIE": [None]}, ["01/2026"])
+    listas_df = _listas([("01/2026", "RESG_MES/CLASSE_SENIOR", "1", "QT_COTAS", "4")])
+    events = _period_event_history(wide_df=wide_df, listas_df=listas_df, competencias=["01/2026"])
+    assert len(events) == 1
+    assert _event_sum(events, "resgate") == 0.0
 
 
 def test_no_events_or_competencias_returns_nothing() -> None:
     wide_df = _wide({"CAPT_MES/CLASSE_SENIOR/VL_TOTAL": ["0"]}, ["01/2026"])
-    assert _period_events(wide_df=wide_df, listas_df=pd.DataFrame(), competencias=["01/2026"]) == []
-    assert _period_events(wide_df=wide_df, listas_df=pd.DataFrame(), competencias=[]) == []
+    assert _period(wide_df, pd.DataFrame(), ["01/2026"]) == []
+    assert _period(wide_df, pd.DataFrame(), []) == []
 
 
 def test_waterfall_materializes_portable_package_and_ignores_other_funds(tmp_path: Path) -> None:

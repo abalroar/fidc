@@ -2,44 +2,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from functools import lru_cache
 from pathlib import Path
 from typing import Iterable
 
-import numpy as np
 import pandas as pd
 
 from services.fundonet_dashboard import (
     OFFICIAL_PL_PATH,
-    _build_class_identity,
+    _build_event_history,
     _competencia_sort_key,
     _extract_competencias,
     _get_wide_series,
-    _resolve_class_label,
-    class_display_sort_key,
 )
 from services.ime_loader import DEFAULT_PORTABLE_CACHE_ROOT, DEFAULT_RUNTIME_CACHE_ROOT, materialize_latest_portable_cache_for_cnpj
 from services.ime_manifest_index import ImeManifestIndex, load_ime_manifest_index
 from services.waterfall_schedule import only_digits
 
 _EVENT_BASE_PATH = "DOC_ARQ/LISTA_INFORM/OUTRAS_INFORM/CAPTA_RESGA_AMORTI/"
-# Blocos do informe -> (tipo do evento, classe), na ordem de `_build_event_history`.
-_EVENT_BLOCKS = {
-    "CAPT_MES/CLASSE_SENIOR": ("emissao", "senior"),
-    "CAPT_MES/CLASSE_SUBORD": ("emissao", "subordinada"),
-    "RESG_MES/CLASSE_SENIOR": ("resgate", "senior"),
-    "RESG_MES/CLASSE_SUBORD": ("resgate", "subordinada"),
-    "AMORT/CLASSE_SENIOR": ("amortizacao", "senior"),
-    "AMORT/CLASSE_SUBORD": ("amortizacao", "subordinada"),
-}
-_EVENT_LABELS = {"senior": ("Senior", ("SERIE",)), "subordinada": ("Subordinada", ("TIPO", "SERIE"))}
-_EVENT_VALUES = {
-    "emissao": ("QT_COTAS", "VL_TOTAL"),
-    "resgate": ("QT_COTAS", "VL_TOTAL"),
-    "amortizacao": ("VL_COTA", "VL_TOTAL"),
-}
-_EVENT_NUMERIC_FIELDS = ("VL_TOTAL", "QT_COTAS", "VL_COTA")
-_EVENT_LIST_COLUMNS = ["competencia", "list_group_path", "list_index", "tag", "valor_excel"]
+_EVENT_VALUE_FIELDS = ("QT_COTAS", "VL_TOTAL", "VL_COTA")
+_EVENT_LIST_COLUMNS = ("competencia", "list_group_path", "list_index", "tag", "valor_excel")
 
 
 @dataclass(frozen=True)
@@ -146,15 +127,14 @@ def _fund_waterfall_row(
     pl_inicial = float(pl_series.loc[effective_start])
     pl_final = float(pl_series.loc[effective_end])
     start_ord, end_ord = _competencia_ordinal(effective_start), _competencia_ordinal(effective_end)
-    period_events = _period_events(
+    period_events = _period_event_history(
         wide_df=wide_df,
         listas_df=listas_df,
         competencias=[comp for comp in competencias if start_ord < _competencia_ordinal(comp) <= end_ord],
     )
-    captacoes, resgates, amortizacoes = (
-        float(np.array([value for event_type, value in period_events if event_type == wanted], dtype=float).sum())
-        for wanted in ("emissao", "resgate", "amortizacao")
-    )
+    captacoes = _event_sum(period_events, "emissao")
+    resgates = _event_sum(period_events, "resgate")
+    amortizacoes = _event_sum(period_events, "amortizacao")
     residual = pl_final - pl_inicial - captacoes + resgates + amortizacoes
     return {
         "fund_name": fund_name,
@@ -174,86 +154,59 @@ def _fund_waterfall_row(
     }
 
 
-def _period_events(
+def _period_event_history(
     *,
     wide_df: pd.DataFrame,
     listas_df: pd.DataFrame,
     competencias: list[str],
-) -> list[tuple[str, float]]:
-    """Tipo e valor dos eventos de cota nas competências pedidas.
+) -> pd.DataFrame:
+    """Histórico de eventos do dashboard nas competências pedidas.
 
-    São as linhas de `fundonet_dashboard._build_event_history`, com as mesmas
-    regras de rótulo, ordem e duplicidade, sem montar um DataFrame por grupo.
+    Rótulo, ordem e duplicidade ficam todos em `_build_event_history`. Aqui só
+    saem da entrada os meses e os blocos (captação sênior, por exemplo) em que
+    todo valor é zero ou vazio: a função trata cada mês e bloco em separado e
+    descarta essas linhas no fim.
     """
 
-    # Chave: competência, origem (0 = campo único, 1 = lista), bloco, caminho e item.
-    items: dict[tuple[str, int, str, str, str], dict[str, object]] = {}
-    wide_events = wide_df[wide_df["tag_path"].str.startswith(_EVENT_BASE_PATH, na=False)].drop_duplicates("tag_path")
-    for path, *values in wide_events[["tag_path", *competencias]].itertuples(index=False, name=None):
-        block, _, field = path.removeprefix(_EVENT_BASE_PATH).rpartition("/")
-        if block not in _EVENT_BLOCKS:
-            continue
-        event_type, class_kind = _EVENT_BLOCKS[block]
-        if field in (*_EVENT_LABELS[class_kind][1], *_EVENT_VALUES[event_type]):
-            for competencia, value in zip(competencias, values):
-                items.setdefault((competencia, 0, block, "", ""), {})[field] = value
+    if not competencias:
+        return pd.DataFrame()
+    wide_events = wide_df[wide_df["tag_path"].str.startswith(_EVENT_BASE_PATH, na=False)]
+    parts = wide_events["tag_path"].str.rsplit("/", n=1)
+    blocks, fields = parts.str[0], parts.str[1]
+    has_value = wide_events.loc[fields.isin(_EVENT_VALUE_FIELDS), competencias].apply(_is_nonzero)
+    active_blocks = set(blocks[has_value.index[has_value.any(axis=1)]])
+    active_months = {competencia for competencia in competencias if has_value[competencia].any()}
     if not listas_df.empty:
-        listas = listas_df[listas_df["competencia"].isin(competencias)].dropna(subset=_EVENT_LIST_COLUMNS)
-        blocks = {path: block for path in listas["list_group_path"].unique() for block in _EVENT_BLOCKS if block in path}
-        listas = listas.loc[listas["list_group_path"].isin(blocks), _EVENT_LIST_COLUMNS]
-        for competencia, path, list_index, tag, value in listas.itertuples(index=False, name=None):
-            items.setdefault((competencia, 1, blocks[path], path, list_index), {}).setdefault(tag, value)
-    if not items:
-        return []
-
-    raw = pd.Series([item.get(field) for item in items.values() for field in _EVENT_NUMERIC_FIELDS], dtype="object")
-    numeric = pd.to_numeric(raw, errors="coerce").to_numpy(dtype=float).reshape(-1, len(_EVENT_NUMERIC_FIELDS))
-    reported = ~np.isnan(numeric).all(axis=1)
-    numeric = np.where(np.isnan(numeric), 0.0, numeric)
-    nonzero = np.abs(numeric).sum(axis=1) > 0
-
-    # Um grupo todo zerado não deixa linha no resultado. Nos demais, a linha
-    # zerada continua valendo: ela pode substituir uma duplicada com valor.
-    with_value = {(key[0], key[2]) for key, has_value in zip(items, nonzero) if has_value}
-    order = {block: position for position, block in enumerate(_EVENT_BLOCKS)}
-    ordered = []
-    for index, (key, item) in enumerate(items.items()):
-        competencia, origin, block, path, list_index = key
-        if not reported[index] or (competencia, block) not in with_value:
-            continue
-        labels = (None if pd.isna(item.get(field)) else str(item[field]) for field in ("TIPO", "SERIE"))
-        identity, sort_key = _event_class_identity(_EVENT_BLOCKS[block][1], *labels, list_index or None)
-        ordered.append(
-            ((_competencia_ordinal(competencia), sort_key, origin, order[block], path, list_index), (competencia, block, identity), index)
-        )
-    latest: dict[tuple[object, ...], int] = {}
-    for _, group, index in sorted(ordered):
-        latest.pop(group, None)
-        latest[group] = index
-    blocks_by_index = [key[2] for key in items]
-    return [(_EVENT_BLOCKS[blocks_by_index[index]][0], float(numeric[index, 0])) for index in latest.values() if nonzero[index]]
-
-
-@lru_cache(maxsize=4096)
-def _event_class_identity(
-    class_kind: str,
-    tipo: str | None,
-    serie: str | None,
-    list_index: str | None,
-) -> tuple[tuple[str, str], tuple[object, ...]]:
-    """Identidade (chave e rótulo) e ordem da classe, pelas regras do dashboard."""
-
-    default_label, label_fields = _EVENT_LABELS[class_kind]
-    row: dict[str, object] = {"class_kind": class_kind, "TIPO": tipo, "SERIE": serie, "list_index": list_index}
-    row["label"] = _resolve_class_label(
-        row=row,  # type: ignore[arg-type]
-        class_kind=class_kind,
-        default_label=default_label,
-        label_fields=label_fields,
+        listas_df = listas_df[
+            listas_df["competencia"].isin(competencias)
+            & listas_df["list_group_path"].str.startswith(_EVENT_BASE_PATH, na=False)
+        ]
+        with_value = listas_df[listas_df["tag"].isin(_EVENT_VALUE_FIELDS) & _is_nonzero(listas_df["valor_excel"])]
+        active_blocks.update(with_value["list_group_path"])
+        active_months.update(with_value["competencia"])
+        listas_df = listas_df[
+            listas_df["list_group_path"].isin(active_blocks) & listas_df["competencia"].isin(active_months)
+        ]
+    if not active_blocks:
+        return pd.DataFrame()
+    return _build_event_history(
+        wide_lookup=wide_events[blocks.isin(active_blocks)].set_index("tag_path"),
+        listas_df=listas_df,
+        competencias=[competencia for competencia in competencias if competencia in active_months],
     )
-    row.update(_build_class_identity(row=row, class_kind=class_kind, default_label=default_label))  # type: ignore[arg-type]
-    row["label"] = row["class_label"]
-    return (str(row["class_key"]), str(row["class_label"])), class_display_sort_key(row["class_label"], row)
+
+
+def _is_nonzero(values: pd.Series) -> pd.Series:
+    return pd.to_numeric(values, errors="coerce").fillna(0.0).ne(0)
+
+
+def _event_sum(event_history: pd.DataFrame, event_type: str) -> float:
+    if event_history.empty:
+        return 0.0
+    subset = event_history[event_history["event_type"].eq(event_type)]
+    if subset.empty or "valor_total" not in subset.columns:
+        return 0.0
+    return float(pd.to_numeric(subset["valor_total"], errors="coerce").fillna(0.0).sum())
 
 
 def _steps_frame(summary: dict[str, object]) -> pd.DataFrame:
