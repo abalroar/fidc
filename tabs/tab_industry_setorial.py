@@ -84,17 +84,6 @@ _CSS = """
 .st-key-setorial .set-kpis dd {margin:0;font-size:1.55rem;line-height:1.5;font-weight:600;color:#171717;}
 .st-key-setorial .set-kpis small {display:block;font-size:.78rem;line-height:1.4;color:#595959;}
 .st-key-setorial_toolbar [data-testid="stDownloadButton"] button {min-height:2.2rem;}
-/* Se o arquivo não é gerado após o clique, o Streamlit só avisa em inglês. */
-.st-key-setorial_toolbar {position:relative;}
-.st-key-setorial_toolbar :has([data-testid="stDownloadButtonError"]) {position:static!important;}
-.st-key-setorial_toolbar [data-testid="stDownloadButtonError"] {
-  position:absolute;right:0;top:calc(100% + .3rem);z-index:10;font-size:0!important;
-  background:white;border:1px solid #d9a3a3;border-radius:.32rem;padding:.4rem .67rem;
-}
-.st-key-setorial_toolbar [data-testid="stDownloadButtonError"]::after {
-  content:"Não foi possível gerar o arquivo. Tente novamente. Os quadros seguem disponíveis para consulta.";
-  font-size:.88rem;line-height:1.4;
-}
 @media(max-width:1000px) {
   .st-key-setorial_tema [role="radiogroup"] {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));}
   .st-key-setorial_tema [role="radiogroup"] button {width:100%!important;min-width:0!important;padding:.25rem!important;}
@@ -292,7 +281,7 @@ def _set_window(key, field):
 
 
 def _window(key, windows, active):
-    # O período selecionado continua valendo no arquivo ao consultar outra página.
+    # O período selecionado continua valendo no arquivo ao consultar outro tema.
     field = f"_{key}"
     if st.session_state.get(key) not in windows:
         st.session_state[key] = windows[0]
@@ -308,32 +297,41 @@ def _public_downloads(pages):
     return public_exports(pages)
 
 
-def _on_click(pages, index):
-    """Os arquivos são gerados no clique, com os períodos da tela em que o botão aparece."""
-    def data():
-        try:
-            return _public_downloads(pages)[index]
-        except Exception:
-            logging.exception("Falha ao gerar o setorial.")
-            raise
-    return data
-
-
-def _toolbar(pages, data):
+def _toolbar(data):
     with st.container(horizontal=True, key="setorial_toolbar", vertical_alignment="center"):
         status = (f'PL {period(data["meta"]["comp"], stock=True)} · Ofertas CVM {period(data["offers_comp"], stock=True)}'
                   f' · BCB {period(data["credit"][-1]["competencia"], stock=True)}'
                   f' · Ranking {period(data["ranking"]["comp"], stock=True)}')
         st.html('<div class="set-head"><h1>Dados da Indústria</h1><div class="set-meta">' +
                 escape(status) + '</div></div>')
-        name = "FIDCs-" + data["as_of"]
-        help_text = "Todos os temas, com os períodos escolhidos em Maiores ofertas e Originação."
-        st.download_button("PowerPoint", _on_click(pages, 0), file_name=name + ".pptx", key="setorial_pptx",
-                           mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                           icon=":material/download:", help=help_text, on_click="ignore")
-        st.download_button("Excel", _on_click(pages, 1), file_name=name + ".xlsx", key="setorial_xlsx",
-                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                           icon=":material/download:", help=help_text, on_click="ignore")
+        return st.empty(), st.empty()
+
+
+def _waiting(slots):
+    # Desativados, os botões não entregam o arquivo da seleção anterior.
+    for slot, label in zip(slots, ("PowerPoint", "Excel")):
+        slot.download_button(label, b"", key=f"setorial_espera_{label}", disabled=True,
+                             icon=":material/download:", help="Arquivo em preparação.")
+
+
+def _downloads(slots, pages, data):
+    ppt_slot, xls_slot = slots
+    try:
+        ppt, xls = _public_downloads(pages)
+    except Exception:
+        logging.exception("Falha ao gerar o setorial.")
+        xls_slot.empty()
+        ppt_slot.error("Os arquivos estão indisponíveis. Os quadros seguem disponíveis para consulta.")
+        return False
+    name = "FIDCs-" + data["as_of"]
+    help_text = "Todos os temas, com os períodos escolhidos em Maiores ofertas e Originação."
+    ppt_slot.download_button("PowerPoint", ppt, file_name=name + ".pptx", key="setorial_pptx",
+                             mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                             icon=":material/download:", help=help_text, on_click="ignore")
+    xls_slot.download_button("Excel", xls, file_name=name + ".xlsx", key="setorial_xlsx",
+                             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                             icon=":material/download:", help=help_text, on_click="ignore")
+    return True
 
 
 def render_tab_industry_study() -> None:
@@ -357,8 +355,17 @@ def render_tab_industry_study() -> None:
             st.error("Não foi possível validar a base do setorial. A atualização deve ser conferida.")
             return
         with toolbar.container():
-            _toolbar(pages, data)
+            slots = _toolbar(data)
+        # Em uma seleção nova, os quadros aparecem antes de os arquivos serem gerados.
+        selection = (data["as_of"], offer_window, reg_window)
+        ready = st.session_state.get("setorial_arquivos") == selection
+        if ready:
+            _downloads(slots, pages, data)
+        else:
+            _waiting(slots)
         if current == 1:
             st.html(_overview(data))
         _render(pages[current - 1])
         st.caption(f"Consulta em {br_date(data['as_of'])}")
+        if not ready and _downloads(slots, pages, data):
+            st.session_state["setorial_arquivos"] = selection
