@@ -17,7 +17,10 @@ _GRAM = 5
 _HEADER_REPEATS = 8
 # A change with one of these can alter the answer. "3.2.1" is a clause reference and does not count.
 _MATERIAL = re.compile(r"(?!\d+(?:\.\d{1,2})+$)\d|(?:nao|sem|nunca|exceto|salvo|vedad[oa]s?|ate|minim[oa]|maxim[oa]|superior|inferior)$")
-_SIGNATURE = re.compile(r"(?:\d+ )*docusign envelope id(?: [0-9a-f]+){5}(?: \d+)*|clicksign(?: [0-9a-f]+){5}")
+# Stamps of the signing services, printed over the text of any page.
+_STAMP = re.compile(r"(?:pagina \d+ de \d+ |\d+ )*(?:docusign envelope id|clicksign)(?: [0-9a-f]+){5}(?: \d+\b)*"
+                    r"|(?:este documento foi )?assinado eletronicamente por(?: (?!para )[a-z]+){1,8}"
+                    r"|(?:para )?(?:corporativo )?(?:verificar )?(?:as )?assinaturas va ao site(?: http assinaturas certisign com br e utilize o codigo(?: [0-9a-f]+){4}(?: \d+\b)*)?")
 
 
 @dataclass
@@ -58,19 +61,31 @@ class Passage:
     @property
     def wording_only(self) -> bool:
         """Few words changed, none of them a number, a negation or an exception."""
-        words = [word for change in self.changes for side in change for word in side.split()]
+        before, now = (Counter(word for change in self.changes for word in _STAMP.sub(" ", change[side]).split()) for side in (0, 1))
+        words = list(((before - now) + (now - before)).elements())  # a word that only moved does not count
         return len(words) <= 0.15 * self.size and not any(_MATERIAL.match(word) for word in words)
 
 
+_FOOTER = re.compile(r"(?:pagina )?(\d{1,3})(?: (?:de )?\d{1,3})?(?: [a-z]+){0,2}|confidencial(?: \d{1,3})?")
+
+
 def _page_number(words: list[str], page: int) -> bool:
-    return len(words) == 1 and words[0].isdigit() and abs(int(words[0]) - page) <= 3
+    """"12", "12/101", "Página 12 de 80", "12/88 Corporativo | Interno": what a page break inserts."""
+    found = _FOOTER.fullmatch(" ".join(words))
+    return bool(found) and (found[1] is None or abs(int(found[1]) - page) <= 3)
+
+
+def _layout(words: list[str], page: int) -> bool:
+    """Page numbers, footers and signature stamps: nothing the regulation says."""
+    rest = _STAMP.sub(" ", " ".join(words)).split()
+    return not rest or _page_number(rest, page)
 
 
 def relocate(excerpt: str, old_page: int, tokens: Tokens, page_at, older: Tokens | None = None) -> Passage | None:
     """Where the excerpt is in the newer document; None when it is not there."""
 
     def noise(words: list[str], page: int, source: Tokens | None) -> bool:
-        return not words or _page_number(words, page) or bool(_SIGNATURE.fullmatch(" ".join(words))) or bool(source and source.repeated(words))
+        return _layout(words, page) or bool(source and source.repeated(words))
 
     # The first and last words of an excerpt may be cut in half.
     words = _WORD.findall(excerpt)[1:-1]
@@ -129,7 +144,7 @@ def new_runs(old: Tokens, new: Tokens, page_at, *, gap: int = 4) -> list[tuple[i
     out = []
     for first, last in runs:
         words = new.words[first:last + 1]
-        if _page_number(words, page_at(new.starts[first])) or _SIGNATURE.fullmatch(" ".join(words)) or new.repeated(words):
+        if _layout(words, page_at(new.starts[first])) or new.repeated(words):
             continue
         out.append((new.starts[first], new.ends[last]))
     return out
