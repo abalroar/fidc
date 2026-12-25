@@ -1,6 +1,6 @@
 """Atualiza o recorte de cadastro e informes de FIAGRO das carteiras.
 
-python scripts/update_portfolio_supplements.py --from-month 2025-12 --through 2026-11 --network
+python scripts/update_portfolio_supplements.py --from-month 2025-12 --through 2026-11 --offers --network
 O modo local usa --directory PASTA e os mesmos nomes de arquivo da CVM.
 """
 from __future__ import annotations
@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from services.ime_period import shift_month  # noqa: E402
+from services.industry_source_refresh import OFFERS_URL  # noqa: E402
 from services.portfolio_supplements import (  # noqa: E402
     CVM_REGISTER, FIAGRO_BASE, FIELDS, PATH, check_amounts,
 )
@@ -119,6 +120,31 @@ def fiagro_month(payload: bytes, month: str, wanted: set[str]) -> dict:
     return result
 
 
+def registered_offers(payload: bytes, wanted: set[str], through: date) -> dict:
+    """One record per closed primary FIDC offering, never per tranche or investor."""
+    by_id = {}
+    for row in _rows(payload, "oferta_resolucao_160.csv"):
+        key = _key(row["CNPJ_Emissor"])
+        if (key not in wanted or row["Status_Requerimento"] != "Oferta Encerrada"
+                or row["Valor_Mobiliario"] != "Cotas de FIDC" or row["Tipo_Oferta"] != "PRIMARIA"):
+            continue
+        request = row["Numero_Requerimento"].strip()
+        closed = date.fromisoformat(row["Data_Encerramento"])
+        registered = date.fromisoformat(row["Data_Registro"])
+        if max(closed, registered) >= shift_month(through, 1):
+            continue
+        amount = _money(row["Valor_Total_Registrado"])
+        if (not request.isdigit() or not amount or Decimal(amount) <= 0
+                or request in by_id):
+            raise ValueError(f"Requerimento CVM inválido ou duplicado: {request}")
+        by_id[request] = (key, {"request": request, "registered": registered.isoformat(),
+                                "closed": closed.isoformat(), "amount": amount})
+    result = {}
+    for key, item in sorted(by_id.values(), key=lambda x: (x[0], x[1]["closed"], x[1]["request"])):
+        result.setdefault(key, []).append(item)
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -126,6 +152,7 @@ def main() -> None:
     source.add_argument("--network", action="store_true")
     parser.add_argument("--from-month", required=True, metavar="AAAA-MM")
     parser.add_argument("--through", required=True, metavar="AAAA-MM")
+    parser.add_argument("--offers", action="store_true", help="atualiza também a série de ofertas encerradas da RCVM 160")
     parser.add_argument("--portfolios", type=Path, default=ROOT / "portfolios.json")
     parser.add_argument("--output", type=Path, default=PATH)
     args = parser.parse_args()
@@ -149,8 +176,20 @@ def main() -> None:
         old = json.loads(args.output.read_text(encoding="utf-8"))
         if old.get("fields") != list(FIELDS) or old.get("schema") != 1:
             parser.error("Esquema anterior incompatível. Selecione outro destino.")
+        if previous := old.get("offers"):
+            data["offers"] = {**previous, "records": {k: v for k, v in previous["records"].items() if k in wanted}}
         for m, block in old["months"].items():
             data["months"][m] = {**block, "classes": {k: r for k, r in block["classes"].items() if k in wanted}}
+    if args.offers:
+        if data.get("offers", {}).get("through", "") > args.through:
+            parser.error("A atualização das ofertas não pode apagar competências mais recentes.")
+        offers = _read(OFFERS_URL, args.directory)
+        rows = registered_offers(offers, wanted, end)
+        if not rows and data.get("offers", {}).get("records"):
+            raise ValueError("A base de ofertas anterior continha registros. Confira o ZIP.")
+        data["offers"] = {"url": OFFERS_URL, "through": args.through, "checked": today,
+                          "sha256": hashlib.sha256(offers).hexdigest(), "records": rows}
+        print(f"{sum(map(len, rows.values()))} ofertas primárias encerradas · {len(rows)} CNPJs")
     current = start
     while current <= end:
         month = current.isoformat()[:7]

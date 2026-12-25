@@ -156,3 +156,45 @@ def test_packaged_fiagro_balances_reconcile():
         for cnpj, item in block["classes"].items():
             assert cnpj in data["register"]["records"]
             extra.check_amounts(item)
+
+
+def test_offers_require_exact_issuer_type_closing_and_no_double_count(source, monkeypatch):
+    from services.portfolio_ppt_content import _market_summary
+    row = {"CNPJ_Emissor": KEY, "Numero_Requerimento": "10", "Valor_Mobiliario": "Cotas de FIDC",
+           "Status_Requerimento": "Oferta Encerrada", "Tipo_Oferta": "PRIMARIA", "Data_Registro": "2026-02-10",
+           "Data_Encerramento": "2026-03-05", "Valor_Total_Registrado": "39900000.00"}
+    raw = [row, dict(row, Numero_Requerimento="11", Valor_Total_Registrado="32000000.00"),
+           dict(row, Numero_Requerimento="12", Data_Encerramento="2026-01-01"),
+           dict(row, Numero_Requerimento="13", Data_Encerramento="2026-12-01"),
+           dict(row, CNPJ_Emissor=SECOND), dict(row, Status_Requerimento="Em Distribuição"),
+           dict(row, Valor_Mobiliario="Cotas de FIAGRO - FIDC"), dict(row, Tipo_Oferta="SECUNDARIA")]
+
+    def read(rows):
+        return update.registered_offers(_archive({"oferta_resolucao_160.csv": rows}), {KEY}, PERIOD.end_month)
+
+    with pytest.raises(ValueError, match="duplicado"):
+        read([*raw, row])
+    source["offers"] = {"records": read(raw), "url": "https://dados.cvm.gov.br", "checked": "2026-12-24",
+                        "through": "2026-11", "sha256": "b" * 64}
+    monkeypatch.setattr(extra, "_anbima", lambda *a: {KEY: ("Crédito", "2025-12-29", "C1"), SECOND: None})
+    result = extra.market_references(_portfolio(KEY, SECOND).funds, PERIOD)
+    assert set(result) == {KEY}
+    assert result[KEY]["focus"] == "Crédito" and result[KEY]["date"] == "29/12/2025"
+    valid, shown, notes, label = _market_summary(result, {})
+    assert [r["request"] for r in valid] == ["10", "11"]
+    assert "71,9" in shown and "captação efetiva" in shown and "12" in shown
+    assert "24/12/2026" in label and "01/01/2026" in " ".join(notes)
+    earlier = build_preset_period(end_month=date(2025, 11, 1), months=12)
+    assert extra.market_references(_portfolio(KEY).funds, earlier) == {}
+
+
+def test_issuer_focus_requires_unambiguous_published_class(tmp_path):
+    import gzip
+    path = tmp_path / "focus.csv.gz"
+    with gzip.open(path, "wt") as stream:
+        stream.write("cnpj_classe,cnpj_fundo,mapping_status,foco_anbima,source_snapshot_date,codigo_anbima\n")
+        stream.write(f"{KEY},{SECOND},publicada,Consignado,2025-12-29,S1\n")
+        stream.write(f"{KEY},{SECOND},publicada,Crédito,2025-12-29,S2\n")
+        stream.write(f"{SECOND},{KEY},em revisão,Consignado,2025-12-29,S3\n")
+    found = extra._anbima(path, path.stat().st_mtime_ns)
+    assert not found.get(KEY) and not found.get(SECOND)

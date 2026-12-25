@@ -1468,7 +1468,8 @@ def _portfolio_download_context_signature(
         "services/portfolio_ppt_style.py", "services/portfolio_ppt_charts.py",
         "services/portfolio_ppt_metrics.py", "services/portfolio_data_quality.py",
         "services/portfolio_supplements.py", "services/portfolio_supplement_ppt.py",
-        "data/portfolio_supplements.json", "data/portfolio_closures.json",
+        "data/portfolio_supplements.json", "data/portfolio_closures.json", "data/industry_study/industry_anbima_classification.csv.gz",
+        "services/documentary_facts.py", "tabs/documentary_facts_view.py",
         "services/portfolio_ppt_materiality.py", "services/fund_return_matrix.py", "services/portfolio_return_distribution.py",
         "services/regulation_versions.py", "data/regulation_versions.json", "data/regulation_highlights.json",
     ))
@@ -1520,7 +1521,7 @@ def _prepare_complete_portfolio_pptx(
     from services.documentary_facts import minimum_subordination
     from services.fidc_analytical_slide import build_slide_data
     from services.portfolio_data_quality import clean_dashboard, clean_for_presentation
-    from services.portfolio_supplements import special_status
+    from services.portfolio_supplements import market_references, special_status
     from services.portfolio_supplement_ppt import supplement_pages
     from services.portfolio_ppt_export import build_portfolio_pptx_bytes
     from services.regulation_versions import portfolio_regulation_status
@@ -1625,6 +1626,7 @@ def _prepare_complete_portfolio_pptx(
         data_issues=data_issues, regulation_status=regulation_status,
         registration_notice=special_status(selected_portfolio.funds[0].cnpj) if len(selected_portfolio.funds) == 1 else "",
         supplementary=supplement_pages(selected_portfolio, period),
+        market=market_references(selected_portfolio.funds, period),
         subordination_minimums={fund.cnpj: minimum_subordination(fund.cnpj) for fund in selected_portfolio.funds},
     )
     return PreparedDownload(data=payload, warnings=tuple(warnings))

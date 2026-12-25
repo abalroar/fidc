@@ -6,6 +6,7 @@ to available room, giving priority to endpoints and extrema.
 
 from __future__ import annotations
 
+from datetime import date
 import math
 
 from lxml import etree
@@ -221,7 +222,21 @@ def category_axis(chart, categories, *, font, size=9, width=440.0):
     axis.major_tick_mark = axis.minor_tick_mark = XL_TICK_MARK.NONE
     # python-pptx has no writer for this pair of OOXML properties. A bare
     # Python attribute would leave PowerPoint free to rotate crowded months.
-    if len(categories) * 13 > width - 40:
+    dates = chart._chartSpace.xpath(".//c:dateAx")
+    if dates:
+        # Multi-level text categories ignore tickLblSkip in some Office
+        # renderers. A real monthly axis preserves the full date in Excel.
+        ax = dates[0]
+        ax.find(qn("c:auto")).set("val", "0")
+        ax.find(qn("c:baseTimeUnit")).set("val", "months")
+        room = max(2, int((width - 62) / 37))
+        step = max(1, math.ceil((len(categories) - 1) / (room - 1)))
+        major = next((v for v in (1, 2, 3, 4, 6, 12, 18, 24) if v >= step), step)
+        _sub(ax, "c:majorUnit", val=major)
+        _sub(ax, "c:majorTimeUnit", val="months")
+        axis.tick_labels.number_format = "mm/yy"
+        axis.tick_labels.number_format_is_linked = False
+    elif len(categories) * 13 > width - 40:
         ax = chart._chartSpace.xpath(".//c:catAx")[0]
         skip = max(1, math.ceil(len(categories) * 15 / (width - 40)))
         for name in ("tickLblSkip", "tickMarkSkip"):
@@ -251,6 +266,12 @@ def hierarchical_categories(data, categories, width=440.0):
     if parsed and all(len(parts) == 2 for parts in parsed):
         dense = width / len(parsed) < 24
         months = "jan fev mar abr mai jun jul ago set out nov dez".split()
+        if len(parsed) * 13 > width - 54 and all(m in months and y.isdigit() and len(y) in (2, 4) for m, y in parsed):
+            dates = [date(int(y) + (2000 if len(y) == 2 else 0), months.index(m) + 1, 1) for m, y in parsed]
+            if all((b.year - a.year) * 12 + b.month - a.month == 1 for a, b in zip(dates, dates[1:])):
+                data.categories = dates
+                data.categories.number_format = "mm/yy"
+                return
         previous, year_category = None, None
         for month, year in parsed:
             if dense and month in months:
@@ -405,6 +426,9 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
     # each label on the outer side of its bend.
     pair = [values for spec, values in variable if not spec.reference] if full and len(drawn) == 2 else []
     slot = (width - 36) / max(1, len(block.categories))
+    occupied = []
+    plot_height = max(1., height - top - 38.)
+    plot_span = (chart.value_axis.maximum_scale - chart.value_axis.minimum_scale) or 1.
     for native, (spec, values) in zip(chart.series, variable):
         color = GREY_DARK if spec.reference else colors(spec)
         native.format.line.color.rgb = _rgb(color)
@@ -437,6 +461,19 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
                 positions = {index: "b" for index in _labels_below(values, span) if full or values[index] - lo > .16 * span}
             precision = places(spec, values)
             hidden = _hidden_labels(values, slot=slot, decimals=precision, unit=spec.unit, blocked=hidden)
+            if pair:
+                # Adjacent months of different lines can collide even when
+                # every series fits on its own. Retain both endpoint labels.
+                for i, value in enumerate(values):
+                    if value is None or i in hidden:
+                        continue
+                    near = (i * slot, value * plot_height / plot_span + (10 if positions.get(i, default) == "t" else -10))
+                    width_pt = text_width(format_value(value, spec, precision), LAST_LABEL_SIZE, bold=True) + 7
+                    if i != last and any(abs(near[0] - x0) < (w0 + width_pt) / 2 and abs(near[1] - y0) < 15
+                                         for x0, y0, w0 in occupied):
+                        hidden.add(i)
+                    else:
+                        occupied.append((*near, width_pt))
             shown = [format_value(v, spec, precision) for v in values if v is not None]
             label_series(native._element, len(values), fmt=number_format(spec.unit if spec.unit == "%" else "", places(spec, values)),
                          position=default, color=label_color(color), font=font, size=largest_size(shown, slot, LABEL_SIZES) if full else LABEL_SIZE,

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from decimal import Decimal
 import json
 import math
 import re
@@ -1886,6 +1887,39 @@ def _metric_table(charts: tuple[ChartBlock, ...]) -> TableBlock | None:
                       notes, months, compact=True)
 
 
+def _market_summary(market, names):
+    """Keep public registration and issuance cash flows in separate tables."""
+    notes, valid, excluded = [], [], []
+    cutoff = source = ""
+    for key, item in market.items():
+        name = names.get(key, key)
+        if item.get("focus"):
+            notes.append(f"{name} · CNPJ {key} · ANBIMA Data · Fundos 175 · {item['date']} · "
+                         f"{item['code']} · {item['focus']}.")
+        if not item.get("checked"):
+            continue
+        cutoff = _month(item["through"] + "-01")
+        source = f"CVM · RCVM 160 · consulta em {_reading_date(item['checked'])}"
+        notes.append(f"{source} · {item['url']} · SHA-256 {item['sha256']}")
+        for group, target in (("offers", valid), ("conflicts", excluded)):
+            for row in item[group]:
+                target.append(row)
+                status = " Excluída por datas incompatíveis." if group == "conflicts" else ""
+                notes.append(f"{name} · CNPJ {key} · requerimento {row['request']} · "
+                             f"registro {_reading_date(row['registered'])} · encerramento {_reading_date(row['closed'])} · "
+                             f"valor registrado R$ {_br(row['amount'], 2)}.{status}")
+    parts = []
+    if valid:
+        value = sum(Decimal(r["amount"]) for r in valid)
+        parts.append(f"{len(valid)} {'oferta primária encerrada' if len(valid) == 1 else 'ofertas primárias encerradas'} "
+                     f"até {cutoff}. Valor registrado de {_format_brl_compact(value)}. "
+                     "O registro não mede a captação efetiva.")
+    if excluded:
+        ids = ", ".join(r["request"] for r in excluded)
+        parts.append(f"Encerramento anterior ao registro nos dados da CVM. Exclusões do cálculo por requerimento ({ids}).")
+    return valid, " ".join(parts), tuple(dict.fromkeys(notes)), source
+
+
 def build_portfolio_deck_spec(
     *, portfolio_name: str, funds: Iterable[Any], outputs: Any, monitor_outputs: Any,
     research_outputs: Any = None, dashboard: Any = None,
@@ -1899,7 +1933,7 @@ def build_portfolio_deck_spec(
     export_warnings: Iterable[str] = (), fund_annex: str = "auto",
     data_issues: Iterable[DataIssue] = (), subordination_minimums: Mapping[str, str] | None = None,
     regulation_status: Iterable[Any] = (), registration_notice: str = "",
-    supplementary: Iterable[SlideSpec] = (),
+    supplementary: Iterable[SlideSpec] = (), market: Mapping[str, dict] | None = None,
 ) -> DeckSpec:
     """Return one ordered content plan, preserving all selected source values.
 
@@ -2276,7 +2310,7 @@ def build_portfolio_deck_spec(
         if single_fund and len(mismatches) == 1:
             item = mismatches[0]
             payment = "Detalhe da amortização nas notas." if item.payment_pct else "Sem amortização identificada para a série."
-            mismatch = (f"Em {item.month}, {item.subject} teve retorno informado de {item.original} "
+            mismatch = (f"Em {item.month}, a série {item.subject} teve retorno informado de {item.original} "
                         f"e variação da cota de {_br(item.amount, 2)}%. {payment}")
         else:
             mismatch = (f"Em {len(mismatches)} observações, a diferença entre o retorno informado e a variação da cota "
@@ -2393,6 +2427,9 @@ def build_portfolio_deck_spec(
     documentary_slides: list[SlideSpec | None] = []
     position_rows = []
     issuance_tables = []
+    market = {key: info for key, info in (market or {}).items() if key in status_by_fund or key in legal_names}
+    offers, offer_summary, market_notes, offer_source = _market_summary(market, canonical)
+    all_document_sources.extend(market_notes)
     # RDB evidence exists for one basket only: elsewhere it is not a gap.
     with_rdb = any(not _is_missing(getattr(item, "rdb_finding", None)) for item in analytical_data)
     monthly_by_fund = {_digits(cnpj): monthly for cnpj, _, monthly, *_ in visual_scopes}
@@ -2416,9 +2453,13 @@ def build_portfolio_deck_spec(
             found.pop("Subordinação mínima", None)
             if any(f.field == "Subordinação mínima" for f in status.highlights):
                 absent = [field for field in absent if field != "Subordinação mínima"]
+        profile = market.get(_digits(getattr(item, "cnpj", "")), {})
+        if "Classificação" in absent and profile.get("focus"):
+            absent.remove("Classificação")
+            found["Foco ANBIMA"] = f"{profile['focus']} · cadastro de {profile['date']}"
         undated = {"Volume emitido identificado", "Primeira emissão", "Última emissão"}
         if undated <= set(absent):
-            absent = [label for label in absent if label not in undated] + ["Emissões (volume e datas)"]
+            absent = [label for label in absent if label not in undated] + ["Emissões por série (volume e datas)" if profile.get("offers") else "Emissões (volume e datas)"]
         if absent:
             missing_fields.setdefault(name, []).extend(absent)
         found = _position_at_deck_month(found, competence, monthly_by_fund.get(_digits(getattr(item, "cnpj", ""))), single_fund=single_fund)
@@ -2603,7 +2644,7 @@ def build_portfolio_deck_spec(
         issuance_tables = [replace(issuance_tables[0], frame=combined.astype(object),
                                    notes=tuple(note for block in issuance_tables for note in block.notes),
                                    numeric_columns=tuple(c for c in ("Volume (R$ mm)",) if c in combined))]
-    sheet_notes: list[str] = ["Cada posição documental conserva seu corte próprio.",
+    sheet_notes: list[str] = [*market_notes, "Cada posição documental conserva seu corte próprio.",
         "A participação sênior usa o saldo da classe no informe. O complemento de subordinadas do perfil documental é uma aproximação."]
     if summarized and issuance_tables:
         frame = issuance_tables[0].frame
@@ -2623,7 +2664,8 @@ def build_portfolio_deck_spec(
     sheet_beside_snapshot = single_fund and bool(sheet_blocks) and head[0] is not None
     if sheet_beside_snapshot:
         head[0] = replace(head[0], blocks=(*head[0].blocks, *(replace(block, compact=False) for block in sheet_blocks)), layout="panels",
-                          source=f"{head[0].source} · Cadastro CVM · Fundos.NET/B3",
+                          source=f"{head[0].source} · Cadastro CVM · Fundos.NET/B3" +
+                                 (" · ANBIMA Data" if any(e.get("focus") for e in market.values()) else ""),
                           notes=(*head[0].notes, *sheet_notes, *clause_notes))
     # Sheet, emissions and matrices form one documentary flow.
     outdated = [status for status in regulation_status if status.historical]
@@ -2651,9 +2693,17 @@ def build_portfolio_deck_spec(
     if brief_rows:
         label = "Parâmetros do regulamento" if single_fund else "Regulamentos por fundo"
         source = "Fundos.NET · " + (highlights[0].document if single_fund else "Regulamentos da carteira")
-        documentary_slides.append(slide(label, deck_entity, (TableBlock(
-            "Critérios da classe" if single_fund else "Regulamentos por fundo · parâmetros e referências", pd.DataFrame(brief_rows),
-            compact=not single_fund, notes=tuple(brief_sources)),),
+        panels = [TableBlock("Critérios da classe" if single_fund else "Regulamentos por fundo · parâmetros e referências",
+                             pd.DataFrame(brief_rows), compact=not single_fund, notes=tuple(brief_sources))]
+        if single_fund and not issuance_tables and offers and len(offers) + len(brief_rows) <= 10:
+            label = "Regulamento e ofertas públicas"
+            source = f"{source} · {offer_source}"
+            panels.append(TableBlock("Ofertas primárias encerradas · volume registrado na CVM", pd.DataFrame([{
+                "Requerimento": r["request"], "Registro": _reading_date(r["registered"]),
+                "Encerramento": _reading_date(r["closed"]), "Valor (R$ MM)": Decimal(r["amount"]),
+            } for r in offers]), {"Valor (R$ MM)": "money_value:2"}, notes=market_notes,
+                numeric_columns=("Valor (R$ MM)",)))
+        documentary_slides.append(slide(label, deck_entity, panels,
             section=SECTION_DOCUMENTS if not single_fund and len(brief_rows) <= 4 else label, source=source,
             reading=("Os critérios são contratuais. A posição do informe mensal usa as bases indicadas em cada gráfico.",)))
     documentary_slides.append(slide("Ficha documental", deck_entity, (*(() if sheet_beside_snapshot else sheet_blocks), *issuance_tables),
@@ -2700,6 +2750,8 @@ def build_portfolio_deck_spec(
     for label, content in (("Leitura documental", _reading_date(getattr(documentary_manifest, "generated_at", None))),):
         if content and label not in known and equivalents.get(label) not in known:
             base_rows.append({"Referência": label, "Conteúdo": content})
+    if offer_summary:
+        base_rows.append({"Referência": "Ofertas públicas · RCVM 160", "Conteúdo": offer_summary})
     if regulation_status:
         checked = min((status.checked for status in regulation_status if status.checked), default="")
         when = f" Consulta ao Fundos.NET em {_reading_date(checked)}." if checked else ""

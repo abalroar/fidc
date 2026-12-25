@@ -216,3 +216,39 @@ def test_shared_scale_that_would_hide_positive_balances_uses_monthly_table():
     assert block.frame.at[0, "nov/26"] == .013
     assert format_cell(block.frame.at[0, "nov/26"], block.formats["nov/26"]) == "0,013%"
     assert format_cell(block.frame.at[0, "out/26"], block.formats["out/26"]) == "0,000%"
+
+
+def test_senior_share_uses_actual_monthly_balance_not_the_documents_complement():
+    from services.portfolio_ppt_content import _position_at_deck_month
+    original = {"Posição documental": "dez/26", "PL documental": "2.000", "Cotas sênior / PL": "90%"}
+    monthly = pd.DataFrame([{"competencia": "01/2026", "pl_total": 1000., "pl_senior": 810.,
+                             "carteira_liquida": 920., "subordinacao_total_pct": 18.5}])
+    shown = _position_at_deck_month(original, "dez/26", monthly, single_fund=False)
+    assert shown["Posição"] == "jan/26" and shown["Cotas sênior / PL"] == "81,0%"
+    assert shown["Mezanino e subordinadas / PL"] == "18,5%"
+    missing = _position_at_deck_month(original, "dez/26", monthly.drop(columns="pl_senior"), single_fund=True)
+    assert "Cotas sênior / PL" not in missing
+
+
+def test_a_compact_long_history_keeps_each_date_with_a_coarser_native_axis():
+    from datetime import date
+    from pptx import Presentation
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE
+    from pptx.util import Pt
+    from services.portfolio_ppt_charts import hierarchical_categories, category_axis
+    from services.portfolio_ppt_content import _month
+
+    labels = [_month(x) for x in pd.date_range("2024-11-01", "2026-11-01", freq="MS")]
+    data = CategoryChartData()
+    hierarchical_categories(data, labels, width=210.)
+    data.add_series("Série", list(range(25)))
+    assert data.categories[0].label == date(2024, 11, 1)
+    assert data.categories[-1].label == date(2026, 11, 1)
+    deck = Presentation()
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    chart = slide.shapes.add_chart(XL_CHART_TYPE.LINE, Pt(0), Pt(0), Pt(210), Pt(180), data).chart
+    category_axis(chart, labels, font="Calibri", width=210.)
+    assert chart._chartSpace.xpath(".//c:dateAx/c:majorTimeUnit")[0].get("val") == "months"
+    assert int(chart._chartSpace.xpath(".//c:dateAx/c:majorUnit")[0].get("val")) >= 6
+    assert len(chart.series[0].values) == 25

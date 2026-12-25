@@ -1,9 +1,11 @@
 """Dated public records outside the FIDC monthly series. No network at export."""
 from __future__ import annotations
 
+import csv
 from datetime import date
 from decimal import Decimal
 from functools import lru_cache
+import gzip
 import json
 from pathlib import Path
 from typing import Any
@@ -12,6 +14,7 @@ from services.ime_period import display_month_count_for_period, shift_month
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 PATH = DATA / "portfolio_supplements.json"
+CLASSIFICATION = DATA / "industry_study" / "industry_anbima_classification.csv.gz"
 CLOSURES = DATA / "portfolio_closures.json"
 CVM_REGISTER = "https://dados.cvm.gov.br/dados/FI/CAD/DADOS/registro_fundo_classe.zip"
 FIAGRO_BASE = "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/"
@@ -122,3 +125,51 @@ def standalone_kind(portfolio: Any, period: Any, *, include_partial: bool = Fals
                 include_partial or points[0]["month"] <= period.start_month):
             return "fiagro"
     return ""
+
+
+@lru_cache(maxsize=2)
+def _anbima(path: Path, stamp: int) -> dict:
+    """Class identity only. Never borrow a sibling's focus from the parent fund."""
+    labels = {}
+    with gzip.open(path, "rt", encoding="utf-8-sig") as stream:
+        for row in csv.DictReader(stream):
+            key = row["cnpj_classe"]
+            focus = row["foco_anbima"].strip()
+            if not key or row["mapping_status"] != "publicada" or not focus or not row["source_snapshot_date"]:
+                continue
+            current = (focus, row["source_snapshot_date"], row["codigo_anbima"])
+            labels[key] = current if labels.get(key, current) == current else None
+    return labels
+
+
+def market_references(funds, period) -> dict[str, dict]:
+    """Dated catalogue and completed registrations. No cash-flow inference."""
+    end = getattr(period, "end_month", None)
+    if not isinstance(end, date):
+        return {}
+    ceiling = shift_month(end, 1).isoformat()
+    source = _data().get("offers", {})
+    try:
+        classes = _anbima(CLASSIFICATION, CLASSIFICATION.stat().st_mtime_ns)
+    except FileNotFoundError:
+        classes = {}
+    result = {}
+    for fund in funds:
+        entry = {}
+        classification = classes.get(fund.cnpj)
+        if classification and classification[1] < ceiling:
+            focus, day, code = classification
+            entry["focus"] = focus
+            entry["date"] = date.fromisoformat(day).strftime("%d/%m/%Y")
+            entry["code"] = code
+        records = [r for r in source.get("records", {}).get(fund.cnpj, ())
+                   if max(r["closed"], r["registered"]) < ceiling]
+        if records:
+            # Retain inverted dates in the evidence, never in totals or ranges.
+            entry.update(offers=[r for r in records if r["closed"] >= r["registered"]],
+                         conflicts=[r for r in records if r["closed"] < r["registered"]],
+                         url=source["url"], checked=source["checked"],
+                         through=min(source["through"], end.strftime("%Y-%m")), sha256=source["sha256"])
+        if entry:
+            result[fund.cnpj] = entry
+    return result
