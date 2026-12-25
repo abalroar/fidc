@@ -218,20 +218,18 @@ def resolve_scope_curation(
         frames: list[pd.DataFrame] = []
         profile_by_cnpj: dict[str, str] = {}
         source_by_cnpj: dict[str, tuple[str, ...]] = {}
-        blocked_by_cnpj: dict[str, int] = {}
         for cnpj in scope.cnpjs:
             profile = load_regulatory_profile(
                 cnpj,
                 curated_dir=Path(curated_dir),
                 knowledge_dir=Path(knowledge_dir),
+                emissions_only=True,
             )
             if profile is None or profile.emissions_df.empty:
                 profile_by_cnpj[cnpj] = "sem curadoria"
                 source_by_cnpj[cnpj] = ()
-                blocked_by_cnpj[cnpj] = 0
                 continue
-            frame, blocked = deduplicate_emission_rows(profile.emissions_df)
-            frames.append(frame)
+            frames.append(profile.emissions_df)
             profile_by_cnpj[cnpj] = profile.profile_type
             emission_sources = tuple(
                 str(path)
@@ -239,14 +237,16 @@ def resolve_scope_curation(
                 if "cotas_emissoes_pagamentos" in path.name
             )
             source_by_cnpj[cnpj] = emission_sources or tuple(str(path) for path in profile.source_files)
-            blocked_by_cnpj[cnpj] = blocked.get(cnpj, 0)
-        emissions = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+        # A chave de duplicidade inclui o CNPJ: uma passada resolve todos os fundos.
+        emissions, blocked = deduplicate_emission_rows(pd.concat(frames, ignore_index=True)) if frames else (pd.DataFrame(), {})
+        blocked_by_cnpj = {cnpj: blocked.get(cnpj, 0) for cnpj in scope.cnpjs}
 
     emissions = _fill_missing_fund_names(emissions, scope.fund_name_map)
     coverage_rows = []
     all_sources: list[str] = []
+    rows_by_cnpj = _rows_by_cnpj(emissions)
     for cnpj in scope.cnpjs:
-        subset = _filter_cnpj(emissions, cnpj)
+        subset = rows_by_cnpj.get(cnpj, emissions.iloc[0:0])
         lines = funding_lines_from_frame(subset) if not subset.empty else []
         active = [line for line in lines if line.included]
         fund_name = _resolved_fund_name(subset, scope.fund_name_map.get(cnpj, cnpj))
@@ -332,10 +332,10 @@ def _coverage_columns() -> list[str]:
     ]
 
 
-def _filter_cnpj(frame: pd.DataFrame, cnpj: str) -> pd.DataFrame:
-    if frame is None or frame.empty or "CNPJ" not in frame.columns:
-        return pd.DataFrame(columns=list(frame.columns) if frame is not None else [])
-    return frame[frame["CNPJ"].map(normalize_cnpj_digits).eq(cnpj)].copy()
+def _rows_by_cnpj(frame: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    if frame.empty or "CNPJ" not in frame.columns:
+        return {}
+    return dict(iter(frame.groupby(frame["CNPJ"].map(normalize_cnpj_digits), sort=False)))
 
 
 def _fill_missing_fund_names(frame: pd.DataFrame, names: Mapping[str, str]) -> pd.DataFrame:
