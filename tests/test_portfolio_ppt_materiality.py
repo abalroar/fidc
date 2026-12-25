@@ -325,6 +325,20 @@ def test_short_history_shows_only_observed_rows_and_aligns_closed_fund_by_month(
     assert pd.isna(short.frame.at[1, "nov/26"]) and short.key_columns == 2
 
 
+def test_small_basket_monthly_table_uses_six_recent_dates_even_with_older_closures():
+    from services.portfolio_ppt_content import _short_returns
+    months = ("mar/26", "abr/26", "mai/26", "jun/26", "jul/26", "ago/26", "set/26", "out/26")
+    def monthly(labels):
+        frame = pd.DataFrame({"Série": ["A"], **{m: [1.] for m in labels}})
+        return {"monthly_block": TableBlock("Histórico", frame, numeric_columns=labels)}
+    funds = {"1": monthly(months), "2": monthly(months[:3]), "3": monthly(months[:2])}
+    short = _short_returns(funds, {"1": "I", "2": "II", "3": "III"})
+    assert short.numeric_columns == months[-6:]
+    assert short.frame["Fundo"].tolist() == ["I", "II"]
+    assert pd.isna(short.frame.at[1, "out/26"]) and short.frame.at[1, "mai/26"] == 1.
+    assert len(funds["1"]["monthly_block"].frame.columns) == len(months) + 1
+
+
 def test_short_comparison_shares_a_table_and_keeps_brl_unit():
     from services.portfolio_ppt_content import ChartSeries, _metric_table
     charts = (ChartBlock("Fundo", ("out/26", "nov/26"),
@@ -376,3 +390,17 @@ def test_cohort_materiality_uses_month_of_origin_only_and_preserves_unobserved_c
     report = _cohort_matrix(cohorts, recent=False, monitor=monitor)
     assert report.at[0, "M1"] == "N/R" and pd.isna(report.at[0, "M2"])
     assert report.at[1, "M1"] == 0. and cohorts.at[0, "valor_pct"] == 4.
+
+
+def test_partial_comparison_names_the_horizon_and_keeps_cell_formats():
+    from services.portfolio_ppt_content import _with_partial_windows
+    from services.fund_return_matrix import RETURN_TRAILING_12M_COLUMN as total
+    frame = pd.DataFrame({"Série": ["A", "B"], total: [1., 2.], "Meses": [3, 12]})
+    table = TableBlock("Retorno", frame, {total: "percent:2", "Meses": "number:0"}, numeric_columns=(total, "Meses"))
+    partial = _with_partial_windows(table)
+    assert list(partial.frame) == ["Série", "Acum. até 12m (%)", "Meses"]
+    assert partial.formats["Acum. até 12m (%)"] == "percent:2"
+    frame.loc[0, "Meses"] = 12
+    full = _with_partial_windows(table)
+    assert full.numeric_columns == ("Acum. 12m (%)",)
+    assert list(full.frame) == ["Série", "Acum. 12m (%)"]

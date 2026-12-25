@@ -239,3 +239,13 @@ def test_reported_positive_month_with_unexplained_quota_gap_is_not_annualized_or
     assert monthly == [1., 29.32] and [i.kind for i in issues] == ["diferenca"]
     assert pd.isna(summary["retorno_12m_pct"])
     assert summary["retorno_12m_sem_conciliacao_pct"] == 5.0  # raw summary from the fixture
+
+
+def test_zero_value_and_equity_on_both_closes_without_payment_do_not_support_a_positive_return():
+    from services.portfolio_data_quality import issue_notes
+    monthly, _, issues = _one_class([1.2, .5, 1.4], [(100., WORTH), (0., 0.), (0., 0.)])
+    assert monthly[1] == .5  # positive opening balance, possibly the last payment
+    assert pd.isna(monthly[2]) and [i.kind for i in issues] == ["sem_pl"]
+    assert "1,40%" in issue_notes(issues, {})[0]
+    monthly, _, _ = _one_class([1.2, .5], [(0., 0.), (0., 0.)], payments=[("02/2026", 10_000.)])
+    assert monthly[1] == .5

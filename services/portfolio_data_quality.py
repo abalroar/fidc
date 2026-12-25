@@ -472,6 +472,11 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
                                     _br(value, 2) + "%", change))
             change, amortized = None, 0.
         reason = return_problem(value, macro, change=change, amortized=amortized, net_worth=net_worth, listed=listed)
+        # A payment or redemption may leave zero closing balances. Require
+        # both closes to be explicitly zero, without an identified payment.
+        if (not reason and value != 0 and previous_net_worth == net_worth == 0
+                and previous_quota == quota == 0 and not unit and not paid.get((key, date))):
+            reason = "sem_pl"
         if not reason and value == 0 and month_before in reported and (net_worth or 0) > MIN_CLASS_PL >= (previous_net_worth or 0):
             reason = "estreia"
         # Neither a simple difference nor arithmetic addition proves the
@@ -778,6 +783,9 @@ def issue_notes(issues: Iterable[DataIssue], names: Mapping[str, str]) -> list[s
             lines.append(f"{name} · {issue.month}: {issue.original}, {issue.subject}.")
         elif issue.kind == "prazos":
             lines.append(f"{name} · {issue.month}: todo o saldo a vencer informado acima de 1.080 dias; duration sem valor.")
+        elif issue.kind == "sem_pl" and issue.original and issue.original != "0,00%":
+            lines.append(f"{name} · {issue.subject} · {issue.month}. Retorno informado de {issue.original} "
+                         "sem PL suficiente para a conferência. Exibido como N/D.")
         elif issue.kind == "sem_pl":
             without_net_worth.setdefault((name, issue.subject), []).append(issue.month)
         elif issue.kind == "estreia":

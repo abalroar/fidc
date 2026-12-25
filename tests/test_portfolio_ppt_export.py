@@ -337,9 +337,11 @@ def test_cdi_benchmark_comparison_keeps_accumulated_spreads_and_bps_precision():
         monthly_cdi_rates=rates,benchmark_spreads=kwargs['benchmark_spreads_by_fund'][cnpj]))
     payload=_build(kwargs)
     observed={cell.text for table in _tables(payload) for row in table.rows for cell in row.cells}
+    headings = {'CDI Ac. Últ. 12m (%)': 'CDI 12m (%)',
+                'Spread CDI Impl. Últ. 12m (% a.a.)': 'Spread sobre CDI (% a.a.)'}
     for column in expected:
         if any(term in column for term in ('CDI','Spread','Gap')):
-            assert column in observed
+            assert headings.get(column, column) in observed
             assert set(expected[column]).issubset(observed)
     assert 'B3 fixture completa' in _visible_text(payload)
 

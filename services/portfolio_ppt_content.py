@@ -1601,10 +1601,20 @@ def _with_partial_windows(block: Any) -> Any:
     twelve; otherwise the heading already says it."""
     if not isinstance(block, TableBlock) or _WINDOW_COLUMN not in block.frame:
         return block
-    if any(0 < (_number(value) or 12) < 12 for value in block.frame[_WINDOW_COLUMN]):
-        return replace(block, notes=(*block.notes, f"{_WINDOW_COLUMN}: competências com retorno no acumulado de 12 meses e no CDI comparado."))
-    return replace(block, frame=block.frame.drop(columns=_WINDOW_COLUMN),
-                   numeric_columns=tuple(column for column in block.numeric_columns if column != _WINDOW_COLUMN))
+    partial = any(0 < (_number(value) or 12) < 12 for value in block.frame[_WINDOW_COLUMN])
+    headings = {
+        RETURN_TRAILING_12M_COLUMN: "Acum. até 12m (%)" if partial else "Acum. 12m (%)",
+        RETURN_TRAILING_12M_CDI_COLUMN: "CDI no período (%)" if partial else "CDI 12m (%)",
+        RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN: "Spread sobre CDI (% a.a.)",
+        RETURN_YTD_COLUMN: "No ano (%)",
+    }
+    notes = block.notes
+    if partial:
+        notes = (*notes, "Meses indica o número de competências usadas no acumulado e na comparação com o CDI.")
+    frame = block.frame if partial else block.frame.drop(columns=_WINDOW_COLUMN)
+    return replace(block, frame=frame.rename(columns=headings), notes=notes,
+                   formats={headings.get(k, k): v for k, v in block.formats.items() if k in frame},
+                   numeric_columns=tuple(headings.get(c, c) for c in block.numeric_columns if c in frame))
 
 
 def _monthly_return_charts(matrix: pd.DataFrame, months: list[str]) -> list[ChartBlock]:
@@ -1632,29 +1642,29 @@ def _monthly_return_charts(matrix: pd.DataFrame, months: list[str]) -> list[Char
 
 
 def _short_returns(results, names) -> TableBlock | None:
-    """Show actual observations for a short window with few usable series."""
+    """Use the same recent columns for every fund, even if one closed early."""
+    months = sorted({m for result in results.values() if "monthly_block" in result
+                     for m in result["monthly_block"].numeric_columns}, key=_month_key)
+    if not months or (len(months) > 6 and len(results) == 1):
+        return None
+    columns = tuple(months[-6:])
     frames, notes = [], []
     for key, result in results.items():
         block = result.get("monthly_block")
         if block is None:
             continue
-        if len(block.numeric_columns) > 6:
-            return None
-        frame = block.frame.dropna(how="all", subset=list(block.numeric_columns)).copy()
+        frame = block.frame.reindex(columns=[block.frame.columns[0], *columns]).dropna(how="all", subset=list(columns))
         if frame.empty:
             continue
         if len(results) > 1:
             frame.insert(0, "Fundo", names[key])
         frames.append(frame)
         notes.extend(block.notes)
-    if not frames or sum(len(frame) for frame in frames) > 14:
+    if not frames or sum(map(len, frames)) > 14:
         return None
     joined = pd.concat(frames, ignore_index=True)
     keys = 2 if len(results) > 1 else 1
-    columns = tuple(sorted(joined.columns[keys:], key=_month_key))
-    if len(columns) > 6:
-        return None
-    return TableBlock("Retorno mensal por série · %", joined[[*joined.columns[:keys], *columns]],
+    return TableBlock("Retorno mensal por série · %", joined,
                       {m: "percent:2" for m in columns}, tuple(dict.fromkeys(notes)), columns, key_columns=keys)
 
 
@@ -2449,7 +2459,7 @@ def build_portfolio_deck_spec(
     else:
         # One table across funds (a "Fundo" column) instead of one header
         # per fund; funds without accumulated returns share one sentence.
-        frames, notes, sentences, kept = [], [], [], []
+        frames, notes, sentences, kept, missing_totals = [], [], [], [], []
         for cnpj, name, *_ in fund_scopes:
             block = returns_by_fund[cnpj].get("summary_block")
             if isinstance(block, TableBlock):
@@ -2460,7 +2470,9 @@ def build_portfolio_deck_spec(
                 notes.extend(block.notes)
                 template = block
             elif isinstance(block, TextBlock):
-                sentences.append(f"{name}: {block.text[:1].lower()}{block.text[1:]}")
+                if block.title == "Acumulados":
+                    missing_totals.append(name)
+                sentences.append(f"{name} · {block.text[:1].lower()}{block.text[1:]}")
         if frames:
             combined = pd.concat(frames, ignore_index=True, sort=False).astype(object)
             combined_block = replace(template, frame=combined, notes=tuple(dict.fromkeys(notes)),
@@ -2471,7 +2483,7 @@ def build_portfolio_deck_spec(
                 theme_tables["rentabilidade"].append(combined_block)
                 if (table_placement == "appendix" and fund_annex != "full"
                         and (short := _short_returns(returns_by_fund, fund_names)) is not None
-                        and len(short.frame) + len(combined.dropna(how="all", subset=list(combined_block.numeric_columns))) <= 15):
+                        and len(short.frame) + len(combined_block.frame.dropna(how="all", subset=list(combined_block.numeric_columns))) <= 15):
                     theme_tables["rentabilidade"].append(short)
             else:
                 # Hundreds of share classes are not read on slides: the
@@ -2484,7 +2496,10 @@ def build_portfolio_deck_spec(
             if distribution or len(sentences) > 4:
                 coverage_notes.extend(sentences)
             else:
-                return_texts.append(TextBlock("Sem retorno acumulado", "\n".join(sentences)))
+                if len(missing_totals) == len(sentences):
+                    return_texts.append(TextBlock("Sem acumulado no ano e em 12 meses", ", ".join(missing_totals)))
+                else:
+                    return_texts.append(TextBlock("Retorno por fundo", "\n".join(sentences)))
     if main_dashboard is not None and hasattr(main_dashboard, "return_history_df") and hasattr(main_dashboard, "return_summary_df") \
             and not any("summary_block" in result for result in returns_by_fund.values()):
         from services.fundonet_ppt_export import _build_return_inline_table_for_ppt
@@ -2541,8 +2556,8 @@ def build_portfolio_deck_spec(
             mismatch = (f"Em {item.month}, a série {item.subject} teve retorno informado de {item.original} "
                         f"e variação da cota de {_br(item.amount, 2)}%. {payment}")
         else:
-            mismatch = (f"Em {len(mismatches)} observações, a diferença entre o retorno informado e a variação da cota "
-                        "permanece após considerar os pagamentos identificados. Detalhes nas notas.")
+            mismatch = (f"Em {len(mismatches)} observações, a cota e os pagamentos identificados "
+                        "não explicam o retorno informado. Detalhes nas notas.")
     if any(field in r["summary"] for r in returns_by_fund.values()
            for field in ("retorno_12m_sem_conciliacao_pct", "retorno_ano_sem_conciliacao_pct")):
         mismatch = (mismatch + " Os acumulados e spreads sem conciliação ficam N/D.").strip()

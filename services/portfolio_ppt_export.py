@@ -1421,6 +1421,17 @@ def _merge_small_themes(groups, style):
                  [replace(item, group=group["title"]) for page in group["pages"] for item in _items(page, style)]}
         if group["label"] in themes and group["items"]:
             group["items"] = _fold_short_notes(group["items"], style)
+            if (group["label"] == THEME_TITLES["rentabilidade"]
+                    and not any(item.chart for item in group["items"]) and len(_pack(group["items"], style)) > 1):
+                # A short comparison and its monthly observations can fit
+                # together at the same size as the ordinary panel tables.
+                compact = []
+                for page in group["pages"]:
+                    smaller = tuple(replace(b, compact=True) if hasattr(b, "frame") else b for b in page.blocks)
+                    compact.extend(replace(item, group=group["title"]) for item in _items(replace(page, blocks=smaller), style))
+                candidate = _fold_short_notes(compact, style)
+                if len(_pack(candidate, style)) == 1:
+                    group["items"] = candidate
         previous = merged[-1] if merged else None
         if (previous is not None and group["label"] in themes and previous["themes"]
                 and group["label"] != THEME_TITLES["rentabilidade"] and previous["label"] != THEME_TITLES["rentabilidade"]
