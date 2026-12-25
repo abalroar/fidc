@@ -793,3 +793,9 @@ def test_neutral_series_and_orange_are_shared_by_page_and_slides(snapshot, slide
             fig = ui._figure(page, i)
             assert tuple(s.marker.color.lstrip("#") if isinstance(s.marker.color, str)
                          else s.marker.color[-1].lstrip("#") for s in fig.data) == expected
+
+
+def test_active_topic_uses_current_and_legacy_streamlit_button_markup():
+    assert '.st-key-setorial_tema button[aria-checked="true"]' in ui._CSS
+    assert '.st-key-setorial_tema [data-testid="stBaseButton-segmented_controlActive"]' in ui._CSS
+    assert '.st-key-setorial_tema [role="radiogroup"] button' in ui._CSS

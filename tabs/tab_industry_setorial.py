@@ -63,15 +63,17 @@ _CSS = """
 .st-key-setorial_tema [role="radiogroup"] {
   display:flex!important;flex-wrap:wrap!important;gap:.15rem .25rem;border-bottom:1px solid #dedede;
 }
-.st-key-setorial_tema [data-testid^="stBaseButton-segmented_control"] {
+.st-key-setorial_tema [role="radiogroup"] button {
   flex:1 0 auto!important;width:auto!important;min-width:max-content!important;min-height:2.45rem;padding:.35rem .58rem;
-  border:0!important;border-radius:0!important;background:white;color:#494949;
+  border:0!important;border-radius:0!important;background:#fff!important;color:#494949!important;
 }
 .st-key-setorial_tema button p {font-size:.91rem!important;color:inherit!important;font-weight:500;}
-.st-key-setorial_tema [data-testid="stBaseButton-segmented_controlActive"] {
-  box-shadow:inset 0 -3px #ff5500;color:#171717!important;
+.st-key-setorial_tema [data-testid="stBaseButton-segmented_controlActive"],
+.st-key-setorial_tema button[aria-checked="true"] {
+  box-shadow:inset 0 -3px #ff5500!important;color:#171717!important;
 }
-.st-key-setorial_tema [data-testid="stBaseButton-segmented_controlActive"] p {font-weight:600;}
+.st-key-setorial_tema [data-testid="stBaseButton-segmented_controlActive"] p,
+.st-key-setorial_tema button[aria-checked="true"] p {font-weight:600;}
 .st-key-setorial_tema button:hover {background:#f5f5f5!important;color:#171717!important;}
 .st-key-setorial_tema button:focus-visible {outline:2px solid #a63d00;outline-offset:-2px;}
 .st-key-setorial .set-kpis {
@@ -95,12 +97,12 @@ _CSS = """
 }
 @media(max-width:1000px) {
   .st-key-setorial_tema [role="radiogroup"] {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));}
-  .st-key-setorial_tema button {width:100%!important;min-width:0!important;padding:.25rem!important;}
+  .st-key-setorial_tema [role="radiogroup"] button {width:100%!important;min-width:0!important;padding:.25rem!important;}
   .st-key-setorial .set-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 @media(max-width:760px) {
   .st-key-setorial_tema [role="radiogroup"] {grid-template-columns:repeat(2,minmax(0,1fr));}
-  .st-key-setorial_tema button {min-height:44px!important;}
+  .st-key-setorial_tema [role="radiogroup"] button {min-height:44px!important;}
   .st-key-setorial_tema button p {font-size:.84rem!important;white-space:normal!important;line-height:1.18;}
   .st-key-setorial .set-kpis {gap:.38rem;}
   .st-key-setorial .set-kpis div {padding:.5rem;}
