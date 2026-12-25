@@ -1,0 +1,629 @@
+"""Checks on the CVM figures that go into the portfolio PowerPoint.
+
+The page and the Excel keep every value as filed. A slide is read without
+that context, so a figure the same report contradicts does not become a chart
+point or an accumulated return: it is shown as N/D, the reader is told why in
+one sentence and the filed value stays in the notes.
+
+Two cases are treated:
+
+* ageing: all overdue balance filed in one bucket, in a month whose
+  neighbours have it spread and cannot be reconciled with it;
+* returns: a monthly return that the quota value of the same report does not
+  confirm, one that leaves out the amortization paid in the month (the quota
+  falls, or stands still, by what was paid) and a zero filed for a class
+  without net assets or in its first month.
+
+A senior or mezzanine loss that the quota confirms stays as filed: the slide
+only says that the junior class was still positive and that the report has no
+amortization in the month.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from copy import copy
+from dataclasses import dataclass, is_dataclass, replace
+from functools import lru_cache
+from typing import Any
+
+import pandas as pd
+
+AGEING_BUCKETS = (
+    "atraso_ate30", "atraso_31_60", "atraso_61_90", "atraso_91_120", "atraso_121_150",
+    "atraso_151_180", "atraso_181_360", "atraso_361_720", "atraso_721_1080", "atraso_1080",
+)
+MATURITY_BUCKETS = (
+    "prazo_venc_30", "prazo_venc_31_60", "prazo_venc_61_90", "prazo_venc_91_120", "prazo_venc_121_150",
+    "prazo_venc_151_180", "prazo_venc_181_360", "prazo_venc_361_720", "prazo_venc_721_1080", "prazo_venc_1080",
+)
+_BUCKET_NAMES = (
+    "até 30 dias", "de 31 a 60 dias", "de 61 a 90 dias", "de 91 a 120 dias", "de 121 a 150 dias",
+    "de 151 a 180 dias", "de 181 a 360 dias", "de 361 a 720 dias", "de 721 a 1.080 dias", "acima de 1.080 dias",
+)
+#: Balances under this share of the portfolio never decide a check.
+_MATERIAL = 0.005
+#: A class below this net worth (R$) has no return to speak of.
+MIN_CLASS_PL = 1_000.0
+#: Monthly return (%) that needs the quota value to confirm it.
+_RETURN_LIMIT = {"senior": 3.0, "mezzanino": 3.0}
+_JUNIOR_RETURN_LIMIT = 50.0
+_MONTHS = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+
+RETURN_REASONS = {
+    "cota": "a variação da cota não confirma o retorno informado",
+    "amortizacao": "o retorno informado não inclui a amortização paga no mês",
+    "sem_pl": "classe sem PL no mês",
+    "estreia": "primeiro mês da classe, sem cota anterior para comparar",
+}
+#: Shown as filed, with a sentence about it.
+FALL = "queda"
+#: Kinds that leave a class without return on the slide although it had one.
+LOST_RETURNS = ("cota", "amortizacao")
+
+
+@dataclass(frozen=True)
+class DataIssue:
+    """One filed figure that the deck shows as N/D."""
+    kind: str  # "faixas", "prazos", FALL or a key of RETURN_REASONS
+    cnpj: str
+    month: str
+    subject: str = ""
+    original: str = ""
+    # Overdue balance (R$); the return (%) with the amortization for
+    # "amortizacao"; the return itself for FALL.
+    amount: float = 0.0
+
+
+def month_label(value: Any) -> str:
+    date = _date(value)
+    return f"{_MONTHS[date.month - 1]}/{date.year % 100:02d}" if date is not None else str(value)
+
+
+def _date(value: Any) -> pd.Timestamp | None:
+    return _parse_date(str(value))
+
+
+@lru_cache(maxsize=4096)
+def _parse_date(text: str) -> pd.Timestamp | None:
+    if len(text) == 7 and text[2] == "/":
+        text = f"{text[3:]}-{text[:2]}-01"
+    date = pd.to_datetime(text, errors="coerce")
+    return None if pd.isna(date) else pd.Timestamp(date.year, date.month, 1)
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, (int, float)):
+        return float(value) if value == value else None
+    number = pd.to_numeric(value, errors="coerce")
+    return None if pd.isna(number) else float(number)
+
+
+def _br(value: float, places: int) -> str:
+    return f"{value:,.{places}f}".translate(str.maketrans(",.", ".,"))
+
+
+# ---- Ageing ---------------------------------------------------------------
+
+@dataclass(frozen=True)
+class _Month:
+    date: pd.Timestamp
+    overdue: tuple[float, ...]
+    maturing: tuple[float, ...]
+    portfolio: float
+
+    @property
+    def total(self) -> float:
+        return sum(self.overdue)
+
+    @property
+    def open_buckets(self) -> int:
+        return sum(value > 0 for value in self.overdue)
+
+    @property
+    def open_maturities(self) -> int:
+        return sum(value > 0 for value in self.maturing)
+
+    @property
+    def bucket(self) -> int | None:
+        return max(range(len(self.overdue)), key=self.overdue.__getitem__) if self.total else None
+
+    def since(self, bucket: int) -> float:
+        return sum(self.overdue[bucket:])
+
+
+def _months(frame: pd.DataFrame) -> list[_Month]:
+    if frame.empty or "competencia" not in frame or not set(AGEING_BUCKETS) <= set(frame.columns):
+        return []
+    rows = []
+    for row in frame.to_dict("records"):
+        date = _date(row["competencia"])
+        if date is not None:
+            rows.append(_Month(date, tuple(_number(row[c]) or 0.0 for c in AGEING_BUCKETS),
+                               tuple(_number(row.get(c)) or 0.0 for c in MATURITY_BUCKETS), _number(row.get("carteira_bruta")) or 0.0))
+    return sorted(rows, key=lambda month: month.date)
+
+
+def ageing_inconsistencies(frame: pd.DataFrame) -> dict[pd.Timestamp, int | None]:
+    """Months whose overdue balance cannot be split by age, with the bucket
+    that received everything (``None``: no overdue balance was filed).
+
+    One bucket alone is normal for a young or small balance. It is an
+    inconsistency when a neighbouring month has three or more buckets open and
+    the two months contradict each other: credits over 90 days late next month
+    were at least 30 days late in this one, and an old balance did not appear
+    from nothing.
+    """
+    months = _months(frame)
+    found: dict[int, int | None] = {}
+
+    for index, month in enumerate(months):
+        previous = months[index - 1] if index else None
+        following = months[index + 1] if index + 1 < len(months) else None
+        if not month.portfolio or month.open_buckets > 1:
+            continue
+        if not any(other is not None and other.open_buckets >= 3 for other in (previous, following)):
+            continue
+        tolerance, bucket = _MATERIAL * month.portfolio, month.bucket
+        next_is_older = (following is not None and month.total > 0 and
+                         following.since(3) - month.since(1) > max(tolerance, _MATERIAL * following.portfolio))
+        old_from_nothing = (previous is not None and bucket is not None and bucket >= 3 and
+                            month.since(bucket) - previous.since(max(bucket - 2, 0)) > tolerance)
+        aged_before = previous is not None and previous.since(1) > max(tolerance, _MATERIAL * previous.portfolio)
+        moved_to_first = aged_before and bucket == 0 and month.total >= .9 * previous.total
+        nothing_filed = (aged_before and month.open_maturities == 1 and month.maturing[-1] > 0
+                         and previous.open_maturities >= 3)
+        if next_is_older or old_from_nothing or moved_to_first or nothing_filed:
+            found[index] = bucket
+    # The same single bucket in the months next to a confirmed one is the same
+    # filing habit, not a clean month.
+    for order, step in ((range(len(months)), 1), (range(len(months) - 1, -1, -1), -1)):
+        for index in order:
+            month, before = months[index], index - step
+            if index in found or before not in found or month.open_buckets != 1 or month.total < .01 * month.portfolio:
+                continue
+            if month.bucket == found[before] or index + step in found:
+                found[index] = month.bucket
+    return {months[index].date: found[index] for index in sorted(found)}
+
+
+def _collapsed_maturities(frame: pd.DataFrame) -> set[pd.Timestamp]:
+    """Months with the whole falling-due balance in the last bucket, between
+    months that have it spread: the term of the portfolio is not measured."""
+    months = _months(frame)
+    spread = sum(month.open_maturities >= 3 for month in months)
+    return {month.date for month in months
+            if spread >= 2 and month.open_maturities == 1 and month.maturing[-1] > 0}
+
+
+_TOTAL_COLUMNS = {"npl_over1", "npl_over1_pct", "npl_over1_pl_pct"}
+#: Lost together with the total: what falls due and its term.
+_FALLING_DUE_COLUMNS = ("carteira_a_vencer", "carteira_em_dia", "carteira_em_dia_mais_ate30", "duration_days", "duration_months")
+_EX360_COLUMNS = {
+    "carteira_ex360", "pdd_ex360", "pl_total_ex360", "pl_subordinada_mezz_ex360", "subordinacao_total_ex360_pct",
+    "pdd_ex360_carteira_ex360_pct", "carteira_liquida_ex360", "carteira_ex360_mom_pct", "carteira_ex360_yoy_pct",
+}
+_ROLL_LAGS = {"roll_61_90_m3": 3, "roll_91_120_m4": 4, "roll_121_150_m5": 5, "roll_151_180_m6": 6}
+
+
+def _bucket_column(column: str) -> bool:
+    return column.startswith(("atraso_", "npl_", "pdd_npl", "roll_")) or column == "vencidos_360"
+
+
+def _blank(frame: pd.DataFrame, rows: pd.Series, columns: Iterable[str]) -> None:
+    for column in columns:
+        if column in frame and rows.any():
+            frame[column] = frame[column].astype(object).where(~rows, None) if frame[column].dtype == object \
+                else pd.to_numeric(frame[column], errors="coerce").where(~rows)
+
+
+def _clean_ageing(frame: pd.DataFrame, reference: list[_Month], flagged: Mapping[pd.Timestamp, int | None],
+                  maturities: set[pd.Timestamp]) -> pd.DataFrame:
+    if frame.empty or "competencia" not in frame:
+        return frame
+    out = frame.copy()
+    dates = out["competencia"].map(_date)
+    by_date = {month.date: month for month in reference}
+    rows = dates.isin(flagged)
+    _blank(out, rows, [c for c in map(str, out.columns) if _bucket_column(c) and c not in _TOTAL_COLUMNS])
+    # Nearly the whole portfolio overdue and nothing falling due: the total
+    # was filed in the wrong place too.
+    lost = {date for date in flagged if date in by_date and (month := by_date[date]).portfolio and
+            (month.total >= .9 * month.portfolio or not month.total)}
+    _blank(out, dates.isin(lost), (*_TOTAL_COLUMNS, *_FALLING_DUE_COLUMNS))
+    # Ex-360 figures only depend on the balance over 360 days late.
+    old = []
+    for date in flagged:
+        month, position = by_date.get(date), [m.date for m in reference].index(date) if date in by_date else -1
+        around = [reference[i].since(7) for i in (position - 1, position + 1) if 0 <= i < len(reference)] if month else []
+        if month and around and min(abs(month.since(7) - value) for value in around) > _MATERIAL * month.portfolio:
+            old.append(date)
+    _blank(out, dates.isin(old), _EX360_COLUMNS)
+    _blank(out, dates.isin([date + pd.DateOffset(months=1) for date in old]), ("carteira_ex360_mom_pct",))
+    # A roll rate divides by the balance falling due months before.
+    for prefix, lag in _ROLL_LAGS.items():
+        _blank(out, dates.isin([date + pd.DateOffset(months=lag) for date in lost]),
+               [c for c in map(str, out.columns) if c.startswith(prefix)])
+    _blank(out, dates.isin(maturities), ("duration_days", "duration_months"))
+    if "duration_source_status" in out:
+        out["duration_source_status"] = out["duration_source_status"].astype(object).mask(dates.isin(set(maturities) | lost), "saldo_em_faixa_unica")
+    return out
+
+
+# ---- Returns ----------------------------------------------------------------
+
+def quota_change(quota: float | None, previous_quota: float | None, previous_net_worth: float | None) -> float | None:
+    """Change of the quota value in the month (%), for a class with net assets."""
+    if not quota or not previous_quota or quota < 0 or previous_quota < 0 or (previous_net_worth or 0) <= MIN_CLASS_PL:
+        return None
+    return (quota / previous_quota - 1) * 100
+
+
+def return_problem(value: float | None, macro: str, *, change: float | None = None, amortized: float = 0.0,
+                   net_worth: float | None = None, listed: bool = True) -> str:
+    """Why a monthly return (%) is not read as performance; "" when it is.
+
+    ``change`` is the change of the quota value (see ``quota_change``) and
+    ``amortized`` what the class paid in the month, both in %. ``listed`` is
+    False when the report of the month has balances, but none of this class.
+    """
+    if value is None:
+        return ""
+    limit = _RETURN_LIMIT.get(macro, _JUNIOR_RETURN_LIMIT)
+    if value == 0 and not listed:
+        return "sem_pl"
+    if net_worth is not None and net_worth <= MIN_CLASS_PL and (value == 0 or abs(value) > limit):
+        return "sem_pl"
+    if change is not None:
+        # Most administrators file quota change plus amortization. Some file
+        # the change alone: the class looks flat or losing in every payment.
+        if amortized > .2 and abs(change - value) <= max(.1, .01 * abs(value)):
+            return "amortizacao"
+        moved = change + amortized
+        # Zero, or next to zero (a rate filed as a fraction, 0.01 for 1.4%),
+        # in a month in which the class did earn or lose.
+        if value == 0 and abs(change) > .1 or abs(value) < .1 and abs(moved) > .5:
+            return "cota"
+        # A loss that the quota does not have.
+        if value < -.1 and change >= -.02 and (amortized > .2 or change - value > .5):
+            return "cota"
+        if min(abs(change - value), abs(moved - value)) <= max(1.0, .01 * abs(value)):
+            return ""
+    return "" if abs(value) <= limit else "cota"
+
+
+def _class_key(row: Mapping[str, Any]) -> str:
+    return str(row.get("class_key") or row.get("label") or "")
+
+
+def _quota_values(dashboard: Any) -> dict[tuple[str, pd.Timestamp], tuple[float | None, float | None]]:
+    frame = getattr(dashboard, "quota_pl_history_df", None)
+    if not isinstance(frame, pd.DataFrame) or frame.empty or "competencia" not in frame:
+        return {}
+    values = {(_class_key(row), date): (_number(row.get("vl_cota")), _number(row.get("pl")))
+              for row in frame.to_dict("records") if (date := _date(row["competencia"])) is not None}
+    return {key: value for key, value in values.items() if value != (None, None)}
+
+
+def _payments(dashboard: Any, labels: Mapping[str, str]) -> dict[tuple[str, pd.Timestamp], float]:
+    """Amortization paid (R$) by class and month. A redemption cancels quotas
+    and does not change their value."""
+    frame = getattr(dashboard, "event_history_df", None)
+    if not isinstance(frame, pd.DataFrame) or frame.empty or not {"competencia", "event_type"} <= set(frame.columns):
+        return {}
+    paid: dict[tuple[str, pd.Timestamp], float] = {}
+    for row in frame.to_dict("records"):
+        date, amount = _date(row["competencia"]), _number(row.get("valor_total")) or 0
+        if date is not None and str(row["event_type"]).startswith("amortiza") and amount > 0:
+            key = (str(row.get("class_key") or labels.get(str(row.get("label")), row.get("label"))), date)
+            paid[key] = paid.get(key, 0.0) + amount
+    return paid
+
+
+def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dashboard: Any) -> tuple[pd.DataFrame, pd.DataFrame, list[DataIssue]]:
+    if history.empty or not {"competencia", "retorno_mensal_pct"} <= set(history.columns):
+        return history, summary, []
+    quotas = _quota_values(dashboard)
+    reported = {date for _, date in quotas}
+    window_start = min(reported, default=None)
+    junior = {date for (key, date), (_, net_worth) in quotas.items() if key.startswith("subordinada") and (net_worth or 0) > MIN_CLASS_PL}
+    labels = {str(row.get("label")): _class_key(row) for row in history.to_dict("records")}
+    paid = _payments(dashboard, labels)
+    issues, blank = [], []
+    flagged: dict[str, set[pd.Timestamp]] = {}
+    empty: dict[str, set[pd.Timestamp]] = {}
+    for index, row in zip(history.index, history.to_dict("records")):
+        key, date, value = _class_key(row), _date(row["competencia"]), _number(row["retorno_mensal_pct"])
+        if date is None or value is None:
+            continue
+        macro, month_before = str(row.get("class_macro") or row.get("class_kind") or ""), date - pd.DateOffset(months=1)
+        quota, net_worth = quotas.get((key, date), (None, None))
+        previous_quota, previous_net_worth = quotas.get((key, month_before), (None, None))
+        change = quota_change(quota, previous_quota, previous_net_worth)
+        amortized = paid.get((key, date), 0.0) / previous_net_worth * 100 if change is not None else 0.0
+        listed = (key, date) in quotas or date not in reported
+        if value == 0 and window_start is not None and date < window_start:
+            # Balances start later than returns: a class without net assets
+            # when they start had nothing to earn before.
+            listed = (quotas.get((key, window_start), (None, None))[1] or 0) > MIN_CLASS_PL
+        reason = return_problem(value, macro, change=change, amortized=amortized, net_worth=net_worth, listed=listed)
+        if not reason and value == 0 and month_before in reported and (net_worth or 0) > MIN_CLASS_PL >= (previous_net_worth or 0):
+            reason = "estreia"
+        fell = not reason and value < -_RETURN_LIMIT.get(macro, float("inf")) and date in junior
+        if reason:
+            blank.append(index)
+            nothing_earned = reason == "estreia" or reason == "sem_pl" and value == 0
+            (empty if nothing_earned else flagged).setdefault(key, set()).add(date)
+        if reason or fell:
+            issues.append(DataIssue(reason or FALL, cnpj, month_label(date), str(row.get("class_label") or row.get("label") or key),
+                                    _br(value, 2) + "%", value if fell else (change or 0.0) + amortized))
+    if blank:
+        history = history.copy()
+        history["retorno_mensal_pct"] = pd.to_numeric(history["retorno_mensal_pct"], errors="coerce")
+        history.loc[blank, "retorno_mensal_pct"] = float("nan")
+    if not summary.empty:
+        summary = summary.copy()
+        for value_column, status_column, used_column in (("retorno_12m_pct", "trailing_12m_status", "trailing_12m_competencias_utilizadas"),
+                                                         ("retorno_ano_pct", "ytd_status", "ytd_competencias_utilizadas")):
+            if not {value_column, status_column} <= set(summary.columns):
+                continue
+            values, windows = [], []
+            for row in summary.to_dict("records"):
+                key = _class_key(row)
+                used = [part.strip() for part in str(row.get(used_column) or "").split(",") if "/" in part]
+                # A zero filed before the class had quotas, or in its first
+                # month, adds nothing to the return and would add months to
+                # the CDI it is compared with.
+                counted = [part for part in used if _date(part) not in empty.get(key, set())]
+                # An accumulated return is as good as its worst month; without
+                # net assets in the period there is nothing to accumulate.
+                invalid = (str(row.get(status_column)) == "sem_base_pl" or bool(used) and not counted
+                           or any(_date(part) in flagged.get(key, set()) for part in counted))
+                values.append(None if invalid else row.get(value_column))
+                windows.append(", ".join(counted))
+            summary[value_column] = pd.to_numeric(pd.Series(values, index=summary.index), errors="coerce")
+            if used_column in summary:
+                summary[used_column] = pd.Series(windows, index=summary.index, dtype=object)
+    return history, summary, issues
+
+
+# ---- Entry point ------------------------------------------------------------
+
+def _clean_cohorts(frame: pd.DataFrame, flagged: Iterable[pd.Timestamp]) -> pd.DataFrame:
+    """A vintage is read in a later month: no value when that month has no
+    reliable split by age."""
+    from services.meli_credit_monitor import COHORT_STEPS
+
+    if frame.empty or not {"cohort_dt", "mes_ciclo", "valor_pct"} <= set(frame):
+        return frame
+    lags = {label: lag for label, _, lag in COHORT_STEPS}
+    observed = pd.Series([None if (date := _date(month)) is None or step not in lags else date + pd.DateOffset(months=lags[step])
+                          for month, step in zip(frame["cohort_dt"], frame["mes_ciclo"], strict=True)], index=frame.index, dtype=object)
+    rows = observed.isin(set(flagged))
+    if not rows.any():
+        return frame
+    out = frame.copy()
+    _blank(out, rows, ("valor_pct", "numerador"))
+    return out
+
+
+def _with(container: Any, **changes: Any) -> Any:
+    if container is None or not changes:
+        return container
+    if is_dataclass(container) and not isinstance(container, type):
+        return replace(container, **changes)
+    out = copy(container)
+    for name, value in changes.items():
+        setattr(out, name, value)
+    return out
+
+
+def _table(container: Any, name: str) -> dict[str, pd.DataFrame]:
+    return {str(key): frame for key, frame in (getattr(container, name, None) or {}).items() if isinstance(frame, pd.DataFrame)}
+
+
+def _changed(container: Any, tables: Mapping[str, Any]) -> dict[str, Any]:
+    """Only the tables with a frame that was replaced, so that an analysis
+    without contradictions goes on as the same object."""
+    out = {}
+    for name, value in tables.items():
+        filed = getattr(container, name, None)
+        if isinstance(value, dict) and isinstance(filed, Mapping):
+            if any(frame is not filed.get(key) for key, frame in value.items()):
+                out[name] = {**filed, **value}
+        elif hasattr(container, name) and not isinstance(value, dict):
+            out[name] = value
+    return out
+
+
+def clean_for_presentation(outputs: Any, monitor_outputs: Any, dashboards: Mapping[str, Any] | None = None,
+                           ) -> tuple[Any, Any, tuple[DataIssue, ...]]:
+    """Copies of the analytical outputs with contradictory figures as N/D.
+
+    The inputs are never changed. A basket keeps its consolidated series, that
+    only sums what each fund filed; with a single fund the consolidated series
+    is the fund's own and receives the same treatment.
+    """
+    dashboards = dashboards or {}
+    monthly, monitor = _table(outputs, "fund_monthly"), _table(monitor_outputs, "fund_monitor")
+    cohorts = _table(monitor_outputs, "fund_cohorts")
+    issues: list[DataIssue] = []
+    consolidated: dict[str, Any] = {}
+    for cnpj, frame in monthly.items():
+        months = _months(frame)
+        flagged, maturities = ageing_inconsistencies(frame), _collapsed_maturities(frame)
+        if not flagged and not maturities:
+            continue
+        monthly[cnpj] = _clean_ageing(frame, months, flagged, maturities)
+        if cnpj in monitor:
+            monitor[cnpj] = _clean_ageing(monitor[cnpj], months, flagged, maturities)
+        if cnpj in cohorts:
+            cohorts[cnpj] = _clean_cohorts(cohorts[cnpj], flagged)
+        if len(monthly) == 1:
+            consolidated = {"months": months, "flagged": flagged, "maturities": maturities}
+        by_date = {month.date: month for month in months}
+        issues.extend(DataIssue("faixas", cnpj, month_label(date), _BUCKET_NAMES[bucket] if bucket is not None else "",
+                                "R$ " + _br(by_date[date].total / 1e6, 1) + " mm vencidos", by_date[date].total) for date, bucket in flagged.items())
+        issues.extend(DataIssue("prazos", cnpj, month_label(date)) for date in sorted(maturities - set(flagged)))
+    history, summary = _table(outputs, "fund_return_history"), _table(outputs, "fund_return_summary")
+    for cnpj, frame in history.items():
+        history[cnpj], cleaned, found = _clean_returns(cnpj, frame, summary.get(cnpj, pd.DataFrame()), dashboards.get(cnpj))
+        if cnpj in summary:
+            summary[cnpj] = cleaned
+        issues.extend(found)
+    changes = {"fund_monthly": monthly, "fund_return_history": history, "fund_return_summary": summary}
+    monitor_changes: dict[str, Any] = {"fund_monitor": monitor, "fund_cohorts": cohorts}
+    if consolidated:
+        for container, name, target in ((outputs, "consolidated_monthly", changes), (monitor_outputs, "consolidated_monitor", monitor_changes)):
+            frame = getattr(container, name, None)
+            if isinstance(frame, pd.DataFrame):
+                target[name] = _clean_ageing(frame, consolidated["months"], consolidated["flagged"], consolidated["maturities"])
+        if isinstance(getattr(monitor_outputs, "consolidated_cohorts", None), pd.DataFrame):
+            monitor_changes["consolidated_cohorts"] = _clean_cohorts(monitor_outputs.consolidated_cohorts, consolidated["flagged"])
+    return (_with(outputs, **_changed(outputs, changes)), _with(monitor_outputs, **_changed(monitor_outputs, monitor_changes)), tuple(issues))
+
+
+def clean_dashboard(dashboard: Any, filed: pd.DataFrame, cleaned: pd.DataFrame) -> Any:
+    """The IME series of a single fund, blank in the same months as its base."""
+    if dashboard is None or filed.empty or cleaned.empty or "competencia" not in filed:
+        return dashboard
+
+    def blanked(column: str) -> set[pd.Timestamp]:
+        if column not in filed or column not in cleaned:
+            return set()
+        before, after = pd.to_numeric(filed[column], errors="coerce"), pd.to_numeric(cleaned[column], errors="coerce")
+        return {_date(month) for month in filed.loc[(before.notna() & after.isna()).to_numpy(), "competencia"]}
+
+    changes, lost = {}, blanked("npl_over1")
+    for name, months, columns in (
+        ("default_history_df", lost, ("inadimplencia_pct", "inadimplencia_total", "inadimplencia_pct_pl", "cobertura_pct")),
+        ("default_aging_history_df", blanked("atraso_ate30"), ("percentual_inadimplencia", "valor")),
+        ("default_buckets_history_df", blanked("atraso_ate30"), ("valor",)),
+        ("default_over_history_df", blanked("atraso_ate30"), ("percentual", "valor")),
+    ):
+        frame = getattr(dashboard, name, None)
+        if months and isinstance(frame, pd.DataFrame) and not frame.empty and "competencia" in frame:
+            frame = frame.copy()
+            dates = frame["competencia"].map(_date)
+            rows = dates.isin(months)
+            if name == "default_over_history_df" and "ordem" in frame:
+                # The total overdue ("> 1 dia") does not depend on the split.
+                rows &= frame["ordem"].ne(1) | dates.isin(lost)
+            _blank(frame, rows, columns)
+            changes[name] = frame
+    return _with(dashboard, **changes)
+
+
+# ---- Sentences for the slide --------------------------------------------------
+
+def month_ranges(months: Iterable[str]) -> str:
+    """"jan/26, mar/26 a mai/26" from month labels in any order."""
+    dates = sorted({pd.Timestamp(2000 + int(label[4:]), _MONTHS.index(label[:3]) + 1, 1) for label in months})
+    runs: list[list[pd.Timestamp]] = []
+    for date in dates:
+        if runs and date == runs[-1][-1] + pd.DateOffset(months=1):
+            runs[-1].append(date)
+        else:
+            runs.append([date])
+    parts = []
+    for run in runs:
+        if len(run) < 3:
+            parts.extend(map(month_label, run))
+        else:
+            parts.append(f"{month_label(run[0])} a {month_label(run[-1])}")
+    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " e " + parts[-1] if parts else ""
+
+
+def ageing_sentence(issues: Iterable[DataIssue]) -> str:
+    """One fund: which months have no value by age, and why."""
+    found = [issue for issue in issues if issue.kind == "faixas"]
+    if not found:
+        return ""
+    buckets = {issue.subject for issue in found}
+    if buckets == {""}:
+        why = "não traz saldo vencido, que os meses vizinhos abrem por faixa"
+    else:
+        why = "traz todo o saldo vencido " + (f"na faixa {found[0].subject}" if len(buckets) == 1 else "numa só faixa")
+    return f"Atraso por faixa N/D em {month_ranges(issue.month for issue in found)}: o informe {why}."
+
+
+def funds_ageing_sentence(issues: Iterable[DataIssue], names: Mapping[str, str]) -> str:
+    """Several funds side by side: who has months without a value by age."""
+    months: dict[str, list[str]] = {}
+    for issue in issues:
+        if issue.kind == "faixas" and issue.cnpj in names:
+            months.setdefault(issue.cnpj, []).append(issue.month)
+    if not months:
+        return ""
+    if len(months) <= 3:
+        who = "; ".join(f"{names[cnpj]} ({month_ranges(found)})" for cnpj, found in months.items())
+        return f"N/D em {who}: o informe traz todo o saldo vencido numa só faixa."
+    return f"{len(months)} fundos têm meses N/D, com todo o saldo vencido informado numa só faixa (lista nas notas)."
+
+
+def return_sentence(issues: Iterable[DataIssue], *, funds: bool = False) -> str:
+    """Which returns are N/D because of the filed value."""
+    found = [issue for issue in issues if issue.kind in LOST_RETURNS]
+    if not found:
+        return ""
+    by_reason = {reason: {(issue.cnpj, issue.subject) for issue in found if issue.kind == reason} for reason in LOST_RETURNS}
+    reasons = {reason: names for reason, names in by_reason.items() if names}
+    series = set().union(*reasons.values())
+    if len(series) == 1 and not funds:
+        months = month_ranges(issue.month for issue in found)
+        return f"Retorno N/D em {next(iter(series))[1]} ({months}): " + " e ".join(RETURN_REASONS[reason] for reason in reasons) + "."
+    head = f"Retorno N/D em {_series_count(series, funds=funds)}: "
+    if len(reasons) == 1:
+        return head + RETURN_REASONS[next(iter(reasons))] + "."
+    common = next((reason for reason, names in reasons.items() if len(names) == len(series)), None)
+    if common:
+        other = next(reason for reason in reasons if reason != common)
+        return f"{head}{RETURN_REASONS[common]}; em {len(reasons[other])} delas, além disso, {RETURN_REASONS[other]}."
+    return head + "; ".join(f"em {len(names)}, {RETURN_REASONS[reason]}" for reason, names in reasons.items()) + "."
+
+
+def _series_count(series: set[tuple[str, str]], *, funds: bool) -> str:
+    count = len({cnpj for cnpj, _ in series})
+    return f"{len(series)} {'série' if len(series) == 1 else 'séries'}" + (f" de {count} {'fundo' if count == 1 else 'fundos'}" if funds else "")
+
+
+def fall_sentence(issues: Iterable[DataIssue], *, funds: bool = False) -> str:
+    """Senior or mezzanine losses that the slide shows as filed."""
+    found = [issue for issue in issues if issue.kind == FALL]
+    if not found:
+        return ""
+    worst = min(found, key=lambda issue: issue.amount)
+    series = {(issue.cnpj, issue.subject) for issue in found}
+    if funds or len(series) > 2:
+        who, where = _series_count(series, funds=funds), f", até {worst.original} em {worst.month}"
+    else:
+        who, where = " e ".join(sorted(subject for _, subject in series)), f" ({worst.original} em {worst.month})"
+    verb = "teve" if len(series) == 1 else "tiveram"
+    return f"{who} {verb} queda de cota{where} com a subordinada ainda positiva; o informe não registra amortização no mês."
+
+
+def issue_notes(issues: Iterable[DataIssue], names: Mapping[str, str]) -> list[str]:
+    """The filed values, for the notes."""
+    lines = []
+    without_net_worth: dict[tuple[str, str], list[str]] = {}
+    first_months: dict[tuple[str, str], list[str]] = {}
+    for issue in issues:
+        name = names.get(issue.cnpj, issue.cnpj)
+        if issue.kind == "faixas":
+            lines.append(f"{name} · {issue.month}: {issue.original}" + (f", todos na faixa {issue.subject}." if issue.subject else ", sem abertura por faixa."))
+        elif issue.kind == "prazos":
+            lines.append(f"{name} · {issue.month}: todo o saldo a vencer informado acima de 1.080 dias; duration sem valor.")
+        elif issue.kind == "sem_pl":
+            without_net_worth.setdefault((name, issue.subject), []).append(issue.month)
+        elif issue.kind == "estreia":
+            first_months.setdefault((name, issue.subject), []).append(issue.month)
+        elif issue.kind == FALL:
+            lines.append(f"{name} · {issue.subject} · {issue.month}: retorno de {issue.original}, confirmado pela cota e mantido; "
+                         "subordinada com PL positivo e sem amortização no informe.")
+        else:
+            total = f" Variação da cota mais amortização: {_br(issue.amount, 2)}%." if issue.kind == "amortizacao" else ""
+            lines.append(f"{name} · {issue.subject} · {issue.month}: retorno informado de {issue.original}; {RETURN_REASONS[issue.kind]}.{total}")
+    lines.extend(f"{name} · {subject}: sem PL em {month_ranges(months)}; retorno informado de 0,00% ou -100% exibido como N/D."
+                 for (name, subject), months in without_net_worth.items())
+    lines.extend(f"{name} · {subject}: primeiro mês em {month_ranges(months)}; retorno informado de 0,00% exibido como N/D."
+                 for (name, subject), months in first_months.items())
+    return lines

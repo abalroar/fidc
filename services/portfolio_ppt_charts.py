@@ -13,10 +13,12 @@ import math
 from lxml import etree
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_MARKER_STYLE, XL_TICK_LABEL_POSITION, XL_TICK_MARK
+from pptx.enum.chart import XL_AXIS_CROSSES, XL_CHART_TYPE, XL_LEGEND_POSITION, XL_MARKER_STYLE, XL_TICK_LABEL_POSITION, XL_TICK_MARK
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.oxml.ns import qn
 from pptx.util import Pt
+
+from services.portfolio_ppt_metrics import largest_size, text_width
 
 INK = "1F1F1F"
 ORANGE = "EC7000"
@@ -31,7 +33,10 @@ FULL_LABEL_SERIES = 2
 SEGMENT_LABEL_SHARE = .08
 LABEL_SIZE = 8.0
 LAST_LABEL_SIZE = 9.5
+#: Smaller sizes for months narrower than their labels.
+LABEL_SIZES = (LABEL_SIZE, 7.5, 7.0)
 TITLE_ROW = 20.0
+LEGEND_ROW = 14.0
 
 _C = "http://schemas.openxmlformats.org/drawingml/2006/chart"
 _A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -56,7 +61,9 @@ def _rgb(value):
 
 
 def _light(color):
-    return color in {GREY_LIGHT, GREY}
+    """A grey that needs dark text on it (and is too pale to be a text colour)."""
+    red, green, blue = (int(color[index:index + 2], 16) for index in (0, 2, 4))
+    return max(red, green, blue) - min(red, green, blue) < 24 and red + green + blue > 384
 
 
 def number_format(unit, decimals):
@@ -94,14 +101,16 @@ def _flags(parent):
 
 
 def label_series(ser, count, *, fmt, position, color, font, highlight=None, hidden=(), last=None,
-                 rotate=False, size=LABEL_SIZE, only_last=False):
+                 rotate=False, size=LABEL_SIZE, only_last=False, positions=None):
     """Write the ``c:dLbls`` of one series. ``highlight`` is the fill of the
     latest label (None keeps it plain but bold); ``hidden`` points carry no
-    label; ``only_last`` labels the latest point alone."""
+    label; ``only_last`` labels the latest point alone. ``positions`` moves
+    single points to the other side of the line (``{index: "t" or "b"}``)."""
     for existing in ser.findall(qn("c:dLbls")):
         ser.remove(existing)
     labels = _el("c:dLbls")
     last = count - 1 if last is None else last
+    positions = positions or {}
     for index in range(count):
         if index == last and last not in hidden:
             label = _sub(labels, "c:dLbl")
@@ -109,12 +118,20 @@ def label_series(ser, count, *, fmt, position, color, font, highlight=None, hidd
             _sub(label, "c:numFmt", formatCode=fmt, sourceLinked=0)
             _shape(label, highlight)
             _text_properties(label, size=LAST_LABEL_SIZE, bold=True, color=WHITE if highlight else color, font=font)
-            _sub(label, "c:dLblPos", val=position)
+            _sub(label, "c:dLblPos", val=positions.get(index, position))
             _flags(label)
         elif index in hidden or only_last:
             label = _sub(labels, "c:dLbl")
             _sub(label, "c:idx", val=index)
             _sub(label, "c:delete", val=1)
+        elif positions.get(index, position) != position:
+            label = _sub(labels, "c:dLbl")
+            _sub(label, "c:idx", val=index)
+            _sub(label, "c:numFmt", formatCode=fmt, sourceLinked=0)
+            _shape(label, None)
+            _text_properties(label, size=size, bold=False, color=color, font=font, rotate=rotate)
+            _sub(label, "c:dLblPos", val=positions[index])
+            _flags(label)
     _sub(labels, "c:numFmt", formatCode=fmt, sourceLinked=0)
     _shape(labels, None)
     _text_properties(labels, size=size, bold=False, color=color, font=font, rotate=rotate)
@@ -150,9 +167,24 @@ def _manual_layout(target, x, y, w=None, h=None, *, inner=False):
         _sub(manual, f"c:{name}", val=value)
 
 
-def title_and_legend(chart, title, *, width, height, legend, font, size=11.0):
+def legend_layout(title, names, width, *, lines=False, size=11.0):
+    """(width of the legend, rows below the title). The legend shares the
+    title row when both fit; otherwise it goes under the title."""
+    if len(names) < 2:
+        return 0.0, 0
+    entries = [text_width(name, 9) + (30 if lines else 15) + 6 for name in names]
+    wanted = sum(entries) * 1.06 + 8
+    if text_width(title, size, bold=True) + 14 + wanted <= width:
+        return wanted, 0
+    # Entries are laid out in columns as wide as the widest one.
+    per_row = max(1, int((width - 8) // (max(entries) * 1.06)))
+    return min(width, wanted), 1 if wanted <= width else math.ceil(len(names) / per_row)
+
+
+def title_and_legend(chart, title, *, width, height, legend, font, size=11.0, names=(), lines=False):
     """Title at the top left and, when there are several series, the legend
-    on the same row at the right: one band, no text box."""
+    at the right of the same row (or right below it, when the row is too
+    short for both): no text box."""
     chart.has_title = True
     frame = chart.chart_title.text_frame
     frame.text = title
@@ -174,8 +206,11 @@ def title_and_legend(chart, title, *, width, height, legend, font, size=11.0):
         chart.legend.font.name = font
         chart.legend.font.color.rgb = _rgb(GREY_DARK)
         legend_element = chart._chartSpace.find(qn("c:chart")).find(qn("c:legend"))
-        # Right half of the title row.
-        _manual_layout(legend_element, .42, 0.0, .58, min(.12, (TITLE_ROW + 2) / height))
+        wanted, rows = legend_layout(title, names, width, lines=lines, size=size)
+        if rows:
+            _manual_layout(legend_element, 0.0, (TITLE_ROW - 2) / height, wanted / width, (rows * LEGEND_ROW + 2) / height)
+        else:
+            _manual_layout(legend_element, 1 - wanted / width, 0.0, wanted / width, min(.12, (TITLE_ROW + 2) / height))
 
 
 def category_axis(chart, categories, *, font, size=9, width=440.0):
@@ -233,6 +268,38 @@ def label_color(color):
     return GREY_DARK if _light(color) else color
 
 
+def series_names(block, variable, *, compact=False):
+    """Legend text of each series. With more lines than can be labelled the
+    legend carries the latest value, so end labels never overlap."""
+    drawn = [spec for spec, _ in variable if not spec.reference]
+    if block.kind != "line" or compact or len(drawn) <= FULL_LABEL_SERIES:
+        return [spec.label for spec, _ in variable]
+    names = []
+    for spec, values in variable:
+        last = _last_index(values)
+        names.append(spec.label if spec.reference or last is None else
+                     f"{spec.label}: {format_value(values[last], spec, places(spec, values))}")
+    return names
+
+
+def legend_band(block, variable, width, *, compact=False):
+    """Height the legend needs below the title row."""
+    rows = legend_layout(block.title, series_names(block, variable, compact=compact), width,
+                         lines=block.kind == "line", size=10 if compact else 11)[1]
+    return rows * LEGEND_ROW
+
+
+def _labels_below(values, span):
+    """Points whose label goes under the line: where the line bends upwards,
+    and at an end it comes down to. Above the point it would cross the line."""
+    below = []
+    for index, value in enumerate(values):
+        around = [values[i] for i in (index - 1, index + 1) if 0 <= i < len(values) and values[i] is not None]
+        if value is not None and around and sum(around) / len(around) - value > .035 * span:
+            below.append(index)
+    return below
+
+
 def _last_index(values):
     return max((index for index, value in enumerate(values) if value is not None), default=None)
 
@@ -244,23 +311,24 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
     full = len(drawn) <= FULL_LABEL_SERIES and not compact
     data = CategoryChartData()
     hierarchical_categories(data, block.categories)
-    for spec, values in variable:
-        last = _last_index(values)
-        name = spec.label
-        if not full and not compact and not spec.reference and last is not None:
-            # Several lines: each legend entry carries its latest value, so
-            # end labels never sit on top of one another.
-            name = f"{spec.label}: {format_value(values[last], spec, places(spec, values))}"
+    names = series_names(block, variable, compact=compact)
+    for name, (_, values) in zip(names, variable):
         data.add_series(name, values)
     chart = slide.shapes.add_chart(XL_CHART_TYPE.LINE, Pt(x), Pt(y), Pt(width), Pt(height), data).chart
     title_and_legend(chart, block.title, width=width, height=height, legend=len(variable) > 1, font=font,
-                     size=10 if compact else 11)
+                     size=10 if compact else 11, names=names, lines=True)
     chart.font.name, chart.font.size = font, Pt(9)
     lo, hi, step, decimals = bounds
     if full:
         # Room above (and, with a second series labelled below, under) the lines.
         span = (hi - lo) or 1
-        hide_value_axis(chart, lo - span * .15 if len(drawn) == 2 or lo < 0 else lo, hi + span * .15)
+        lows = [values[index] for spec, values in variable if len(drawn) == 1 and not spec.reference for index in _labels_below(values, span)]
+        under = len(drawn) == 2 or lo < 0 or any(value - lo < span * .15 for value in lows)
+        hide_value_axis(chart, lo - span * .15 if under else lo, hi + span * .15)
+        if lo >= 0:
+            # The room under the lines is not a negative area: the months
+            # stay at the bottom, not across the labels.
+            chart.value_axis.crosses = XL_AXIS_CROSSES.MINIMUM
     else:
         axis = chart.value_axis
         axis.minimum_scale, axis.maximum_scale, axis.major_unit = lo, hi, step
@@ -276,6 +344,11 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
     _gaps(chart)
     plot_layout(chart, width=width, height=height, top=top, left=6.0 if full else 34.0, right=30.0)
     order = 0
+    # Two labelled lines: at each month the higher value goes above its point
+    # and the lower one below, also where the lines cross. A single line has
+    # each label on the outer side of its bend.
+    pair = [values for spec, values in variable if not spec.reference] if full and len(drawn) == 2 else []
+    slot = (width - 36) / max(1, len(block.categories))
     for native, (spec, values) in zip(chart.series, variable):
         color = GREY_DARK if spec.reference else colors(spec)
         native.format.line.color.rgb = _rgb(color)
@@ -296,9 +369,20 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
             continue
         hidden = {index for index, value in enumerate(values) if value is not None and cap is not None and value > cap}
         if full or compact:
+            default = "b" if full and order == 1 else "t"
+            positions = {}
+            if pair:
+                other = pair[1 - order]
+                positions = {index: "t" if value > other[index] else "b" for index, value in enumerate(values)
+                             if value is not None and other[index] is not None and value != other[index]}
+            else:
+                # With the axis drawn there is no room under the lowest points.
+                span = (hi - lo) or 1
+                positions = {index: "b" for index in _labels_below(values, span) if full or values[index] - lo > .16 * span}
+            shown = [format_value(v, spec, places(spec, values)) for v in values if v is not None]
             label_series(native._element, len(values), fmt=number_format(spec.unit if spec.unit == "%" else "", places(spec, values)),
-                         position="b" if full and order == 1 else "t", color=label_color(color), font=font,
-                         highlight=color, hidden=hidden, last=last, only_last=not full)
+                         position=default, color=label_color(color), font=font, size=largest_size(shown, slot, LABEL_SIZES) if full else LABEL_SIZE,
+                         highlight=color, hidden=hidden, last=last, only_last=not full, positions=positions)
         order += 1
     return chart
 
@@ -319,7 +403,8 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
         data.add_series("Total", totals)
     kind = XL_CHART_TYPE.COLUMN_STACKED if stacked else XL_CHART_TYPE.COLUMN_CLUSTERED
     chart = slide.shapes.add_chart(kind, Pt(x), Pt(y), Pt(width), Pt(height), data).chart
-    title_and_legend(chart, block.title, width=width, height=height, legend=len(variable) > 1, font=font)
+    title_and_legend(chart, block.title, width=width, height=height, legend=len(variable) > 1, font=font,
+                     names=series_names(block, variable))
     chart.font.name, chart.font.size = font, Pt(9)
     plot = chart.plots[0]
     plot.gap_width = 45 if stacked or len(variable) == 1 else 35
@@ -333,7 +418,7 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
     category_axis(chart, block.categories, font=font, width=width)
     _gaps(chart)
     plot_layout(chart, width=width, height=height, top=top, right=8.0)
-    bar_width = (width - 14) / max(1, len(block.categories)) * (1 if stacked else 1 / (len(variable) + .3)) * .7
+    slot = (width - 14) / max(1, len(block.categories)) * (1 if stacked else 1 / (len(variable) + .3))
     for index, (native, (spec, values)) in enumerate(zip(chart.series, variable)):
         color = colors(spec)
         native.format.fill.solid()
@@ -343,9 +428,9 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
         if last is None:
             continue
         fmt = number_format(spec.unit if spec.unit == "%" else "", places(spec, values))
-        widest = max(len(format_value(v, spec, places(spec, values))) for v in values if v is not None)
         # Labels stay horizontal; a crowded chart uses smaller type instead.
-        size = LABEL_SIZE if stacked or widest * LABEL_SIZE * .5 <= bar_width + 6 else 7.0
+        shown = [format_value(v, spec, places(spec, values)) for v in values if v is not None and (cap is None or v <= cap)]
+        size = LABEL_SIZE if stacked else largest_size(shown, slot, LABEL_SIZES)
         if stacked:
             # No label for slivers, nor for a part that is the whole column
             # (the total above already says it).

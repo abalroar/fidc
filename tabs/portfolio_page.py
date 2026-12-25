@@ -1354,7 +1354,9 @@ def _portfolio_download_context_signature(
         "services/portfolio_ppt_presentation.py", "services/portfolio_document_display.py",
         "services/portfolio_presentation_state.py", "services/portfolio_export_metadata.py",
         "services/portfolio_ppt_export.py", "services/portfolio_ppt_content.py",
-        "services/portfolio_ppt_style.py",
+        "services/portfolio_ppt_style.py", "services/portfolio_ppt_charts.py",
+        "services/portfolio_ppt_metrics.py", "services/portfolio_data_quality.py",
+        "services/regulation_versions.py", "data/regulation_versions.json",
     ))
     for directory in ("data/regulatory_profiles", "data/regulatory_knowledge", "data/deep_dives"):
         source_paths.update(path for path in (root / directory).rglob("*") if path.is_file())
@@ -1392,8 +1394,11 @@ def _prepare_complete_portfolio_pptx(
     table_placement: str = "appendix",
 ):
     """Compose the requested portfolio once, using the existing analytical results."""
+    from services.documentary_facts import minimum_subordination
     from services.fidc_analytical_slide import build_slide_data
+    from services.portfolio_data_quality import clean_dashboard, clean_for_presentation
     from services.portfolio_ppt_export import build_portfolio_pptx_bytes
+    from services.regulation_versions import portfolio_regulation_status
     from services.on_demand_download import PreparedDownload
 
     dashboard_cnpjs = {scope.cnpj for scope in analysis.scopes if scope.kind == "fund"}
@@ -1441,6 +1446,7 @@ def _prepare_complete_portfolio_pptx(
                 scope.cnpj: scope.snapshot_dashboard if scope.snapshot_dashboard is not None else scope.dashboard
                 for scope in analysis.scopes if scope.kind == "fund"
             },
+            fund_monthly=fund_monthly if quantitative else None,
         )
         if not documentary_pages:
             warnings.append("Curadoria documental: pacote comparativo não localizado para esta cesta.")
@@ -1456,17 +1462,33 @@ def _prepare_complete_portfolio_pptx(
         analysis=analysis, portfolio=selected_portfolio, period=period,
     )
     monthly_cdi, spreads = return_inputs or (None, None)
+    # Filed values that contradict the fund's own report become N/D in the
+    # deck only; the page and the spreadsheets keep what was filed.
+    outputs, monitor_outputs, research_outputs, data_issues = analysis.outputs, analysis.monitor_outputs, analysis.research_outputs, ()
+    if quantitative:
+        outputs, monitor_outputs, data_issues = clean_for_presentation(
+            outputs, monitor_outputs, {scope.cnpj: scope.dashboard for scope in analysis.scopes if scope.kind == "fund"},
+        )
+        if len(selected_portfolio.funds) == 1:
+            filed, cleaned = (next(iter((getattr(source, "fund_monitor", None) or {}).values()), pd.DataFrame())
+                              for source in (analysis.monitor_outputs, monitor_outputs))
+            dashboard = clean_dashboard(dashboard, filed, cleaned)
+            if any(issue.kind in {"faixas", "prazos"} for issue in data_issues):
+                # The seasonality of a single fund is read from the same months.
+                research_outputs = build_meli_research_outputs(monitor_outputs)
     payload = build_portfolio_pptx_bytes(
         portfolio_name=selected_portfolio.name, funds=selected_portfolio.funds,
-        outputs=analysis.outputs if quantitative else None,
-        monitor_outputs=analysis.monitor_outputs if quantitative else None,
-        research_outputs=analysis.research_outputs if quantitative else None,
+        outputs=outputs if quantitative else None,
+        monitor_outputs=monitor_outputs if quantitative else None,
+        research_outputs=research_outputs if quantitative else None,
         dashboard=dashboard, analytical_data=analytical_data,
         documentary_pages=documentary_pages, documentary_manifest=documentary_manifest,
         requested_period_label=period.label,
         monthly_cdi_rates_by_fund=monthly_cdi, benchmark_spreads_by_fund=spreads,
         presentation_context=context, export_warnings=tuple(warnings),
         include_conclusions=include_conclusions, table_placement=table_placement,
+        data_issues=data_issues, regulation_status=portfolio_regulation_status(selected_portfolio.funds),
+        subordination_minimums={fund.cnpj: minimum_subordination(fund.cnpj) for fund in selected_portfolio.funds},
     )
     return PreparedDownload(data=payload, warnings=tuple(warnings))
 
@@ -1611,13 +1633,15 @@ def _render_legacy_portfolio_download(
             st.caption(f"Parte não incluída no PPT: {warning}")
 
 
-def _documentary_portfolio_content(portfolio: PortfolioRecord, *, reference_competence=None, dashboards=None):
-    """Reviewed per-fund facts when the whole basket is approved; legacy package otherwise."""
+def _documentary_portfolio_content(portfolio: PortfolioRecord, *, reference_competence=None, dashboards=None, fund_monthly=None):
+    """Reviewed per-fund facts when the whole basket is approved; legacy package otherwise.
+
+    ``fund_monthly`` brings the observed positions to the month of the deck."""
     _ = reference_competence, dashboards
-    from services.documentary_facts import portfolio_ready
+    from services.documentary_facts import build_view, monthly_positions, portfolio_ready
     if portfolio_ready(portfolio):
         from tabs.documentary_facts_view import facts_comparison_content
-        manifest, pages = facts_comparison_content(portfolio)
+        manifest, pages = facts_comparison_content(portfolio, build_view(portfolio, monthly_positions(fund_monthly)) if fund_monthly else None)
         return manifest, tuple(pages)
 
     from services.deep_dive_store import deep_dive_portfolio_match_rank, list_deep_dives

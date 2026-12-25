@@ -1,0 +1,122 @@
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
+
+from services.portfolio_data_quality import (
+    AGEING_BUCKETS, FALL, DataIssue, ageing_sentence, clean_dashboard, clean_for_presentation, fall_sentence, month_ranges, return_problem,
+    return_sentence,
+)
+
+
+@pytest.mark.parametrize(("value", "macro", "context", "expected"), [
+    (1.25, "senior", {"change": 0.0, "amortized": 1.25}, ""),              # quota change plus amortization
+    (-0.07, "senior", {"change": 0.0, "amortized": 1.25}, "amortizacao"),  # the payment was left out
+    (0.0, "senior", {"change": 1.2}, "cota"),
+    (118.0, "senior", {"change": -2.0}, "cota"),
+    (-23.69, "mezzanino", {"change": -23.691}, ""),                        # a real loss stays
+    (851.0, "subordinada", {"change": 851.0}, ""),
+    (0.0, "senior", {"listed": False}, "sem_pl"),
+    (None, "senior", {}, ""),
+    (0.014, "senior", {"change": 1.42}, "cota"),                           # 1.4% filed as a fraction
+    (0.0, "senior", {"change": 0.06}, ""),                                  # too small to matter
+    (-0.20, "subordinada", {"change": 0.0}, ""),
+    (-0.23, "senior", {"change": 0.17, "amortized": 1.15}, "cota"),
+])
+def test_return_is_checked_against_the_quota_value(value, macro, context, expected):
+    assert return_problem(value, macro, **context) == expected
+
+
+def _ageing(*months):
+    return pd.DataFrame([{"competencia": f"{index:02d}/2026", "carteira_bruta": 1000.0, **dict(zip(AGEING_BUCKETS, values, strict=True))}
+                         for index, values in enumerate(months, start=1)])
+
+
+SPREAD = (20.0, 15.0, 12.0, 10.0, 8.0, 8.0, 10.0, 0.0, 0.0, 0.0)
+
+
+def test_month_with_all_overdue_in_one_bucket_has_no_value_by_age():
+    filed = _ageing(SPREAD, (83.0, *[0.0] * 9), SPREAD)
+    outputs = SimpleNamespace(fund_monthly={"1": filed})
+    cleaned, _, issues = clean_for_presentation(outputs, SimpleNamespace())
+    assert cleaned.fund_monthly["1"]["atraso_ate30"].isna().tolist() == [False, True, False]
+    assert filed["atraso_ate30"].tolist() == [20.0, 83.0, 20.0]
+    assert [(issue.kind, issue.month) for issue in issues] == [("faixas", "fev/26")]
+    assert "fev/26" in ageing_sentence(issues) and "até 30 dias" in ageing_sentence(issues)
+
+
+def test_analysis_without_contradictions_is_not_rebuilt():
+    outputs = SimpleNamespace(fund_monthly={"1": _ageing(SPREAD, SPREAD), "2": SimpleNamespace()})
+    cleaned, _, issues = clean_for_presentation(outputs, SimpleNamespace())
+    assert cleaned is outputs and issues == ()
+
+
+def test_month_ranges_group_three_or_more_months():
+    assert month_ranges(["mar/26", "jan/26", "abr/26", "mai/26"]) == "jan/26 e mar/26 a mai/26"
+
+
+def _one_class(returns, quotas, *, macro="senior", junior=50_000_000.0, payments=()):
+    """One class with its monthly returns (%), quota values and net worth."""
+    months = [f"{month:02d}/2026" for month in range(1, len(returns) + 1)]
+    key = f"{macro}:1"
+    history = pd.DataFrame({"competencia": months, "class_key": key, "class_label": "Sênior 1", "class_macro": macro, "retorno_mensal_pct": returns})
+    summary = pd.DataFrame([{"class_key": key, "class_label": "Sênior 1", "retorno_12m_pct": 5.0, "trailing_12m_status": "completo",
+                             "trailing_12m_competencias_utilizadas": ", ".join(months)}])
+    balances = [{"competencia": month, "class_key": key, "vl_cota": quota, "pl": worth} for month, (quota, worth) in zip(months, quotas, strict=True)]
+    balances += [{"competencia": month, "class_key": "subordinada:1", "vl_cota": 1.0, "pl": junior} for month in months]
+    dashboard = SimpleNamespace(quota_pl_history_df=pd.DataFrame(balances), event_history_df=pd.DataFrame(
+        [{"competencia": month, "class_key": key, "event_type": "amortizacao", "valor_total": amount} for month, amount in payments]))
+    outputs = SimpleNamespace(fund_monthly={}, fund_return_history={"1": history}, fund_return_summary={"1": summary})
+    cleaned, _, issues = clean_for_presentation(outputs, SimpleNamespace(), {"1": dashboard})
+    return cleaned.fund_return_history["1"]["retorno_mensal_pct"].tolist(), cleaned.fund_return_summary["1"].iloc[0], issues
+
+
+WORTH = 100_000_000.0
+
+
+def test_zero_of_the_first_month_is_not_a_return_and_leaves_the_window():
+    monthly, summary, issues = _one_class([0.0, 1.0, 1.0], [(1000.0, WORTH), (1010.0, WORTH), (1020.1, WORTH)])
+    assert monthly[0] == 0.0  # the first month of the window has no month before: nothing to say
+    monthly, summary, issues = _one_class([0.0, 0.0, 1.0], [(None, 0.0), (1000.0, WORTH), (1010.0, WORTH)])
+    assert pd.isna(monthly[1]) and monthly[2] == 1.0
+    assert [issue.kind for issue in issues if issue.month == "fev/26"] == ["estreia"]
+    # The accumulated return stands; the CDI is compared over the months counted.
+    assert summary["retorno_12m_pct"] == 5.0
+    assert "02/2026" not in summary["trailing_12m_competencias_utilizadas"] and "03/2026" in summary["trailing_12m_competencias_utilizadas"]
+
+
+def test_unconfirmed_month_leaves_the_accumulated_return_without_value():
+    monthly, summary, issues = _one_class([1.0, 118.0, 1.0], [(1000.0, WORTH), (980.0, WORTH), (989.8, WORTH)])
+    assert monthly[0] == 1.0 and pd.isna(monthly[1]) and pd.isna(summary["retorno_12m_pct"])
+    assert return_sentence(issues) == "Retorno N/D em Sênior 1 (fev/26): a variação da cota não confirma o retorno informado."
+
+
+def test_senior_loss_confirmed_by_the_quota_is_kept_and_said():
+    monthly, summary, issues = _one_class([1.0, -20.0], [(1000.0, WORTH), (800.0, WORTH)])
+    assert monthly == [1.0, -20.0] and summary["retorno_12m_pct"] == 5.0
+    assert [issue.kind for issue in issues] == [FALL]
+    assert fall_sentence(issues) == ("Sênior 1 teve queda de cota (-20,00% em fev/26) com a subordinada ainda positiva; "
+                                     "o informe não registra amortização no mês.")
+    assert return_sentence(issues) == ""
+
+
+def test_return_sentence_counts_only_what_differs_between_series():
+    def issue(kind, subject):
+        return DataIssue(kind, "1", "jan/26", subject)
+
+    same = [issue("cota", "A"), issue("cota", "B"), issue("amortizacao", "B")]
+    assert return_sentence(same) == ("Retorno N/D em 2 séries: a variação da cota não confirma o retorno informado; "
+                                     "em 1 delas, além disso, o retorno informado não inclui a amortização paga no mês.")
+    apart = [issue("cota", "A"), issue("amortizacao", "B")]
+    assert return_sentence(apart).startswith("Retorno N/D em 2 séries: em 1, a variação")
+
+
+def test_total_overdue_stays_when_only_the_split_by_age_is_lost():
+    months = ["10/2026", "11/2026"]
+    filed = pd.DataFrame({"competencia": months, "npl_over1": [10.0, 11.0], "atraso_ate30": [2.0, 11.0]})
+    cleaned = filed.assign(atraso_ate30=[2.0, None])
+    over = pd.DataFrame({"competencia": months * 2, "ordem": [1, 1, 2, 2], "percentual": [50.0, 49.0, 40.0, 0.0], "valor": [10.0, 11.0, 8.0, 0.0]})
+    shown = clean_dashboard(SimpleNamespace(default_over_history_df=over), filed, cleaned).default_over_history_df
+    assert shown["percentual"].tolist()[:3] == [50.0, 49.0, 40.0] and pd.isna(shown["percentual"].iloc[3])
+    lost = clean_dashboard(SimpleNamespace(default_over_history_df=over), filed, cleaned.assign(npl_over1=[10.0, None])).default_over_history_df
+    assert pd.isna(lost["percentual"].iloc[1])

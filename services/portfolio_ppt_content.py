@@ -26,6 +26,9 @@ from services.fund_return_matrix import (
     RETURN_YTD_COLUMN,
     build_fund_return_matrix,
 )
+from services.portfolio_data_quality import (
+    FALL, LOST_RETURNS, DataIssue, ageing_sentence, fall_sentence, funds_ageing_sentence, issue_notes, month_ranges, return_sentence,
+)
 from services.presentation_text import document_comparison_value, public_document_text
 from services.fundonet_ppt_export import _format_brl_compact
 
@@ -43,6 +46,11 @@ class TableBlock:
     snapshot: bool = False
     # Index labels of rows that name a group (theme) of the rows below them.
     section_rows: tuple[Any, ...] = ()
+    # Leading columns that identify a row, repeated when columns are split.
+    key_columns: int = 1
+    # Index labels of rows that stay even without any value: the slide says
+    # why a class has no return, so the class has to be there.
+    keep_rows: tuple[Any, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -70,6 +78,10 @@ class ChartBlock:
     kind: str = "line"
     # Values the axis must also span: small multiples share one scale.
     axis_range: tuple[float, ...] = ()
+    # Columns above this value are cut and named in a sentence.
+    limit: float | None = None
+    # Sentences printed under the title (what the plot leaves out).
+    caption: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -91,6 +103,11 @@ class SlideSpec:
     layout: str = "flow"
     # Divider label of the deck section this slide belongs to.
     section: str = ""
+    # Sentences under the context line, as many as fit. ``caveat`` says what
+    # the data leave out and follows the page to every slide it takes;
+    # ``reading`` has the main figures, once.
+    caveat: tuple[str, ...] = ()
+    reading: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -138,39 +155,9 @@ _ALIASES = {
     "npl_over180_pl_pct": "NPL > 180d / PL", "npl_over360_pl_pct": "NPL > 360d / PL",
     "npl_over30_pct": "NPL > 30d / carteira bruta", "npl_over90_pct": "NPL > 90d / carteira bruta",
 }
-_MONTHLY_COLUMNS = (
-    "pl_total", "pl_senior", "pl_subordinada_strict", "pl_mezzanino", "pl_subordinada_mezz_ex360",
-    "carteira_bruta", "carteira_ex360", "carteira_a_vencer", "pdd_total", "pdd_ex360",
-    "subordinacao_total_pct", "subordinacao_total_ex360_pct", "npl_1_90", "npl_91_360", "npl_1_360",
-    "npl_over360", "npl_over90_ex360", "npl_over1_ex360_pct", "npl_over30_ex360_pct",
-    "npl_over60_ex360_pct", "npl_over90_ex360_pct", "npl_1_90_pct", "npl_91_360_pct",
-    "npl_1_360_pct", "pdd_npl_over90_ex360_pct", "pdd_npl90_ex360_pct",
-    "carteira_ex360_mom_pct", "carteira_ex360_yoy_pct", "duration_months", "duration_days",
-    "roll_61_90_m3_pct", "roll_91_120_m4_pct", "roll_121_150_m5_pct", "roll_151_180_m6_pct",
-    "atraso_ate30", "atraso_31_60", "atraso_61_90", "atraso_91_120", "atraso_121_150",
-    "atraso_151_180", "atraso_181_360", "atraso_361_720", "atraso_721_1080", "atraso_1080",
-)
 _OVER_PL_COLUMNS = ("npl_over1_pl_pct", "npl_over30_pl_pct", "npl_over60_pl_pct", "npl_over90_pl_pct",
                     "npl_over180_pl_pct", "npl_over360_pl_pct")
 _ROLL_COLUMNS = ("roll_61_90_m3_pct", "roll_91_120_m4_pct", "roll_121_150_m5_pct", "roll_151_180_m6_pct")
-_DASHBOARD_ANNEXES = (
-    ("Estrutura de cotas", "quota_pl_history_df"),
-    ("Subordinação reportada", "subordination_history_df"),
-    ("Atraso e provisão", "default_history_df"),
-    ("Aging · saldos", "default_buckets_history_df"),
-    ("Aging · composição", "default_aging_history_df"),
-    ("Atraso acumulado", "default_over_history_df"),
-)
-_DASHBOARD_DISPLAY_COLUMNS = {
-    "quota_pl_history_df": ("pl", "pl_share_pct", "valor"),
-    "subordination_history_df": ("subordinacao_pct",),
-    "default_history_df": ("inadimplencia_total", "provisao_total", "inadimplencia_pct", "provisao_pct_direitos", "cobertura_pct"),
-    "default_buckets_history_df": ("valor",),
-    "default_aging_history_df": ("percentual_inadimplencia",),
-    "default_over_history_df": ("percentual",),
-}
-
-
 def _frame(value: Any) -> pd.DataFrame:
     return value.copy() if isinstance(value, pd.DataFrame) else pd.DataFrame()
 
@@ -358,7 +345,8 @@ def _quality_block(frame: pd.DataFrame, origin: str) -> TableBlock | None:
     time_column = "competencia" if "competencia" in source else "competencia_dt" if "competencia_dt" in source else None
     labels = [_month(value) for value in source[time_column]] if time_column else [str(index + 1) for index in range(len(source))]
     meanings = {"reported_zero": "Zero informado", "not_reported": "Não reportado", "missing_field": "Campo ausente", "reported": "Informado", "reported_value": "Valor informado", "ok": "Válido", "calculated": "Calculado", "calculado": "Calculado", "missing": "Ausente", "partial": "Cobertura parcial", "incomplete": "Incompleto",
-                "sem_dados": "Sem dados", "nao_calculavel_bucket_aberto_dominante": "Não calculável: faixa aberta dominante",
+                "sem_dados": "Sem dados", "nao_calculavel_bucket_aberto_dominante": "Sem cálculo, com o saldo concentrado acima de 1.080 dias",
+                "saldo_em_faixa_unica": "Sem cálculo, com todo o saldo informado numa só faixa",
                 "soma_classes_cotas": "Soma das classes de cotas", "PATRLIQ/VL_PATRIM_LIQ": "PL do informe"}
     state_labels = {"pl_total_usado": "PL total · fonte usada", "pl_total_oficial": "PL total oficial", "duration": "Duration"}
 
@@ -407,6 +395,11 @@ def _roll_matrix(frame: pd.DataFrame) -> pd.DataFrame:
     if source.duplicated([*identifiers, "month"]).any():
         return source[[*identifiers, "month", "value_pct"]]
     view = source.pivot(index=identifiers, columns="month", values="value_pct").reset_index()
+    # By age, not by the text of the name ("121" before "61").
+    first_day = pd.to_numeric(view["metric_name"].astype(str).str.extract(r"(\d+)")[0], errors="coerce")
+    view = view.assign(__first_day=first_day).sort_values(
+        [*(c for c in identifiers if c not in {"metric_name", "year"}), "__first_day", *(c for c in ("metric_name", "year") if c in identifiers)],
+        kind="stable").drop(columns="__first_day").reset_index(drop=True)
     single_scope = source["cnpj"].astype(str).nunique() <= 1 if "cnpj" in source else source.get("fund_name", pd.Series(dtype="object")).astype(str).nunique() <= 1
     labels = []
     for _, row in view.iterrows():
@@ -422,62 +415,6 @@ def _roll_matrix(frame: pd.DataFrame) -> pd.DataFrame:
     return output
 
 
-def _monthly_tables(title: str, frame: pd.DataFrame, columns: Iterable[str], *, notes: Iterable[str] = ()) -> list[TableBlock]:
-    ordered = _ordered(frame)
-    available = [column for column in dict.fromkeys(columns) if column in ordered]
-    if ordered.empty or not available:
-        return []
-    time_column = "competencia" if "competencia" in ordered else "competencia_dt" if "competencia_dt" in ordered else None
-    if time_column is None:
-        return [_native_table(title, ordered[available], notes=notes)]
-    labels = [_month(value) for value in ordered[time_column]]
-    # Repeated dates are source records, and must not be aggregated silently.
-    if len(labels) != len(set(labels)):
-        return [_native_table(title, ordered[[time_column, *available]], notes=notes)]
-    output = []
-    for unit in dict.fromkeys(_unit(column) for column in available):
-        selected = [column for column in available if _unit(column) == unit]
-        rows = [{"Indicador": _ALIASES.get(column, column), **dict(zip(labels, ordered[column].tolist(), strict=True))} for column in selected]
-        view = pd.DataFrame(rows)
-        token = "percent:2" if unit == "%" else "money_value:2" if unit == "R$" else "number:2"
-        unit_title = "R$ milhões" if unit == "R$" else unit
-        output.append(TableBlock(
-            f"{title} · {unit_title}", view, {column: token for column in labels},
-            tuple(notes) + tuple(f"{_ALIASES.get(column, column)}: {column}" for column in selected) + (_raw_note(ordered[[time_column, *selected]]),), tuple(labels),
-        ))
-    return output
-
-
-def _chart(title: str, frame: pd.DataFrame, columns: Iterable[str], *, key_prefix: str, unit: str = "%", notes: Iterable[str] = ()) -> ChartBlock | TextBlock | None:
-    ordered = _ordered(frame)
-    if ordered.empty:
-        return None
-    names = [column for column in columns if column in ordered]
-    if not names:
-        return None
-    time_column = "competencia" if "competencia" in ordered else "competencia_dt" if "competencia_dt" in ordered else None
-    categories = tuple(_month(v) for v in ordered[time_column]) if time_column else tuple(str(i + 1) for i in range(len(ordered)))
-    series = []
-    for column in names:
-        raw = tuple(_number(value) for value in ordered[column])
-        label = _ALIASES.get(column, column)
-        values = tuple(value / 1_000_000 if value is not None and unit == "R$" else value for value in raw)
-        series.append(ChartSeries(f"{key_prefix}:{column}", label, values, "R$ mm" if unit == "R$" else unit))
-    # The native renderer turns constant/missing series into visible sentences
-    # beside variable lines. Their monthly values remain in appendix tables.
-    return ChartBlock(title, categories, tuple(series), "R$ mm" if unit == "R$" else unit, tuple(notes))
-
-
-def _varies(frame: pd.DataFrame, columns: Iterable[str]) -> bool:
-    for column in columns:
-        if column not in frame:
-            continue
-        values = [number for value in frame[column] if (number := _number(value)) is not None]
-        if len(values) > 1 and max(values) - min(values) > max(1.0, max(abs(value) for value in values)) * 1e-12:
-            return True
-    return False
-
-
 def _fund_identity(fund: Any) -> tuple[str, str]:
     if isinstance(fund, Mapping):
         return str(fund.get("cnpj") or ""), str(fund.get("display_name") or fund.get("name") or fund.get("short_name") or fund.get("cnpj") or "FIDC")
@@ -486,14 +423,6 @@ def _fund_identity(fund: Any) -> tuple[str, str]:
 
 def _digits(value: Any) -> str:
     return "".join(char for char in str(value) if char.isdigit())
-
-
-def _reference_label(source: str) -> str:
-    urls = tuple(dict.fromkeys(value.rstrip(".,)") for value in re.findall(r"https?://[^\s;|]+", source)))
-    ids = tuple(dict.fromkeys(re.findall(r"(?i)\b(?:ID|documento|CVM)\s*[:#]?\s*(?:n[º°.]?\s*)?\d[\w./-]*", source)))
-    if urls or ids:
-        return "; ".join((*ids, *urls))
-    return source if len(source) <= 240 else "Fontes por célula nas notas da matriz documental no anexo."
 
 
 def _document_blocks(title: str, frame: pd.DataFrame, *, notes: Iterable[str] = (),
@@ -539,14 +468,22 @@ def _with_sections(blocks: list[Any]) -> list[Any]:
             continue
         heading = pd.DataFrame([{column: (block.title if index == 0 else "") for index, column in enumerate(block.frame.columns)}])
         if isinstance(previous, TableBlock) and previous.section_rows and list(previous.frame.columns) == list(block.frame.columns):
+            if previous.frame.iat[previous.section_rows[-1], 0] == block.title:
+                # Another page of the same theme: the rows go on under it.
+                out[-1] = replace(previous, frame=pd.concat([previous.frame, block.frame], ignore_index=True).astype(object),
+                                  notes=tuple(dict.fromkeys((*previous.notes, *block.notes))))
+                continue
             frame = pd.concat([previous.frame, heading, block.frame], ignore_index=True)
             sections = (*previous.section_rows, len(previous.frame))
             out[-1] = replace(previous, frame=frame.astype(object), section_rows=sections,
                               notes=tuple(dict.fromkeys((*previous.notes, *block.notes))))
         else:
             frame = pd.concat([heading, block.frame], ignore_index=True)
-            out.append(replace(block, title="Documentos", frame=frame.astype(object), section_rows=(0,)))
-    return out
+            peers = any(str(column).startswith("Pares") for column in block.frame.columns)
+            out.append(replace(block, title="Documentos e pares" if peers else "Documentos", frame=frame.astype(object), section_rows=(0,)))
+    # A table with a single theme takes its name; no heading row repeats it.
+    return [replace(block, title=str(block.frame.iat[0, 0]), frame=block.frame.iloc[1:].reset_index(drop=True), section_rows=())
+            if isinstance(block, TableBlock) and block.section_rows == (0,) and len(block.frame) > 1 else block for block in out]
 
 
 def _lookup(mapping: Any, cnpj: str) -> Any:
@@ -586,10 +523,61 @@ def _scope_frames(funds: tuple[Any, ...], outputs: Any, monitor_outputs: Any) ->
     return scopes
 
 
+def _variation(source: pd.DataFrame, column: str, months: int, *, relative: bool = False) -> float | None:
+    """Latest value against exactly ``months`` before, in points or in %.
+
+    None without both months, or when a basket did not have every fund in one
+    of them: that difference would mix growth with funds coming in."""
+    if source.empty or column not in source:
+        return None
+    dates = source["competencia_dt"] if "competencia_dt" in source else source.get("competencia")
+    if dates is None:
+        return None
+    periods = [_month_key(_month(date)) for date in dates]
+    year, month = periods[-1]
+    index = year * 12 + month - 1 - months
+    earlier = next((position for position, period in enumerate(periods) if period == (index // 12, index % 12 + 1)), None)
+    if earlier is None:
+        return None
+    if {"funds_present_count", "funds_expected_count"} <= set(source):
+        for position in (earlier, -1):
+            present, expected = (_number(source.iloc[position][name]) for name in ("funds_present_count", "funds_expected_count"))
+            if present is not None and expected is not None and present < expected:
+                return None
+    now, before = _number(source.iloc[-1][column]), _number(source.iloc[earlier][column])
+    if now is None or before is None or (relative and before <= 0):
+        return None
+    return (now / before - 1) * 100 if relative else now - before
+
+
+#: How far back (months) a position may come from when the last one is N/D.
+_LAST_VALUE_MONTHS = 6
+
+
+def _last_value(source: pd.DataFrame, column: str) -> tuple[float | None, int]:
+    """Latest value of a column and its row. The last month may have none
+    (see ``portfolio_data_quality``): the one before is shown with its date."""
+    last = len(source) - 1
+    for position in range(last, max(-1, last - _LAST_VALUE_MONTHS), -1):
+        value = _number(source.iloc[position].get(column))
+        if value is not None:
+            return value, position
+    return None, last
+
+
+def _row_month(row: pd.Series) -> str:
+    return _month(row.get("competencia", row.get("competencia_dt")))
+
+
+def _has_older_position(*blocks: Any) -> bool:
+    """A value that is not from the month of the slide carries its date."""
+    dated = re.compile(r" \([a-z]{3}/\d{2}\)$")
+    return any(isinstance(value, str) and dated.search(value) for block in blocks if block is not None
+               for value in block.frame.to_numpy().ravel())
+
+
 def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFrame]], dashboard: Any,
               summary_competencia: str | None = None) -> TableBlock:
-    from services.somatorio_fidcs_ppt_export import _latest_delta
-
     _, name, monthly, monitor, _ = scopes[0]
     base, credit = _ordered(monthly), _ordered(monitor)
     rows, colors, notes = [], {}, []
@@ -603,35 +591,46 @@ def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFr
         source = credit if column in credit else base
         if source.empty or column not in source:
             continue
-        value = _number(source.iloc[-1][column])
-        display = _format_brl_compact(value) if unit == "R$" else _br(value, 1) + ("%" if unit == "%" and value is not None else f" {unit}" if value is not None else "")
+        value, position = _last_value(source, column)
         not_applicable = False
-        if column == "pdd_npl_over90_ex360_pct" and value is None:
+        if column == "pdd_npl_over90_ex360_pct" and _number(source.iloc[-1][column]) is None:
             denominator_source = credit if "npl_over90_ex360" in credit else base
             denominator = _number(denominator_source.iloc[-1].get("npl_over90_ex360")) if not denominator_source.empty else None
             # The same zero-denominator presentation condition used by the
             # existing portfolio producer. No ratio is recomputed here.
             if denominator == 0:
                 not_applicable = True
-                display = "N/A · NPL zero"
-        delta, annual = None, None
-        monthly_display = annual_display = "N/D"
-        if column == "carteira_ex360" and not credit.empty:
-            delta = _number(credit.iloc[-1].get("carteira_ex360_mom_pct"))
-            annual = _number(credit.iloc[-1].get("carteira_ex360_yoy_pct"))
-            monthly_display = _br(delta, 1) + "%" if delta is not None else "N/D"
-            annual_display = _br(annual, 1) + "%" if annual is not None else "N/D"
-        elif unit == "%" and value is not None:
-            # Same existing presentation comparison helper as the live credit
-            # view; it is a change in percentage points, not a new risk metric.
-            delta = _latest_delta(source, column)
-            monthly_display = _br(delta, 1) + " p.p." if delta is not None else "N/D"
-        row_index = len(rows)
-        rows.append({"Indicador": label, "Valor": display, "Var. mensal": monthly_display, "Var. anual": annual_display})
-        if delta is not None and round(delta, 1) != 0 and polarity != "neutral":
-            favorable = delta > 0 if polarity == "higher" else delta < 0
-            colors[(row_index, "Var. mensal")] = "good" if favorable else "bad"
-        notes.append(f"{label}: posição {_month(source.iloc[-1].get('competencia', source.iloc[-1].get('competencia_dt')))}; fonte {column}.")
+                value, position = None, len(source) - 1
+        # Up to the month of the value: usually the last one.
+        view, month = source.iloc[:position + 1], _row_month(source.iloc[position])
+        display = "N/A · NPL zero" if not_applicable else _format_brl_compact(value) if unit == "R$" else \
+            _br(value, 1) + ("%" if unit == "%" and value is not None else f" {unit}" if value is not None else "")
+        if column == "carteira_ex360" and source is credit:
+            delta = _number(credit.iloc[position].get("carteira_ex360_mom_pct"))
+            annual = _number(credit.iloc[position].get("carteira_ex360_yoy_pct"))
+        else:
+            delta, annual = (_variation(view, column, months, relative=unit == "R$") for months in (1, 12))
+        suffix = "%" if unit == "R$" else " p.p." if unit == "%" else ""
+        # A ratio over a residual base only has an order of size.
+        residual = column == "pdd_npl_over90_ex360_pct" and value is not None and value > COVERAGE_LIMIT
+        if residual:
+            notes.append(f"{label}: {_br(value, 1)}% em {month}.")
+            display = f"> {_br(COVERAGE_LIMIT, 0)}%"
+        row = {"Indicador": label + (f" ({month})" if position < len(source) - 1 else ""), "Valor": display}
+        for heading, change in (("Var. mensal", delta), ("Var. anual", annual)):
+            if change is None or residual or unit == "%" and abs(change) > COVERAGE_LIMIT:
+                row[heading] = "N/D" if change is None else "—"
+                continue
+            if unit == "R$" and change > COVERAGE_LIMIT:
+                notes.append(f"{label}: {heading.lower()} de {_br(change, 1)}%, sobre saldo inicial residual.")
+                row[heading] = f"> {_br(COVERAGE_LIMIT, 0)}%"
+                continue
+            row[heading] = _br(change, 1) + (suffix or (" mês" if abs(round(change, 1)) < 2 else " meses"))
+            if round(change, 1) != 0 and polarity != "neutral":
+                favorable = change > 0 if polarity == "higher" else change < 0
+                colors[(len(rows), heading)] = "good" if favorable else "bad"
+        rows.append(row)
+        notes.append(f"{label}: posição {month}; fonte {column}.")
         if not_applicable:
             notes.append("Cobertura PDD / NPL > 90d ex-360: não aplicável; NPL é zero na posição. N/A é distinto de dado não reportado (N/D).")
     summary = getattr(dashboard, "summary", {}) or {}
@@ -641,16 +640,27 @@ def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFr
         history_cut = _month(defaults.iloc[-1].get("competencia", defaults.iloc[-1].get("competencia_dt"))) if not defaults.empty else "N/D"
         same_cut = summary_cut != "N/D" and summary_cut == history_cut
         label = "Cobertura provisão / vencidos · IME" + (f" (posição {summary_cut})" if not same_cut else "")
-        value = _number(summary["cobertura_pct"])
-        delta = _latest_delta(defaults, "cobertura_pct") if value is not None and same_cut else None
-        row_index = len(rows)
-        rows.append({"Indicador": label, "Valor": _br(value, 1) + ("%" if value is not None else ""), "Var. mensal": _br(delta, 1) + " p.p." if delta is not None else "N/D", "Var. anual": "N/D"})
-        if delta is not None and round(delta, 1) != 0:
-            colors[(row_index, "Var. mensal")] = "good" if delta > 0 else "bad"
+        value, view = _number(summary["cobertura_pct"]), defaults
+        if value is None and same_cut and "cobertura_pct" in defaults:
+            # As in the other rows: the last month that has it, with its date.
+            value, position = _last_value(defaults, "cobertura_pct")
+            if value is not None:
+                view = defaults.iloc[:position + 1]
+                label += f" ({_row_month(defaults.iloc[position])})"
+        overdue = _number(defaults.iloc[-1].get("inadimplencia_pct")) if same_cut else None
+        row = {"Indicador": label, "Valor": "N/A · sem vencidos" if value is None and overdue == 0 else _br(value, 1) + ("%" if value is not None else "")}
+        for heading, months in (("Var. mensal", 1), ("Var. anual", 12)):
+            change = _variation(view, "cobertura_pct", months) if value is not None and same_cut else None
+            residual = change is not None and abs(change) > COVERAGE_LIMIT  # one of the two months had almost no overdue balance
+            row[heading] = "—" if residual else _br(change, 1) + " p.p." if change is not None else "N/D"
+            if change is not None and not residual and round(change, 1) != 0:
+                colors[(len(rows), heading)] = "good" if change > 0 else "bad"
+        rows.append(row)
         notes.append(f"Cobertura IME: posição original {summary_cut}; histórico selecionado termina em {history_cut}; provisão / vencidos; denominador diferente do NPL ex-360.")
         if not same_cut:
             notes.append("Posição do resumo e último ponto histórico diferentes: comparação mensal indisponível (N/D), sem combinar cortes. A série histórica selecionada permanece completa no anexo.")
-    notes.append("Variações anuais só aparecem quando já fornecidas pela base. N/D significa comparação indisponível. Mudanças de percentuais são p.p.; crescimento de carteira usa a variação já calculada.")
+    notes.append("Variações comparam a última posição com o mês anterior e com o mesmo mês do ano anterior; N/D quando um dos dois não tem valor "
+                 "ou quando nem todos os fundos da cesta tinham informe. Percentuais variam em p.p.; saldos, em %.")
     frame = pd.DataFrame(rows, columns=["Indicador", "Valor", "Var. mensal", "Var. anual"])
     # A comparison column that is N/D in every row carries no information.
     empty = [column for column in ("Var. mensal", "Var. anual") if not frame.empty and frame[column].eq("N/D").all()]
@@ -676,9 +686,14 @@ def _fund_comparison(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd
         positions = set()
         for column, label in specs:
             source = _ordered(monitor if column in monitor else monthly)
-            value = _number(source.iloc[-1].get(column)) if not source.empty else None
+            value, position = _last_value(source, column) if not source.empty else (None, -1)
             row[label] = _br(value / 1_000_000, 1) if value is not None and _unit(column) == "R$" else _br(value, 1)
-            if column == "pdd_npl_over90_ex360_pct" and value is None:
+            if column == "pdd_npl_over90_ex360_pct" and value is not None and value > COVERAGE_LIMIT:
+                row[label] = f"> {_br(COVERAGE_LIMIT, 0)}"
+                notes.append(f"{name} · CNPJ {cnpj}: cobertura PDD / NPL > 90d de {_br(value, 1)}%.")
+            if value is not None and position < len(source) - 1:
+                row[label] += f" ({_row_month(source.iloc[position])})"
+            if column == "pdd_npl_over90_ex360_pct" and (source.empty or _number(source.iloc[-1].get(column)) is None):
                 denominator_source = _ordered(monitor if "npl_over90_ex360" in monitor else monthly)
                 denominator = _number(denominator_source.iloc[-1].get("npl_over90_ex360")) if not denominator_source.empty else None
                 if denominator == 0:
@@ -695,20 +710,6 @@ def _fund_comparison(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd
     frame = frame.drop(columns=empty)
     return TableBlock("Comparação entre fundos", frame, numeric_columns=tuple(label for _, label in specs if label in frame),
                       notes=tuple(dict.fromkeys(notes)))
-
-
-def _aging_matrix(frame: pd.DataFrame, value_column: str) -> pd.DataFrame:
-    source = _ordered(frame)
-    if source.empty or "competencia" not in source or "faixa" not in source or value_column not in source:
-        return pd.DataFrame()
-    if source.duplicated(["competencia", "faixa"]).any():
-        return source[["competencia", "faixa", value_column]].copy()
-    view = source.pivot(index="competencia", columns="faixa", values=value_column)
-    view = view.reindex(source["competencia"].drop_duplicates().tolist())
-    preferred = ("Até 30 dias", "31 a 60 dias", "61 a 90 dias", "91 a 120 dias", "121 a 150 dias", "151 a 180 dias", "181 a 360 dias", "361 a 720 dias", "721 a 1080 dias", "Acima de 1080 dias")
-    view = view[[*[column for column in preferred if column in view], *[column for column in view if column not in preferred]]]
-    view.index = view.index.map(_month)
-    return view.T.rename_axis("Faixa").reset_index()
 
 
 def _cohort_matrix(frame: pd.DataFrame, *, recent: bool) -> pd.DataFrame:
@@ -860,6 +861,13 @@ def _same_values(left: _Row, right: _Row, unit: str) -> bool:
     return all(shown_left[month] == shown_right[month] for month in common)
 
 
+def _same_where_both(left: _Row, right: _Row, unit: str) -> bool:
+    """Equal in every month both report, at least three."""
+    shown = [(_display(value, unit), _display(right.values.get(month), unit)) for month, value in left.values.items()]
+    both = [(first, second) for first, second in shown if first is not None and second is not None]
+    return len(both) >= 3 and all(first == second for first, second in both)
+
+
 def _rows_block(title: str, unit: str, rows: list[_Row], notes: Iterable[str] = ()) -> TableBlock:
     months = sorted({month for row in rows for month in row.values}, key=_month_key)
     frame = pd.DataFrame([{"Indicador": row.label, **{month: row.values.get(month) for month in months}} for row in rows],
@@ -982,6 +990,29 @@ def _chart_from_rows(title: str, rows: Iterable[tuple[str, str, _Row]], unit: st
     return ChartBlock(title, tuple(months), tuple(series), unit, tuple(notes), kind=kind)
 
 
+def _classes_against_total(chart: ChartBlock | None, total: _Row | None) -> tuple[str, str]:
+    """(line under the chart, note) when the classes do not add up to the PL
+    of the monthly report by more than 1%: a series without class, or a
+    balance reported twice. The values stay as reported."""
+    if chart is None or total is None:
+        return "", ""
+    apart = []
+    for index, month in enumerate(chart.categories):
+        parts = [spec.values[index] for spec in chart.series if spec.values[index] is not None]
+        whole = _number(total.values.get(month))
+        whole = whole / 1_000_000 if whole is not None else None
+        if parts and whole and whole > 0 and abs(sum(parts) - whole) > .01 * whole:
+            apart.append((abs(sum(parts) - whole) / whole, month, sum(parts), whole))
+    if not apart:
+        return "", ""
+    _, month, parts, whole = max(apart)
+    money = lambda value: "R$ " + _br(value, 0 if value >= 100 else 1) + " mm"  # noqa: E731
+    line = (f"Em {month}, as classes somam {money(parts)} e o PL é de {money(whole)}." if len(apart) == 1 else
+            f"As classes não somam o PL em {len(apart)} meses; em {month}, {money(parts)} e PL de {money(whole)}.")
+    note = "Soma das classes e PL do informe: " + "; ".join(f"{m} {money(p)} e {money(w)}" for _, m, p, w in apart) + "."
+    return line, note
+
+
 def _share_chart(title: str, chart: ChartBlock | None, notes: Iterable[str] = ()) -> ChartBlock | None:
     """The same parts as a percentage of their monthly total."""
     if chart is None:
@@ -998,11 +1029,30 @@ def _share_chart(title: str, chart: ChartBlock | None, notes: Iterable[str] = ()
 _AGING_GROUPS = (("Até 30d", 0, 30), ("31–90d", 31, 90), ("91–180d", 91, 180), ("181–360d", 181, 360), ("> 360d", 361, 10**6))
 
 
+#: Coverage above this (%) only says that the overdue balance is residual.
+COVERAGE_LIMIT = 1000.0
+
+
+def _limited_coverage(chart: ChartBlock | None) -> ChartBlock | TextBlock | None:
+    """A provision over ten times the overdue balance is not read by its size:
+    the axis stops there, and a series always above it becomes a sentence."""
+    if chart is None:
+        return None
+    values = [(month, value) for month, value in zip(chart.categories, chart.series[0].values) if value is not None]
+    if values and all(value > COVERAGE_LIMIT for _, value in values):
+        month, value = values[-1]
+        months = "em todos os meses informados" if len(values) > 1 else f"em {month}"
+        return TextBlock(chart.title, f"Provisão acima de {_br(COVERAGE_LIMIT / 100, 0)} vezes o NPL > 90d {months}: "
+                         f"{_br(value, 0)}% em {month}.")
+    return replace(chart, limit=COVERAGE_LIMIT)
+
+
 def _aging_chart(dashboard: Any) -> ChartBlock | None:
     rows = _identity_rows(_frame(getattr(dashboard, "default_aging_history_df", None)), "faixa", "percentual_inadimplencia", "IME")
     if not rows:
         return None
     grouped: dict[str, dict[str, float]] = {}
+    reported = {month for row in rows for month in row.values}
     for row in rows:
         days = [int(number) for number in re.findall(r"\d+", row.label)]
         if not days:
@@ -1016,7 +1066,8 @@ def _aging_chart(dashboard: Any) -> ChartBlock | None:
                 grouped[label][month] += number
     if not grouped:
         return None
-    months = sorted({month for values in grouped.values() for month in values}, key=_month_key)
+    # A month without a value keeps its place on the time axis.
+    months = sorted(reported, key=_month_key)
     series = tuple(ChartSeries(f"aging:{name}", name, tuple(grouped[name].get(month) for month in months), "%", 0)
                    for name, _, _ in _AGING_GROUPS if name in grouped and any(grouped[name].values()))
     return ChartBlock("Aging dos vencidos (IME) · % dos vencidos", tuple(months), series, "%",
@@ -1033,6 +1084,11 @@ def _is_trivial(chart: ChartBlock) -> bool:
     drawn = [spec for spec in chart.series if not spec.reference]
     if chart.kind == "line" and all(sum(value is not None for value in spec.values) < _MIN_LINE_POINTS for spec in drawn):
         return True
+    if chart.kind in {"column", "stacked"} and len(chart.categories) > 2 * _MIN_LINE_POINTS:
+        # One or two columns in a year of empty slots.
+        informed = {index for spec in drawn for index, value in enumerate(spec.values) if value is not None}
+        if len(informed) < _MIN_LINE_POINTS:
+            return True
     for spec in drawn:
         shown = {_br(value, spec.decimals) for value in spec.values if value is not None}
         if len(shown) > 1:
@@ -1060,6 +1116,57 @@ def _trivial_sentence(chart: ChartBlock) -> TextBlock:
             qualifier = "nas competências disponíveis" if len(valid) < len(spec.values) else "em todo o período"
             parts.append(f"{spec.label}: {_br(valid[0][1], spec.decimals)}{suffix} {qualifier}.")
     return TextBlock(chart.title, "\n".join(parts))
+
+
+def _reading_date(value: Any) -> str:
+    """dd/mm/aaaa of an ISO date or timestamp; "" when there is none."""
+    date = pd.to_datetime(str(value or ""), errors="coerce")
+    return "" if pd.isna(date) else date.strftime("%d/%m/%Y")
+
+
+def _change_sentence(label: str, row: _Row | None, show: Any) -> tuple[str, str]:
+    """("PL de R$ 10 mm em nov/26, ante R$ 8 mm em nov/25", "nov/26"), from
+    the first and the last informed months."""
+    informed = [(month, number) for month in sorted(row.values, key=_month_key)
+                if (number := _number(row.values[month])) is not None] if row is not None else []
+    if not informed:
+        return "", ""
+    month, value = informed[-1]
+    text = f"{label} de {show(value)} em {month}"
+    if len(informed) > 1 and show(informed[0][1]) != show(value):
+        text += f", ante {show(informed[0][1])} em {informed[0][0]}"
+    return text, month
+
+
+def _theme_reading(theme: str, rows: Mapping[str, _Row]) -> str:
+    """The main figures of a theme in one sentence, as the charts show them."""
+    percent = lambda value: f"{_br(value, 1)}%"  # noqa: E731
+    if theme == "estrutura":
+        text, month = _change_sentence("PL", rows.get("pl_total"), _format_brl_compact)
+        extra = rows.get("subordinacao_total_ex360_pct")
+        value = _number(extra.values.get(month)) if extra is not None and month else None
+        return text + (f"; subordinação ex-360 de {percent(value)}" if value is not None else "") + "." if text else ""
+    if theme == "atraso":
+        text, month = _change_sentence("NPL > 90d ex-360", rows.get("npl_over90_ex360_pct"), percent)
+        extra = rows.get("pdd_npl_over90_ex360_pct")
+        value = _number(extra.values.get(month)) if extra is not None and month else None
+        cover = "" if value is None else f"; cobertura acima de {_br(COVERAGE_LIMIT, 0)}%" if value > COVERAGE_LIMIT else f"; cobertura de {_br(value, 0)}%"
+        return f"{text}{cover}." if text else ""
+    return ""
+
+
+def _consolidated_ageing_sentence(issues: Iterable[DataIssue], overdue: _Row | None) -> str:
+    """Months in which funds without an ageing split weigh on the basket."""
+    amounts: dict[str, float] = {}
+    for issue in issues:
+        if issue.kind == "faixas":
+            amounts[issue.month] = amounts.get(issue.month, 0.0) + issue.amount
+    shares = {month: 100 * amount / total for month, amount in amounts.items()
+              if overdue is not None and (total := _number(overdue.values.get(month))) and amount / total >= .05}
+    if not shares:
+        return ""
+    return (f"Em {month_ranges(shares)} o consolidado inclui fundos que informaram todo o atraso numa só faixa "
+            f"(até {_br(max(shares.values()), 0)}% dos vencidos do mês).")
 
 
 def _panel_pairs(pairs: Iterable[tuple[Any, Any]]) -> tuple[list[tuple[Any, ...]], list[TextBlock]]:
@@ -1109,7 +1216,34 @@ def _clean_series_labels(frame: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_rates_by_fund, benchmark_spreads_by_fund) -> dict[str, Any]:
+#: Months behind each "last 12 months" return, when a class has fewer.
+_WINDOW_COLUMN = "Meses"
+
+
+def _months_counted(summary: pd.DataFrame) -> dict[str, int]:
+    """Months with return in the 12-month window, by the name of the class."""
+    counted: dict[str, int] = {}
+    for row in summary.to_dict("records"):
+        used = [part for part in str(row.get("trailing_12m_competencias_utilizadas") or "").split(",") if "/" in part]
+        label = str(row.get("class_label") or row.get("label") or "").strip()
+        counted[label] = 0 if label in counted else len(used)  # two classes with one name: not told
+    return {label: count for label, count in counted.items() if count}
+
+
+def _with_partial_windows(block: Any) -> Any:
+    """The number of months is a column only while some class has less than
+    twelve; otherwise the heading already says it."""
+    if not isinstance(block, TableBlock) or _WINDOW_COLUMN not in block.frame:
+        return block
+    if any(0 < (_number(value) or 12) < 12 for value in block.frame[_WINDOW_COLUMN]):
+        return replace(block, notes=(*block.notes, f"{_WINDOW_COLUMN}: competências com retorno no acumulado de 12 meses e no CDI comparado."))
+    return replace(block, frame=block.frame.drop(columns=_WINDOW_COLUMN),
+                   numeric_columns=tuple(column for column in block.numeric_columns if column != _WINDOW_COLUMN))
+
+
+def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_rates_by_fund, benchmark_spreads_by_fund,
+                   lost: Iterable[str] = ()) -> dict[str, Any]:
+    """``lost``: classes whose return is N/D for a reason said on the slide."""
     history = _frame(_lookup(getattr(outputs, "fund_return_history", {}), cnpj))
     summary_frame = _frame(_lookup(getattr(outputs, "fund_return_summary", {}), cnpj))
     history_dates = [value for value in history.get("competencia", pd.Series(dtype="object")).map(_date) if value is not None]
@@ -1141,6 +1275,8 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     rest_columns = [column for column in matrix if column not in summary_columns and column not in month_columns]
     formats = {str(column): "number:0" if "bps" in str(column) else "percent:2" for column in matrix.columns[1:]}
     label_note = "Séries originais: " + "; ".join(raw_series)
+    lost = set(lost)
+    keep_rows = tuple(index for index, label in zip(matrix.index, raw_series) if label in lost)
     informed = [number for column in [*month_columns, RETURN_TRAILING_12M_COLUMN, RETURN_YTD_COLUMN] if column in matrix
                 for value in matrix[column] if (number := _number(value)) is not None]
     if informed and all(value == 0 for value in informed):
@@ -1148,31 +1284,55 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     elif not any(_number(value) is not None for column in summary_columns[1:] for value in matrix[column]):
         result["summary_block"] = TextBlock("Acumulados", "Acumulados de 12 meses e YTD indisponíveis no período.")
     else:
-        result["summary_block"] = TableBlock("Retorno acumulado por série · %", matrix[summary_columns].copy(),
-            {str(c): formats[str(c)] for c in summary_columns[1:]}, (CVM_RETURN_REINVESTMENT_NOTE, label_note), tuple(map(str, summary_columns[1:])))
+        table = matrix[summary_columns].copy()
+        counted = _months_counted(summary_frame)
+        if RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN in table:
+            # One month taken to a year has only an order of size; the monthly
+            # returns of the series stay in the appendix.
+            table[RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN] = [
+                f"> {_br(COVERAGE_LIMIT, 0)}%" if (number := _number(value)) is not None and number > COVERAGE_LIMIT else value
+                for value in table[RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN]]
+        if RETURN_TRAILING_12M_COLUMN in table:
+            table.insert(table.columns.get_loc(RETURN_TRAILING_12M_COLUMN) + 1, _WINDOW_COLUMN, pd.Series(
+                [counted.get(label) if _number(value) is not None else None
+                 for label, value in zip(raw_series, table[RETURN_TRAILING_12M_COLUMN])], index=table.index, dtype=object))
+        result["summary_block"] = TableBlock("Retorno acumulado por série · %", table,
+            {**{str(c): formats[str(c)] for c in summary_columns[1:]}, _WINDOW_COLUMN: "number:0"},
+            (CVM_RETURN_REINVESTMENT_NOTE, label_note), tuple(map(str, table.columns[1:])), keep_rows=keep_rows)
     twelve = [_number(value) for value in matrix.get(RETURN_TRAILING_12M_COLUMN, pd.Series(dtype=float))]
     cdi = [_number(value) for value in matrix.get(RETURN_TRAILING_12M_CDI_COLUMN, pd.Series(dtype=float))] or [None] * len(twelve)
     # A series without a 12-month return is not an empty bar slot.
     shown = [index for index, value in enumerate(twelve) if value is not None]
-    if 0 < len(shown) <= 8 and isinstance(result["summary_block"], TableBlock):
-        categories = [str(matrix[RETURN_SERIES_COLUMN].iloc[index]) for index in shown]
+    windows = [_number(value) for value in result["summary_block"].frame.get(_WINDOW_COLUMN, pd.Series([None] * len(twelve)))] \
+        if isinstance(result["summary_block"], TableBlock) else []
+    if windows and len(shown) == 1 and (windows[shown[0]] or 12) < 3:
+        shown = []  # one or two months of one series: the table already says it
+    if 0 < len(shown) <= 8 and windows:
+        # A shorter window is named by its months, for the series and the CDI.
+        whole_year = all((windows[index] or 12) >= 12 for index in shown)
+        same_window = {windows[index] for index in shown}
+        cdi_name = "CDI 12m" if whole_year else "CDI no mesmo período" if len(same_window) > 1 else \
+            f"CDI ({_br(next(iter(same_window)), 0)}\u00a0{'mês' if same_window == {1} else 'meses'})"
+        return_name = "Retorno 12m" if whole_year else "Retorno até 12m"
+        categories = [str(matrix[RETURN_SERIES_COLUMN].iloc[index]) + ("" if not windows[index] or windows[index] >= 12 else
+                      f" ({_br(windows[index], 0)}\u00a0{'mês' if windows[index] == 1 else 'meses'})") for index in shown]
         twelve = [twelve[index] for index in shown]
         cdi = [cdi[index] for index in shown]
-        series = [ChartSeries("return_12m", "Retorno 12m", tuple(twelve), "%", 1)]
+        series = [ChartSeries("return_12m", return_name, tuple(twelve), "%", 1)]
         known_cdi = {round(value, 4) for value in cdi if value is not None}
         if len(known_cdi) == 1:
             # Same window for every series: the CDI is one reference bar.
-            categories.append("CDI 12m")
-            series = [ChartSeries("return_12m", "Retorno 12m", (*twelve, next(iter(known_cdi))), "%", 1)]
+            categories.append(cdi_name)
+            series = [ChartSeries("return_12m", return_name, (*twelve, next(iter(known_cdi))), "%", 1)]
         elif known_cdi:
-            series.append(ChartSeries("cdi_12m", "CDI 12m", tuple(cdi), "%", 1))
-        result["chart"] = ChartBlock("Retorno 12m por série" + (" vs. CDI" if known_cdi else "") + " · %",
+            series.append(ChartSeries("cdi_12m", cdi_name, tuple(cdi), "%", 1))
+        result["chart"] = ChartBlock(("Retorno 12m" if whole_year else "Retorno em até 12 meses") + " por série" + (" vs. CDI" if known_cdi else "") + " · %",
                                      tuple(categories), tuple(series), "%", (CVM_RETURN_REINVESTMENT_NOTE,), kind="bar")
     cdi_notes = (CVM_RETURN_REINVESTMENT_NOTE, f"CDI: {matrix.attrs.get('cdi_source', 'benchmark não solicitado')}",
                  f"CDI sem competência: {matrix.attrs.get('cdi_missing_competencias', ())}", label_note)
     if month_columns:
         result["monthly_block"] = TableBlock("Retorno mensal por série · %", matrix[[RETURN_SERIES_COLUMN, *month_columns]].copy(),
-            {str(c): "percent:2" for c in month_columns}, cdi_notes, tuple(map(str, month_columns)))
+            {str(c): "percent:2" for c in month_columns}, cdi_notes, tuple(map(str, month_columns)), keep_rows=keep_rows)
     if rest_columns:
         result["rest_block"] = TableBlock("Acumulados YTD, CDI e emissão", matrix[[RETURN_SERIES_COLUMN, *rest_columns]].copy(),
             {str(c): formats[str(c)] for c in rest_columns}, cdi_notes, tuple(map(str, rest_columns)))
@@ -1180,11 +1340,55 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
 
 
 def _short_citation(value: str) -> str:
-    """A list of citations shows its first source; the rest stay in the notes."""
-    parts = [part.strip() for part in re.split(r";\s*", value) if part.strip()]
-    first = re.sub(r"\s*·?\s*(?:data|reports)/\S+", "", parts[0]).strip(" ·") if parts else value
-    first = re.sub(r"\s*·?\s*https?://\S+", "", first).strip(" ·")
-    return first + (f" (+{len(parts) - 1} fontes nas notas)" if len(parts) > 1 else "")
+    """Number, date and pages of the first document cited; the complete
+    citations stay in the notes. Paths of the working copy are never shown."""
+    numbers = list(dict.fromkeys(re.findall(r"\bID\s*(?:Fundos\.NET\s*)?(\d{4,})", value)))
+    if not numbers:
+        # A search without documents: what was consulted and when.
+        pieces = [re.sub(r"\s*(?:registrada |registrado )?(?:em |no |na )?(?:data|reports)/\S+", "", piece).strip(" ,")
+                  for piece in re.split(r"\s*[;|·]\s*", value) if not re.match(r"https?://", piece)]
+        return next((piece for piece in pieces if piece), "Nas notas")
+    # Date and pages are read after the number they belong to: a citation may
+    # open with the day the reading was made.
+    first = value[value.index(numbers[0]) + len(numbers[0]):]
+    if len(numbers) > 1:
+        first = first[:first.index(numbers[1])] if numbers[1] in first else first
+    found = [re.search(r"\b\d{2}/\d{2}/\d{4}\b", first), re.search(r"\bpp?\.\s*\d[\d\s,e–-]*\d|\bpp?\.\s*\d+", first)]
+    others = len(numbers) - 1
+    return " · ".join([f"Fundos.NET ID {numbers[0]}", *(match[0].strip(" ,") for match in found if match)]) + (
+        f" (+{others} documento{'s' if others > 1 else ''} nas notas)" if others else "")
+
+
+#: Parts of a curated text that only say what the reading did not find.
+_ABSENCE = re.compile(
+    r"não (?:foi |foram )?(?:localizad|identificad|informad|obtid|encontrad|transcrit|preenchid|confirmad|definid|validad)"
+    r"|\ba confirmar\b|^(?:conferir|confirmar|reconciliar)\b|inacessíve|em branco|sem parâmetro|sem spread final"
+    r"|^requer documento|\bausente\b", re.IGNORECASE)
+
+
+def _documented_part(value: Any) -> Any:
+    """What a curated field documents. "Vencimento 09/2027; cronograma não
+    localizado" keeps the maturity; a text that is only absence is missing."""
+    if _is_missing(value) or not isinstance(value, str):
+        return None if _is_missing(value) else value
+    parts = [re.sub(r"(?<!a\.a)\.$", "", part.strip()) for part in re.split(r";(?![^()]*\))", value)]
+    kept = [part for part in parts if part and not _ABSENCE.search(part)]
+    text = re.sub(r"^Remetid[ao]s? a(?:o|os)? (item .+)$", lambda match: match[1][:1].upper() + match[1][1:], "; ".join(kept))
+    return text[:1].upper() + text[1:] if text else None
+
+
+def _deck_units(value: Any) -> Any:
+    """Curated texts in the notation of the deck: "R$ 200 mm", "nov/26",
+    "CDI + 1,42% a.a.". Only spacing and units change, never a number."""
+    if not isinstance(value, str):
+        return value
+    text = re.sub(r"(?<=\d), (?=\d+\s?%)|(?<=R\$ \d), (?=\d{2,}\b)", ",", value)  # "16, 6667%", from the text of the PDF
+    text = re.sub(r"\b(DI|CDI|IPCA)\s?\+\s?(?=\d)", r"\1 + ", text)
+    text = re.sub(r"(?<=\d%)(?=a\.a)", " ", text)
+    text = re.sub(r"\bconforme(?=(?:ato|quantidades|waterfall|suplemento|regulamento)\b)", "conforme ", text)
+    text = re.sub(r"(R\$ [\d.,]+) mi\b", r"\1 mm", text)
+    text = re.sub(r"(R\$ [\d.,]+(?: (?:mil|mm|bi))?)–R\$ ", r"\1–", text)
+    return re.sub(r"\bIME (\d{2}/\d{4})\b", lambda match: f"informe de {_month(match[1])}", text)
 
 
 def _shorten_long_cells(frame: pd.DataFrame, entity: str, clauses: list[dict[str, str]], *, target: str = "anexo") -> pd.DataFrame:
@@ -1201,8 +1405,50 @@ def _shorten_long_cells(frame: pd.DataFrame, entity: str, clauses: list[dict[str
                 code = f"C{len(clauses) + 1}"
                 clauses.append({"Ref.": code, "Campo": f"{column} · {out.iat[row_index, 0]}" if entity == "" else f"{entity} · {out.iat[row_index, 0]}",
                                 "Cláusula integral": value})
-                out.iat[row_index, out.columns.get_loc(column)] = f"Cláusula longa · texto integral em {code} ({target})"
+                out.iat[row_index, out.columns.get_loc(column)] = f"{_opening(value)} · texto integral em {code} ({target})"
     return out
+
+
+def _position_at_deck_month(found: dict[str, str], competence: str, monthly: pd.DataFrame | None, *, single_fund: bool) -> dict[str, str]:
+    """The fund sheet at the month of the deck. The documentary base is
+    usually one month behind the monthly report; with the same definitions,
+    the report replaces it and the sheet stops showing two values for PL."""
+    base = _ordered(monthly) if monthly is not None else pd.DataFrame()
+    if base.empty or not {"pl_total", "carteira_liquida", "subordinacao_total_pct"} <= set(base):
+        return found
+    last = base.iloc[-1]
+    month = _month(last.get("competencia", last.get("competencia_dt")))
+    worth, net, subordinated = (_number(last[column]) for column in ("pl_total", "carteira_liquida", "subordinacao_total_pct"))
+    if not worth or worth <= 0 or _month_key(month) < _month_key(competence):
+        return found
+    current = {"Posição": month, "PL": _format_brl_compact(worth)}
+    if net is not None:
+        current["Direitos creditórios / PL"] = _br(net / worth * 100, 1) + "%"
+    if subordinated is not None:
+        current["Cotas sênior / PL"] = _br(100 - subordinated, 1) + "%"
+        current["Cotas subordinadas / PL"] = _br(subordinated, 1) + "%"
+    if single_fund:
+        current = {label: value for label, value in current.items() if label not in {"Posição", "PL"}}  # beside the snapshot
+    out: dict[str, str] = {}
+    for label, value in found.items():
+        if label == "Posição documental":
+            out.update(current)
+        elif label not in current and label != "PL documental":
+            out[label] = value
+    return out if "Posição documental" in found else {**current, **found}
+
+
+def _opening(value: str, limit: int = 160) -> str:
+    """The beginning of a long clause, stopped where a sentence or a clause
+    ends: the cell says what it is about instead of only pointing away."""
+    text = " ".join(value.split())
+    head = text[:limit]
+    for mark in (". ", "; ", ", ", " "):
+        # "cl. 7.1" is not the end of a sentence: the cut keeps some text.
+        position = head.rfind(mark)
+        if position >= limit // 3:
+            return head[:position].rstrip(" ,;:.(")
+    return head
 
 
 def _prune_empty(block: Any) -> tuple[Any, list[str]]:
@@ -1216,15 +1462,25 @@ def _prune_empty(block: Any) -> tuple[Any, list[str]]:
     if missing.empty:
         return block, []
     empty_columns = [column for column in numeric if missing[column].all()]
+    months = [column for column in numeric if _month_key(str(column))[0] != 9999 or str(column) in _MONTHS[1:]]
+    informed = [index for index, column in enumerate(months) if column not in empty_columns]
+    if informed:
+        # A month without values between two informed ones keeps its column.
+        inside = set(months[informed[0]:informed[-1] + 1])
+        empty_columns = [column for column in empty_columns if column not in inside]
     others = [column for column in frame.columns[1:] if column not in numeric]
+    names = frame.iloc[:, :max(1, block.key_columns)].map(_text).agg(" · ".join, axis=1)
+    others = [column for column in others if column not in frame.columns[:block.key_columns]]
     empty_rows = missing.all(axis=1) & (frame[others].apply(lambda column: column.map(_is_missing)).all(axis=1) if others else True)
+    all_empty = bool(empty_rows.all())
+    empty_rows &= ~frame.index.isin(block.keep_rows)
     if not empty_columns and not empty_rows.any():
         return block, []
-    if empty_rows.all() or len(empty_columns) == len(frame.columns) - 1:
+    if all_empty or len(empty_columns) == len(frame.columns) - 1:
         return None, [f"{block.title}: sem valores no período."]
     said = []
     if empty_rows.any():
-        said.append(f"{block.title}: sem valores no período para " + ", ".join(map(str, frame.loc[empty_rows].iloc[:, 0])) + ".")
+        said.append(f"{block.title}: sem valores no período para " + ", ".join(names.loc[empty_rows]) + ".")
     if empty_columns:
         said.append(f"{block.title}: colunas sem valores omitidas ({', '.join(map(str, empty_columns))}).")
     kept = frame.loc[~empty_rows].drop(columns=empty_columns)
@@ -1274,9 +1530,22 @@ def _fund_metric_charts(fund_scopes: list[tuple[str, str, pd.DataFrame, pd.DataF
         months = tuple(sorted({month for _, values in rows.values() for month in values}, key=_month_key))
         pooled = [value for _, values in rows.values() for value in values.values() if value is not None]
         axis = (min(pooled), max(pooled)) if shared else ()
-        charts = tuple(ChartBlock(name, months, (ChartSeries(f"{cnpj}:{column}", name, tuple(values.get(month) for month in months), unit, 1),),
-                                  unit, (f"{name} · {title}: escala {'comum a todos os fundos' if shared else 'própria do fundo'}.",), axis_range=axis)
-                       for cnpj, (name, values) in rows.items())
+        charts = []
+        for cnpj, (name, values) in rows.items():
+            notes, caption = [f"{name} · {title}: escala {'comum a todos os fundos' if shared else 'própria do fundo'}."], ()
+            over = {month: value for month, value in values.items() if value is not None and value > COVERAGE_LIMIT} \
+                if column == "pdd_npl_over90_ex360_pct" else {}
+            if over:
+                # A residual overdue balance sends the ratio to thousands and
+                # flattens every other month: those months are a sentence.
+                informed = sum(value is not None for value in values.values())
+                caption = (f"Acima de {_br(COVERAGE_LIMIT, 0)}% em {len(over)} de {informed} meses." if len(over) > 1 or informed > 1
+                           else f"{_br(next(iter(over.values())), 0)}% em {next(iter(over))}.",)
+                notes.append(f"{name} · valores acima de {_br(COVERAGE_LIMIT, 0)}%: " + "; ".join(f"{month} {_br(value, 0)}%" for month, value in over.items()) + ".")
+                values = {month: None if month in over else value for month, value in values.items()}
+            charts.append(ChartBlock(name, months, (ChartSeries(f"{cnpj}:{column}", name, tuple(values.get(month) for month in months), unit, 1),),
+                                     unit, tuple(notes), axis_range=axis, caption=caption))
+        charts = tuple(charts)
         pages.append((title + (" · escala comum" if shared else " · escala própria"), charts))
     return pages, constant
 
@@ -1292,6 +1561,8 @@ def build_portfolio_deck_spec(
     include_conclusions: bool = False, generated_at: datetime | None = None,
     table_placement: str = "appendix", reference_lines: Iterable[str] = (),
     export_warnings: Iterable[str] = (), fund_annex: str = "auto",
+    data_issues: Iterable[DataIssue] = (), subordination_minimums: Mapping[str, str] | None = None,
+    regulation_status: Iterable[Any] = (),
 ) -> DeckSpec:
     """Return one ordered content plan, preserving all selected source values.
 
@@ -1307,6 +1578,9 @@ def build_portfolio_deck_spec(
     funds = tuple(funds)
     documentary_pages = tuple(documentary_pages)
     analytical_data = tuple(analytical_data)
+    data_issues = tuple(data_issues)
+    subordination_minimums = {_digits(cnpj): text for cnpj, text in (subordination_minimums or {}).items()}
+    regulation_status = tuple(regulation_status)
     single_fund = len(funds) <= 1
     scopes = _scope_frames(funds, outputs, monitor_outputs)
     # Funds without any monthly record (failed load, no informe) leave the
@@ -1329,6 +1603,17 @@ def build_portfolio_deck_spec(
     def name_for(cnpj: Any, fallback: str) -> str:
         return canonical.get(_digits(cnpj), fallback)
 
+    fund_scopes = [scope for scope in scopes if scope[0] != "consolidado"]
+    fund_names = {cnpj: name for cnpj, name, *_ in fund_scopes}
+    issues = tuple(replace(issue, cnpj=next((key for key in fund_names if _digits(key) == _digits(issue.cnpj)), issue.cnpj)) for issue in data_issues)
+    # Accumulated returns reach 12 months back even when fewer are shown.
+    shown_months = {month for _, _, monthly, *_ in fund_scopes for month in (_time_labels(_ordered(monthly)) or ()) if not monthly.empty}
+    if shown_months:
+        last_month = max(_month_key(month) for month in shown_months)
+        recent = [issue for issue in issues if issue.month in shown_months or last_month[0] * 12 + last_month[1] - 12 < _month_key(issue.month)[0] * 12 + _month_key(issue.month)[1]]
+    else:
+        recent = list(issues)
+
     now = generated_at or datetime.now(ZoneInfo("America/Sao_Paulo"))
     if now.tzinfo is None:
         now = now.replace(tzinfo=ZoneInfo("America/Sao_Paulo"))
@@ -1345,7 +1630,8 @@ def build_portfolio_deck_spec(
     documentary_themes_without_id: list[str] = []
 
     def slide(title: str, entity: str, blocks: Iterable[Any], *, source: str = _SOURCE, notes: Iterable[str] = (),
-              appendix: bool = False, unit: str = "", layout: str = "flow", section: str = "") -> SlideSpec | None:
+              appendix: bool = False, unit: str = "", layout: str = "flow", section: str = "",
+              caveat: Iterable[str] = (), reading: Iterable[str] = ()) -> SlideSpec | None:
         blocks = tuple(block for block in blocks if block is not None)
         if section != SECTION_COVERAGE:
             pruned = []
@@ -1359,7 +1645,8 @@ def build_portfolio_deck_spec(
             return None
         context = " · ".join(part for part in (entity, unit, period) if part)
         return SlideSpec(title, context, blocks, source, (*tuple(notes), *identity_notes),
-                         "appendix" if appendix else "content", layout, section)
+                         "appendix" if appendix else "content", layout, section,
+                         tuple(text for text in caveat if text), tuple(text for text in reading if text))
 
     snapshot = _snapshot(scopes, dashboard, dashboard_summary_competencia)
     comparison = _fund_comparison(scopes)
@@ -1374,8 +1661,9 @@ def build_portfolio_deck_spec(
         # Consolidated position and one row per fund read together: the small
         # type lets both share the first slide.
         snapshot, comparison = replace(snapshot, compact=True), replace(comparison, compact=True)
+    older = (ageing_sentence(recent) if single_fund else funds_ageing_sentence(recent, fund_names)) if _has_older_position(snapshot, comparison) else ""
     head: list[SlideSpec | None] = [slide("Snapshot", deck_entity, tuple(block for block in (snapshot, comparison)
-                                                                    if block is not None and not block.frame.empty))]
+                                                                    if block is not None and not block.frame.empty), caveat=(older,))]
 
     # ---- Main scope (single fund or consolidated): charts and series by theme.
     main_dashboard = dashboard
@@ -1399,7 +1687,13 @@ def build_portfolio_deck_spec(
     subordination_series = [series("subordinacao_total_ex360_pct")]
     reported = ime_rows.get("subordinacao_pct")
     derived_sub = rows_main.get("subordinacao_total_ex360_pct")
-    if reported is not None and not (derived_sub is not None and _same_values(derived_sub, reported, "%")):
+    if reported is not None and derived_sub is not None and not _same_values(derived_sub, reported, "%") and _same_where_both(derived_sub, reported, "%"):
+        # Two lines on top of each other, each with its own gaps: one is
+        # enough, the one with more months.
+        if sum(_number(value) is not None for value in reported.values.values()) > sum(_number(value) is not None for value in derived_sub.values.values()):
+            subordination_series = [("ime:subordinacao_pct", "Subordinação reportada (IME)", reported)]
+        coverage_notes.append("Subordinação reportada (IME) e ex-360 coincidem nos meses em que as duas existem; o gráfico mostra a que tem mais meses.")
+    elif reported is not None and not (derived_sub is not None and _same_values(derived_sub, reported, "%")):
         subordination_series.append(("ime:subordinacao_pct", "Subordinação reportada (IME)", reported))
     elif reported is not None:
         coverage_notes.append("Subordinação reportada (IME) coincide com a subordinação ex-360 em todas as competências; exibida uma vez.")
@@ -1411,7 +1705,12 @@ def build_portfolio_deck_spec(
         classes = [s for s in (series("pl_senior", "Sênior"), series("pl_subordinada_mezz_ex360", "Subordinada + mezanino")) if s]
     pl_by_class = _chart_from_rows("PL por classe · R$ milhões", classes, "R$ mm", kind="stacked",
                                    notes=("Classes de cota da base mensal; total no topo da coluna.",)) if len(classes) >= 2 else None
-    theme_pairs["estrutura"].append((pl_by_class, _share_chart("PL por classe · % do PL", pl_by_class)))
+    pl_share = _share_chart("PL por classe · % do PL", pl_by_class)
+    apart, apart_note = _classes_against_total(pl_by_class, rows_main.get("pl_total"))
+    if apart:
+        pl_by_class = replace(pl_by_class, caption=(apart,), notes=(*pl_by_class.notes, apart_note))
+        pl_share = replace(pl_share, caption=("Participação de cada classe na soma das classes.",))
+    theme_pairs["estrutura"].append((pl_by_class, pl_share))
     theme_pairs["estrutura"].append((
         _chart_from_rows("Subordinação · %", [s for s in subordination_series if s], "%",
                          notes=("Ex-360: derivada da base mensal. Reportada: informe mensal (IME).",)),
@@ -1429,8 +1728,8 @@ def build_portfolio_deck_spec(
                          notes=("Informe mensal (IME); denominador próprio, não substituído pelo NPL ex-360.",)),
     ))
     theme_pairs["atraso"].append((
-        _chart_from_rows("Cobertura PDD / NPL > 90d ex-360 · %", [s for s in (series("pdd_npl_over90_ex360_pct", "PDD / NPL > 90d"),) if s], "%", kind="column",
-                         notes=("Último mês em laranja.",)),
+        _limited_coverage(_chart_from_rows("Cobertura PDD / NPL > 90d ex-360 · %", [s for s in (series("pdd_npl_over90_ex360_pct", "PDD / NPL > 90d"),) if s], "%", kind="column",
+                                           notes=("Último mês em laranja.",))),
         _aging_chart(main_dashboard) if main_dashboard is not None else None,
     ))
     # Same numerators, two denominators: PL (regulation trigger) beside the gross portfolio.
@@ -1448,11 +1747,11 @@ def build_portfolio_deck_spec(
     cohort_panel = None
     cohorts_in_panel = False
     if not complete_cohorts.empty and "Safra" in complete_cohorts:
-        recent = _cohort_matrix(main_cohorts, recent=True)
+        latest_cohorts = _cohort_matrix(main_cohorts, recent=True)
         # The body shows the recent cohorts beside the roll rates; the full
         # matrix goes with the theme's series.
         cohorts_in_panel = len(complete_cohorts) <= 6 and len(complete_cohorts.columns) <= 8
-        view = complete_cohorts if cohorts_in_panel else recent
+        view = complete_cohorts if cohorts_in_panel else latest_cohorts
         cohort_panel = TableBlock("Safras · %" if cohorts_in_panel else "Safras recentes · %", view,
                                   {str(c): "percent:1" for c in view.columns[1:]}, (_raw_note(main_cohorts),), tuple(map(str, view.columns[1:])), compact=True)
         if len(view) < 2:
@@ -1482,14 +1781,16 @@ def build_portfolio_deck_spec(
                 coverage_notes.append("Sazonalidade da migração: sem observações válidas no período para " + criteria + ".")
         methodology = _frame(getattr(research_outputs, "methodology", None))
         if not methodology.empty:
-            references.append({"Referência": "Migração e safras", "Conteúdo": "Proxies e denominadores originais do app; fórmulas nas notas."})
+            references.append({"Referência": "Migração e safras", "Conteúdo": "Fórmulas de migração e safras nas notas deste slide."})
             all_document_sources.append("Metodologia: " + _raw_note(methodology))
 
     # Rentabilidade: per fund, since returns belong to share classes.
-    fund_scopes = [scope for scope in scopes if scope[0] != "consolidado"]
     returns_by_fund: dict[str, dict[str, Any]] = {}
     for cnpj, name, monthly, *_ in fund_scopes:
-        result = _return_blocks(outputs, cnpj, monthly, monthly_cdi_rates_by_fund, benchmark_spreads_by_fund)
+        result = _return_blocks(outputs, cnpj, monthly, monthly_cdi_rates_by_fund, benchmark_spreads_by_fund,
+                                lost={issue.subject for issue in recent if issue.cnpj == cnpj and issue.kind in LOST_RETURNS})
+        if single_fund and "summary_block" in result:
+            result["summary_block"] = _with_partial_windows(result["summary_block"])
         returns_by_fund[cnpj] = result
         for label, frame in (("Retorno mensal original", result["history"]), ("Retorno acumulado original", result["summary"])):
             if not frame.empty:
@@ -1513,7 +1814,7 @@ def build_portfolio_deck_spec(
                     frame = pd.concat([block.frame, rest.frame.drop(columns=[RETURN_SERIES_COLUMN])], axis=1)
                     block = TableBlock("Acumulados por série · %", frame, {**block.formats, **rest.formats},
                                        tuple(dict.fromkeys((*block.notes, *rest.notes))),
-                                       tuple(dict.fromkeys((*block.numeric_columns, *rest.numeric_columns))))
+                                       tuple(dict.fromkeys((*block.numeric_columns, *rest.numeric_columns))), keep_rows=block.keep_rows)
                     result = {key: value for key, value in result.items() if key != "rest_block"}
                 theme_tables["rentabilidade"].append(block)
                 if table_placement == "appendix":
@@ -1522,10 +1823,11 @@ def build_portfolio_deck_spec(
     else:
         # One table across funds (a "Fundo" column) instead of one header
         # per fund; funds without accumulated returns share one sentence.
-        frames, notes, sentences = [], [], []
+        frames, notes, sentences, kept = [], [], [], []
         for cnpj, name, *_ in fund_scopes:
             block = returns_by_fund[cnpj].get("summary_block")
             if isinstance(block, TableBlock):
+                kept.extend(sum(map(len, frames)) + position for position, label in enumerate(block.frame.index) if label in block.keep_rows)
                 frame = block.frame.copy()
                 frame.insert(0, "Fundo", name)
                 frames.append(frame)
@@ -1536,7 +1838,9 @@ def build_portfolio_deck_spec(
         if frames:
             combined = pd.concat(frames, ignore_index=True, sort=False).astype(object)
             combined_block = replace(template, frame=combined, notes=tuple(dict.fromkeys(notes)),
-                numeric_columns=tuple(c for c in combined.columns[2:]), formats={str(c): template.formats.get(str(c), "percent:2") for c in combined.columns[2:]})
+                numeric_columns=tuple(c for c in combined.columns[2:]), formats={str(c): template.formats.get(str(c), "percent:2") for c in combined.columns[2:]},
+                key_columns=2, keep_rows=tuple(kept))
+            combined_block = _with_partial_windows(combined_block)
             if len(funds) <= FUND_ANNEX_MAX_FUNDS or fund_annex == "full":
                 theme_tables["rentabilidade"].append(combined_block)
             else:
@@ -1573,15 +1877,19 @@ def build_portfolio_deck_spec(
         for note in getattr(main_dashboard, "methodology_notes", ()) or ():
             all_document_sources.append(f"Metodologia IME: {note}")
         if getattr(main_dashboard, "methodology_notes", None):
-            references.append({"Referência": "Metodologia IME", "Conteúdo": f"{len(main_dashboard.methodology_notes)} notas metodológicas do informe mensal; texto integral nas notas deste slide."})
+            references.append({"Referência": "Metodologia IME", "Conteúdo": "Fórmulas e denominadores do informe mensal nas notas deste slide."})
 
     analysis: list[SlideSpec | None] = []
     appendix_tables: list[SlideSpec | None] = []
+    ageing_note = (ageing_sentence(recent) if single_fund else
+                   _consolidated_ageing_sentence(recent, _frame_rows(main_monthly, ("npl_over1",), "Base mensal").get("npl_over1")))
+    readings = {theme: (_theme_reading(theme, rows_main),) for theme, _ in THEMES}
+    caveats = {"estrutura": (), "atraso": (ageing_note,), "migracao": (ageing_note,),
+               "rentabilidade": (return_sentence(recent, funds=not single_fund), fall_sentence(recent, funds=not single_fund))}
     for theme, title in THEMES:
         pairs, kpis = _panel_pairs(theme_pairs[theme])
-        unit = "% " if False else ""
         for panels in pairs:
-            analysis.append(slide(title, main_name, panels, layout="panels", section=title,
+            analysis.append(slide(title, main_name, panels, layout="panels", section=title, caveat=caveats[theme], reading=readings[theme],
                                   source=_SOURCE if theme != "rentabilidade" else "CVM / Fundos.NET · rentabilidade por cota"))
         texts = [*kpis, *(return_texts if theme == "rentabilidade" else ())]
         tables = theme_tables[theme]
@@ -1592,13 +1900,14 @@ def build_portfolio_deck_spec(
             pointers = [TextBlock(table.title, f"{len(table.frame)} séries" + (f" de {table.frame['Fundo'].nunique()} fundos" if "Fundo" in table.frame else "")
                                   + "; tabela completa no apêndice.") for table in long]
             analysis.append(slide(title, deck_entity, (*texts, *[t for t in tables if all(t is not other for other in long)], *pointers), section=title,
-                                  source="CVM / Fundos.NET · rentabilidade por cota", notes=(CVM_RETURN_REINVESTMENT_NOTE,)))
+                                  source="CVM / Fundos.NET · rentabilidade por cota", notes=(CVM_RETURN_REINVESTMENT_NOTE,),
+                                  caveat=caveats[theme], reading=readings[theme]))
             if long:
                 appendix_tables.append(slide("Apêndice · séries", main_name, [replace(table, title=f"{title} · {table.title}") for table in long],
                                              appendix=True, section=SECTION_APPENDIX))
             continue
         if texts:
-            analysis.append(slide(title, main_name, texts, section=title))
+            analysis.append(slide(title, main_name, texts, section=title, caveat=caveats[theme], reading=readings[theme]))
         if table_placement == "inline":
             analysis.append(slide(title, main_name, tables, section=title, notes=("Séries do tema; uma métrica aparece em um só lugar.",)))
         else:
@@ -1635,10 +1944,13 @@ def build_portfolio_deck_spec(
         metric_pages, constant = _fund_metric_charts(fund_scopes)
         coverage_notes.extend(constant)
         for title, charts in metric_pages:
+            by_age = title.startswith(("NPL", "Cobertura", "Roll"))
             fund_annex.append(slide(f"Por fundo · {title}", deck_entity, charts, appendix=True, layout="grid", section=SECTION_FUNDS,
+                                    caveat=(funds_ageing_sentence(recent, fund_names) if by_age else "",),
                                     notes=("Séries mensais completas de cada fundo na página da carteira e no Excel.",)))
     elif annex_comparison is not None:
         fund_annex.append(slide(SECTION_FUNDS, deck_entity, (annex_comparison,), appendix=True, section=SECTION_FUNDS,
+                                caveat=(funds_ageing_sentence(recent, fund_names) if _has_older_position(annex_comparison) else "",),
                                 notes=(f"Com mais de {FUND_ANNEX_MAX_FUNDS} fundos o anexo traz uma linha por fundo; "
                                        "as séries mensais de cada fundo ficam na página da carteira.",)))
 
@@ -1651,6 +1963,9 @@ def build_portfolio_deck_spec(
     documentary_slides: list[SlideSpec | None] = []
     position_rows = []
     issuance_tables = []
+    # RDB evidence exists for one basket only: elsewhere it is not a gap.
+    with_rdb = any(not _is_missing(getattr(item, "rdb_finding", None)) for item in analytical_data)
+    monthly_by_fund = {_digits(cnpj): monthly for cnpj, _, monthly, *_ in scopes}
     for item in analytical_data:
         name = name_for(getattr(item, "cnpj", ""), short_fund_name(str(getattr(item, "name", "FIDC"))) or str(getattr(item, "name", "FIDC")))
         competence = _month(getattr(item, "competence", None))
@@ -1665,22 +1980,38 @@ def build_portfolio_deck_spec(
                   ("Subordinação mínima", getattr(item, "minimum_subordination", None)), ("RDB · status", getattr(item, "rdb_status", None)),
                   ("RDB · leitura", getattr(item, "rdb_finding", None)), ("RDB · fonte", getattr(item, "rdb_source", None)))
         found = {label: str(value) for label, value in fields if not _is_missing(value)}
-        absent = [label for label, value in fields if _is_missing(value)]
+        absent = [label for label, value in fields if _is_missing(value) and not (label.startswith("RDB") and not with_rdb)]
+        undated = {"Volume emitido identificado", "Primeira emissão", "Última emissão"}
+        if undated <= set(absent):
+            absent = [label for label in absent if label not in undated] + ["Emissões (volume e datas)"]
         if absent:
             missing_fields.setdefault(name, []).extend(absent)
+        found = _position_at_deck_month(found, competence, monthly_by_fund.get(_digits(getattr(item, "cnpj", ""))), single_fund=single_fund)
         position_rows.append((name, found, tuple(getattr(item, "validations", ()) or ())))
         all_document_sources.append(f"{name} · posição documental original: " + _raw_note(pd.DataFrame([{"Campo": label, "Valor original": value} for label, value in fields])))
         issuances = [{"Data": getattr(i, "date", None), "Série / classe": getattr(i, "series", None), "Tipo de cota": getattr(i, "quota_class", None),
                       "Volume (R$ mm)": getattr(i, "volume_mm", None), "Remuneração": getattr(i, "remuneration", None),
                       "Amortização": getattr(i, "amortization", None), "Fonte": getattr(i, "source", None)} for i in getattr(item, "issuances", ())]
         frame = pd.DataFrame(issuances)
+        if not frame.empty:
+            frame["Fonte"] = frame["Fonte"].map(lambda value: _short_citation(value) if isinstance(value, str) else value)
+            for column in ("Remuneração", "Amortização"):
+                if column in frame:
+                    frame[column] = frame[column].map(_documented_part).map(_deck_units)
         if not single_fund and not frame.empty:
+            # Fund and series name the row; both repeat when columns split.
+            frame.insert(0, "Série / classe", frame.pop("Série / classe"))
             frame.insert(0, "Fundo", name)
         if not frame.empty:
             frame = frame.astype(object)
             # A row with no documented content (only its date and citation)
             # is an absence; the citation stays in the notes.
+            # Nor does a class nobody identified ("Séries sênior não
+            # individualizadas"), when only its type and source are known.
             content = [c for c in frame if c not in {"Fundo", "Data", "Fonte"}]
+            anonymous = frame["Série / classe"].astype(str).str.contains("não individualizad", case=False) if "Série / classe" in frame else False
+            known = [c for c in ("Data", "Volume (R$ mm)", "Remuneração", "Amortização") if c in frame]
+            frame = frame.loc[~(anonymous & frame[known].apply(lambda column: column.map(_is_missing)).all(axis=1))] if known else frame
             documented = ~frame[content].apply(lambda column: column.map(_is_missing)).all(axis=1) if content else pd.Series(False, index=frame.index)
             frame = frame.loc[documented]
             frame = frame.drop(columns=[c for c in frame if frame[c].map(_is_missing).all()])
@@ -1688,8 +2019,15 @@ def build_portfolio_deck_spec(
                 frame = frame.map(lambda value: None if _is_missing(value) else value)
                 frame = _shorten_long_cells(frame, name, clauses, target=clause_target)
                 issuance_tables.append(TableBlock("Emissões documentadas", frame,
-                                                  {"Volume (R$ mm)": "number:1"}, notes=tuple(str(v) for v in pd.DataFrame(issuances).get("Fonte", ())),
-                                                  numeric_columns=tuple(c for c in ("Volume (R$ mm)",) if c in frame), compact=True))
+                                                  {"Volume (R$ mm)": "number:1"},
+                                                  notes=(*(str(v) for v in pd.DataFrame(issuances).get("Fonte", ())),
+                                                         *(f"{column} de {row['Série / classe']}, texto da curadoria: {row[column]}" for row in issuances
+                                                           for column in ("Remuneração", "Amortização")
+                                                           if isinstance(row[column], str) and row[column] != _deck_units(_documented_part(row[column]))),
+                                                         *(f"Volume de {i.series}, como no documento: {i.volume_text}" for i in getattr(item, "issuances", ())
+                                                           if getattr(i, "volume_text", ""))),
+                                                  numeric_columns=tuple(c for c in ("Volume (R$ mm)",) if c in frame), compact=True,
+                                                  key_columns=2 if {"Fundo", "Série / classe"} <= set(frame) else 1))
             else:
                 missing_fields.setdefault(name, []).append("Emissões documentadas")
     # Documentary matrices first: the sheet reuses their short, curated fields.
@@ -1700,11 +2038,15 @@ def build_portfolio_deck_spec(
     for page in documentary_pages:
         frame = _frame(getattr(page, "frame", None))
         for column in frame.columns[1:]:
-            frame[column] = frame[column].map(lambda value: "Não localizado" if _is_missing(document_comparison_value(value)) else document_comparison_value(value))
+            frame[column] = frame[column].map(lambda value: "Não localizado" if _is_missing(document_comparison_value(value)) else _deck_units(document_comparison_value(value)))
+        if len(frame.columns):
+            frame[frame.columns[0]] = frame[frame.columns[0]].map(_deck_units)
         if single_fund:
             # The matrix header names the fund as curated; the deck uses one name.
             short_legal = {short_fund_name(legal) for legal in legal_names.values()}
-            frame = frame.rename(columns={c: deck_entity for c in frame.columns[1:] if c in short_legal or c in matrix_names})
+            own = [c for c in frame.columns[1:] if not str(c).startswith("Pares")]
+            frame = frame.rename(columns={c: deck_entity for c in frame.columns[1:]
+                                          if c in short_legal or c in matrix_names or own == [c]})
         page_notes = tuple(public_document_text(note) for note in getattr(page, "notes", ()) if public_document_text(note))
         page_sources = tuple(public_document_text(source) for source in getattr(page, "sources", ()) if public_document_text(source))
         theme = str(getattr(page, "title", "Documentos"))
@@ -1752,7 +2094,10 @@ def build_portfolio_deck_spec(
         fields = curated_short.get(name, {})
         parts = [f"{label.split(' da ', 1)[1].capitalize()}: {value}" for label, value in fields.items()
                  if label.casefold().startswith("subordinação mínima da ")]
-        return "; ".join(parts) or None
+        if parts:
+            return "; ".join(parts)
+        cnpj = next((key for key, known in canonical.items() if known == name), "")
+        return subordination_minimums.get(cnpj)
 
     sheet_blocks = []
     if single_fund and position_rows:
@@ -1763,14 +2108,17 @@ def build_portfolio_deck_spec(
             if len(position_rows[0][1]["Subordinação mínima"]) > _LONG_CELL:
                 clauses.append({"Ref.": f"C{len(clauses) + 1}", "Campo": f"{name} · Subordinação mínima", "Cláusula integral": position_rows[0][1]["Subordinação mínima"]})
         rows = [{"Campo": label, "Informação": value} for label, value in found.items() if label != "CNPJ"]
+        rows += [{"Campo": "Regulamento", "Informação": status.sentence()} for status in regulation_status[:1] if status.sentence()]
         if rows:
             frame = _shorten_long_cells(pd.DataFrame(rows), name, clauses, target=clause_target)
             sheet_blocks.append(TableBlock("Ficha do fundo", frame, notes=validations, compact=True))
     elif position_rows:
-        columns = ("Posição documental", "PL documental", "Direitos creditórios / PL", "Cotas sênior / PL", "Cotas subordinadas / PL", "Subordinação mínima")
+        columns = ("Posição", "Posição documental", "PL", "PL documental", "Direitos creditórios / PL", "Cotas sênior / PL", "Cotas subordinadas / PL", "Subordinação mínima")
         frame = pd.DataFrame([{"Fundo": name, **{c: (subordination_summary(name) or found.get(c, "N/D")) if c == "Subordinação mínima" else found.get(c, "N/D") for c in columns}}
                               for name, found, _ in position_rows])
         frame = frame.drop(columns=[c for c in columns if frame[c].eq("N/D").all()])
+        if "Posição" in frame and frame["Posição"].nunique() == 1:
+            frame = frame.drop(columns="Posição")  # the month of the deck, already in the context line
         frame = _shorten_long_cells(frame, "", clauses, target=clause_target)
         sheet_blocks.append(TableBlock("Ficha dos fundos", frame, notes=tuple(v for _, _, vs in position_rows for v in vs)))
     if len(issuance_tables) > 1:
@@ -1801,10 +2149,16 @@ def build_portfolio_deck_spec(
                           source=f"{head[0].source} · posição documental Fundos.NET/B3",
                           notes=(*head[0].notes, *sheet_notes, *clause_notes))
     # Sheet, emissions and matrices form one documentary flow.
+    outdated = [status for status in regulation_status if status.newer]
+    regulation_reading = "" if not outdated else (
+        f"Regulamento: {outdated[0].sentence()[:1].lower()}{outdated[0].sentence()[1:]}." if single_fund else
+        f"{len(outdated)} de {len(regulation_status)} fundos têm regulamento publicado depois da versão lida (lista em Referências e cobertura).")
     documentary_slides.append(slide("Ficha documental", deck_entity, (*(() if sheet_beside_snapshot else sheet_blocks), *issuance_tables),
+                                    caveat=(regulation_reading,),
                                     source="CVM / Fundos.NET · posição documental · Fundos.NET/B3 · emissões",
                                     section=SECTION_DOCUMENTS, notes=(*sheet_notes, *clause_notes)))
     documentary_slides.append(slide("Documentos completos", deck_entity, _with_sections(matrix_blocks), source="Fundos.NET/B3",
+                                    caveat=(regulation_reading,),
                                     section=SECTION_DOCUMENTS, notes=tuple(dict.fromkeys((*matrix_notes, *clause_notes)))))
 
     # ---- References and coverage: one table, compacted by subject. Detail
@@ -1830,24 +2184,54 @@ def build_portfolio_deck_spec(
     fund_list = [f"{name_for(cnpj, name)} · {name} · CNPJ {cnpj}" for cnpj, name in map(_fund_identity, funds)]
     base_rows = [{"Referência": "Fundos", "Conteúdo": "; ".join(f"{name_for(c, n)} · CNPJ {c}" for c, n in map(_fund_identity, funds))
                   if len(fund_list) <= 4 else f"{len(fund_list)} fundos; nomes legais e CNPJs nas notas."}]
-    all_document_sources.extend((f"Período visual: {period}", "Fonte quantitativa: CVM / Fundos.NET · informes mensais; fórmulas, denominadores e proxies do app.",
+    all_document_sources.extend((f"Período visual: {period}", "Fonte quantitativa: CVM / Fundos.NET · informes mensais, com as fórmulas e os denominadores do app.",
                                  f"Rentabilidade: {CVM_RETURN_REINVESTMENT_NOTE}"))
-    for label, content in (("Leitura documental", str(getattr(documentary_manifest, "generated_at", None) or "não disponível")),):
-        if label not in known and equivalents.get(label) not in known:
+    for label, content in (("Leitura documental", _reading_date(getattr(documentary_manifest, "generated_at", None))),):
+        if content and label not in known and equivalents.get(label) not in known:
             base_rows.append({"Referência": label, "Conteúdo": content})
+    if regulation_status:
+        checked = min((status.checked for status in regulation_status if status.checked), default="")
+        when = f" Consulta ao Fundos.NET em {_reading_date(checked)}." if checked else ""
+        if single_fund:
+            content = "; ".join(status.sentence() for status in regulation_status if status.sentence())
+        elif outdated:
+            listed = [f"{name_for(status.cnpj, status.cnpj)} ({status.latest_label})" for status in outdated]
+            content = f"publicados depois da versão lida em {len(outdated)} de {len(regulation_status)} fundos" + (
+                f": {', '.join(listed)}" if len(listed) <= 6 else "; lista nas notas")
+            all_document_sources.append("Regulamentos publicados depois da versão lida: " + "; ".join(listed) + ".")
+        else:
+            content = "nenhum publicado depois da versão lida"
+        if content:
+            base_rows.append({"Referência": "Regulamento" if single_fund else "Regulamentos", "Conteúdo": content[:1].upper() + content[1:] + "." + when})
+    if any(issue.kind == FALL for issue in recent):
+        base_rows.append({"Referência": "Quedas de cota confirmadas", "Conteúdo": fall_sentence(recent, funds=not single_fund) + " Valores nas notas."})
+    if any(issue.kind != FALL for issue in issues):
+        parts = [ageing_sentence(issues) if single_fund else funds_ageing_sentence(issues, fund_names),
+                 "Duration sem valor em meses com todo o saldo a vencer informado acima de 1.080 dias." if any(issue.kind == "prazos" for issue in issues) else "",
+                 return_sentence(recent, funds=not single_fund),
+                 "Séries sem PL no mês: retorno N/D em vez de 0,00%." if any(issue.kind == "sem_pl" for issue in issues) else ""]
+        base_rows.append({"Referência": "Dados do informe exibidos como N/D", "Conteúdo": " ".join(part for part in parts if part)
+                          + " Valores informados nas notas."})
+    if issues:
+        all_document_sources.append("Valores informados à CVM, com o tratamento no slide:")
+        all_document_sources.extend(issue_notes(issues, fund_names))
     sources_summary = []
     if documentary_references:
-        sources_summary.append(f"{len(documentary_references)} documentos citados nas matrizes")
+        numbers = [reference for reference in documentary_references if re.fullmatch(r"ID \d+", reference)]
+        count = len(numbers) or len(documentary_references)
+        cited = f"{count} documento{'s' if count > 1 else ''} do Fundos.NET" if numbers else f"{count} documento{'s' if count > 1 else ''}"
+        sources_summary.append(cited + (f" (ID {', '.join(number[3:] for number in numbers)})" if 0 < len(numbers) <= 8 else ""))
         all_document_sources.extend(f"{reference}: {'; '.join(themes)}" for reference, themes in documentary_references.items())
     if documentary_themes_without_id:
-        sources_summary.append("fontes sem identificador em " + ", ".join(dict.fromkeys(documentary_themes_without_id)))
+        sources_summary.append("sem número do documento em " + ", ".join(dict.fromkeys(documentary_themes_without_id)))
     if sources_summary:
-        base_rows.append({"Referência": "Fontes documentais", "Conteúdo": "; ".join(sources_summary) + ". Citações completas nas notas."})
+        base_rows.append({"Referência": "Fontes documentais", "Conteúdo": "; ".join(sources_summary)[:1].upper() + "; ".join(sources_summary)[1:] + ". Citações completas nas notas."})
     if ime_position_text:
         base_rows.append({"Referência": "Posição IME", "Conteúdo": ime_position_text})
     methodology_parts = [row["Conteúdo"] for row in references if row["Referência"] in {"Metodologia IME", "Migração e safras"}]
     if methodology_parts:
-        base_rows.append({"Referência": "Metodologia", "Conteúdo": " ".join(methodology_parts)})
+        base_rows.append({"Referência": "Metodologia", "Conteúdo": methodology_parts[0] if len(methodology_parts) == 1 else
+                          "Fórmulas e denominadores do informe mensal, da migração e das safras nas notas deste slide."})
     # Warnings name funds by legal name or CNPJ; the deck uses one name.
     aliases = sorted(((legal, canonical.get(key, legal)) for key, legal in legal_names.items()), key=lambda item: -len(item[0]))
     aliases += [(key, canonical.get(key, key)) for key in legal_names]
@@ -1877,7 +2261,7 @@ def build_portfolio_deck_spec(
                 parts.append(f"{message}: {len(who)} fundos (lista nas notas)")
         return "; ".join(parts) + "."
 
-    for obj, label in ((monitor_outputs, "Monitoramento"), (research_outputs, "Research")):
+    for obj, label in ((monitor_outputs, "Monitoramento"), (research_outputs, "Migração e safras")):
         warnings_list = [public_names(str(w)) for w in getattr(obj, "warnings", ()) or ()]
         if warnings_list:
             all_document_sources.extend(f"Ressalva ({label}): {w}" for w in warnings_list)
@@ -1948,6 +2332,9 @@ def build_portfolio_deck_spec(
         base_rows.append({"Referência": SECTION_FUNDS, "Conteúdo": f"{len(fund_scopes)} fundos: uma linha por fundo (acima de {FUND_ANNEX_MAX_FUNDS} fundos); "
                           "séries mensais de cada fundo na página da carteira."})
     for warning in export_warnings:
+        if "pacote comparativo não localizado" in str(warning):
+            warning = "Regulamento sem leitura revisada: a ficha e os quadros de documentos não entram." if single_fund else \
+                "Regulamentos sem leitura revisada para todos os fundos: a ficha e os quadros de documentos não entram."
         base_rows.append({"Referência": "Parte indisponível", "Conteúdo": public_document_text(warning)})
     quality_rows, quality_notes = [], []
     for frame, origin in ((main_monthly, "Base mensal"), (main_monitor, "Monitoramento")):

@@ -1,11 +1,13 @@
 """Reading workflow for documentary facts, one fund at a time.
 
   dossier <cnpj> [--work DIR]   print a compact reading dossier (legacy answers + candidate passages)
-  compile <cnpj> <facts.txt> [--work DIR]   validate a reader's facts file and write data/documentary_facts/<cnpj>.json
+  template <cnpj> [--work DIR]   print a facts file to fill in: one line per question, with its passages
+  compile <cnpj> <facts.txt> [--work DIR] [--reader NAME]   validate a reader's facts file and write data/documentary_facts/<cnpj>.json
 
 The dossier only locates passages. Every answer is written by the reader in the
 facts file, citing candidate ids; ``compile`` checks that each number and name
-in the answer appears in the cited passage before anything is published.
+in the answer appears in the cited passage before anything is published. No
+step calls a language model: docs/incluir_regulamento.md has the walk-through.
 """
 from __future__ import annotations
 
@@ -174,7 +176,19 @@ def _modules(docs: list[Document]) -> set[str]:
 
 def _fund_name(cnpj: str) -> str:
     path = ROOT / "data" / "documentary_diligence" / "funds" / f"{cnpj}.json"
-    return json.loads(path.read_text()).get("name", cnpj) if path.exists() else cnpj
+    if path.exists():
+        return json.loads(path.read_text()).get("name", cnpj)
+    registered = json.loads((ROOT / "portfolios.json").read_text()).get("portfolios", [])
+    return next((fund.get("display_name") or cnpj for portfolio in registered for fund in portfolio.get("funds", [])
+                 if digits(fund.get("cnpj")) == cnpj), cnpj)
+
+
+def missing_documents(cnpj: str) -> str:
+    """What to run when the documents of the fund are not on this machine."""
+    if any(current_documents(cnpj)):
+        return ""
+    return (f"Sem regulamento de {digits(cnpj)} nesta máquina. Baixe do Fundos.NET e repita:\n"
+            f"  python scripts/refresh_documentary_corpus.py --only-cnpj {digits(cnpj)} --network --resume --acquisition-pass current")
 
 
 def build_dossier(cnpj: str, work: Path) -> str:
@@ -202,12 +216,12 @@ def build_dossier(cnpj: str, work: Path) -> str:
             snippet = _legacy_snippet(entry, every)
             src = entry["source"][:110]
             if not snippet:
-                cache[key] = {"legacy": entry["value"], "document_id": "", "text": entry["value"]}
+                cache[key] = {"row": row.id, "legacy": entry["value"], "document_id": "", "text": entry["value"]}
                 lines.append(f"  {key} antiga (sem trecho localizável): {entry['value'][:160]}  ‹{src}›")
                 continue
             doc = snippet["doc"]
             labels.setdefault(doc.id, f"D{len(labels) + 1}")
-            cache[key] = {"document_id": doc.id, "left": snippet["left"], "right": snippet["right"], "start": snippet["start"], "legacy": entry["value"]}
+            cache[key] = {"row": row.id, "document_id": doc.id, "left": snippet["left"], "right": snippet["right"], "start": snippet["start"], "legacy": entry["value"]}
             duplicate = any(doc.id == d.id and min(snippet["right"], r) - max(snippet["left"], l) > 0 for d, l, r in taken)
             taken.append((doc, snippet["left"], snippet["right"]))
             if duplicate:
@@ -221,12 +235,56 @@ def build_dossier(cnpj: str, work: Path) -> str:
             counter += 1
             key = f"c{counter}"
             doc = item["doc"]
-            cache[key] = {"document_id": doc.id, "left": item["left"], "right": item["right"], "start": item["start"]}
+            cache[key] = {"row": row.id, "document_id": doc.id, "left": item["left"], "right": item["right"], "start": item["start"]}
             lines.append(f"  {key} [{labels[doc.id]} p{doc.page_at(item['start'])} {clause_at(doc, item['start'])}] {item['text']}")
     for doc in every.values():
         doc.release()
     work.mkdir(parents=True, exist_ok=True)
     (work / f"{cnpj}.json").write_text(json.dumps({"cnpj": cnpj, "labels": labels, "modules": sorted(modules), "candidates": cache}, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+UNIT_HINTS = {"pct": "percentual, ex.: 20% do PL", "brl": "valor, ex.: R$ 500 mil", "days": "dias", "months": "meses",
+              "entity": "nome", "enum": "opção da lista", "list": "itens separados por ;"}
+
+
+def build_template(cnpj: str, work: Path) -> str:
+    """A facts file to fill in by hand. An empty line counts as unanswered,
+    so a half-filled file never passes ``compile``."""
+    cnpj = digits(cnpj)
+    cache_path = work / f"{cnpj}.json"
+    if not cache_path.exists():
+        build_dossier(cnpj, work)
+    cache = json.loads(cache_path.read_text())
+    published_path = FACTS_DIR / f"{cnpj}.json"
+    published = json.loads(published_path.read_text()) if published_path.exists() else {}
+    documents_read = {doc.get("document_id") for doc in published.get("documents", {}).values()}
+    lines = [
+        f"# {cnpj} · {_fund_name(cnpj)}",
+        "# Preencha depois dos dois-pontos:  resposta | trechos | observação",
+        "#   sub_senior: 20% do PL | c12",
+        "#   reserve: Não prevista | c30          reserve: n/d | c30 | why=motivo          collateral: —  (não se aplica)",
+        '# Trecho fora do dossiê: declare  q1: D1 "texto exato do documento"  e cite q1.',
+        "# Documentos: " + ("; ".join(f"{label} = id {doc_id}{'' if not published or doc_id in documents_read else ' (novo)'}"
+                                      for doc_id, label in cache["labels"].items()) or "nenhum nesta máquina"),
+        "", "# Um destes tipos: " + "; ".join(FUND_TYPES), f"type: {published.get('fund_type', '')}".rstrip(),
+        "", "# Leitura de crédito em até 140 caracteres, só com números que estejam nas respostas", "leitura: ".rstrip(),
+    ]
+    for row in ROWS:
+        applies = row.module == "core" or row.module in cache["modules"] or row_applies(row, published.get("fund_type", ""))
+        if row.id == "fund_type" or not applies:
+            continue
+        found = [key for key, item in cache["candidates"].items() if item.get("row") == row.id]
+        hint = UNIT_HINTS.get(row.unit)
+        lines += ["", f"# {row.label}: {row.definition}" + (f" [{hint}]" if hint else "")]
+        if found:
+            lines.append("# Trechos no dossiê: " + ", ".join(found))
+        fact = published.get("facts", {}).get(row.id)
+        if fact:
+            source = next(iter(fact.get("sources", [])), {})
+            where = " ".join(str(part) for part in (source.get("kind"), source.get("date"), source.get("clause")) if part)
+            lines.append(f"# Publicado hoje: {fact['display']}" + (f" ({where})" if where else ""))
+        lines.append(f"{row.id}:")
     return "\n".join(lines)
 
 
@@ -245,6 +303,8 @@ def _parse_facts(text: str) -> dict:
         key, _, rest = line.partition(":")
         key = key.strip()
         rest = rest.strip()
+        if not rest and (key in ROW_BY_ID or key in {"type", "leitura"}):
+            continue  # left blank in the template: still unanswered
         if key == "type":
             out["type"] = rest
         elif key == "leitura":
@@ -282,7 +342,10 @@ def _source(doc: Document, left: int, right: int, start: int, label: str) -> dic
             "excerpt": _clean(doc.text[left:right])}
 
 
-def compile_facts(cnpj: str, facts_path: Path, work: Path) -> dict:
+DEFAULT_READER = "Leitura documental validada por fonte"
+
+
+def compile_facts(cnpj: str, facts_path: Path, work: Path, reader: str = "") -> dict:
     cnpj = digits(cnpj)
     cache = json.loads((work / f"{cnpj}.json").read_text())
     parsed = _parse_facts(facts_path.read_text(encoding="utf-8"))
@@ -401,7 +464,7 @@ def compile_facts(cnpj: str, facts_path: Path, work: Path) -> dict:
     payload = {
         "schema_version": 1, "cnpj": cnpj, "name": _fund_name(cnpj), "fund_type": fund_type,
         "reviewed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "reader": "Leitura documental assistida (Claude), validada por fonte",
+        "reader": reader.strip() or DEFAULT_READER,
         "documents": {label: {"document_id": doc_id, "kind": every[doc_id].kind, "title": every[doc_id].title,
                               "date": every[doc_id].display_date, "url": every[doc_id].url}
                       for label, doc_id in labels.items() if doc_id in every},
@@ -433,23 +496,27 @@ def search(cnpj: str, pattern: str, work: Path, *, every_doc: bool = False, limi
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["dossier", "compile", "search"])
+    parser.add_argument("command", choices=["dossier", "template", "compile", "search"])
     parser.add_argument("cnpj")
     parser.add_argument("facts", nargs="?")
     parser.add_argument("--work", default=str(DEFAULT_WORK))
     parser.add_argument("--force", action="store_true", help="grava mesmo com pendências de validação")
+    parser.add_argument("--reader", default="", help="compile: quem leu os documentos (fica gravado no arquivo)")
     parser.add_argument("--all", action="store_true", help="search: todos os documentos do fundo")
     parser.add_argument("--limit", type=int, default=8)
     parser.add_argument("--width", type=int, default=380)
     args = parser.parse_args()
     work = Path(args.work)
-    if args.command == "dossier":
-        print(build_dossier(args.cnpj, work))
+    if args.command in {"dossier", "template"}:
+        print(build_dossier(args.cnpj, work) if args.command == "dossier" else build_template(args.cnpj, work))
+        warning = missing_documents(args.cnpj)
+        if warning:
+            print("\n" + warning, file=sys.stderr)
         return
     if args.command == "search":
         print(search(args.cnpj, args.facts, work, every_doc=args.all, limit=args.limit, width=args.width))
         return
-    payload = compile_facts(args.cnpj, Path(args.facts), work)
+    payload = compile_facts(args.cnpj, Path(args.facts), work, args.reader)
     issues = payload["validation"]["issues"]
     if issues and not args.force:
         print("REPROVADO:\n- " + "\n- ".join(issues))
