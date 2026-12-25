@@ -13,7 +13,7 @@ from functools import lru_cache
 import json
 from pathlib import Path
 import re
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS_PATH = ROOT / "data" / "regulation_versions.json"
@@ -205,3 +205,35 @@ def portfolio_regulation_status(funds: Iterable[Any]) -> tuple[RegulationStatus,
     highlights = load_versions(HIGHLIGHTS_PATH)
     return tuple(regulation_status(fund.cnpj, facts=load_facts(fund.cnpj), versions=versions, highlights=highlights)
                  for fund in funds)
+
+
+def comparable_terms(readings: Iterable[RegulationStatus], names: Mapping[str, str]) -> list[dict[str, str]]:
+    """Align only complete, current sets of the very same reviewed clauses.
+
+    A brief for an already approved document may supplement that matrix in
+    a comparison. It cannot replace the individual approved reading.
+    """
+    funds = tuple(readings)
+    if not 2 <= len(funds) <= 3 or len({s.cnpj for s in funds}) != len(funds):
+        return []
+    columns, clauses = [], []
+    for item in funds:
+        if not item.current:
+            return []
+        facts = item.highlights
+        if item.matched:
+            listed = {"id": item.latest_id, "date": item.latest, "delivered": item.delivered}
+            facts = _review_facts(load_versions(HIGHLIGHTS_PATH), item.cnpj, listed)
+        if len(facts) < 2:
+            return []
+        by_field = {f.field: f for f in facts}
+        if clauses and by_field.keys() != clauses[0].keys():
+            return []  # do not drop a criterion to make a comparison fit
+        clauses.append(by_field)
+        label = names.get(item.cnpj) or item.cnpj
+        columns.append(label if label not in columns and label != "Parâmetro" else f"{label} · {item.cnpj}")
+    rows = [{"Parâmetro": "Regulamento", **{key: s.document for key, s in zip(columns, funds)}}]
+    for field in clauses[0]:
+        rows.append({"Parâmetro": field, **{key: f"{lookup[field].text.rstrip('.')} · {lookup[field].citation}"
+                                           for key, lookup in zip(columns, clauses)}})
+    return rows

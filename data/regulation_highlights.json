@@ -310,8 +310,48 @@
    "sha256": "7040b849cce5209e0f4f32a9cf1e2cac235911838837d96937349ce2171a64f6",
    "facts": [
     {
+     "field": "Subordinação mínima",
+     "text": "As subordinadas devem representar ao menos 40% do PL da classe. As cotas júnior devem somar ao menos 20% do PL da classe (itens 15.6.1 e 15.6.2).",
+     "evidence": [
+      {
+       "page": 26,
+       "anchor": "valor das Cotas Subordinadas e o Patrimônio Líquido da Classe"
+      },
+      {
+       "page": 26,
+       "anchor": "percentual mínimo de 40%"
+      },
+      {
+       "page": 26,
+       "anchor": "valor das Cotas Subordinadas Júnior e o Patrimônio Líquido da Classe"
+      },
+      {
+       "page": 26,
+       "anchor": "mínimo de 20%"
+      }
+     ]
+    },
+    {
+     "field": "Reenquadramento",
+     "text": "Após o aviso, o cotista tem até 10 dias úteis para responder. Se optar pelo aporte, deve integralizar em até 15 dias úteis do recebimento (item 15.6.5).",
+     "evidence": [
+      {
+       "page": 27,
+       "anchor": "até o 10º (décimo) dia útil"
+      },
+      {
+       "page": 27,
+       "anchor": "em até 15 (quinze) dias úteis do recebimento"
+      },
+      {
+       "page": 27,
+       "anchor": "integralizando-as em moeda corrente nacional"
+      }
+     ]
+    },
+    {
      "field": "Duplicatas",
-     "text": "A classe exige duplicatas eletrônicas. O instrumento de transferência deve individualizá-las e conter a assinatura do cedente.",
+     "text": "O cedente deve assinar digitalmente o termo de cessão que individualiza as duplicatas eletrônicas (itens 10.7.1.1 e 10.7.1.2).",
      "evidence": [
       {
        "page": 11,
@@ -319,29 +359,11 @@
       },
       {
        "page": 11,
-       "anchor": "individualizar as Duplicatas cedidas"
+       "anchor": "assinatura digital do respectivo Termo de Cessão pelo Cedente"
       },
       {
        "page": 11,
-       "anchor": "assinatura do Cedente"
-      }
-     ]
-    },
-    {
-     "field": "Subordinação mínima",
-     "text": "O índice sênior exige ao menos 40% do PL em subordinadas. O índice mezanino exige 20% em júnior (itens 15.6.1 e 15.6.2).",
-     "evidence": [
-      {
-       "page": 26,
-       "anchor": "percentual mínimo de 40%"
-      },
-      {
-       "page": 26,
-       "anchor": "Cotas Subordinadas Júnior"
-      },
-      {
-       "page": 26,
-       "anchor": "percentual mínimo de 20%"
+       "anchor": "individualizar as Duplicatas cedidas"
       }
      ]
     }
@@ -834,6 +856,72 @@
       {
        "page": 108,
        "anchor": "excetuando-se as despesas com o Agente de Cobrança Extraordinária"
+      }
+     ]
+    }
+   ]
+  },
+  "42154687000160": {
+   "id": 1223029,
+   "date": "2026-06-08",
+   "delivered": "2026-06-16",
+   "sha256": "5a1a0dd19fe6ebebb9fdad76c53df5005babe39306307c2194330644de315967",
+   "facts": [
+    {
+     "field": "Subordinação mínima",
+     "text": "As subordinadas devem representar ao menos 40% do PL. As cotas júnior devem somar ao menos 50% do PL das subordinadas (itens 8.9 e 8.10).",
+     "evidence": [
+      {
+       "page": 54,
+       "anchor": "índice de subordinação que será a relação"
+      },
+      {
+       "page": 54,
+       "anchor": "percentual mínimo de 40%"
+      },
+      {
+       "page": 54,
+       "anchor": "Líquido das Cotas Subordinadas"
+      },
+      {
+       "page": 54,
+       "anchor": "mínimo de 50%"
+      }
+     ]
+    },
+    {
+     "field": "Reenquadramento",
+     "text": "Após o aviso, o cotista tem até 5 dias úteis para responder. Se optar pelo aporte, deve integralizar em até 10 dias úteis do recebimento (item 8.12.1).",
+     "evidence": [
+      {
+       "page": 54,
+       "anchor": "até o 5º (quinto) Dia"
+      },
+      {
+       "page": 55,
+       "anchor": "em até 10 (dez) Dias Úteis contados do recebimento"
+      },
+      {
+       "page": 55,
+       "anchor": "integralizando-as em moeda corrente nacional"
+      }
+     ]
+    },
+    {
+     "field": "Duplicatas",
+     "text": "O cedente deve assinar digitalmente o termo de cessão que individualiza as duplicatas eletrônicas.",
+     "evidence": [
+      {
+       "page": 27,
+       "anchor": "duplicatas deverão ser eletrônicas"
+      },
+      {
+       "page": 27,
+       "anchor": "assinatura digital do respectivo Termo de Cessão pelo Cedente"
+      },
+      {
+       "page": 27,
+       "anchor": "deverá individualizar as Duplicatas cedidas"
       }
      ]
     }

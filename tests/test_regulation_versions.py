@@ -133,3 +133,22 @@ def test_offline_document_check_compares_original_file_and_physical_pages(monkey
     highlights["funds"][key]["facts"][0]["evidence"][0]["page"] = 11
     with pytest.raises(ValueError, match="página 11"):
         check.check_evidence(key, tmp_path, _listed(200), highlights)
+
+
+def test_side_by_side_comparison_uses_the_same_clauses_and_preserves_prior_approval(monkeypatch):
+    from dataclasses import replace
+    import services.regulation_versions as versions
+    briefs = _highlights()
+    cnpj = "12345678000190"
+    entry = briefs["funds"][cnpj]
+    entry["facts"].append({**entry["facts"][0], "field": "Prazo", "text": "Cinco dias úteis."})
+    monkeypatch.setattr(versions, "load_versions", lambda *args: briefs)
+    current = regulation_status(cnpj, facts=None, versions=_listed(200), highlights=briefs)
+    approved = replace(current, matched=True, highlights=())
+    peer = replace(current, cnpj="98765432000100")
+    rows = versions.comparable_terms((approved, peer), {cnpj: "I", peer.cnpj: "II"})
+    assert rows[2]["Parâmetro"] == "Prazo" and "Cinco dias úteis" in rows[2]["I"]
+    assert not approved.highlights and approved.matched
+    assert not versions.comparable_terms((replace(approved, latest_id=201), peer), {})
+    assert not versions.comparable_terms((approved, replace(peer, highlights=peer.highlights[1:])), {})
+    assert not versions.comparable_terms((approved, approved), {})

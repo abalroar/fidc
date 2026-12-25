@@ -118,6 +118,8 @@ A listagem do Fundos.NET indica o documento ativo com a maior data de referênci
 
 A matriz detalhada continua em `data/documentary_facts/<cnpj>.json`. Quando o regulamento muda, o comparativo anterior fica identificado como histórico. A ficha deixa de aproveitar os pisos dessa versão. A leitura dirigida de `data/regulation_highlights.json` complementa o material com parâmetros do documento novo, sem revalidar as cláusulas do anterior. Cada leitura tem data, CNPJ, ID, data de referência, entrega e SHA-256 do PDF. Cada condição aponta a página física, contada a partir da capa, e um ou mais trechos curtos de apoio. A ficha exibe até duas condições. O restante segue no quadro de regulamentos. Em carteiras com vários fundos, o quadro identifica as condições por fundo e as notas guardam as referências.
 
+Em carteiras com dois ou três fundos, a aba Documentos compara lado a lado as condições que tenham exatamente o mesmo conjunto de campos revisados em todos os regulamentos. O PowerPoint usa essa comparação quando não há uma matriz conjunta mais detalhada. Cada coluna conserva o número, a data, a página da fonte e a definição de cada índice. Essa leitura por cláusula pode complementar uma matriz individual já aprovada.
+
 Para conferir ou atualizar, siga esta ordem.
 
 1. Rode `python scripts/check_regulation_versions.py` para consultar a listagem. Um CNPJ opcional limita o escopo. Falhas preservam o resultado e a data anteriores.

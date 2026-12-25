@@ -2840,6 +2840,9 @@ def build_portfolio_deck_spec(
             return "; ".join(parts)
         return subordination_minimums.get(cnpj)
 
+    from services.regulation_versions import comparable_terms
+    comparison = (comparable_terms(regulation_status, canonical)
+                  if not documentary_pages and len(funds) == len(regulation_status) else [])
     highlights = [s for s in regulation_status if s.highlights]
     # A brief reading is scoped to named provisions. Do not carry the
     # contractual minimum of a superseded regulation into the snapshot.
@@ -2894,6 +2897,8 @@ def build_portfolio_deck_spec(
             sheet_blocks.append(TableBlock("Ficha do fundo", frame, notes=validations, compact=True))
     elif position_rows:
         frame = _fund_sheets_frame(position_rows, subordination_summary)
+        if any(row["Parâmetro"] == "Subordinação mínima" for row in comparison):
+            frame = frame.drop(columns=["Subordinação mínima"], errors="ignore")
         frame = _shorten_long_cells(frame, "", clauses, target=clause_target)
         sheet_blocks.append(TableBlock("Ficha dos fundos", frame, notes=tuple(v for _, _, vs in position_rows for v in vs)))
     if len(issuance_tables) > 1:
@@ -2948,10 +2953,14 @@ def build_portfolio_deck_spec(
             else:
                 brief_rows.append({"Fundo": name, "Parâmetro": fact.field, "Condição contratual": fact.text,
                                    "Regulamento": f"{status.document} · {fact.citation}"})
+    if comparison:
+        brief_rows = comparison
+        brief_sources = [f"CNPJ {s.cnpj} · {s.document} · {s.url}" for s in regulation_status]
     if brief_rows:
         label = "Parâmetros do regulamento" if single_fund else "Regulamentos por fundo"
         source = "Fundos.NET · " + (highlights[0].document if single_fund else "Regulamentos da carteira")
-        panels = [TableBlock("Critérios da classe" if single_fund else "Regulamentos por fundo · parâmetros e referências",
+        heading = "Critérios da classe" if single_fund else "Regulamentos por fundo · parâmetros e referências"
+        panels = [TableBlock("Condições dos regulamentos" if comparison else heading,
                              pd.DataFrame(brief_rows), compact=not single_fund, notes=tuple(brief_sources))]
         if single_fund and not issuance_tables and offers and len(offers) + len(brief_rows) <= 10:
             label = "Regulamento e ofertas públicas"
@@ -3181,7 +3190,8 @@ def build_portfolio_deck_spec(
         if without_data and str(warning).startswith("Base mensal de FIDC com "):
             continue
         if "pacote comparativo não localizado" in str(warning):
-            warning = "Sem matriz documental completa. As leituras disponíveis identificam o documento e a data."
+            warning = ("Comparação restrita a " + ", ".join(row["Parâmetro"].lower() for row in comparison[1:]) + "."
+                       if comparison else "Sem matriz documental completa. As leituras disponíveis identificam o documento e a data.")
         base_rows.append({"Referência": "Parte indisponível", "Conteúdo": public_document_text(warning)})
     quality_rows, quality_notes = [], []
     for frame, origin in ((main_monthly, "Base mensal"), (main_monitor, "Monitoramento")):

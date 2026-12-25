@@ -60,13 +60,20 @@ def render_regulation_readings(portfolio: Any) -> bool:
     """Show the current, scoped readings separately from the dated, full matrices."""
     from services.fund_name_display import short_fund_name
     from services.identifier_utils import format_cnpj
-    from services.regulation_versions import portfolio_regulation_status
+    from services.regulation_versions import comparable_terms, portfolio_regulation_status
 
     readings = portfolio_regulation_status(portfolio.funds)
     if not any(s.highlights or s.historical or (s.latest_id and not s.current) for s in readings):
         return False
     names = {fund.cnpj: short_fund_name(getattr(fund, "display_name", "") or fund.cnpj) for fund in portfolio.funds}
     st.markdown("### Regulamentos")
+    comparison = comparable_terms(readings, names)
+    if comparison:
+        st.markdown(_table("Condições dos regulamentos", pd.DataFrame(comparison), 0), unsafe_allow_html=True)
+        for item in readings:
+            st.markdown(f"[{names[item.cnpj]} · {item.document}]({item.url})")
+        st.caption("Fundos.NET · comparação dos critérios indicados. As páginas do PDF incluem a capa.")
+        return True
     by_fund = {s.cnpj: s for s in readings}
     key = next(iter(by_fund))
     if len(by_fund) > 1:
