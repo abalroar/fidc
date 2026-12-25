@@ -269,7 +269,6 @@ class InformeMensalService:
             period_scalar_paths=period_scalar_paths,
             competencias_ordenadas=competencias_ordenadas,
             output_path=wide_csv_path,
-            workspace_dir=workspace_dir,
         )
         add_audit(
             "montagem_dataset",
