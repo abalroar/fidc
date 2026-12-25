@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,6 +19,7 @@ from tabs.tab_fidc_ime_carteira import (
     _competencias_not_loaded,
     _execute_portfolio_load_for_funds,
     _is_cache_ready_for_portfolio_load,
+    _load_portfolio_funds_batch,
     _load_single_portfolio_fund,
     _normalize_portfolio_editor_mode,
     _portfolio_payload_needs_cache_refresh,
@@ -625,6 +627,29 @@ class TabFidcImeCarteiraTests(unittest.TestCase):
         stored_payload = runtime_state["results"][fund.cnpj]
         self.assertIs(successful_result, stored_payload["result"])
         self.assertTrue(stored_payload["context"]["automatic_retry_attempted"])
+
+    def test_rerun_during_a_load_cancels_the_funds_still_in_the_queue(self) -> None:
+        class Rerun(BaseException):
+            pass
+
+        class Progress(_DummyProgress):
+            def progress(self, *_args, **_kwargs) -> None:
+                raise Rerun
+
+        started: list[str] = []
+
+        def load(fund, period):  # noqa: ANN001, ANN202
+            started.append(fund.cnpj)
+            time.sleep(0.05)
+            return {}
+
+        funds = tuple(PortfolioFund(cnpj=f"{index:014d}", display_name="FIDC") for index in range(20))
+        with patch("tabs.tab_fidc_ime_carteira._load_single_portfolio_fund", side_effect=load), self.assertRaises(Rerun):
+            _load_portfolio_funds_batch(
+                funds=funds, period=SimpleNamespace(), progress_bar=Progress(), status_box=_DummyStatus(),
+                progress_start=0, progress_total=20, worker_count=2, progress_label="Carteira",
+            )
+        self.assertLess(len(started), 6)
 
     def test_not_loaded_months_exclude_what_was_not_published_yet(self) -> None:
         docs_df = pd.DataFrame(

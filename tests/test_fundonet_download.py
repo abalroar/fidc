@@ -209,6 +209,26 @@ class DocumentCacheTests(_ProviderCase):
         self.assertEqual(self.run_service().wide_csv_path.read_bytes(), cached.wide_csv_path.read_bytes())
         self.assertIn("777", cached.wide_csv_path.read_text(encoding="utf-8"))
 
+    def test_page_stopped_midway_leaves_no_download_running_and_no_slot_taken(self) -> None:
+        class Stopped(BaseException):
+            """Como o StopException e o RerunException do Streamlit."""
+
+        def stop(current, total, message) -> None:  # noqa: ANN001
+            if current >= 1:
+                raise Stopped
+
+        service = InformeMensalService(self.client())
+        with self.assertRaises(Stopped):
+            service.run(CNPJ, date(2026, 1, 1), date(2026, 8, 1), progress_callback=stop)
+        time.sleep(0.2)
+        started = len(self.provider.downloads)
+        time.sleep(0.3)
+
+        self.assertEqual((started, 0), (len(self.provider.downloads), self.provider.running))
+        self.assertLess(started, len(MONTHS))
+        for _ in range(self.transport.max_requests):
+            self.assertTrue(self.transport._slots.acquire(blocking=False))
+
     def test_two_sessions_share_the_same_download(self) -> None:
         cache = InformeDocumentCache(self.root)
         with ThreadPoolExecutor(2) as pool:

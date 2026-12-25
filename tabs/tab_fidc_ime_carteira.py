@@ -843,19 +843,25 @@ def _load_portfolio_funds_batch(
             executor.submit(_load_single_portfolio_fund, fund, period): fund
             for fund in funds
         }
-        for completed, future in enumerate(as_completed(futures), start=1):
-            fund = futures[future]
-            try:
-                payload = future.result()
-            except Exception as exc:  # noqa: BLE001
-                payload = _build_portfolio_error_payload(exc=exc, fund=fund, period=period)
-            results[fund.cnpj] = payload
-            progress_fraction = (progress_start + (completed / total) * progress_total) / max(progress_start + progress_total, 1)
-            progress_bar.progress(
-                min(progress_fraction, 1.0),
-                text=f"{progress_label}: {completed}/{total} fundo(s)",
-            )
-            status_box.caption(f"{fund.display_name} · {fund.cnpj}")
+        try:
+            for completed, future in enumerate(as_completed(futures), start=1):
+                fund = futures[future]
+                try:
+                    payload = future.result()
+                except Exception as exc:  # noqa: BLE001
+                    payload = _build_portfolio_error_payload(exc=exc, fund=fund, period=period)
+                results[fund.cnpj] = payload
+                progress_fraction = (progress_start + (completed / total) * progress_total) / max(progress_start + progress_total, 1)
+                progress_bar.progress(
+                    min(progress_fraction, 1.0),
+                    text=f"{progress_label}: {completed}/{total} fundo(s)",
+                )
+                status_box.caption(f"{fund.display_name} · {fund.cnpj}")
+        except BaseException:
+            # Um rerun ou uma parada do Streamlit chega aqui: os fundos em curso terminam e
+            # ficam no cache; os que ainda estão na fila não devem mais ocupar a fonte.
+            executor.shutdown(wait=False, cancel_futures=True)
+            raise
     return results
 
 

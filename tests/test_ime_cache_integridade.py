@@ -201,6 +201,12 @@ class FailedMonthTests(_CacheCase):
             self.load()
 
 
+    def test_temporary_files_are_removed_after_the_load(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir, patch.object(tempfile, "tempdir", tmp_dir):
+            self.load()
+            self.assertEqual([], list(Path(tmp_dir).iterdir()))
+
+
 class PoisonedCacheTests(_CacheCase):
     def test_old_cache_with_empty_month_is_repaired_and_searched_again(self) -> None:
         _, expected = self.poison()

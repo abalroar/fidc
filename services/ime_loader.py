@@ -277,6 +277,8 @@ def load_or_extract_informe(
         data_inicial=data_inicial,
         data_final=data_final,
     )
+    # Tudo já foi copiado para o cache; a pasta temporária deixaria uns 10 MB por fundo no disco.
+    shutil.rmtree(fresh.workspace_dir, ignore_errors=True)
     cache_status = "refresh" if force_refresh else "miss"
     cached = _load_cached_result(
         cache_dir=cache_dir,
