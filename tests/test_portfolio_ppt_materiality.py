@@ -142,6 +142,11 @@ def test_monthly_class_distribution_uses_each_series_once_and_no_disjoint_window
     assert sr.annual == (15.,) and sr.annual_cdi == 14.
     assert mez.name == "Mezanino" and mez.latest == () and mez.medians == (-4., None)
     assert not mez.annual and mez.annual_cdi is None
+    from services.portfolio_ppt_content import _recent_return_medians
+    compact = _recent_return_medians({"f": data})
+    assert compact.frame["Séries por mês"].tolist() == ["2", "0 a 1"]
+    assert compact.frame.at[0, "out/26"] == 1.5
+    assert pd.isna(compact.frame.at[1, "nov/26"])
 
 
 def test_documentary_slice_keeps_sections_with_facts_only_and_notes_omissions():
@@ -413,3 +418,34 @@ def test_document_continuation_names_the_visible_criteria_and_not_the_sections_o
                          "Fundo": ["", "1%", ""]}, index=[8, 9, 10])
     block = TableBlock("Documentos (cont.)", rows, section_rows=(0, 4, 8, 10))
     assert _document_subject([SimpleNamespace(group="Documental", block=block)]) == "Custos e remuneração · Eventos e fluxo"
+
+
+def test_monthly_return_pair_marks_only_identical_months_and_keeps_both_series():
+    from services.portfolio_ppt_charts import coincident_pair
+    from services.portfolio_ppt_content import _monthly_return_charts
+    left = [1., 1.2, 1.33, 1.10, None, 1.15]
+    right = [None, 1.2, 1.331, 1.10, None, 1.15]
+    assert coincident_pair([left, right]) == ({1, 3, 5}, 4)
+    months = ["jun/26", "jul/26", "ago/26", "set/26", "out/26", "nov/26"]
+    frame = pd.DataFrame([["Sênior 1", *left], ["Sênior 2", *right]], columns=["Série", *months])
+    chart, = _monthly_return_charts(frame, months)
+    assert "3 dos 4 meses" in chart.caption[0]
+    assert chart.series[0].values == tuple(left) and chart.series[1].values == tuple(right)
+
+
+def test_early_endpoint_goes_in_legend_and_volatile_junior_does_not_flatten_mezzanine():
+    from services.portfolio_ppt_content import _monthly_return_charts
+    from services.portfolio_ppt_charts import series_names
+    months = ["ago/26", "set/26", "out/26", "nov/26"]
+    df = pd.DataFrame([
+        ["Sênior 1", 1., 1.2, 1.3, 1.12], ["Sênior 2", 1., 1.3, 1.24, None],
+        ["Mezanino 1", 1.7, 1.9, 1.8, 1.6], ["Subordinada 1", 2., -40., 87., 21.],
+    ], columns=["Série", *months])
+    senior, mez, sub = _monthly_return_charts(df, months, room_for_third=True)
+    assert [s.label for s in mez.series] == ["Mezanino 1"]
+    assert [s.label for s in sub.series] == ["Subordinada 1"]
+    assert sub.series[0].values[2] == 87.
+    names = series_names(senior, [(s, s.values) for s in senior.series])
+    assert names[0] == "Sênior 1" and "out/26" in names[1] and "1,24%" in names[1]
+    together = _monthly_return_charts(df, months)
+    assert len(together) == 2 and len(together[1].series) == 2

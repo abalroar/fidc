@@ -739,15 +739,18 @@ def return_sentence(issues: Iterable[DataIssue], *, funds: bool = False) -> str:
     series = set().union(*reasons.values())
     if len(series) == 1 and not funds:
         months = month_ranges(issue.month for issue in found)
-        return f"Retorno N/D em {next(iter(series))[1]} ({months}): " + " e ".join(RETURN_REASONS[reason] for reason in reasons) + "."
-    head = f"Retorno N/D em {_series_count(series, funds=funds)}: "
+        head = f"Retorno N/D em {next(iter(series))[1]} ({months}). "
+    else:
+        head = f"Retorno N/D em {_series_count(series, funds=funds)}. "
     if len(reasons) == 1:
-        return head + RETURN_REASONS[next(iter(reasons))] + "."
-    common = next((reason for reason, names in reasons.items() if len(names) == len(series)), None)
-    if common:
-        other = next(reason for reason in reasons if reason != common)
-        return f"{head}{RETURN_REASONS[common]}; em {len(reasons[other])} delas, além disso, {RETURN_REASONS[other]}."
-    return head + "; ".join(f"em {len(names)}, {RETURN_REASONS[reason]}" for reason, names in reasons.items()) + "."
+        return head + RETURN_REASONS[next(iter(reasons))].capitalize() + "."
+    quota, paid = reasons["cota"], reasons["amortizacao"]
+    both = len(quota & paid)
+    text = (f"A cota não confirma o retorno em {_series_count(quota, funds=False)} "
+            f"e a amortização ficou fora do cálculo em {_series_count(paid, funds=False)}.")
+    if both and len(series) > 1:
+        text += f" Os dois casos ocorrem em {both} {'série' if both == 1 else 'séries'}."
+    return head + text
 
 
 def _series_count(series: set[tuple[str, str]], *, funds: bool) -> str:
@@ -767,7 +770,7 @@ def fall_sentence(issues: Iterable[DataIssue], *, funds: bool = False) -> str:
     else:
         who, where = " e ".join(sorted(subject for _, subject in series)), f" ({worst.original} em {worst.month})"
     verb = "teve" if len(series) == 1 else "tiveram"
-    return f"{who} {verb} queda de cota{where} com a subordinada ainda positiva; o informe não registra amortização no mês."
+    return f"{who} {verb} queda de cota{where} com PL positivo na subordinada. O informe não registra amortização no mês."
 
 
 def issue_notes(issues: Iterable[DataIssue], names: Mapping[str, str]) -> list[str]:

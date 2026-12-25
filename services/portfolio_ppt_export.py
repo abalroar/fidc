@@ -1529,7 +1529,20 @@ def _place_credit_summary(groups, style):
     caveats = tuple(dict.fromkeys(t for i in records for t in i.page.caveat))
     page = replace(records[0].page, blocks=(block,), notes=notes, caveat=caveats, reading=(), layout="panels")
     summary = [replace(i, group=head["title"]) for i in _items(page, style)]
-    candidate = [head["items"][0], *summary, *head["items"][1:]]
+    first_item = head["items"][0]
+    candidate = [first_item, *summary, *head["items"][1:]]
+    if (len(_pack(candidate, style)) != 1 and first_item.full and isinstance(first_item.block, TableBlock)
+            and first_item.block.snapshot and all(isinstance(i.block, TableBlock) for i in head["items"])):
+        # The consolidated snapshot and an all-zero history fit side by
+        # side. Preserve the fund comparison across the full width below.
+        narrow = replace(first_item.block, compact=True)
+        if _fits_horizontally(narrow, _half(style), style):
+            top = replace(first_item, block=narrow, compact=True, full=False,
+                          height=_measure(narrow, _half(style), style, compact=True))
+            bottom = [replace(i, block=replace(i.block, compact=True), compact=True,
+                              height=_measure(i.block, style.content_width if i.full else _half(style), style, compact=True))
+                      for i in head["items"][1:]]
+            candidate = [top, *summary, *bottom]
     if len(_pack(candidate, style)) != 1:
         # Both panels are in use. Attach short observations to the reading
         # line only when that line can show *all* of them, including caveats.

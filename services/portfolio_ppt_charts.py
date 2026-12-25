@@ -311,6 +311,16 @@ def series_names(block, variable, *, compact=False):
     if block.kind == "stacked" and len(block.categories) > 16 and 1 < len(drawn) <= 3 and block.unit == "%":
         return [f"{s.label} {format_value(vals[-1], s, 1)}" if vals and vals[-1] is not None else s.label
                 for s, vals in variable]
+    if block.kind == "line" and not compact and len(drawn) == 2:
+        last_month = max((_last_index(v) for s, v in variable if not s.reference and _last_index(v) is not None), default=-1)
+        labels = []
+        for s, v in variable:
+            i = _last_index(v)
+            if not s.reference and i is not None and i < last_month:
+                labels.append(f"{s.label} ({block.categories[i]} · {format_value(v[i], s, places(s, v))})")
+            else:
+                labels.append(s.label)
+        return labels
     if block.kind != "line" or compact or len(drawn) <= FULL_LABEL_SERIES:
         return [spec.label for spec, _ in variable]
     names = []
@@ -382,6 +392,15 @@ def _hidden_labels(values, *, slot, decimals, unit="%", blocked=()):
     return set(range(len(values))) - kept
 
 
+def coincident_pair(pair):
+    """Only actual observations, never rounded matches or two missing values."""
+    if len(pair) != 2:
+        return set(), 0
+    common = {i for i, (a, b) in enumerate(zip(*pair)) if a is not None and b is not None}
+    same = {i for i in common if pair[0][i] == pair[1][i]}
+    return same, len(common)
+
+
 def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top, bounds, cap=None, compact=False):
     """Use readable labels for up to two series and a legend with last values for more."""
     drawn = [spec for spec, _ in variable if not spec.reference]
@@ -425,6 +444,8 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
     # and the lower one below, also where the lines cross. A single line has
     # each label on the outer side of its bend.
     pair = [values for spec, values in variable if not spec.reference] if full and len(drawn) == 2 else []
+    same, common = coincident_pair(pair)
+    mostly_equal = len(same) >= 3 and 2 * len(same) >= common
     slot = (width - 36) / max(1, len(block.categories))
     occupied = []
     plot_height = max(1., height - top - 38.)
@@ -433,7 +454,7 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
         color = GREY_DARK if spec.reference else colors(spec)
         native.format.line.color.rgb = _rgb(color)
         native.format.line.width = Pt(1.0 if spec.reference else 1.75)
-        if spec.reference:
+        if spec.reference or (mostly_equal and order == 1):
             native.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
         native.marker.style = XL_MARKER_STYLE.CIRCLE if not spec.reference and not compact else XL_MARKER_STYLE.NONE
         if native.marker.style == XL_MARKER_STYLE.CIRCLE:
@@ -455,6 +476,10 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
                 other = pair[1 - order]
                 positions = {index: "t" if value > other[index] else "b" for index, value in enumerate(values)
                              if value is not None and other[index] is not None and value != other[index]}
+                # At identical values, one label on the outside of the
+                # bend is enough. Keep both native lines and both cells.
+                below = set(_labels_below(values, plot_span))
+                positions.update({i: "b" if i in below else "t" for i in same})
             else:
                 # With the axis drawn there is no room under the lowest points.
                 span = (hi - lo) or 1
@@ -462,6 +487,22 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
             precision = places(spec, values)
             hidden = _hidden_labels(values, slot=slot, decimals=precision, unit=spec.unit, blocked=hidden)
             if pair:
+                if order == 1:
+                    hidden.update(same)
+                # A series that stops early has its value and date in the
+                # legend. Two adjacent end boxes can overlap at this scale.
+                other_end = _last_index(other)
+                if other_end is not None and last < other_end:
+                    hidden.add(last)
+                if mostly_equal:
+                    for i, v in enumerate(values):
+                        if v is None or other[i] is None or i in same or i == last:
+                            continue
+                        if abs(v - other[i]) * plot_height <= 4 * plot_span:
+                            # Keep the outside label of a near-coincident
+                            # local extremum; the inner one crosses the line.
+                            if (positions.get(i, default) == "b") != (i in below):
+                                hidden.add(i)
                 # Adjacent months of different lines can collide even when
                 # every series fits on its own. Retain both endpoint labels.
                 for i, value in enumerate(values):

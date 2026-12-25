@@ -88,15 +88,15 @@ def test_zero_of_the_first_month_is_not_a_return_and_leaves_the_window():
 def test_unconfirmed_month_leaves_the_accumulated_return_without_value():
     monthly, summary, issues = _one_class([1.0, 118.0, 1.0], [(1000.0, WORTH), (980.0, WORTH), (989.8, WORTH)])
     assert monthly[0] == 1.0 and pd.isna(monthly[1]) and pd.isna(summary["retorno_12m_pct"])
-    assert return_sentence(issues) == "Retorno N/D em Sênior 1 (fev/26): a variação da cota não confirma o retorno informado."
+    assert return_sentence(issues) == "Retorno N/D em Sênior 1 (fev/26). A variação da cota não confirma o retorno informado."
 
 
 def test_senior_loss_confirmed_by_the_quota_is_kept_and_said():
     monthly, summary, issues = _one_class([1.0, -20.0], [(1000.0, WORTH), (800.0, WORTH)])
     assert monthly == [1.0, -20.0] and summary["retorno_12m_pct"] == 5.0
     assert [issue.kind for issue in issues] == [FALL]
-    assert fall_sentence(issues) == ("Sênior 1 teve queda de cota (-20,00% em fev/26) com a subordinada ainda positiva; "
-                                     "o informe não registra amortização no mês.")
+    assert fall_sentence(issues) == ("Sênior 1 teve queda de cota (-20,00% em fev/26) com PL positivo na subordinada. "
+                                     "O informe não registra amortização no mês.")
     assert return_sentence(issues) == ""
 
 
@@ -105,10 +105,11 @@ def test_return_sentence_counts_only_what_differs_between_series():
         return DataIssue(kind, "1", "jan/26", subject)
 
     same = [issue("cota", "A"), issue("cota", "B"), issue("amortizacao", "B")]
-    assert return_sentence(same) == ("Retorno N/D em 2 séries: a variação da cota não confirma o retorno informado; "
-                                     "em 1 delas, além disso, o retorno informado não inclui a amortização paga no mês.")
+    assert return_sentence(same) == ("Retorno N/D em 2 séries. A cota não confirma o retorno em 2 séries "
+                                     "e a amortização ficou fora do cálculo em 1 série. Os dois casos ocorrem em 1 série.")
     apart = [issue("cota", "A"), issue("amortizacao", "B")]
-    assert return_sentence(apart).startswith("Retorno N/D em 2 séries: em 1, a variação")
+    assert return_sentence(apart) == ("Retorno N/D em 2 séries. A cota não confirma o retorno em 1 série "
+                                      "e a amortização ficou fora do cálculo em 1 série.")
 
 
 def test_total_overdue_stays_when_only_the_split_by_age_is_lost():

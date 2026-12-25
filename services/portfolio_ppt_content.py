@@ -1617,7 +1617,7 @@ def _with_partial_windows(block: Any) -> Any:
                    numeric_columns=tuple(headings.get(c, c) for c in block.numeric_columns if c in frame))
 
 
-def _monthly_return_charts(matrix: pd.DataFrame, months: list[str]) -> list[ChartBlock]:
+def _monthly_return_charts(matrix: pd.DataFrame, months: list[str], *, room_for_third=False) -> list[ChartBlock]:
     """Separate junior volatility from the senior series when space permits."""
     groups = {"Sênior": [], "Subordinada e mezanino": []}
     for index, row in matrix.iterrows():
@@ -1627,6 +1627,17 @@ def _monthly_return_charts(matrix: pd.DataFrame, months: list[str]) -> list[Char
             continue
         group = "Sênior" if re.search(r"s[êe]nior", label, flags=re.I) else "Subordinada e mezanino"
         groups[group].append(ChartSeries(f"returns:{len(groups[group])}", label, values, "%", 2))
+    if room_for_third or not groups["Sênior"]:
+        # When the accumulated comparison is unavailable, the extra
+        # quadrant can keep a volatile junior class off the mezzanine axis.
+        mixed = groups["Subordinada e mezanino"]
+        mez = [s for s in mixed if re.search(r"\bmez+anino\b", s.label, re.I)]
+        sub = [s for s in mixed if s not in mez and re.search(r"\b(subordinada|j[uú]nior)\b", s.label, re.I)]
+        if mez and sub and len(mez) + len(sub) == len(mixed) and separate_scales(
+                [v for s in mez for v in s.values], [v for s in sub for v in s.values]):
+            groups.pop("Subordinada e mezanino")
+            groups["Mezanino"] = mez
+            groups["Subordinada"] = sub
     if sum(map(len, groups.values())) > 6 or any(len(series) > 4 for series in groups.values()):
         return []
     charts = []
@@ -1634,10 +1645,16 @@ def _monthly_return_charts(matrix: pd.DataFrame, months: list[str]) -> list[Char
         if not series:
             continue
         name = group
-        if group != "Sênior":
+        if group == "Subordinada e mezanino":
             name = "Cotas subordinadas" if all(s.label.startswith("Subordinada") for s in series) else "Outras séries"
         title = "Retorno mensal · " + (series[0].label if len(series) == 1 else name) + " · %"
-        charts.append(ChartBlock(title, tuple(months), tuple(series), "%", (CVM_RETURN_REINVESTMENT_NOTE,)))
+        caption = ()
+        if len(series) == 2:
+            from services.portfolio_ppt_charts import coincident_pair
+            same, common = coincident_pair([s.values for s in series])
+            if len(same) >= 3 and 2 * len(same) >= common:
+                caption = (f"As séries coincidem em {len(same)} dos {common} meses com retorno de ambas.",)
+        charts.append(ChartBlock(title, tuple(months), tuple(series), "%", (CVM_RETURN_REINVESTMENT_NOTE,), caption=caption))
     return charts
 
 
@@ -1666,6 +1683,29 @@ def _short_returns(results, names) -> TableBlock | None:
     keys = 2 if len(results) > 1 else 1
     return TableBlock("Retorno mensal por série · %", joined,
                       {m: "percent:2" for m in columns}, tuple(dict.fromkeys(notes)), columns, key_columns=keys)
+
+
+def _recent_return_medians(results: Mapping[str, dict]) -> TableBlock | None:
+    """A basket may have many monthly observations and just two usable totals."""
+    from services.portfolio_return_distribution import by_class
+
+    months = tuple(sorted({m for result in results.values() if "monthly_block" in result
+                           for m in result["monthly_block"].numeric_columns}, key=_month_key)[-6:])
+    if not months:
+        return None
+    year, month = _month_key(months[-1])
+    groups = by_class(results, months, f"{month:02d}/{2000 + year}")
+    if not groups:
+        return None
+    rows, notes = [], ["Mediana simples das séries com retorno disponível em cada mês."]
+    for group in groups:
+        lo, hi = min(group.counts), max(group.counts)
+        rows.append({"Classe": group.name, "Séries por mês": str(lo) if lo == hi else f"{lo} a {hi}",
+                     **dict(zip(months, group.medians))})
+        notes.append(f"{group.name} · nº de séries por mês: " + ", ".join(
+            f"{m} ({n})" for m, n in zip(months, group.counts)))
+    return TableBlock("Mediana dos retornos mensais por classe · %", pd.DataFrame(rows),
+                      {m: "percent:2" for m in months}, tuple(notes), months, key_columns=2)
 
 
 def _return_distribution(results: Mapping[str, dict]) -> list[TableBlock | ChartBlock]:
@@ -1768,7 +1808,7 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     if informed and all(value == 0 for value in informed):
         result["summary_block"] = TextBlock("Retorno por cota", "Rentabilidade de 0,00% nas observações informadas.")
     elif not any(_number(value) is not None for column in summary_columns[1:] for value in matrix[column]):
-        result["summary_block"] = TextBlock("Acumulados", "Acumulados de 12 meses e YTD indisponíveis no período.")
+        result["summary_block"] = TextBlock("Acumulados", "Sem acumulado disponível no ano ou em 12 meses.")
     else:
         table = matrix[summary_columns].copy()
         if RETURN_TRAILING_12M_COLUMN in table:
@@ -1818,7 +1858,7 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
             for month in interruptions.get(key, ()):
                 if month in month_columns:
                     chart_frame.at[index, month] = float("nan")
-        result["history_charts"] = _monthly_return_charts(chart_frame, month_columns)
+        result["history_charts"] = _monthly_return_charts(chart_frame, month_columns, room_for_third="chart" not in result)
         result["monthly_block"] = TableBlock("Retorno mensal por série · %", monthly_frame,
             {str(c): "percent:2" for c in month_columns}, cdi_notes, tuple(map(str, month_columns)), keep_rows=keep_rows)
     if rest_columns:
@@ -2481,10 +2521,13 @@ def build_portfolio_deck_spec(
             combined_block = _with_partial_windows(combined_block)
             if len(funds) <= FUND_ANNEX_MAX_FUNDS or fund_annex == "full":
                 theme_tables["rentabilidade"].append(combined_block)
-                if (table_placement == "appendix" and fund_annex != "full"
-                        and (short := _short_returns(returns_by_fund, fund_names)) is not None
-                        and len(short.frame) + len(combined_block.frame.dropna(how="all", subset=list(combined_block.numeric_columns))) <= 15):
-                    theme_tables["rentabilidade"].append(short)
+                if table_placement == "appendix" and fund_annex != "full" and len(combined) <= BODY_TABLE_ROWS:
+                    size = len(combined_block.frame.dropna(how="all", subset=list(combined_block.numeric_columns)))
+                    short = _short_returns(returns_by_fund, fund_names)
+                    if short is not None and len(short.frame) + size <= 15:
+                        theme_tables["rentabilidade"].append(short)
+                    elif size <= 5 and (medians := _recent_return_medians(returns_by_fund)) is not None:
+                        theme_tables["rentabilidade"].append(medians)
             else:
                 # Hundreds of share classes are not read on slides: the
                 # values stay in the notes and the page keeps the detail.
@@ -2555,6 +2598,10 @@ def build_portfolio_deck_spec(
             payment = "Detalhe da amortização nas notas." if item.payment_pct else "Sem amortização identificada para a série."
             mismatch = (f"Em {item.month}, a série {item.subject} teve retorno informado de {item.original} "
                         f"e variação da cota de {_br(item.amount, 2)}%. {payment}")
+        elif single_fund and len({i.subject for i in mismatches}) == 1 and len(month_ranges(i.month for i in mismatches)) <= 40:
+            dates = month_ranges(i.month for i in mismatches)
+            mismatch = (f"A cota e os pagamentos identificados não explicam os retornos de {mismatches[0].subject} "
+                        f"({dates}). Detalhes nas notas.")
         else:
             mismatch = (f"Em {len(mismatches)} observações, a cota e os pagamentos identificados "
                         "não explicam o retorno informado. Detalhes nas notas.")
