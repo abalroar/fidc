@@ -560,13 +560,20 @@ def _render_portfolio_analysis_content(
     # avoids fetching 24 months merely to read a regulation.
     from services.documentary_diligence import has_documentary_diligence
     from services.regulation_versions import portfolio_regulation_status
+    from services.portfolio_supplements import standalone_kind, special_status
+    from tabs.portfolio_supplement_view import render_other_reports, render_supplement
+
+    kind = standalone_kind(selected_portfolio, period)
+    if kind:
+        return render_supplement(selected_portfolio, period, kind, export_slot=export_slot)
+    partial_fiagro = standalone_kind(selected_portfolio, period, include_partial=True) == "fiagro"
     # Scope, display window and coverage notes are filled after the data loads
     # but must read above the tabs they govern.
     header_slot = st.container()
     early_tabs = None
-    if has_documentary_diligence(selected_portfolio) or any(
+    if not partial_fiagro and (has_documentary_diligence(selected_portfolio) or any(
         s.highlights for s in portfolio_regulation_status(selected_portfolio.funds)
-    ):
+    )):
         early_tabs = _render_portfolio_view_tabs(selected_portfolio)
         if early_tabs[-1].open:
             with early_tabs[-1]:
@@ -591,6 +598,9 @@ def _render_portfolio_analysis_content(
             period=period,
         )
     except PortfolioAnalysisUnavailable as exc:
+        if partial_fiagro:
+            return render_supplement(selected_portfolio, period, "fiagro", export_slot=export_slot,
+                                     partial="Não há série de FIDC disponível para complementar a janela solicitada.")
         _render_unavailable_portfolio_views(
             selected_portfolio=selected_portfolio,
             period=period,
@@ -671,7 +681,10 @@ def _render_portfolio_analysis_content(
     )
     period_line_slot.caption(text, help=help_text)
     with header_slot:
+        if len(selected_portfolio.funds) == 1 and (status := special_status(selected_portfolio.funds[0].cnpj)):
+            st.caption(status + ". A posição financeira abaixo conserva o corte do informe.")
         _render_analysis_coverage_alert(analysis=coverage_analysis, selected_portfolio=selected_portfolio)
+        render_other_reports(selected_portfolio, period)
 
     if len(analysis.scopes) > 1:
         # Which funds enter the comparison is a choice about the entity.
@@ -1454,6 +1467,8 @@ def _portfolio_download_context_signature(
         "services/portfolio_ppt_export.py", "services/portfolio_ppt_content.py",
         "services/portfolio_ppt_style.py", "services/portfolio_ppt_charts.py",
         "services/portfolio_ppt_metrics.py", "services/portfolio_data_quality.py",
+        "services/portfolio_supplements.py", "services/portfolio_supplement_ppt.py",
+        "data/portfolio_supplements.json", "data/portfolio_closures.json",
         "services/portfolio_ppt_materiality.py", "services/fund_return_matrix.py", "services/portfolio_return_distribution.py",
         "services/regulation_versions.py", "data/regulation_versions.json", "data/regulation_highlights.json",
     ))
@@ -1505,6 +1520,8 @@ def _prepare_complete_portfolio_pptx(
     from services.documentary_facts import minimum_subordination
     from services.fidc_analytical_slide import build_slide_data
     from services.portfolio_data_quality import clean_dashboard, clean_for_presentation
+    from services.portfolio_supplements import special_status
+    from services.portfolio_supplement_ppt import supplement_pages
     from services.portfolio_ppt_export import build_portfolio_pptx_bytes
     from services.regulation_versions import portfolio_regulation_status
     from services.on_demand_download import PreparedDownload
@@ -1512,18 +1529,20 @@ def _prepare_complete_portfolio_pptx(
     regulation_status = portfolio_regulation_status(selected_portfolio.funds)
     dashboard_cnpjs = {scope.cnpj for scope in analysis.scopes if scope.kind == "fund"}
     fund_monthly = getattr(analysis.outputs, "fund_monthly", {}) or {}
-    output_cnpjs = set(fund_monthly)
-    consistent = dashboard_cnpjs == output_cnpjs and not analysis.load_errors
+    expected = {fund.cnpj for fund in selected_portfolio.funds}
     # A large basket almost always has a fund that fails to load. The monthly
     # base of the funds that did load is still shown, stating that the
     # consolidated sums only them; the aggregate IME needs every fund.
-    with_data = {cnpj for cnpj, frame in fund_monthly.items() if isinstance(frame, pd.DataFrame) and not frame.empty}
-    quantitative = consistent or bool(with_data)
+    with_data = {cnpj for cnpj, frame in fund_monthly.items() if frame is not None and not getattr(frame, "empty", False)}
+    # An empty frame may be present for a fund whose only reports precede
+    # the selected interval. It is not a contributor to that interval.
+    consistent = dashboard_cnpjs == expected == with_data and not analysis.load_errors
+    quantitative = bool(with_data)
     warnings: list[str] = []
     if quantitative and return_inputs_error is None and return_inputs is None:
         try:
             return_inputs = credit_tab.resolve_fund_return_export_inputs(
-                outputs=analysis.outputs, cnpjs=sorted(output_cnpjs if consistent else with_data),
+                outputs=analysis.outputs, cnpjs=sorted(with_data),
             )
         except Exception as exc:  # noqa: BLE001
             return_inputs_error = f"{type(exc).__name__}: {exc}"
@@ -1535,12 +1554,12 @@ def _prepare_complete_portfolio_pptx(
         total = len(selected_portfolio.funds)
         if len(with_data) < total:
             warnings.append(
-                f"Base mensal: {len(with_data)} de {total} fundos com informe mensal; "
-                "o consolidado soma só esses. Ausências não são zero."
+                f"Base mensal de FIDC com {len(with_data)} de {total} fundos em pelo menos uma competência. "
+                "Ausências não são zero."
             )
         warnings.append(
             f"IME agregado não exibido: {total - len(dashboard_cnpjs)} de {total} fundos sem IME carregado."
-            if len(dashboard_cnpjs) < total else "IME agregado não exibido: fontes divergentes entre os fundos carregados."
+            if len(dashboard_cnpjs) < total else "IME agregado indisponível para o conjunto completo no período exibido."
         )
     try:
         analytical_data = build_slide_data(selected_portfolio.funds)
@@ -1557,7 +1576,10 @@ def _prepare_complete_portfolio_pptx(
             },
             fund_monthly=fund_monthly if quantitative else None,
         )
-        if not documentary_pages and not (regulation_status and all(s.current for s in regulation_status)):
+        # A current individual reading is sufficient for the single-fund
+        # sheet. It cannot replace a missing comparison across several funds.
+        has_individual_reading = len(regulation_status) == 1 and bool(regulation_status[0].highlights)
+        if not documentary_pages and not has_individual_reading:
             warnings.append("Curadoria documental: pacote comparativo não localizado para esta cesta.")
     except Exception as exc:  # noqa: BLE001
         documentary_manifest, documentary_pages = None, ()
@@ -1601,6 +1623,8 @@ def _prepare_complete_portfolio_pptx(
         presentation_context=context, export_warnings=tuple(warnings),
         include_conclusions=include_conclusions, table_placement=table_placement,
         data_issues=data_issues, regulation_status=regulation_status,
+        registration_notice=special_status(selected_portfolio.funds[0].cnpj) if len(selected_portfolio.funds) == 1 else "",
+        supplementary=supplement_pages(selected_portfolio, period),
         subordination_minimums={fund.cnpj: minimum_subordination(fund.cnpj) for fund in selected_portfolio.funds},
     )
     return PreparedDownload(data=payload, warnings=tuple(warnings))

@@ -710,6 +710,8 @@ def _fund_comparison(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd
             if not source.empty and column == "subordinacao_total_ex360_pct" and source.iloc[-1].get("_class_gap", False):
                 value, position = None, len(source) - 1
             row[label] = _br(value / 1_000_000, 1) if value is not None and _unit(column) == "R$" else _br(value, 1)
+            if value is not None and _unit(column) == "%" and 0 < abs(value) < .1:
+                row[label] = _shown_pct(value, 2).removesuffix("%")
             if value is not None and position < len(source) - 1:
                 row[label] += f" ({_row_month(source.iloc[position])})"
             if column == "pdd_npl_over90_ex360_pct" and (source.empty or _number(source.iloc[-1].get(column)) is None):
@@ -1703,16 +1705,22 @@ def _position_at_deck_month(found: dict[str, str], competence: str, monthly: pd.
     last = base.iloc[-1]
     month = _month(last.get("competencia", last.get("competencia_dt")))
     worth, net, subordinated = (_number(last[column]) for column in ("pl_total", "carteira_liquida", "subordinacao_total_pct"))
-    if not worth or worth <= 0 or _month_key(month) < _month_key(competence):
+    if not worth or worth <= 0:
         return found
+    # Never take a complement as evidence for the senior tranche. A filed
+    # position, even for an older requested month, has priority over a later
+    # analytical profile. Missing components cannot inherit the other date.
+    found = {label: value for label, value in found.items()
+             if label not in {"Direitos creditórios / PL", "Cotas sênior / PL", "Cotas subordinadas / PL"}}
     current = {"Posição": month, "PL": _format_brl_compact(worth)}
     if net is not None:
         current["Direitos creditórios / PL"] = _br(net / worth * 100, 1) + "%"
-    if last.get("_class_gap", False):
-        found = {key: value for key, value in found.items() if key not in ("Cotas sênior / PL", "Cotas subordinadas / PL")}
-    if subordinated is not None and not last.get("_class_gap", False):
-        current["Cotas sênior / PL"] = _br(100 - subordinated, 1) + "%"
-        current["Cotas subordinadas / PL"] = _br(subordinated, 1) + "%"
+    if not last.get("_class_gap", False):
+        senior = _number(last.get("pl_senior"))
+        if senior is not None and 0 <= senior <= worth + .01:
+            current["Cotas sênior / PL"] = _br(senior / worth * 100, 1) + "%"
+        if subordinated is not None:
+            current["Mezanino e subordinadas / PL"] = _br(subordinated, 1) + "%"
     if single_fund:
         current = {label: value for label, value in current.items() if label not in {"Posição", "PL"}}  # beside the snapshot
     out: dict[str, str] = {}
@@ -1727,7 +1735,8 @@ def _position_at_deck_month(found: dict[str, str], competence: str, monthly: pd.
 def _fund_sheets_frame(position_rows, subordination_summary) -> pd.DataFrame:
     """One line per fund. A fund without the monthly report of the deck keeps
     its documentary position in the same columns, told apart by the month."""
-    columns = ("Posição", "PL", "Direitos creditórios / PL", "Cotas sênior / PL", "Cotas subordinadas / PL", "Subordinação mínima")
+    columns = ("Posição", "PL", "Direitos creditórios / PL", "Cotas sênior / PL", "Mezanino e subordinadas / PL",
+               "Cotas subordinadas / PL", "Subordinação mínima")
     rows = []
     for name, found, _ in position_rows:
         values = {"Posição": found.get("Posição documental"), "PL": found.get("PL documental"), **found}
@@ -1805,6 +1814,21 @@ _FUND_METRICS = (
 )
 
 
+def _perimeter(monthly: pd.DataFrame, requested: int) -> tuple[str, tuple[str, ...]]:
+    """Count against the user's basket, not the subset that could be loaded."""
+    if requested <= 1 or "funds_present_count" not in monthly:
+        return "", ()
+    observations = [(_row_month(row), int(n)) for _, row in _ordered(monthly).iterrows()
+                    if (n := _number(row["funds_present_count"])) is not None]
+    if not observations or all(n == requested for _, n in observations):
+        return "", ()
+    last, count = observations[-1]
+    caption = f"O consolidado de {last} inclui {count} de {requested} fundos."
+    if len({n for _, n in observations}) > 1:
+        caption += " O número de fundos com informe varia ao longo da série."
+    return caption, tuple(f"{m} · {n} de {requested} fundos com informe." for m, n in observations)
+
+
 def _fund_metric_charts(fund_scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFrame]]) -> tuple[list[tuple[str, tuple[ChartBlock, ...]]], list[str]]:
     """One page per metric with one small chart per fund, on common months.
     A metric that is constant in every fund is a sentence, not a page."""
@@ -1822,30 +1846,44 @@ def _fund_metric_charts(fund_scopes: list[tuple[str, str, pd.DataFrame, pd.DataF
                 rows[cnpj] = (name, values)
         if not rows:
             continue
-        if all(len({_br(value, 1) for value in values.values() if value is not None}) <= 1 for _, values in rows.values()):
-            constant.append(f"Por fundo · {title}: sem variação em nenhum fundo no período.")
+        if all(len({value for value in values.values() if value is not None}) <= 1 for _, values in rows.values()):
+            for name, values in rows.values():
+                value = next(v for v in values.values() if v is not None)
+                constant.append(f"{name} · {title} · {_br(value, 3)} em todas as observações disponíveis.")
             continue
         months = tuple(sorted({month for _, values in rows.values() for month in values}, key=_month_key))
         pooled = [value for _, values in rows.values() for value in values.values() if value is not None]
         axis = (min(pooled), max(pooled)) if shared else ()
         charts = []
         for cnpj, (name, values) in rows.items():
-            notes, caption = [f"{name} · {title}: escala {'comum a todos os fundos' if shared else 'própria do fundo'}."], ()
-            over = {month: value for month, value in values.items() if value is not None and value > COVERAGE_LIMIT} \
-                if column == "pdd_npl_over90_ex360_pct" else {}
-            if over:
-                # A residual overdue balance sends the ratio to thousands and
-                # flattens every other month: those months are a sentence.
-                informed = sum(value is not None for value in values.values())
-                caption = (f"Acima de {_br(COVERAGE_LIMIT, 0)}% em {len(over)} de {informed} meses." if len(over) > 1 or informed > 1
-                           else f"{_br(next(iter(over.values())), 0)}% em {next(iter(over))}.",)
-                notes.append(f"{name} · valores acima de {_br(COVERAGE_LIMIT, 0)}%: " + "; ".join(f"{month} {_br(value, 0)}%" for month, value in over.items()) + ".")
-                values = {month: None if month in over else value for month, value in values.items()}
-            charts.append(ChartBlock(name, months, (ChartSeries(f"{cnpj}:{column}", name, tuple(values.get(month) for month in months), unit, 1),),
-                                     unit, tuple(notes), axis_range=axis, caption=caption))
-        charts = tuple(charts)
-        pages.append((title + (" · escala comum" if shared else " · escala própria"), charts))
+            notes = (f"{name} · {title}: escala {'comum a todos os fundos' if shared else 'própria do fundo'}.",)
+            series = ChartSeries(f"{cnpj}:{column}", name, tuple(values.get(month) for month in months), unit, 1)
+            charts.append(ChartBlock(name, months, (series,), unit, notes, axis_range=axis))
+        pages.append((title + (" · escala comum" if shared else " · escala própria"), tuple(charts)))
     return pages, constant
+
+
+def _metric_table(charts: tuple[ChartBlock, ...]) -> TableBlock | None:
+    """Comparable values stay legible even when one fund dominates a shared axis."""
+    if not charts or any(len(block.series) != 1 or block.unit != "%" for block in charts):
+        return None
+    series = [b.series[0] for b in charts]
+    amounts = [[v for v in line.values if v is not None] for line in series]
+    peaks = [max(map(abs, values), default=0) for values in amounts]
+    metric = series[0].key.rsplit(":", 1)[-1]
+    peak = max(peaks, default=0)
+    small = sum(v < peak / 8 for v in peaks)
+    flat = sum(len({round(v, 1) for v in values}) < 2 for values in amounts)
+    if not (flat * 2 >= len(series) or charts[0].axis_range and small * 2 >= len(series)
+            or metric in COVERAGES and peak > COVERAGE_LIMIT
+            or metric in _ROLL_COLUMNS and peak < ROLL_FLOOR_PCT):
+        return None
+    months = charts[0].categories
+    frame = pd.DataFrame([{"Fundo": b.title, **dict(zip(months, b.series[0].values, strict=True))} for b in charts])
+    decimals = 3 if any(v and v < .05 for v in peaks) else 2
+    notes = tuple(note for b in charts for note in b.notes if "escala" not in note)
+    return TableBlock("Histórico mensal por fundo · %", frame, {m: f"percent:{decimals}" for m in months},
+                      notes, months, compact=True)
 
 
 def build_portfolio_deck_spec(
@@ -1860,7 +1898,8 @@ def build_portfolio_deck_spec(
     table_placement: str = "appendix", reference_lines: Iterable[str] = (),
     export_warnings: Iterable[str] = (), fund_annex: str = "auto",
     data_issues: Iterable[DataIssue] = (), subordination_minimums: Mapping[str, str] | None = None,
-    regulation_status: Iterable[Any] = (),
+    regulation_status: Iterable[Any] = (), registration_notice: str = "",
+    supplementary: Iterable[SlideSpec] = (),
 ) -> DeckSpec:
     """Return one ordered content plan, preserving all selected source values.
 
@@ -1965,8 +2004,13 @@ def build_portfolio_deck_spec(
         # type lets both share the first slide.
         snapshot, comparison = replace(snapshot, compact=True), replace(comparison, compact=True)
     older = (ageing_sentence(recent) if single_fund else funds_ageing_sentence(recent, fund_names)) if _has_older_position(snapshot, comparison) else ""
+    perimeter, perimeter_counts = _perimeter(main_monthly, len(funds))
+    supplementary = tuple(supplementary)
+    if supplementary and any("FIAGRO" in page.title for page in supplementary):
+        registration_notice = " ".join(filter(None, (registration_notice,
+            "As posições de FIAGRO aparecem separadamente no apêndice e ficam fora dos totais de FIDC.")))
     head: list[SlideSpec | None] = [slide("Snapshot", deck_entity, tuple(block for block in (snapshot, comparison)
-                                                                    if block is not None and not block.frame.empty), caveat=(older,))]
+                                                                    if block is not None and not block.frame.empty), caveat=(perimeter, registration_notice, older,), notes=perimeter_counts)]
 
     # ---- Main scope (single fund or consolidated): charts and series by theme.
     main_dashboard = dashboard
@@ -2222,8 +2266,21 @@ def build_portfolio_deck_spec(
     ageing_note = (ageing_sentence(recent) if single_fund else
                    _consolidated_ageing_sentence(recent))
     readings = {theme: (_theme_reading(theme, rows_main),) for theme, _ in THEMES}
-    mismatch = ("Retornos informados à CVM. Há diferenças em relação à variação das cotas, detalhadas nas notas de cobertura."
-                if any(issue.kind == UNRECONCILED for issue in recent) else "")
+    if perimeter:
+        # Do not compare the end points as if they described the same funds.
+        readings["estrutura"] = (perimeter,)
+        readings["atraso"] = (perimeter,)
+    mismatches = [i for i in recent if i.kind == UNRECONCILED]
+    mismatch = ""
+    if mismatches:
+        if single_fund and len(mismatches) == 1:
+            item = mismatches[0]
+            payment = "Detalhe da amortização nas notas." if item.payment_pct else "Sem amortização identificada para a série."
+            mismatch = (f"Em {item.month}, {item.subject} teve retorno informado de {item.original} "
+                        f"e variação da cota de {_br(item.amount, 2)}%. {payment}")
+        else:
+            mismatch = (f"Em {len(mismatches)} observações, a diferença entre o retorno informado e a variação da cota "
+                        "permanece após considerar os pagamentos identificados. Detalhes nas notas.")
     gap_note = (f"Composição do PL e subordinação sem conciliação em {month_ranges(gaps)}. Valores destacados no apêndice."
                 if gaps else "")
     caveats = {"estrutura": (gap_note,), "atraso": (ageing_note,), "migracao": (ageing_note,),
@@ -2253,7 +2310,8 @@ def build_portfolio_deck_spec(
         pairs, kpis = _panel_pairs(theme_pairs[theme])
         for panels in pairs:
             analysis.append(slide(title, main_name, panels, layout="panels", section=title, caveat=caveats[theme], reading=readings[theme],
-                                  source=_SOURCE if theme != "rentabilidade" else "CVM / Fundos.NET · rentabilidade por cota"))
+                                  source=_SOURCE if theme != "rentabilidade" else "CVM / Fundos.NET · rentabilidade por cota",
+                                  notes=issue_notes(mismatches, fund_names) if theme == "rentabilidade" else ()))
         texts = [*kpis, *(return_texts if theme == "rentabilidade" else ())]
         tables = theme_tables[theme]
         if theme == "rentabilidade" and not single_fund:
@@ -2312,7 +2370,12 @@ def build_portfolio_deck_spec(
         coverage_notes.extend(constant)
         for title, charts in metric_pages:
             by_age = title.startswith(("NPL", "Cobertura", "Roll"))
-            fund_annex.append(slide(f"Por fundo · {title}", deck_entity, charts, appendix=True, layout="grid", section=SECTION_FUNDS,
+            table = _metric_table(charts)
+            if table is not None:
+                table = replace(table, title=title.rsplit(" · escala ", 1)[0])
+                title = "Indicadores mensais"
+            fund_annex.append(slide(f"Por fundo · {title}", deck_entity, (table,) if table is not None else charts,
+                                    appendix=True, layout="metrics" if table is not None else "grid", section=SECTION_FUNDS,
                                     caveat=(funds_ageing_sentence(recent, fund_names) if by_age else "",),
                                     notes=("Séries mensais completas de cada fundo na página da carteira e no Excel.",)))
     elif annex_comparison is not None:
@@ -2359,6 +2422,10 @@ def build_portfolio_deck_spec(
         if absent:
             missing_fields.setdefault(name, []).extend(absent)
         found = _position_at_deck_month(found, competence, monthly_by_fund.get(_digits(getattr(item, "cnpj", ""))), single_fund=single_fund)
+        if "Posição documental" in found:
+            # In this fallback the older profile computed senior as 1 – sub.
+            # Preserve that proxy in the notes, not as an observed percentage.
+            found.pop("Cotas sênior / PL", None)
         position_rows.append((name, found, tuple(getattr(item, "validations", ()) or ())))
         all_document_sources.append(f"{name} · posição documental original: " + _raw_note(pd.DataFrame([{"Campo": label, "Valor original": value} for label, value in fields])))
         issuances = [{"Data": getattr(i, "date", None), "Série / classe": getattr(i, "series", None), "Tipo de cota": getattr(i, "quota_class", None),
@@ -2536,7 +2603,8 @@ def build_portfolio_deck_spec(
         issuance_tables = [replace(issuance_tables[0], frame=combined.astype(object),
                                    notes=tuple(note for block in issuance_tables for note in block.notes),
                                    numeric_columns=tuple(c for c in ("Volume (R$ mm)",) if c in combined))]
-    sheet_notes: list[str] = ["Cada posição documental conserva seu corte próprio."]
+    sheet_notes: list[str] = ["Cada posição documental conserva seu corte próprio.",
+        "A participação sênior usa o saldo da classe no informe. O complemento de subordinadas do perfil documental é uma aproximação."]
     if summarized and issuance_tables:
         frame = issuance_tables[0].frame
         funds_with = frame["Fundo"].nunique() if "Fundo" in frame else 1
@@ -2584,8 +2652,9 @@ def build_portfolio_deck_spec(
         label = "Parâmetros do regulamento" if single_fund else "Regulamentos por fundo"
         source = "Fundos.NET · " + (highlights[0].document if single_fund else "Regulamentos da carteira")
         documentary_slides.append(slide(label, deck_entity, (TableBlock(
-            "Critérios da classe" if single_fund else "Parâmetros revisados", pd.DataFrame(brief_rows),
-            compact=not single_fund, notes=tuple(brief_sources)),), section=label, source=source,
+            "Critérios da classe" if single_fund else "Regulamentos por fundo · parâmetros e referências", pd.DataFrame(brief_rows),
+            compact=not single_fund, notes=tuple(brief_sources)),),
+            section=SECTION_DOCUMENTS if not single_fund and len(brief_rows) <= 4 else label, source=source,
             reading=("Os critérios são contratuais. A posição do informe mensal usa as bases indicadas em cada gráfico.",)))
     documentary_slides.append(slide("Ficha documental", deck_entity, (*(() if sheet_beside_snapshot else sheet_blocks), *issuance_tables),
                                     caveat=(regulation_reading,),
@@ -2786,7 +2855,14 @@ def build_portfolio_deck_spec(
     if annex_comparison is not None:
         base_rows.append({"Referência": SECTION_FUNDS, "Conteúdo": f"{len(fund_scopes)} fundos: uma linha por fundo (acima de {FUND_ANNEX_MAX_FUNDS} fundos); "
                           "séries mensais de cada fundo na página da carteira."})
+    if perimeter:
+        base_rows.append({"Referência": "Fundos com informe", "Conteúdo": perimeter + " Contagem mensal nas notas."})
+        all_document_sources.extend(perimeter_counts)
+    if registration_notice:
+        base_rows.append({"Referência": "Perímetro e situação cadastral", "Conteúdo": registration_notice})
     for warning in export_warnings:
+        if without_data and str(warning).startswith("Base mensal de FIDC com "):
+            continue
         if "pacote comparativo não localizado" in str(warning):
             warning = "Sem matriz documental completa. As leituras disponíveis identificam o documento e a data."
         base_rows.append({"Referência": "Parte indisponível", "Conteúdo": public_document_text(warning)})
@@ -2834,7 +2910,7 @@ def build_portfolio_deck_spec(
 
     # Analysis first (themes, then fund by fund); the material read on demand
     # (series, documents, references) closes the deck, in that order.
-    ordered = [*head, *analysis, *fund_annex, *appendix_tables, *documentary_slides, *coverage]
+    ordered = [*head, *analysis, *fund_annex, *appendix_tables, *supplementary, *documentary_slides, *coverage]
     metadata = (f"{len(funds)} fundo{'s' if len(funds) != 1 else ''} · {period}",
                 f"Período solicitado: {requested_period_label or period}",
                 "Consulta: " + now.astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y %H:%M"))

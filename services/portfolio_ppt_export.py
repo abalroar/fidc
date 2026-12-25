@@ -211,7 +211,7 @@ def _header(prs, spec, style: PortfolioPptStyle):
               size=style.reading_size, color=style.text, style=style)
     source = str(spec.source or "CVM · Informe Mensal · Fundos.NET/B3")
     # The full source is retained in references and notes; this line is a reader aid.
-    footer = "Fonte: " + (source if len(source) <= 160 else "CVM · Informe Mensal · Fundos.NET/B3. Referências completas no anexo.")
+    footer = "Fonte: " + (source if len(source) <= 160 else "CVM e Fundos.NET/B3 · Documentos, datas e critérios nas notas deste slide.")
     _text(slide, footer.replace("\n", " "), style.margin, style.footer_top,
           style.content_width - 50, 14, size=style.footer_size, color=style.muted, style=style, wrap=False)
     _slide_number(slide, style)
@@ -1174,6 +1174,16 @@ def _place(shelves, style):
             return shelf["full"].height
         return max((sum(i.height for i in col) + BLOCK_GAP * (len(col) - 1) for col in shelf["cols"] if col), default=0)
 
+    # Consecutive full-width comparison tables can share the remaining
+    # room. Keep a fixed gap and cap the growth of each data row.
+    if len(shelves) > 1 and all(s["full"] and hasattr(s["full"].block, "frame") for s in shelves):
+        available = style.content_bottom - style.content_top - BLOCK_GAP * (len(shelves) - 1)
+        extra = max(0., available - sum(height_of(s) for s in shelves))
+        rows = sum(len(s["full"].block.frame) for s in shelves)
+        for shelf in shelves:
+            item = shelf["full"]
+            item.height += min(20., extra / max(rows, 1)) * len(item.block.frame)
+
     placed, y = [], style.content_top
     for shelf in shelves:
         if shelf["full"] is not None:
@@ -1227,7 +1237,10 @@ def _slide_spec(title, items, fallback, read=None):
     caveat = [sentence for page_id in pages for sentence in by_id[page_id].caveat]
     reading = [sentence for page_id in pages for sentence in by_id[page_id].reading if sentence not in read]
     read.update(reading)
-    return replace(first, title=title, notes=tuple(dict.fromkeys(notes)), blocks=tuple(item.block for item in items),
+    sources = dict.fromkeys(by_id[pid].source for pid in pages if by_id[pid].source)
+    notes.extend(by_id[pid].context for pid in pages if by_id[pid].context != first.context)
+    return replace(first, title=title, source=" • ".join(sources) or first.source,
+                   notes=tuple(dict.fromkeys(notes)), blocks=tuple(item.block for item in items),
                    caveat=tuple(dict.fromkeys(caveat)), reading=tuple(dict.fromkeys(reading)))
 
 
@@ -1304,7 +1317,7 @@ def _groups(spec):
     titles = {SECTION_APPENDIX: "Apêndice · séries", SECTION_DOCUMENTS: "Documental"}
     groups = []
     for page in spec.slides:
-        own = page.layout == "grid" or page.section == SECTION_FUNDS
+        own = page.layout == "grid" or (page.section == SECTION_FUNDS and page.layout != "metrics")
         key = (page.section or page.title, page.title if own else "")
         if own or not groups or groups[-1]["key"] != key:
             groups.append({"key": key, "label": page.section or page.title,
@@ -1428,7 +1441,7 @@ def _place_credit_summary(groups, style):
         # Both panels are in use. Attach short observations to the reading
         # line only when that line can show *all* of them, including caveats.
         first = head["items"][0].page
-        if len(_pack(head["items"], style)) != 1 or any(i.page is not first for i in head["items"]):
+        if any(i.page is not first for i in head["items"]):
             return groups
         lines = []
         for row in rows:
@@ -1442,6 +1455,8 @@ def _place_credit_summary(groups, style):
             return groups
         updated = replace(first, notes=(*first.notes, *notes), reading=(" ".join(" ".join(reading).split()),), caveat=caveats)
         candidate = [replace(i, page=updated) for i in head["items"]]
+        # Across several snapshot pages, print the summary only on the first.
+        # Every page still carries the point-in-time restrictions and sources.
     return [{**head, "items": candidate}, *(g for g in groups[1:] if g["label"] not in credit)]
 
 

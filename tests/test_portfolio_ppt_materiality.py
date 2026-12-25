@@ -193,3 +193,26 @@ def test_material_coverage_over_ten_times_is_real_and_only_the_axis_is_limited()
     chart = next(s.chart for s in slide.shapes if s.has_chart)
     assert chart.value_axis.maximum_scale == 1000
     assert chart.series[0].values[-1] == 1120.
+
+
+def test_history_coverage_refers_to_the_selected_funds_not_the_cache():
+    from services.portfolio_ppt_content import _perimeter
+
+    monthly = pd.DataFrame({"competencia": ["11/2026", "10/2026"], "funds_present_count": [76, 77],
+                            "funds_expected_count": [100, 100]})
+    caption, counts = _perimeter(monthly, requested=101)
+    assert "nov/26 inclui 76 de 101 fundos" in caption
+    assert "varia" in caption and "77 de 101" in counts[0]
+    assert not _perimeter(monthly, requested=1)[0]
+
+
+def test_shared_scale_that_would_hide_positive_balances_uses_monthly_table():
+    from services.portfolio_ppt_content import ChartSeries, _metric_table
+
+    charts = tuple(ChartBlock(f"Fundo {i}", ("out/26", "nov/26"),
+                              (ChartSeries("npl_over90_ex360_pct", "NPL", amounts),),
+                              axis_range=(0., 20.)) for i, amounts in enumerate(((0., .013), (.002, .02), (0., 20.))))
+    block = _metric_table(charts)
+    assert block.frame.at[0, "nov/26"] == .013
+    assert format_cell(block.frame.at[0, "nov/26"], block.formats["nov/26"]) == "0,013%"
+    assert format_cell(block.frame.at[0, "out/26"], block.formats["out/26"]) == "0,000%"
