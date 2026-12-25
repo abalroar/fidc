@@ -32,7 +32,7 @@ class InformeDocumentCache:
         self._loading: dict[int, Future[bytes]] = {}
         self._count: int | None = None
 
-    def load(self, doc_id: int, *, competencia: str | None, download: Callable[[int], bytes]) -> bytes:
+    def load(self, doc_id: int, *, download: Callable[[int], bytes]) -> bytes:
         with self._lock:
             pending = self._loading.get(doc_id)
             owner = pending is None
@@ -44,7 +44,7 @@ class InformeDocumentCache:
             body = self._read(doc_id)
             if body is None:
                 body = download(doc_id)
-                if _is_informe_of(body, competencia):
+                if _is_complete_informe(body):
                     self._write(doc_id, body)
             pending.set_result(body)
             return body
@@ -98,14 +98,17 @@ class InformeDocumentCache:
         self._count = min(len(dated), keep)
 
 
-def _is_informe_of(body: bytes, competencia: str | None) -> bool:
-    """Só guarda um XML íntegro e do mês esperado; o resto é buscado de novo na próxima vez."""
+def _is_complete_informe(body: bytes) -> bool:
+    """Só guarda um informe íntegro; um corpo cortado ou uma página de erro é buscado de novo.
+
+    O mês do XML não precisa ser o da listagem: a origem tem informes com essa divergência.
+    """
 
     try:
         root = ET.fromstring(body)
     except ET.ParseError:
         return False
-    return bool(competencia) and (root.findtext("./CAB_INFORM/DT_COMPT") or "").strip() == competencia
+    return bool((root.findtext("./CAB_INFORM/DT_COMPT") or "").strip())
 
 
 _SHARED_CACHES_LOCK = threading.Lock()

@@ -78,9 +78,7 @@ class InformeMensalService:
     def _download(self, doc: DocumentoFundo) -> bytes:
         if self.document_cache is None:
             return self.client.download_documento(doc.id)
-        return self.document_cache.load(
-            doc.id, competencia=doc.competencia_label, download=self.client.download_documento
-        )
+        return self.document_cache.load(doc.id, download=self.client.download_documento)
 
     def _run(
         self,

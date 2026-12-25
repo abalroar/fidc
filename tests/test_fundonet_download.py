@@ -217,27 +217,27 @@ class DocumentCacheTests(_ProviderCase):
         self.assertEqual(first, second)
         self.assertEqual(list(range(1, 9)), sorted(self.provider.downloads))
 
-    def test_only_an_intact_informe_of_the_expected_month_is_kept(self) -> None:
+    def test_only_an_intact_informe_is_kept(self) -> None:
         cache = InformeDocumentCache(self.root)
-        for body in (_informe("01/2026")[:-9], b"<?xml version='1.0'?><html/>", _informe("02/2026")):
-            self.assertEqual(body, cache.load(1, competencia="01/2026", download=lambda _, body=body: body))
+        for body in (_informe("01/2026")[:-9], b"<?xml version='1.0'?><html/>"):
+            self.assertEqual(body, cache.load(1, download=lambda _, body=body: body))
         self.assertEqual([], list(self.root.iterdir()))
 
     def test_corrupted_entry_and_failed_download_are_fetched_again(self) -> None:
         cache = InformeDocumentCache(self.root)
         with self.assertRaises(OSError):
-            cache.load(1, competencia="01/2026", download=lambda _: (_ for _ in ()).throw(OSError("queda")))
+            cache.load(1, download=lambda _: (_ for _ in ()).throw(OSError("queda")))
         good = _informe("01/2026")
-        cache.load(1, competencia="01/2026", download=lambda _: good)
+        cache.load(1, download=lambda _: good)
         path = next(self.root.iterdir())
         path.write_bytes(path.read_bytes()[:-6])
-        self.assertEqual(good, cache.load(1, competencia="01/2026", download=lambda _: good))
+        self.assertEqual(good, cache.load(1, download=lambda _: good))
 
     def test_cache_is_bounded_and_drops_the_least_used(self) -> None:
         cache = InformeDocumentCache(self.root, max_documents=10)
         for doc_id in range(1, 31):
-            cache.load(doc_id, competencia="01/2026", download=lambda _: _informe("01/2026"))
-            cache.load(1, competencia="01/2026", download=lambda _: self.fail("o mais usado saiu do cache"))
+            cache.load(doc_id, download=lambda _: _informe("01/2026"))
+            cache.load(1, download=lambda _: self.fail("o mais usado saiu do cache"))
         self.assertLessEqual(len(list(self.root.iterdir())), 10)
 
     def test_injected_client_does_not_touch_the_shared_cache(self) -> None:
