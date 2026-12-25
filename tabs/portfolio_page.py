@@ -1572,13 +1572,15 @@ def _prepare_complete_portfolio_pptx(
         outputs, monitor_outputs, data_issues = clean_for_presentation(
             outputs, monitor_outputs, {scope.cnpj: scope.dashboard for scope in analysis.scopes if scope.kind == "fund"},
         )
-        if len(selected_portfolio.funds) == 1:
-            filed, cleaned = (next(iter((getattr(source, "fund_monitor", None) or {}).values()), pd.DataFrame())
-                              for source in (analysis.monitor_outputs, monitor_outputs))
+        if any(issue.kind in {"faixas", "saldo", "prazos"} for issue in data_issues):
+            if len(selected_portfolio.funds) == 1:
+                filed, cleaned = (next(iter((getattr(source, "fund_monitor", None) or {}).values()), pd.DataFrame())
+                                  for source in (analysis.monitor_outputs, monitor_outputs))
+            else:
+                filed, cleaned = (getattr(source, "consolidated_monitor", pd.DataFrame())
+                                  for source in (analysis.monitor_outputs, monitor_outputs))
             dashboard = clean_dashboard(dashboard, filed, cleaned)
-            if any(issue.kind in {"faixas", "prazos"} for issue in data_issues):
-                # The seasonality of a single fund is read from the same months.
-                research_outputs = build_meli_research_outputs(monitor_outputs)
+            research_outputs = build_meli_research_outputs(monitor_outputs)
     payload = build_portfolio_pptx_bytes(
         portfolio_name=selected_portfolio.name, funds=selected_portfolio.funds,
         outputs=outputs if quantitative else None,

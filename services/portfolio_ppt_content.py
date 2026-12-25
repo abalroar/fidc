@@ -23,11 +23,14 @@ from services.fund_return_matrix import (
     RETURN_TRAILING_12M_CDI_COLUMN,
     RETURN_TRAILING_12M_COLUMN,
     RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN,
+    RETURN_TRAILING_12M_SPREAD_GAP_COLUMN,
     RETURN_YTD_COLUMN,
+    RETURN_YTD_IMPLIED_SPREAD_COLUMN,
+    RETURN_YTD_SPREAD_GAP_COLUMN,
     build_fund_return_matrix,
 )
 from services.portfolio_data_quality import (
-    FALL, LOST_RETURNS, DataIssue, ageing_sentence, fall_sentence, funds_ageing_sentence, issue_notes, month_ranges, return_sentence,
+    FALL, LOST_RETURNS, UNRECONCILED, DataIssue, ageing_sentence, fall_sentence, funds_ageing_sentence, issue_notes, month_ranges, return_sentence,
 )
 from services.presentation_text import document_comparison_value, public_document_text
 from services.fundonet_ppt_export import _format_brl_compact
@@ -127,7 +130,7 @@ _ALIASES = {
     "carteira_bruta": "Carteira bruta", "carteira_ex360": "Carteira bruta ex-360",
     "carteira_a_vencer": "Carteira a vencer", "pdd_total": "PDD total", "pdd_ex360": "PDD ex-360",
     "subordinacao_total_pct": "Subordinação total", "subordinacao_total_ex360_pct": "Subordinação ex-360",
-    "npl_over1_ex360_pct": "NPL > 1d ex-360", "npl_over30_ex360_pct": "NPL > 30d ex-360",
+    "npl_over1_ex360_pct": "Vencidos de 1 a 360 dias / carteira ex-360", "npl_over30_ex360_pct": "NPL > 30d ex-360",
     "npl_over60_ex360_pct": "NPL > 60d ex-360", "npl_over90_ex360_pct": "NPL > 90d ex-360",
     "pdd_npl_over90_ex360_pct": "Cobertura PDD / NPL > 90d ex-360",
     "pdd_npl90_ex360_pct": "Cobertura PDD / NPL > 90d ex-360",
@@ -150,7 +153,7 @@ _ALIASES = {
     "percentual_inadimplencia": "Composição dos vencidos", "provisao_total": "Provisão total",
     "pl": "PL por cota", "pl_share_pct": "Participação da cota no PL",
     "npl_over90_ex360": "NPL > 90d ex-360 (saldo)", "npl_over90": "NPL > 90d (saldo)",
-    "npl_over1_pl_pct": "NPL > 1d / PL", "npl_over30_pl_pct": "NPL > 30d / PL",
+    "npl_over1_pl_pct": "Vencidos / PL", "npl_over30_pl_pct": "NPL > 30d / PL",
     "npl_over60_pl_pct": "NPL > 60d / PL", "npl_over90_pl_pct": "NPL > 90d / PL",
     "npl_over180_pl_pct": "NPL > 180d / PL", "npl_over360_pl_pct": "NPL > 360d / PL",
     "npl_over30_pct": "NPL > 30d / carteira bruta", "npl_over90_pct": "NPL > 90d / carteira bruta",
@@ -583,9 +586,9 @@ def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFr
     rows, colors, notes = [], {}, []
     specs = (("pl_total", "PL total", "R$", "neutral"), ("carteira_ex360", "Carteira bruta ex-360", "R$", "neutral"),
              ("subordinacao_total_ex360_pct", "Subordinação ex-360", "%", "higher"),
-             ("npl_over1_ex360_pct", "NPL > 1d ex-360", "%", "lower"),
+             ("npl_over1_ex360_pct", "Vencidos de 1 a 360 dias / carteira ex-360", "%", "lower"),
              ("npl_over90_ex360_pct", "NPL > 90d ex-360", "%", "lower"),
-             ("pdd_npl_over90_ex360_pct", "Cobertura PDD / NPL > 90d", "%", "higher"),
+             ("pdd_npl_over90_ex360_pct", "Cobertura PDD / NPL > 90d ex-360", "%", "higher"),
              ("duration_months", "Duration estimada", "meses", "neutral"))
     for column, label, unit, polarity in specs:
         source = credit if column in credit else base
@@ -641,13 +644,15 @@ def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFr
         same_cut = summary_cut != "N/D" and summary_cut == history_cut
         label = "Cobertura provisão / vencidos · IME" + (f" (posição {summary_cut})" if not same_cut else "")
         value, view = _number(summary["cobertura_pct"]), defaults
-        if value is None and same_cut and "cobertura_pct" in defaults:
+        overdue = _number(defaults.iloc[-1].get("inadimplencia_pct")) if same_cut else None
+        if overdue == 0:
+            value = None
+        if value is None and same_cut and overdue != 0 and "cobertura_pct" in defaults:
             # As in the other rows: the last month that has it, with its date.
             value, position = _last_value(defaults, "cobertura_pct")
             if value is not None:
                 view = defaults.iloc[:position + 1]
                 label += f" ({_row_month(defaults.iloc[position])})"
-        overdue = _number(defaults.iloc[-1].get("inadimplencia_pct")) if same_cut else None
         row = {"Indicador": label, "Valor": "N/A · sem vencidos" if value is None and overdue == 0 else _br(value, 1) + ("%" if value is not None else "")}
         for heading, months in (("Var. mensal", 1), ("Var. anual", 12)):
             change = _variation(view, "cobertura_pct", months) if value is not None and same_cut else None
@@ -678,7 +683,7 @@ def _fund_comparison(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd
         return None
     specs = (("pl_total", "PL (R$ mm)"), ("carteira_ex360", "Carteira ex-360 (R$ mm)"),
              ("subordinacao_total_ex360_pct", "Subordinação ex-360 (%)"), ("npl_over90_ex360_pct", "NPL > 90d ex-360 (%)"),
-             ("pdd_npl_over90_ex360_pct", "Cobertura PDD / NPL > 90d (%)"), ("duration_months", "Duration (meses)"))
+             ("pdd_npl_over90_ex360_pct", "PDD / NPL > 90d ex-360 (%)"), ("duration_months", "Duration (meses)"))
     rows = []
     notes = []
     for cnpj, name, monthly, monitor, _ in funds:
@@ -779,7 +784,7 @@ _THEME_TABLES = (
 # Same metric in another unit: values stay in the notes, not in a second row.
 _UNIT_DUPLICATES = {"duration_days": "Duration estimada em dias (mesma métrica de Duration estimada em meses)"}
 _LABEL_FIXES = (("Mezzanino", "Mezanino"), ("Subordinada Júnior", "Subordinada"))
-_OVER_LABELS = {"over 1": "Atraso > 1 dia", "over 30": "Atraso > 30 dias", "over 60": "Atraso > 60 dias",
+_OVER_LABELS = {"over 1": "Total vencido", "over 30": "Atraso > 30 dias", "over 60": "Atraso > 60 dias",
                 "over 90": "Atraso > 90 dias", "over 180": "Atraso > 180 dias", "over 360": "Atraso > 360 dias"}
 _LONG_CELL = 320
 
@@ -1155,18 +1160,13 @@ def _theme_reading(theme: str, rows: Mapping[str, _Row]) -> str:
     return ""
 
 
-def _consolidated_ageing_sentence(issues: Iterable[DataIssue], overdue: _Row | None) -> str:
-    """Months in which funds without an ageing split weigh on the basket."""
-    amounts: dict[str, float] = {}
-    for issue in issues:
-        if issue.kind == "faixas":
-            amounts[issue.month] = amounts.get(issue.month, 0.0) + issue.amount
-    shares = {month: 100 * amount / total for month, amount in amounts.items()
-              if overdue is not None and (total := _number(overdue.values.get(month))) and amount / total >= .05}
-    if not shares:
+def _consolidated_ageing_sentence(issues: Iterable[DataIssue]) -> str:
+    """Never infer the contribution of a fund from a masked basket total."""
+    months = {issue.month for issue in issues if issue.kind in {"faixas", "saldo"}}
+    if not months:
         return ""
-    return (f"Em {month_ranges(shares)} o consolidado inclui fundos que informaram todo o atraso numa só faixa "
-            f"(até {_br(max(shares.values()), 0)}% dos vencidos do mês).")
+    return (f"Faixas de atraso N/D em {month_ranges(months)}. Há inconsistências nos informes "
+            "de fundos da carteira. Valores declarados nas notas.")
 
 
 def _panel_pairs(pairs: Iterable[tuple[Any, Any]]) -> tuple[list[tuple[Any, ...]], list[TextBlock]]:
@@ -1220,14 +1220,49 @@ def _clean_series_labels(frame: pd.DataFrame) -> pd.DataFrame:
 _WINDOW_COLUMN = "Meses"
 
 
-def _months_counted(summary: pd.DataFrame) -> dict[str, int]:
-    """Months with return in the 12-month window, by the name of the class."""
-    counted: dict[str, int] = {}
+def _return_windows(matrix: pd.DataFrame, summary: pd.DataFrame) -> tuple[list[tuple[str, ...]], list[str]]:
+    """Mark stale/discontinuous windows and keep very short extrapolations in notes."""
+    by_key = {}
     for row in summary.to_dict("records"):
-        used = [part for part in str(row.get("trailing_12m_competencias_utilizadas") or "").split(",") if "/" in part]
-        label = str(row.get("class_label") or row.get("label") or "").strip()
-        counted[label] = 0 if label in counted else len(used)  # two classes with one name: not told
-    return {label: count for label, count in counted.items() if count}
+        identity = str(row.get("class_key") or "").strip()
+        if not identity:
+            identity = "label:" + str(row.get("class_kind") or "") + ":" + str(row.get("class_label") or row.get("label") or "")
+        by_key[identity] = row
+    windows, notes = [], []
+    keys = matrix.attrs.get("series_keys", ("",) * len(matrix))
+    for index, key in zip(matrix.index, keys, strict=True):
+        row = by_key.get(key, {})
+        label = matrix.at[index, RETURN_SERIES_COLUMN]
+        for period, spread, gap in (
+            ("trailing_12m", RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN, RETURN_TRAILING_12M_SPREAD_GAP_COLUMN),
+            ("ytd", RETURN_YTD_IMPLIED_SPREAD_COLUMN, RETURN_YTD_SPREAD_GAP_COLUMN),
+        ):
+            used = tuple(part.strip() for part in str(row.get(period + "_competencias_utilizadas") or "").split(",") if "/" in part)
+            if period == "trailing_12m":
+                windows.append(used)
+            if not used:
+                continue
+            dates = [_date(part) for part in used]
+            if any(date is None for date in dates):
+                continue
+            contiguous = all(a + pd.offsets.MonthBegin() == b for a, b in zip(dates, dates[1:]))
+            if period == "trailing_12m":
+                extra = []
+                if (latest := _date(row.get("latest_competencia"))) and dates[-1] < latest:
+                    extra.append(f"até {_month(dates[-1])}")
+                if not contiguous:
+                    extra.append("com intervalos")
+                if extra:
+                    matrix.at[index, RETURN_SERIES_COLUMN] = f"{label} ({', '.join(extra)})"
+                notes.append(f"{label} · janela e CDI: " + ", ".join(used) + ".")
+            # A few weeks annualized can produce a four-digit apparent
+            # spread. The actual compound return and its CDI stay visible.
+            if len(used) < 3 or not contiguous:
+                for column in (spread, gap):
+                    if column in matrix and (value := _number(matrix.at[index, column])) is not None:
+                        notes.append(f"{label} · {column} = {_br(value, 2)}. Extrapolação em janela curta ou descontínua.")
+                        matrix.at[index, column] = float("nan")
+    return windows, notes
 
 
 def _with_partial_windows(block: Any) -> Any:
@@ -1269,12 +1304,13 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
         matrix = matrix.loc[:, [column for column in matrix if not (len(str(column)) == 6 and str(column)[3:4] == "/") or str(column) in visible_months]].copy()
     raw_series = matrix[RETURN_SERIES_COLUMN].astype(str).tolist() if RETURN_SERIES_COLUMN in matrix else []
     matrix = _clean_series_labels(matrix)
+    periods, window_notes = _return_windows(matrix, summary_frame)
     month_columns = [column for column in matrix if len(str(column)) == 6 and str(column)[3:4] == "/"]
     summary_columns = [column for column in (RETURN_SERIES_COLUMN, RETURN_TRAILING_12M_COLUMN, RETURN_TRAILING_12M_CDI_COLUMN,
                                              RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN, RETURN_YTD_COLUMN) if column in matrix]
     rest_columns = [column for column in matrix if column not in summary_columns and column not in month_columns]
     formats = {str(column): "number:0" if "bps" in str(column) else "percent:2" for column in matrix.columns[1:]}
-    label_note = "Séries originais: " + "; ".join(raw_series)
+    label_note = "Séries originais: " + "; ".join(raw_series) + "\n" + "\n".join(window_notes)
     lost = set(lost)
     keep_rows = tuple(index for index, label in zip(matrix.index, raw_series) if label in lost)
     informed = [number for column in [*month_columns, RETURN_TRAILING_12M_COLUMN, RETURN_YTD_COLUMN] if column in matrix
@@ -1285,7 +1321,6 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
         result["summary_block"] = TextBlock("Acumulados", "Acumulados de 12 meses e YTD indisponíveis no período.")
     else:
         table = matrix[summary_columns].copy()
-        counted = _months_counted(summary_frame)
         if RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN in table:
             # One month taken to a year has only an order of size; the monthly
             # returns of the series stay in the appendix.
@@ -1294,8 +1329,8 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
                 for value in table[RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN]]
         if RETURN_TRAILING_12M_COLUMN in table:
             table.insert(table.columns.get_loc(RETURN_TRAILING_12M_COLUMN) + 1, _WINDOW_COLUMN, pd.Series(
-                [counted.get(label) if _number(value) is not None else None
-                 for label, value in zip(raw_series, table[RETURN_TRAILING_12M_COLUMN])], index=table.index, dtype=object))
+                [len(used) if used and _number(value) is not None else None
+                 for used, value in zip(periods, table[RETURN_TRAILING_12M_COLUMN], strict=True)], index=table.index, dtype=object))
         result["summary_block"] = TableBlock("Retorno acumulado por série · %", table,
             {**{str(c): formats[str(c)] for c in summary_columns[1:]}, _WINDOW_COLUMN: "number:0"},
             (CVM_RETURN_REINVESTMENT_NOTE, label_note), tuple(map(str, table.columns[1:])), keep_rows=keep_rows)
@@ -1320,10 +1355,10 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
         cdi = [cdi[index] for index in shown]
         series = [ChartSeries("return_12m", return_name, tuple(twelve), "%", 1)]
         known_cdi = {round(value, 4) for value in cdi if value is not None}
-        if len(known_cdi) == 1:
+        if len(known_cdi) == 1 and None not in cdi and len({periods[index] for index in shown}) == 1:
             # Same window for every series: the CDI is one reference bar.
             categories.append(cdi_name)
-            series = [ChartSeries("return_12m", return_name, (*twelve, next(iter(known_cdi))), "%", 1)]
+            series = [ChartSeries("return_12m", return_name, (*twelve, cdi[0]), "%", 1)]
         elif known_cdi:
             series.append(ChartSeries("cdi_12m", cdi_name, tuple(cdi), "%", 1))
         result["chart"] = ChartBlock(("Retorno 12m" if whole_year else "Retorno em até 12 meses") + " por série" + (" vs. CDI" if known_cdi else "") + " · %",
@@ -1808,10 +1843,10 @@ def build_portfolio_deck_spec(
         if single_fund and "summary_block" in result:
             result["summary_block"] = _with_partial_windows(result["summary_block"])
         returns_by_fund[cnpj] = result
-        for label, frame in (("Retorno mensal original", result["history"]), ("Retorno acumulado original", result["summary"])):
+        for label, frame in (("Retorno mensal", result["history"]), ("Retorno acumulado", result["summary"])):
             if not frame.empty:
                 references.append({"Referência": f"{name} · {label}", "Conteúdo": "Identidades de cota, competências e estados completos nas notas da rentabilidade."})
-                all_document_sources.append(f"{name} · {label}: buffer recebido do produtor para os acumulados. " + _raw_note(frame))
+                all_document_sources.append(f"{name} · {label}: Base de cálculo após conciliações. " + _raw_note(frame))
     return_texts: list[TextBlock] = []
     if single_fund and fund_scopes:
         result = returns_by_fund[fund_scopes[0][0]]
@@ -1898,10 +1933,12 @@ def build_portfolio_deck_spec(
     analysis: list[SlideSpec | None] = []
     appendix_tables: list[SlideSpec | None] = []
     ageing_note = (ageing_sentence(recent) if single_fund else
-                   _consolidated_ageing_sentence(recent, _frame_rows(main_monthly, ("npl_over1",), "Base mensal").get("npl_over1")))
+                   _consolidated_ageing_sentence(recent))
     readings = {theme: (_theme_reading(theme, rows_main),) for theme, _ in THEMES}
+    mismatch = ("Retornos informados à CVM. Há diferenças em relação à variação das cotas, detalhadas nas notas de cobertura."
+                if any(issue.kind == UNRECONCILED for issue in recent) else "")
     caveats = {"estrutura": (), "atraso": (ageing_note,), "migracao": (ageing_note,),
-               "rentabilidade": (return_sentence(recent, funds=not single_fund), fall_sentence(recent, funds=not single_fund))}
+               "rentabilidade": (return_sentence(recent, funds=not single_fund), fall_sentence(recent, funds=not single_fund), mismatch)}
     for theme, title in THEMES:
         pairs, kpis = _panel_pairs(theme_pairs[theme])
         for panels in pairs:
@@ -2216,11 +2253,13 @@ def build_portfolio_deck_spec(
             base_rows.append({"Referência": "Regulamento" if single_fund else "Regulamentos", "Conteúdo": content[:1].upper() + content[1:] + "." + when})
     if any(issue.kind == FALL for issue in recent):
         base_rows.append({"Referência": "Quedas de cota confirmadas", "Conteúdo": fall_sentence(recent, funds=not single_fund) + " Valores nas notas."})
-    if any(issue.kind != FALL for issue in issues):
+    if mismatch:
+        base_rows.append({"Referência": "Rentabilidade informada", "Conteúdo": mismatch})
+    if any(issue.kind not in {FALL, UNRECONCILED} for issue in issues):
         parts = [ageing_sentence(issues) if single_fund else funds_ageing_sentence(issues, fund_names),
                  "Duration sem valor em meses com todo o saldo a vencer informado acima de 1.080 dias." if any(issue.kind == "prazos" for issue in issues) else "",
                  return_sentence(recent, funds=not single_fund),
-                 "Séries sem PL no mês: retorno N/D em vez de 0,00%." if any(issue.kind == "sem_pl" for issue in issues) else ""]
+                 "Séries sem base de PL têm retorno N/D." if any(issue.kind == "sem_pl" for issue in issues) else ""]
         base_rows.append({"Referência": "Dados do informe exibidos como N/D", "Conteúdo": " ".join(part for part in parts if part)
                           + " Valores informados nas notas."})
     if issues:

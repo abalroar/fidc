@@ -427,3 +427,23 @@ def test_no_chart_spans_the_whole_slide_width():
     presentation = Presentation(BytesIO(_build(_inputs(months=13, funds=3))))
     widths = [shape.width for slide in presentation.slides for shape in slide.shapes if shape.has_chart]
     assert widths and max(widths) <= Pt((DEFAULT_STYLE.content_width - DEFAULT_STYLE.gap) / 2) + 1
+
+
+def test_partial_return_windows_use_identity_and_show_end_dates_and_gaps():
+    from services.fund_return_matrix import (RETURN_SERIES_COLUMN, RETURN_TRAILING_12M_COLUMN,
+        RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN, RETURN_TRAILING_12M_SPREAD_GAP_COLUMN)
+    from services.portfolio_ppt_content import _return_windows
+
+    matrix = pd.DataFrame({RETURN_SERIES_COLUMN: ["Sênior", "Sênior"], RETURN_TRAILING_12M_COLUMN: [2., 10.],
+                           RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN: [30., 4.],
+                           RETURN_TRAILING_12M_SPREAD_GAP_COLUMN: [2780., 180.]})
+    matrix.attrs["series_keys"] = ("B", "A")
+    summary = pd.DataFrame({"class_key": ["A", "B"], "class_label": "Sênior", "latest_competencia": "04/2026",
+                            "trailing_12m_competencias_utilizadas": ["02/2026, 03/2026, 04/2026", "01/2026, 03/2026"]})
+    windows, notes = _return_windows(matrix, summary)
+    assert list(map(len, windows)) == [2, 3]
+    assert matrix[RETURN_SERIES_COLUMN].tolist() == ["Sênior (até mar/26, com intervalos)", "Sênior"]
+    assert matrix[RETURN_TRAILING_12M_COLUMN].tolist() == [2., 10.]
+    assert matrix[RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN].isna().tolist() == [True, False]
+    assert matrix[RETURN_TRAILING_12M_SPREAD_GAP_COLUMN].isna().tolist() == [True, False]
+    assert any("2.780,00" in line for line in notes)

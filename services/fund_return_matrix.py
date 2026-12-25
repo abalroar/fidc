@@ -173,6 +173,8 @@ def build_fund_return_matrix(
         ) * 100.0
 
     result = output.reset_index(drop=True)
+    # Labels need not be unique. Keep the actual identity in exported row order.
+    result.attrs["series_keys"] = tuple(map(str, output.index))
     if include_cdi:
         result.attrs["cdi_source"] = _cdi_source_label(cdi_rates)
         result.attrs["cdi_missing_competencias"] = tuple(

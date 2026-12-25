@@ -120,3 +120,51 @@ def test_total_overdue_stays_when_only_the_split_by_age_is_lost():
     assert shown["percentual"].tolist()[:3] == [50.0, 49.0, 40.0] and pd.isna(shown["percentual"].iloc[3])
     lost = clean_dashboard(SimpleNamespace(default_over_history_df=over), filed, cleaned.assign(npl_over1=[10.0, None])).default_over_history_df
     assert pd.isna(lost["percentual"].iloc[1])
+
+
+def test_unreliable_component_stops_at_affected_columns_and_dates_in_the_basket():
+    from services.meli_credit_monitor import COHORT_STEPS
+
+    bad = _ageing(SPREAD, (1000., *[0.] * 9), SPREAD, SPREAD, SPREAD)
+    good = _ageing(*[SPREAD] * 5)
+    basket = good.assign(npl_over1=[166., 1083., 166., 166., 166.], npl_over90_ex360_pct=4.,
+                         roll_61_90_m3_pct=1., pl_total=2300., carteira_bruta=2000.)
+    outputs = SimpleNamespace(fund_monthly={"bad": bad, "good": good}, consolidated_monthly=basket)
+    first_step, _, lag = COHORT_STEPS[0]
+    cohorts = pd.DataFrame({"cohort_dt": [pd.Timestamp("2026-02-01") - pd.DateOffset(months=lag),
+                                            pd.Timestamp("2026-02-01"), pd.Timestamp("2026-03-01")],
+                            "mes_ciclo": first_step, "valor_pct": 20., "numerador": 2., "denominador": 10.})
+    monitor = SimpleNamespace(consolidated_monitor=basket, consolidated_cohorts=cohorts)
+    cleaned, checked, issues = clean_for_presentation(outputs, monitor)
+    assert [(issue.cnpj, issue.month) for issue in issues] == [("bad", "fev/26")]
+    assert checked.consolidated_monitor.equals(cleaned.consolidated_monthly)
+    assert checked.consolidated_monitor["npl_over1"].isna().tolist() == [False, True, False, False, False]
+    assert checked.consolidated_monitor["roll_61_90_m3_pct"].isna().tolist() == [False, True, False, False, True]
+    assert checked.consolidated_monitor["pl_total"].eq(2300.).all()
+    assert checked.consolidated_cohorts["valor_pct"].isna().tolist() == [True, True, False]
+    assert cohorts["valor_pct"].notna().all() and basket.loc[1, "npl_over1"] == 1083.
+    assert cleaned.fund_monthly["good"] is good
+
+
+def test_negative_or_incomplete_ageing_is_not_a_zero_and_the_ime_summary_cannot_restore_it():
+    bad = _ageing(SPREAD, (-20., *SPREAD[1:]), (None, *SPREAD[1:])).assign(npl_over1=83.)
+    cleaned, _, issues = clean_for_presentation(SimpleNamespace(fund_monthly={"x": bad}), None)
+    assert [(issue.kind, issue.month) for issue in issues] == [("saldo", "fev/26"), ("saldo", "mar/26")]
+    assert cleaned.fund_monthly["x"].npl_over1.isna().tolist() == [False, True, True]
+    dashboard = SimpleNamespace(summary={"cobertura_pct": 150., "pl": 420.}, latest_competencia="03/2026")
+    assert clean_dashboard(dashboard, bad, cleaned.fund_monthly["x"]).summary == {"cobertura_pct": None, "pl": 420.}
+    assert dashboard.summary["cobertura_pct"] == 150.
+
+
+def test_ageing_does_not_compare_non_consecutive_months():
+    filed = _ageing(SPREAD, (83., *[0.] * 9)).assign(competencia=["01/2026", "04/2026"])
+    assert clean_for_presentation(SimpleNamespace(fund_monthly={"x": filed}), None)[-1] == ()
+
+
+def test_payment_can_reconcile_a_flat_return_and_reported_performance_is_never_invented():
+    assert return_problem(0., "senior", change=-4., amortized=4.) == ""
+    monthly, summary, issues = _one_class([1.0, 1.2], [(1000.0, WORTH), (1030.0, WORTH)])
+    assert pd.isna(monthly[-1]) and pd.isna(summary["retorno_12m_pct"])
+    assert [i.kind for i in issues] == ["cota"]
+    monthly, _, issues = _one_class([1.0, 1.2], [(1000.0, WORTH), (980.0, WORTH)])
+    assert monthly[-1] == 1.2 and [i.kind for i in issues] == ["diferenca"]

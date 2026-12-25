@@ -137,7 +137,7 @@ def test_fund_comparison_distinguishes_zero_denominator_from_missing_coverage():
     # One row per fund; the coverage column keeps N/A distinct from N/D.
     table = next(table for table in tables if table.cell(0, 0).text == 'Fundo')
     header = [cell.text for cell in table.rows[0].cells]
-    column = header.index('Cobertura PDD / NPL > 90d (%)')
+    column = header.index('PDD / NPL > 90d ex-360 (%)')
     assert [row.cells[column].text for row in list(table.rows)[1:]] == ['N/A · NPL zero', 'N/D', 'N/D']
 
 
