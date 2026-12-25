@@ -25,6 +25,7 @@ from typing import Callable, Iterable, Mapping
 import unicodedata
 import zipfile
 from xml.etree import ElementTree
+from xml.parsers import expat
 
 from scripts.patch_industry_workbook_operational_cache import validate_workbook_caches
 from services.industry_taxonomy_review import (
@@ -111,6 +112,8 @@ BLOCKED_PUBLISHED_TEXT_MARKERS: tuple[str, ...] = (
     "√",
     "\ufffd",
 )
+_MOJIBAKE_PAIR_RE = re.compile(r"(?:Ã|Â)[\u0080-\u00bf]")
+_XML_ENCODING_RE = re.compile(r"""encoding\s*=\s*["']([^"']*)""")
 REQUIRED_WORKBOOK_SHEETS = {
     "ANBIMA Síntese Produtos", "ANBIMA FIDC Competidores",
     "ANBIMA Ranking", "ANBIMA IBBA", "ANBIMA Produtos", "ANBIMA Setores",
@@ -449,12 +452,28 @@ def _validate_no_mojibake_text(value: str, artifact_label: str) -> None:
         None,
     )
     if marker is None:
-        match = re.search(r"(?:Ã|Â)[\u0080-\u00bf]", value)
+        match = _MOJIBAKE_PAIR_RE.search(value)
         marker = match.group(0) if match is not None else None
     if marker is not None:
         raise RevisionExportUnavailable(
             f"{artifact_label} contém texto corrompido ou ilegível: {marker}"
         )
+
+
+def _raw_xml_may_hide_mojibake(text: str) -> bool:
+    """Whether the raw XML must be read value by value to rule out broken text.
+
+    Without character references, comments, CDATA, a DTD or another encoding,
+    every value of the part is a stretch of the raw text. A raw text without
+    broken characters then has no broken value.
+    """
+
+    if any(token in text for token in (*BLOCKED_PUBLISHED_TEXT_MARKERS, "&#", "<!")) or text.find("<?", 1) > 0:
+        return True
+    if ("Ã" in text or "Â" in text) and _MOJIBAKE_PAIR_RE.search(text):
+        return True
+    declared = _XML_ENCODING_RE.search(text.partition("?>")[0]) if text.startswith("<?") else None
+    return declared is not None and declared.group(1).lower() != "utf-8"
 
 
 def _validate_no_mojibake_office_archive(
@@ -466,11 +485,19 @@ def _validate_no_mojibake_office_archive(
             continue
         raw = archive.read(name)
         try:
-            raw.decode("utf-8")
+            text = raw.decode("utf-8")
         except UnicodeDecodeError as exc:
             raise RevisionExportUnavailable(
                 f"{artifact_label} contém parte OOXML fora de UTF-8: {name}"
             ) from exc
+        if not _raw_xml_may_hide_mojibake(text):
+            try:
+                expat.ParserCreate(None, "}").Parse(raw, True)
+            except expat.ExpatError as exc:
+                raise RevisionExportUnavailable(
+                    f"{artifact_label} contém parte OOXML inválida: {name}"
+                ) from exc
+            continue
         try:
             root = ElementTree.fromstring(raw)
         except ElementTree.ParseError as exc:

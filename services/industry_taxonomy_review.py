@@ -9,6 +9,7 @@ ANBIMA Type and the 100 largest funds behind the ``Outros`` bucket on slide 8.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from functools import lru_cache
 import fcntl
 import hashlib
 import os
@@ -209,7 +210,14 @@ def format_cnpj(value: object) -> str:
     return f"{digits[:2]}.{digits[2:5]}.{digits[5:8]}/{digits[8:12]}-{digits[12:]}"
 
 
+@lru_cache(maxsize=65_536)
+def _collapse_spaces(value: str) -> str:
+    return re.sub(r"\s+", " ", value.strip())
+
+
 def _text(value: object) -> str:
+    if type(value) is str:
+        return _collapse_spaces(value)
     if value is None:
         return ""
     try:
@@ -217,7 +225,7 @@ def _text(value: object) -> str:
             return ""
     except (TypeError, ValueError):
         pass
-    return re.sub(r"\s+", " ", str(value).strip())
+    return _collapse_spaces(str(value))
 
 
 def _bool(value: object) -> bool:
