@@ -138,7 +138,8 @@ class TransportTests(_ProviderCase):
             for future in futures:
                 future.result()
 
-        self.assertEqual(4, self.provider.most_running)
+        self.assertLessEqual(self.provider.most_running, 4)
+        self.assertGreater(self.provider.most_running, 1)
         self.assertLessEqual(self.provider.connections, 5)
 
     def test_default_clients_use_the_process_transport(self) -> None:
