@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
@@ -12,6 +13,7 @@ from typing import Any
 
 import pandas as pd
 from pandas.errors import EmptyDataError
+from openpyxl.cell import WriteOnlyCell
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, Reference
@@ -314,9 +316,11 @@ def build_wide_table(monthly_df: pd.DataFrame, *, scope_name: str) -> pd.DataFra
     metric_specs = _wide_metric_specs()
     rows: list[dict[str, object]] = []
     for spec in metric_specs:
-        values = []
-        for _, item in sorted_df.iterrows():
-            values.append(_format_wide_value(item.get(spec["column"]), unit=str(spec["unit"]), scale=metric_scales.get(str(spec["column"]))))
+        scale = metric_scales.get(str(spec["column"]))
+        values = [
+            _format_wide_value(value, unit=str(spec["unit"]), scale=scale)
+            for value in _metric_column_values(sorted_df, spec["column"])
+        ]
         period_values = dict(zip(display_competencias, values, strict=False))
         rows.append(
             {
@@ -820,20 +824,21 @@ def build_full_variable_export_matrix(monthly_df: pd.DataFrame, *, period_labels
     sorted_df = _sort_monthly_by_competencia(monthly_df, descending=True) if monthly_df is not None else pd.DataFrame()
     if period_labels is None:
         period_labels = [_format_competencia_short(value) for value in sorted_df.get("competencia", pd.Series(dtype="object")).astype(str).tolist()]
+    row_labels = [_format_competencia_short(value) for value in _metric_column_values(sorted_df, "competencia")]
     rows: list[dict[str, object]] = []
     metric_specs = _wide_metric_specs()
+    source_map = _metric_source_map()
     for spec in metric_specs:
         row: dict[str, object] = {
             "Bloco": _section_label(str(spec["block"])),
             "Nome": spec["metric"],
-            "Nome original da variável": _source_for_metric_spec(spec),
+            "Nome original da variável": _source_for_metric_spec(spec, source_map),
             "Unidade": _unit_label(str(spec["unit"])),
         }
-        values_by_label: dict[str, object] = {}
-        if not sorted_df.empty:
-            for _, item in sorted_df.iterrows():
-                label = _format_competencia_short(item.get("competencia"))
-                values_by_label[label] = _excel_metric_value(item.get(spec["column"]), unit=str(spec["unit"]))
+        values_by_label = {
+            label: _excel_metric_value(value, unit=str(spec["unit"]))
+            for label, value in zip(row_labels, _metric_column_values(sorted_df, spec["column"]), strict=True)
+        }
         for label in period_labels:
             row[label] = values_by_label.get(label)
         row["Memória / fórmula"] = spec["formula"]
@@ -1353,9 +1358,9 @@ def _unit_label(unit: str) -> str:
     }.get(unit, unit)
 
 
-def _source_for_metric_spec(spec: dict[str, str]) -> str:
+def _source_for_metric_spec(spec: dict[str, str], source_map: dict[str, str]) -> str:
     column = str(spec.get("column") or "")
-    direct = _metric_source_map().get(column)
+    direct = source_map.get(column)
     if direct:
         return direct
     formula = str(spec.get("formula") or "").strip()
@@ -1547,9 +1552,18 @@ def _latest_match(frame: pd.DataFrame, competencia: str) -> pd.Series:
     return match.iloc[-1]
 
 
+def _metric_column_values(frame: pd.DataFrame, column: str) -> list[object]:
+    """Valores de uma métrica, um por mês; coluna ausente vira ``None``."""
+    return frame[column].tolist() if column in frame.columns else [None] * len(frame.index)
+
+
 def _num(value: object) -> float | None:
+    if value is None:
+        return None
     try:
-        parsed = pd.to_numeric(pd.Series([value]), errors="coerce").iloc[0]
+        # Quase todos os valores já são números; montar uma Series para cada um
+        # era o maior custo da exportação. Textos seguem a conversão do pandas.
+        parsed = float(value) if isinstance(value, (float, int)) else pd.to_numeric(pd.Series([value]), errors="coerce").iloc[0]
     except Exception:  # noqa: BLE001
         return None
     if pd.isna(parsed):
@@ -1764,44 +1778,61 @@ def _write_full_variable_matrix_sheet(worksheet, matrix_df: pd.DataFrame, *, sco
 
     columns = [str(column) for column in matrix_df.columns]
     worksheet.append(columns)
-    period_columns = [
-        column
-        for column in columns
-        if column not in {"Bloco", "Nome", "Nome original da variável", "Unidade", "Memória / fórmula"}
+    rows = [
+        [None if pd.isna(value) else _excel_text(value) if isinstance(value, str) else value for value in row]
+        for row in matrix_df.itertuples(index=False, name=None)
     ]
-    unit_by_row: dict[int, str] = {}
-    for _, row in matrix_df.iterrows():
-        values = []
-        for column in columns:
-            value = row.get(column)
-            if pd.isna(value):
-                values.append(None)
-            elif isinstance(value, str):
-                values.append(_excel_text(value))
-            else:
-                values.append(value)
-        worksheet.append(values)
-        unit_by_row[worksheet.max_row] = str(row.get("Unidade") or "")
+    _append_full_variable_matrix_rows(worksheet, columns, rows)
+    _style_full_variable_matrix_sheet(worksheet, column_count=len(columns))
 
-    period_start_col = columns.index(period_columns[0]) + 1 if period_columns else 0
-    period_end_col = columns.index(period_columns[-1]) + 1 if period_columns else 0
-    if period_columns:
-        for row_idx in range(2, worksheet.max_row + 1):
-            unit = unit_by_row.get(row_idx, "")
-            for col_idx in range(period_start_col, period_end_col + 1):
-                cell = worksheet.cell(row=row_idx, column=col_idx)
-                if not isinstance(cell.value, (int, float)):
-                    continue
-                if unit == "%":
-                    cell.number_format = "0.00%"
-                elif unit == "R$":
-                    cell.number_format = '"R$" #,##0.00'
-                elif unit == "quantidade":
-                    cell.number_format = "#,##0"
-                else:
-                    cell.number_format = "#,##0.00"
-                cell.alignment = Alignment(horizontal="right")
-    _style_full_variable_matrix_sheet(worksheet, title=scope_name)
+
+def _append_full_variable_matrix_rows(worksheet, columns: list[str], rows: list[list[object]]) -> None:  # noqa: ANN001
+    """Escreve as linhas copiando células-modelo já formatadas.
+
+    Atribuir fonte, borda e alinhamento célula a célula era o maior custo do
+    arquivo. A cópia compartilha a formatação do modelo: não altere o estilo de
+    uma célula depois de copiada.
+    """
+    metadata_columns = {"Bloco", "Nome", "Nome original da variável", "Unidade", "Memória / fórmula"}
+    period_columns = {index for index, column in enumerate(columns) if column not in metadata_columns}
+    wrapped_columns = {0, 2, len(columns) - 1}
+    units = [str(row[columns.index("Unidade")] or "") for row in rows]
+    highlights = [_excel_metric_is_highlight(str(row[1] or "")) for row in rows]
+
+    # Mesma ordem de registro de sempre: formatos numéricos, cabeçalho, textos.
+    right = Alignment(horizontal="right")
+    numeric_models = {}
+    for unit, row in zip(units, rows, strict=True):
+        if unit not in numeric_models and any(isinstance(row[index], (int, float)) for index in period_columns):
+            model = numeric_models[unit] = WriteOnlyCell(worksheet)
+            model.number_format = {"%": "0.00%", "R$": '"R$" #,##0.00', "quantidade": "#,##0"}.get(unit, "#,##0.00")
+            model.alignment = right
+    _style_full_variable_matrix_header(worksheet)
+    name_models = {}
+    for highlight in dict.fromkeys(highlights):
+        model = name_models[highlight] = WriteOnlyCell(worksheet)
+        model.font = Font(bold=highlight)
+    wrapped_model, plain_model = WriteOnlyCell(worksheet), WriteOnlyCell(worksheet)
+    wrapped_model.alignment = Alignment(wrap_text=True, vertical="top")
+    border = Border(bottom=Side(style="thin", color="E5E5E5"))
+    for model in (*numeric_models.values(), *name_models.values(), wrapped_model, plain_model):
+        model.border = border
+
+    for unit, highlight, row in zip(units, highlights, rows, strict=True):
+        cells = []
+        for index, value in enumerate(row):
+            if index in wrapped_columns:
+                model = wrapped_model
+            elif index == 1:
+                model = name_models[highlight]
+            elif index in period_columns and isinstance(value, (int, float)):
+                model = numeric_models[unit]
+            else:
+                model = plain_model
+            cell = copy(model)
+            cell.value = value
+            cells.append(cell)
+        worksheet.append(cells)
 
 
 def _write_fund_return_matrix_sheet(worksheet, matrix_df: pd.DataFrame, *, table_name: str) -> None:  # noqa: ANN001
@@ -1833,12 +1864,12 @@ def _write_fund_return_matrix_sheet(worksheet, matrix_df: pd.DataFrame, *, table
         cell.border = Border(bottom=header_border)
     worksheet.row_dimensions[1].height = 30
 
-    for row_idx in range(2, worksheet.max_row + 1):
-        worksheet.cell(row=row_idx, column=1).alignment = Alignment(horizontal="left")
-        for col_idx in range(2, worksheet.max_column + 1):
-            cell = worksheet.cell(row=row_idx, column=col_idx)
+    left, right = Alignment(horizontal="left"), Alignment(horizontal="right")
+    for series_cell, *value_cells in worksheet.iter_rows(min_row=2, max_row=worksheet.max_row):
+        series_cell.alignment = left
+        for cell in value_cells:
             cell.number_format = "0.00%"
-            cell.alignment = Alignment(horizontal="right")
+            cell.alignment = right
 
     worksheet.column_dimensions["A"].width = 32
     for col_idx, column in enumerate(columns[1:], start=2):
@@ -1858,31 +1889,21 @@ def _write_fund_return_matrix_sheet(worksheet, matrix_df: pd.DataFrame, *, table
     worksheet.add_table(table)
 
 
-def _style_full_variable_matrix_sheet(worksheet, *, title: str) -> None:  # noqa: ANN001
-    _ = title
+def _style_full_variable_matrix_header(worksheet) -> None:  # noqa: ANN001
     header_fill = PatternFill("solid", fgColor="000000")
-    thin = Side(style="thin", color="E5E5E5")
     for cell in worksheet[1]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = header_fill
         cell.alignment = Alignment(horizontal="center", vertical="center")
-    for row_idx in range(2, worksheet.max_row + 1):
-        block_cell = worksheet.cell(row=row_idx, column=1)
-        name_cell = worksheet.cell(row=row_idx, column=2)
-        source_cell = worksheet.cell(row=row_idx, column=3)
-        formula_cell = worksheet.cell(row=row_idx, column=worksheet.max_column)
-        name_cell.font = Font(bold=_excel_metric_is_highlight(str(name_cell.value or "")))
-        block_cell.alignment = Alignment(wrap_text=True, vertical="top")
-        source_cell.alignment = Alignment(wrap_text=True, vertical="top")
-        formula_cell.alignment = Alignment(wrap_text=True, vertical="top")
-        for col_idx in range(1, worksheet.max_column + 1):
-            worksheet.cell(row=row_idx, column=col_idx).border = Border(bottom=thin)
+
+
+def _style_full_variable_matrix_sheet(worksheet, *, column_count: int) -> None:  # noqa: ANN001
     worksheet.column_dimensions["A"].width = 27
     worksheet.column_dimensions["B"].width = 38
     worksheet.column_dimensions["C"].width = 54
     worksheet.column_dimensions["D"].width = 12
-    worksheet.column_dimensions[get_column_letter(worksheet.max_column)].width = 62
-    for col_idx in range(5, worksheet.max_column):
+    worksheet.column_dimensions[get_column_letter(column_count)].width = 62
+    for col_idx in range(5, column_count):
         worksheet.column_dimensions[get_column_letter(col_idx)].width = 14
     worksheet.freeze_panes = "E2"
     worksheet.auto_filter.ref = worksheet.dimensions
