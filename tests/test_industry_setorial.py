@@ -700,22 +700,47 @@ def test_app_uses_only_the_setorial_entry_point():
     )
 
 
-def test_files_are_built_only_on_click_with_the_period_on_screen(monkeypatch):
-    built, buttons = [], {}
-    monkeypatch.setattr(ui, "public_exports", lambda pages: built.append(pages) or (b"pptx", b"xlsx"))
-    monkeypatch.setattr(ui.st, "download_button", lambda label, data, **_: buttons.update({label: data}))
+def test_new_selection_shows_the_page_before_building_the_files(monkeypatch):
+    events, built = [], []
+    render, waiting = ui._render, ui._waiting
+    monkeypatch.setattr(ui, "public_exports", lambda pages: events.append("build") or built.append(pages) or (b"pptx", b"xlsx"))
+    monkeypatch.setattr(ui, "_render", lambda page: events.append("page") or render(page))
+    monkeypatch.setattr(ui, "_waiting", lambda slots: events.append("waiting") or waiting(slots))
+    ui._public_downloads.clear()
+
+    def run(app):
+        events.clear()
+        app.run()
+        buttons = app.get("download_button")
+        # Bytes registrados na página: o arquivo não é descartado por outra sessão.
+        assert not app.exception and [b.proto.label for b in buttons] == ["PowerPoint", "Excel"]
+        assert not any(b.proto.disabled or b.proto.deferred_file_id for b in buttons)
+        return list(events)
+
+    app = AppTest.from_function(_app, default_timeout=20)
+    assert run(app) == ["waiting", "page", "build"]
+    app.selectbox(key="setorial_pagina").set_value(6)
+    assert run(app) == ["page"]
+    windows = list(json.loads(ui.DATA.read_bytes())["offers"])
+    if len(windows) > 1:
+        app.session_state["setorial_ofertas"] = windows[-1]
+        assert run(app) == ["waiting", "page", "build"]
+        assert built[0][5] != built[1][5]
+    ui._public_downloads.clear()
+
+
+def test_failed_files_keep_the_page_and_recover(monkeypatch):
+    def fail(_):
+        raise RuntimeError("falha")
+
+    monkeypatch.setattr(ui, "public_exports", fail)
     ui._public_downloads.clear()
     app = AppTest.from_function(_app, default_timeout=20).run()
-    app.selectbox(key="setorial_pagina").set_value(6).run()
-    first = buttons["PowerPoint"]
-    windows = list(json.loads(ui.DATA.read_bytes())["offers"])
-    app.session_state["setorial_ofertas"] = windows[-1]
+    assert not app.exception and len(app.error) == 1 and "indisponíveis" in app.error[0].value
+    assert not app.get("download_button") and app.get("plotly_chart")
+    monkeypatch.setattr(ui, "public_exports", lambda _: (b"pptx", b"xlsx"))
     app.run()
-    assert not app.exception and not app.error and not built
-    assert (buttons["PowerPoint"](), buttons["Excel"]()) == (b"pptx", b"xlsx")
-    assert buttons["PowerPoint"]() == b"pptx" and len(built) == 1  # um só cálculo para os dois arquivos
-    first()
-    assert len(built) == (2 if len(windows) > 1 else 1)  # cada botão guarda o período da sua tela
+    assert not app.error and len(app.get("download_button")) == 2
     ui._public_downloads.clear()
 
 
