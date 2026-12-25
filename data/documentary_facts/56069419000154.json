@@ -1,0 +1,698 @@
+{
+ "schema_version": 1,
+ "cnpj": "56069419000154",
+ "name": "CLEAM CAPITAL BANK FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
+ "fund_type": "Outros",
+ "reviewed_at": "2026-12-25T21:18:58Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "1354560",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "08/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Outros",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "Títulos de crédito, valores mobiliários e certificados de securitização",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 46,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "qualidade de devedores dos Direitos Creditórios. “Direitos Creditórios” Significam a) direitos e títulos representativos de crédito; b) valores mobiliários representativos de crédito; e c) certificados de recebíveis e outros valores mobiliários representativos de operações de securitização, que não sejam lastreados em direitos creditórios não-padronizados. “Direitos Creditórios Significam os Direitos Creditórios Elegíveis adquiridos pela Adquiridos” Classe. “Direitos Creditórios Significam os Direitos Creditórios que atendam aos respectivos Elegíveis” Critérios de Elegibilidade e às Condições de Cessão estabelecidos Clicksign aa512496-715e-426e-96bb-c90adc1fbc2f 46 CONFIDENCIAL no Capítulo Quinto deste Anexo Descritivo, bem como"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Não nomeado",
+   "status": "not_named",
+   "unit": "entity",
+   "reason": "",
+   "sources": []
+  },
+  "assignor": {
+   "display": "Não nomeado",
+   "status": "not_named",
+   "unit": "entity",
+   "reason": "",
+   "sources": []
+  },
+  "debtor": {
+   "display": "Pessoas físicas ou jurídicas; grupo CL&AM Capital até 100% do PL",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 46,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Devedores” Significam pessoas físicas e/ou jurídicas que figurem na qualidade de devedores dos Direitos Creditórios."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 60,
+     "clause": "Anexo IV, cl. 5.24",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "5.24 O Limite de Concentração em Direitos Creditórios de um mesmo Devedor e pessoas coobrigadas (incluindo-se seu respectivo Grupo Econômico) deverá ser de, no máximo, 20% (vinte por cento) em relação ao Patrimônio Líquido da Classe, ressalvado os Direitos Creditórios oriundos da CL&AM Capital Investimentos em Participações III S/A, inscrito no CNPJ sob o nº 32.959.406/0001-92 e demais empresas do seu Grupo Econômico, que poderão representar até 100% dos Direitos Creditórios adquiridos pela Classe Única do Fundo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "Cessão com ou sem coobrigação, conforme o contrato",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 44,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Contrato de Cessão” Significa o instrumento particular celebrado entre o Cedente e o Fundo (em benefício da Classe), e, na qualidade de intervenientes anuentes, o Gestor e o Consultor Especializado, o qual estabelece os termos e condições para a cessão de Direitos Creditórios pelo Cedente à Classe Única, podendo ser sem ou com coobrigação."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eligibility": {
+   "display": "Crédito não vencido na cessão; até 20% do PL por devedor ou coobrigado",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 61,
+     "clause": "Anexo IV, cl. 5.29.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "CRITÉRIOS DE ELEGIBILIDADE 5.29 A Classe somente poderá adquirir Direitos Creditórios que atendam, cumulativamente, na respectiva Data de Aquisição, sem prejuízo dos demais termos e condições previstos neste Anexo Descritivo, conforme aplicável, aos seguintes Critérios de Elegibilidade: (i) O Fundo somente poderá adquirir Direitos Creditórios que não estejam vencidos e pendentes de pagamento na data da cessão; (ii) Até 20% (vinte por cento) do Patrimônio Líquido do Fundo poderá ser representado por Direitos Creditórios de um mesmo Devedor e/ou Grupo Econômico; (iii) Até 20% (vinte por cento) do Patrimônio Líquido do Fundo poderá ser representado por Direitos Creditórios de um mesmo coobrigado e/ou Grupo Econômico; e (iv) Até 100% (cem por cento) do Patrimônio Líquido do Fundo poderá ser representado por Direitos Creditórios cujo Devedor ou Coobrigado seja o CL&AM Capital Investimentos em Participações III S/A, inscrito no CNPJ sob o nº 32.959.406/0001-92 e demais empresas do seu Grupo Econômico; 5.30 O Gestor será responsável por verificar e validar os Critérios de Elegibilidade, na respectiva Data de Aquisição, nos termos da regulamentação vigente."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "20% do PL por grupo; grupo CL&AM Capital até 100%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 60,
+     "clause": "Anexo IV, cl. 5.24",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "5.24 O Limite de Concentração em Direitos Creditórios de um mesmo Devedor e pessoas coobrigadas (incluindo-se seu respectivo Grupo Econômico) deverá ser de, no máximo, 20% (vinte por cento) em relação ao Patrimônio Líquido da Classe, ressalvado os Direitos Creditórios oriundos da CL&AM Capital Investimentos em Participações III S/A, inscrito no CNPJ sob o nº 32.959.406/0001-92 e demais empresas do seu Grupo Econômico, que poderão representar até 100% dos Direitos Creditórios adquiridos pela Classe Única do Fundo."
+    }
+   ],
+   "value": 20.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "pct",
+   "reason": "Regulamento admite cedente único, sem limite próprio",
+   "sources": []
+  },
+  "term_max": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não fixa prazo máximo do crédito",
+   "sources": []
+  },
+  "allocation": {
+   "display": "≥ 50% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 41,
+     "clause": "Anexo IV, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Alocação Mínima de Significa a alocação de, pelo menos, 50% (cinquenta por cento) do Investimento” Patrimônio Líquido em Direitos Creditórios Elegíveis."
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Mezanino / Subordinada júnior",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 50,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Subclasses” Significam, em conjunto ou isoladamente, conforme o caso, a Subclasse Sênior, as Subclasses Subordinada Mezanino e/ou a Subclasse Subordinada Júnior."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "50% · subord./PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 82,
+     "clause": "Anexo IV, cl. 10.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Índice de Subordinação Mezanino” significa, caso haja Cotas Subordinada Mezanino em circulação, o valor determinado conforme fórmula abaixo: (Patrimônio Líquido da Classe representado pela soma do valor das Cotas Subordinada Júnior em circulação, dividido pelo Patrimônio Líquido da Classe) 10.2 Desde a data da primeira Emissão de Cotas Sênior até o Resgate, o Índice de Subordinação Sênior deverá ser igual ou superior a 50% (cinquenta por cento) de seu Patrimônio Líquido (“Índice de Subordinação Mínimo Sênior”)."
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "pct",
+   "reason": "Regulamento dispensa mínimo de júnior para a mezanino",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 82,
+     "clause": "Anexo IV, cl. 10.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "a 50% (cinquenta por cento) de seu Patrimônio Líquido (“Índice de Subordinação Mínimo Sênior”). 10.3 Não haverá relação mínima de Cotas Subordinada Júnior para as Cotas Subordinadas Mezanino a ser observado pela Classe (“Índice de Subordinação Mínimo Mezanino”). 10.4 Caso o Índice de Subordinação seja inferior ao Índice de Subordinação Mínimo, a Administradora deverá comunicar aos titulares de Cotas Subordinadas para que decidam se realizarão aporte adicional de recursos para o reenquadramento da Classe ao Índice de Subordinação Mínimo, mediante a emissão, subscrição e integralização de novas Cotas Subordinadas. 10.4.1 Caso os titulares das Cotas Subordinadas decidam que não realizarão o aporte adicional de recursos indicado no caput deste Artigo, ou não enviem resposta à Administradora em 15 (quinze) dias contados da comunicação da Administradora prevista no caput deste Artigo, o Gestor poderá proceder com a Amortização Extraordinária das Cotas Sênior e/ou Mezaninos, conforme o caso, Clicksign aa512496-715e-426e-96bb-c90adc1fbc2f 82 CONFIDENCIAL nos termos do Capítulo Nono acima."
+    }
+   ]
+  },
+  "sub_check": {
+   "display": "Aporte dos subordinados ou amortização extraordinária; resposta em 15 dias",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 82,
+     "clause": "Anexo IV, cl. 10.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "realizarão aporte adicional de recursos para o reenquadramento da Classe ao Índice de Subordinação Mínimo, mediante a emissão, subscrição e integralização de novas Cotas Subordinadas. 10.4.1 Caso os titulares das Cotas Subordinadas decidam que não realizarão o aporte adicional de recursos indicado no caput deste Artigo, ou não enviem resposta à Administradora em 15 (quinze) dias contados da comunicação da Administradora prevista no caput deste Artigo, o Gestor poderá proceder com a Amortização Extraordinária das Cotas Sênior e/ou Mezaninos, conforme o caso, Clicksign aa512496-715e-426e-96bb-c90adc1fbc2f"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "50% da parcela 10 dias úteis antes do pagamento; 100% 5 dias úteis antes",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 80,
+     "clause": "Anexo IV, cl. 9.14",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "estinada ao pagamento da próxima Amortização de Cotas, de acordo com o seguinte cronograma: (a) até 10 (dez) dias úteis antes de cada Data de Pagamento, o saldo da reserva deverá ser equivalente a 50% (cinquenta por cento) do valor integral da Amortização atualizado até a data da constituição da reserva, e (b) até 5 (cinco) dias úteis antes de cada Data de Pagamento, o saldo da reserva deverá ser equivalente a 100% (cem por cento) do valor integral da Amortização atualizado até a data da constituição da reserva. 9.15 Dação em Pagamento de Direitos Creditórios e Ativos Financeiros ."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Por grupos de créditos semelhantes, com efeito vagão por devedor",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 103,
+     "clause": "Anexo IV, cl. 14.8",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "14.8 A provisão para Devedores duvidosos atingirá os demais créditos do mesmo Devedor, ou seja, ocorrerá o chamado “efeito vagão”. CAPÍTULO DÉCIMO QUINTO – DIVULGAÇÃO DE INFORMAÇÕES 15.1 Divulgação de Fatos Relevantes. O Administrador é obrigada a divulgar, ampla e imediatamente, qualquer ato ou fato relevante relativo à Classe, por meio de comunicado enviado aos Cotistas da Classe Única, de modo a garantir aos Cotistas acesso às informações que possam, direta ou indiretamente, influir em suas decisões de adquirir, alienar ou manter suas Cotas, se for o caso, observado que é responsabilidade dos demais prestadores de serviços, especialmente do Gestor, informar imediatamente ao Administrador sobre os fatos relevantes que venham a ter"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 102,
+     "clause": "Anexo IV, cl. 14.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "abaixo de PDD adotadas pela Classe. O valor ajustado em razão do reconhecimento das referidas perdas e provisões passará a constituir a nova base de custo, admitindo-se a reversão de tais perdas e provisões, desde que por motivo justificado subsequente ao que levou ao seu reconhecimento, limitada aos seus respectivos valores, acrescidos dos rendimentos auferidos: (a) serão formados grupos de Direitos Creditórios com características comuns. (b) a formação desses grupos estará embasada em três fatores: (i) a localização geográfica dos Devedores;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "Subordinação não recomposta; créditos < 50% do PL por 10 dias; sênior não paga",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 83,
+     "clause": "Anexo IV, cl. 11",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "11. Eventos de Avaliação. Qualquer dos seguintes eventos será considerado um Evento de Avaliação: (i) o não atendimento do Índice de Subordinação Mínimo sem que tenha havido subscrição adicional de Cotas Subordinadas e/ou o Gestor não tenha realizado a Amortização Extraordinária, para o reenquadramento da Classe dentro do prazo estabelecido no Capítulo Décimo acima; (ii) qualquer pedido de declaração judicial de insolvência da Classe; (iii) se, após 180 (cento e oitenta) dias após o início das operações da Classe, a Classe possuir parcela inferior a 50% (cinquenta por cento) de seu Patrimônio Líquido representada por Direitos Creditórios por 10 (dez) dias consecutivos; ou (iv) não pagamento da Amortização das Cotas Sênior na respectiva Data de Pagamento, observado o prazo de cura de 2 (dois) Dias Úteis. 11.1 Qualquer parte poderá notificar por escrito o Administrador, o Gestor e o Custodiante sobre a ocorrência de qualquer dos Eventos de Avaliação indicados no item 11 acima, que lhe chegar ao conhecimento. O Administrador e o Gestor são isentos de responsabilidade sobre eventos que não lhe tenham sido notificados nos termos deste item."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "PL até o valor da sênior; PL médio abaixo de R$ 1 mi por 90 dias, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 84,
+     "clause": "Anexo IV, cl. 11.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "quórum, o Evento de Avaliação constituirá um Evento de Liquidação Antecipada, devendo, nesta hipótese, ser convocada Assembleia Especial para deliberar a respeito do Evento de Liquidação Antecipada, na forma das disposições abaixo deste Capítulo. 11.7 Eventos de Liquidação Antecipada. Além das hipóteses previstas na regulamentação, são considerados Eventos de Liquidação Antecipada da Classe qualquer das seguintes ocorrências: (ii) se quaisquer Eventos de Avaliação forem considerados Eventos de Liquidação Antecipada; (iii) se o Patrimônio Líquido da Classe se tornar igual ou inferior à soma do valor de todas as Cotas Sênior; Clicksign aa512496-715e-426e-96bb-c90adc1fbc2f 84 CONFIDENCIAL (iv) se, durante 90 (noventa) dias consecutivos (incluindo os primeiros 3 (três) meses de operação da Classe), o Patrimônio Líquido diário médio for inferior a R$ 1.000.000,00 (um milhão de reais);"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "Revolvência permitida, com novas compras após a liquidação dos créditos",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 56,
+     "clause": "Anexo IV, cl. 5.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "revolvência dos Direitos Creditórios, de forma que, após a liquidação dos Direitos Creditórios Adquiridos, novos Direitos Creditórios serão adquiridos pela Classe. 5.5 A Classe deverá, para fins da Resolução CVM 175/22, ter atingido a Alocação Mínima de Investimento até o final do prazo de 180 (cento e oitenta) dias corridos contados da primeira Data de Emissão das Cotas."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "amortization": {
+   "display": "Júnior só antes da sênior e da mezanino se mantida a subordinação",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 45,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "Amortização das Cotas Subordinada Júnior antes da Amortização e/ou Resgate das Cotas Sênior e das Cotas Subordinada Mezanino apenas quando tais eventos não desenquadrarem a Classe em relação ao Índice de Subordinação Mínimo Sênior e Índice de Subordinação Mínimo Mezanino, bem como não estiver em curso um Evento de Avaliação e/ou Evento de Liquidação."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "admin_fee": {
+   "display": "0,10% a.a. do PL, mínimo de R$ 15 mil/mês, com descontos iniciais",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 54,
+     "clause": "Anexo IV, cl. 4.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "(a) Taxa de Administração. Pelos serviços a serem desempenhados pelo Administrador, será devida pela Classe Única taxa de administração equivalente 0,10% (dez centésimos por cento) ao ano calculado sobre o Patrimônio Líquido, respeitado o mínimo mensal de R$ 15.000,00 (quinze mil reais)."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 54,
+     "clause": "Anexo IV, cl. 4.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "devida pela Classe Única taxa de administração equivalente 0,10% (dez centésimos por cento) ao ano calculado sobre o Patrimônio Líquido, respeitado o mínimo mensal de R$ 15.000,00 (quinze mil reais). Excepcionalmente, será oferecido os seguintes descontos: (i) R$ 15.000,00 (quinze mil reais) durante os primeiros 12 (doze) meses operacionais do Fundo; (ii) R$ 10.000,00 (dez mil reais) durante os 12 (doze) meses subsequentes ao item acima; e (iii) R$ 5.000,00 (cinco mil reais) durante os 12 (doze) meses subsequentes ao item acima."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "0,01% a.a. do PL",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 54,
+     "clause": "Anexo IV, cl. 4.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "(b) Taxa de Gestão. Pelos serviços a serem desempenhados pelo Gestor, será devido pela Classe Única taxa de gestão equivalente a 0,01% (um centésimo por cento) ao ano calculado sobre o Patrimônio Líquido. Clicksign aa512496-715e-426e-96bb-c90adc1fbc2f 54 CONFIDENCIAL (c) Taxa Máxima de Custódia."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não menciona taxa de performance",
+   "sources": []
+  },
+  "target_senior": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "administrator": {
+   "display": "Limine Trust DTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 36,
+     "clause": "Anexo IV, cl. 10.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "DO CLEAM CAPITAL BANK FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS Na qualidade de subscritor de Cotas emitidas pelo CLEAM CAPITAL BANK FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS (“Fundo”), inscrito no CNPJ sob o n° 56.069.419/0001-54, administrado pela LIMINE TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., inscrita no CNPJ sob o nº 24.361.690/0001-72 (“Administrador”), declaro neste ato o que se s"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Urbano Administração de Recursos",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 8,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Gestor” Significa a URBANO ADMINISTRAÇÃO DE RECURSOS LTDA., inscrita no CNPJ sob o nº 45.083.984/0001-50, com sede na Cidade de São Paulo, Estado de São Paulo, na Alameda Xingu, nº 350, 18º"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "Limine Trust DTVM (a administradora)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 7,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Custodiante” Significa a LIMINE TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., com sede na Cidade e Estado de São Paulo, na Avenida Doutor Cardoso de Melo, nº 1184, 9º andar,"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 36,
+     "clause": "Anexo IV, cl. 10.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "DO CLEAM CAPITAL BANK FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS Na qualidade de subscritor de Cotas emitidas pelo CLEAM CAPITAL BANK FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS (“Fundo”), inscrito no CNPJ sob o n° 56.069.419/0001-54, administrado pela LIMINE TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., inscrita no CNPJ sob o nº 24.361.690/0001-72 (“Administrador”), declaro neste ato o que se s"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Omnilink (extrajudicial) e escritórios de advocacia (judicial)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 41,
+     "clause": "Anexo IV, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Agente de Cobrança Significa a OMNILINK TECNOLOGIA S.A.., inscrita no CNPJ sob o Extrajudicial” nº 03.585.974/0001-72, com sede na Alameda Tocantins, nº 350, Andar 13, Sala 1301 e 1304, Alphaville Centro Industrial e Empresarial, Barueri – SP, CEP 06.455-020, , empresa responsável pelos serviços de consultoria especializada da Classe."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 41,
+     "clause": "Anexo IV, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "“Agente de Cobrança Significa eventuais escritórios de advocacia contratados pelo Judicial” Fundo, em benefício da Classe, responsáveis pela cobrança judicial dos Direitos Creditórios Inadimplidos."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores profissionais",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 52,
+     "clause": "Anexo IV, cl. 2.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "2.3. Público-Alvo. O público-alvo da Classe Única é composto exclusivamente por Investidores Profissionais, definidos no presente Anexo como Investidores Autorizados, definidos como tal pela regulamentação editada pela CVM."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado; classe fechada",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 11,
+     "clause": "Anexo IV, cl. 2.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": ", pelo Código Civil, e pelas demais disposições legais e normativas que lhe forem aplicáveis. 2.2. O Fundo terá prazo de duração indeterminado, sendo que cada Classe, Subclasse e série de Cotas possuirá prazo de duração próprio, conforme descrito no respectivo Anexo Descritivo, Apêndice e Suplemento, conforme o caso. Não obstante o disposto acima, o Fundo será liquidado quando da amortização integral de todas as suas Cotas, podendo ainda ser liquidado por deliberação da Assembleia Geral em conformidade com o disposto neste Regulamento. Clicksign aa512496-715e-426e-96bb-c90adc1fbc2f 11 CONFIDENCIAL 2.3. O patrimônio do Fundo será formado inicialmente pela Classe Única, na forma do §3º do artigo 5º da parte geral da Resolução CVM 175/22."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1354560",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/10/2026",
+     "page": 12,
+     "clause": "Anexo IV, cl. 2.3.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1354560",
+     "excerpt": "vigor do art. 5º da referida norma. 2.3.4. Em razão do tratamento tributário diferenciado, o Fundo admitirá a constituição apenas de Classes organizadas sob a forma de condomínio fechado. 2.4. Enquanto o Fundo possuir apenas uma única Classe, o Fundo e a Classe Única compartilharão do mesmo número de inscrição no Cadastro Nacional de Pessoas Jurídicas (CNPJ) do Fundo. CAPÍTULO TERCEIRO – PÚBLICO-ALVO E PATRIMÔNIO LÍQUIDO MÍNIMO 3. O público-alvo de cada uma das Classes será definido nos respectivos Anexos Descritivos, observados os normativos em vigor da CVM aplicáveis à distribuição pública das Cotas. 3.1. Em relação a todas as Classes, fica vedada a subscrição e/ou aquisição de Cotas pelo Administrador, suas sociedades controladas, coligadas ou sob controle comum, seus empregados e diretores e/ou familiares e, ainda, sociedades controladas por estes. 3.2."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Grupo CL&AM pode ser devedor de até 100% do PL; subordinação de 50%, sem mínimo para a mezanino.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

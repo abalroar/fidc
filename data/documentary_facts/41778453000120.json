@@ -1,0 +1,764 @@
+{
+ "schema_version": 1,
+ "cnpj": "41778453000120",
+ "name": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS DE RESPONSABILIDADE LIMITADA INCLUSÃO FINANCEIRA",
+ "fund_type": "Crédito pessoal",
+ "reviewed_at": "2026-12-25T21:20:45Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "1417703",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "18/12/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Crédito pessoal",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "CCBs de crédito parcelado a pessoas físicas",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 69,
+     "clause": "Suplemento E, cl. 20.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "20.1. Os Direitos Creditórios serão individualmente representados por CCBs originadas por meio de concessão de Crédito Parcelado pelas Instituições Financeiras Parceiras aos Devedores. 20.2. Os Direitos Creditórios estarão amparados pelos Documentos Comprobatórios, que evidenciem e comprovem a sua existência, validade e exequibilidade. 20.2.1. Os Direitos Creditórios serão adquiridos pela Classe Única mediante Endosso Eletrônico a ser formalizado, eletronicamente, pelo Cedente em favor da Classe. 20.2.2."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 15,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Devedores” Pessoa física que emite a CCB em favor da Instituição Financeira Parceira com o objetivo de realizar uma operação de Crédito Parcelado."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Socinal, Celcoin, QI Tech, BMP, Vórtx SCD e UY3",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 20,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "S.A.; (d) Banco do Brasil S.A.; e (e) Caixa Econômica Federal “Instituições Financeiras São as seguintes instituições financeiras, em conjunto: (a) Parceiras” Socinal, (b) Celcoin, (c) QI Tech, (d) BMP, (e) Vórtx SCD e (f) UY3 que, cumulativamente, (i) assinaram um contrato de endosso com o Fundo; e (ii) contrataram o Correspondente Bancário e realizado, por meio deste, a concessão de um Crédito Parcelado aos Devedores mediante a emissão de CCBs assinadas eletronicamente pelos Devedores em seu favor. “Investidores Os investidores autorizados a adquirir Cotas do Fundo, os Autorizados” quais (a) quando (1) da subscrição de Cotas no âmbito de uma oferta pública sujeita ao rito automático de registro, realizada nos termos da Resolução CVM 160, ou (2) se tratar de colocação privada ou no termos do artigo 8º da Resolução CVM 160, deverão se enquadrar no conceito de Investidores P"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor": {
+   "display": "Instituições financeiras parceiras, por endosso",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 9,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Cedente” ou São as Instituições Financeiras Parceiras que venham a “Endossante” ceder ou transferir, inclusive mediante endosso em preto, tais Direitos Creditórios à Classe Única."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor": {
+   "display": "Pessoas físicas tomadoras de crédito parcelado",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 15,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Devedores” Pessoa física que emite a CCB em favor da Instituição Financeira Parceira com o objetivo de realizar uma operação de Crédito Parcelado."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não trata de coobrigação dos endossantes",
+   "sources": []
+  },
+  "eligibility": {
+   "display": "CCB de 60 a 390 dias, de R$ 250 a menos de R$ 1 mil, taxa ≥ 10,10% a.m.",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 71,
+     "clause": "Suplemento E, cl. 21",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "21. CRITÉRIOS DE ELEGIBILIDADE 21.1. A Classe Única somente poderá adquirir Direitos Creditórios que atendam, exclusiva e cumulativamente, aos seguintes Critérios de Elegibilidade, na respectiva Data de Aquisição: (a) o prazo máximo de cada CCB deve ser o equivalente a 390 (trezentos e noventa) dias corridos; (b) o prazo mínimo de cada CCB deve ser o equivalente a 60 (sessenta) dias corridos; (c) o principal mínimo a ser desembolsado para um Devedor de cada CCB deve ser o equivalente a R$ 250,00 (duzentos e cinquenta reais); (d) o principal máximo a ser desembolsado para um Devedor de cada CCB deve ser menor do que R$ 1.000,00 (mil reais); (e) a taxa mínima de cada CCB deve ser de 10,10% a.m. (dez inteiros e dez décimos por cento) ao mês; e (f) os Direitos Creditórios deverão compreender a totalidade das parcelas de uma mesma CCB. 21.2."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "20% do PL; CCB de menos de R$ 1 mil",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 57,
+     "clause": "Suplemento E, cl. 17.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "mesmo Devedor, ou de coobrigação de uma mesma pessoa ou entidade, no limite de 20% (vinte por cento) de seu Patrimônio Líquido. 17.8. É vedado à Classe Única o investimento em Ativos Financeiros de emissão ou que envolvam retenção de risco por parte da Administradora, da Gestora ou das suas respectivas partes relacionadas. 17.9. A Classe Única poderá alienar os Direitos Creditórios Adquiridos a terceiros, inclusive aos Cedentes e às suas respectivas Partes Relacionadas."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 71,
+     "clause": "Suplemento E, cl. 21",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "21. CRITÉRIOS DE ELEGIBILIDADE 21.1. A Classe Única somente poderá adquirir Direitos Creditórios que atendam, exclusiva e cumulativamente, aos seguintes Critérios de Elegibilidade, na respectiva Data de Aquisição: (a) o prazo máximo de cada CCB deve ser o equivalente a 390 (trezentos e noventa) dias corridos; (b) o prazo mínimo de cada CCB deve ser o equivalente a 60 (sessenta) dias corridos; (c) o principal mínimo a ser desembolsado para um Devedor de cada CCB deve ser o equivalente a R$ 250,00 (duzentos e cinquenta reais); (d) o principal máximo a ser desembolsado para um Devedor de cada CCB deve ser menor do que R$ 1.000,00 (mil reais); (e) a taxa mínima de cada CCB deve ser de 10,10% a.m. (dez inteiros e dez décimos por cento) ao mês; e (f) os Direitos Creditórios deverão compreender a totalidade das parcelas de uma mesma CCB. 21.2."
+    }
+   ],
+   "value": 20.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "pct",
+   "reason": "Regulamento não fixa limite por endossante",
+   "sources": []
+  },
+  "term_max": {
+   "display": "390 dias corridos por CCB",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 71,
+     "clause": "Suplemento E, cl. 21",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "21. CRITÉRIOS DE ELEGIBILIDADE 21.1. A Classe Única somente poderá adquirir Direitos Creditórios que atendam, exclusiva e cumulativamente, aos seguintes Critérios de Elegibilidade, na respectiva Data de Aquisição: (a) o prazo máximo de cada CCB deve ser o equivalente a 390 (trezentos e noventa) dias corridos; (b) o prazo mínimo de cada CCB deve ser o equivalente a 60 (sessenta) dias corridos; (c) o principal mínimo a ser desembolsado para um Devedor de cada CCB deve ser o equivalente a R$ 250,00 (duzentos e cinquenta reais); (d) o principal máximo a ser desembolsado para um Devedor de cada CCB deve ser menor do que R$ 1.000,00 (mil reais); (e) a taxa mínima de cada CCB deve ser de 10,10% a.m. (dez inteiros e dez décimos por cento) ao mês; e (f) os Direitos Creditórios deverão compreender a totalidade das parcelas de uma mesma CCB. 21.2."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "allocation": {
+   "display": "≥ 50% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 6,
+     "clause": "Suplemento E, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Alocação Mínima” Percentual mínimo de 50% (cinquenta por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios."
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Mezanino (Preferencial, A a D) / Subordinada júnior",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 22,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Meta de Remuneração” Significa a meta de rentabilidade de cada série de Cotas da Subclasse Sênior, Cotas da Subclasse Mezanino Preferencial, Cotas da Subclasse Mezanino A, Cotas da Subclasse Mezanino B, Cotas da Subclasse Mezanino C e/ou Cotas da Subclasse Mezanino D, conforme aplicável."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "45% · subord./PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 19,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Índice de Subordinação Relação mínima que deve ser observada entre (a) a soma Sênior” do valor das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido. Será monitorado todo Dia Útil pela Gestora, com base nas informações fornecidas pelo Custodiante e deverá corresponder até 11 de novembro de 2024 (inclusive), a, no mínimo, 40% (quarenta por cento); e a partir de 11 de novembro de 2024 (exclusive), a, no mínimo, 45% (quarenta e cinco por cento)."
+    }
+   ],
+   "value": 45.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "35% (preferencial); 17,5% (mezanino A); 12,5% (mezanino B)",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 19,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "s Cotas da Subclasse Mezanino B, das Cotas da Subclasse Mezanino C, das Cotas da Subclasse Mezanino D e das Cotas da Subclasse Júnior em circulação; e (b) o Patrimônio Líquido. Será monitorado todo Dia Útil pela Gestora, com base nas informações fornecidas pelo Custodiante e deverá corresponder, a no mínimo, 35% (trinta e cinco por cento). “Índice de Subordinação Relação mínima que deve ser observada entre (a) a soma Mezanino A” do valor das Cotas da Subclasse Mezanino B, das Cotas da Subclasse Mezanino C, das Cotas da Subclasse Mezanino D e das Cotas da Subclasse Júnior em circulação; e (b) o Patrimônio Líquido."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 19,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "nimo, 35% (trinta e cinco por cento). “Índice de Subordinação Relação mínima que deve ser observada entre (a) a soma Mezanino A” do valor das Cotas da Subclasse Mezanino B, das Cotas da Subclasse Mezanino C, das Cotas da Subclasse Mezanino D e das Cotas da Subclasse Júnior em circulação; e (b) o Patrimônio Líquido. Será monitorado todo Dia Útil pela Gestora, com base nas informações fornecidas pelo Custodiante e deverá corresponder até 11 de novembro de 2024 (inclusive), a, no mínimo, 30% (trinta por cento) e a partir de 11 de novembro de 2024 (exclusive), a, no mínimo, 17,5% (dezessete inteiros e cinco décimos por cento). “Índice de Subordinação Relação mínima que deve ser observada entre (a) a soma Mezanino B” do valor das Cotas da Subclasse Mezanino C, das Cotas da Subclasse Mezanino D e das Cotas da Subclasse Júnior em circulação; e (b) o Patrimônio Líquido."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 19,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "inteiros e cinco décimos por cento). “Índice de Subordinação Relação mínima que deve ser observada entre (a) a soma Mezanino B” do valor das Cotas da Subclasse Mezanino C, das Cotas da Subclasse Mezanino D e das Cotas da Subclasse Júnior em circulação; e (b) o Patrimônio Líquido. Será monitorado todo Dia Útil pela Gestora, com base nas informações fornecidas pelo Custodiante e deverá corresponder até 11 de novembro de 2024 (inclusive), a, no mínimo, 20% (vinte por cento) e a partir de 11 de novembro de 2024 (exclusive), a, no mínimo, 12,5% (doze inteiros e cinco décimos por cento). “Índices de Os índices a serem monitorados pela Gestora, na forma Monitoramento” disposta na Cláusula 29 deste Regulamento, com base nas informações fornecidas pelo Custodiante. “Índices de O Índice de Subordinação Sênior, o Índice de Subordinação” Subordinação Mezanino Preferencial, o Índice de Subordinação Mezanino A e"
+    }
+   ],
+   "value": 35.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_check": {
+   "display": "Diária, pela gestora; cura de 15 dias consecutivos",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 19,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Índice de Subordinação Relação mínima que deve ser observada entre (a) a soma Sênior” do valor das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido. Será monitorado todo Dia Útil pela Gestora, com base nas informações fornecidas pelo Custodiante e deverá corresponder até 11 de novembro de 2024 (inclusive), a, no mínimo, 40% (quarenta por cento); e a partir de 11 de novembro de 2024 (exclusive), a, no mínimo, 45% (quarenta e cinco por cento)."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 120,
+     "clause": "Suplemento E, cl. 31.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "32. EVENTOS DE AVALIAÇÃO 32.1. São considerados Eventos de Avaliação quaisquer das seguintes ocorrências: (a) caso, após 180 (cento e oitenta) dias corridos, contados do início das suas atividades, a Classe Única mantiver, por período superior a 30 (trinta) dias consecutivos, menos de 50% (cinquenta por cento) do seu Patrimônio Líquido representado por Direitos Creditórios; (b) desenquadramento do Índice de Subordinação Sênior, Índice de Subordinação Mezanino Preferencial, Índice de Subordinação Mezanino A ou Índice de Subordinação Mezanino B, sem que haja o seu restabelecimento no prazo de 15 (quinze) dias consecutivos, contados da data de notificação, pela Gestora aos Cotistas titulares de Cotas da Subclasse Júnior, comunicando o respectivo desenquadramento; (c) não pagamento de remuneração ou amortização de Cotas por falta de recursos líquidos no caixa do Fundo, observado o prazo de cura de 5 (cinco) Dias Úteis contados da Data de Pagamento; (d) amortização de Cotas da Subclasse Júnior, de Cotas da Subclasse Mezanino C, de Cotas da Subclasse Mezanino D em desacordo com os procedimentos definidos no presente Regulamento;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "3 meses de despesas; reserva de pagamento da sênior",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 108,
+     "clause": "Suplemento E, cl. 27.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "idos exclusivamente em Ativos Financeiros que estejam de acordo com o previsto neste Anexo. 27.2.1. A Reserva de Despesas e Encargos cujo valor mínimo deverá ser equivalente a no mínimo 100% (cem por cento) do necessário para operacionalização da Classe Única por um período de 3 (três) meses, conforme estimativa da Administradora excetuando-se as despesas com o Agente de Cobrança Extraordinária. 27.2.2. As Disponibilidades segregadas na Reserva de Despesas e Encargos não poderão ser utilizadas na constituição da Reserva de Pagamento. 27.3. Observada a ordem de alocação de recursos prevista na Cláusula 28 deste Anexo, com pelo menos 30 (trinta) dias corridos de antecedência de cada Data de Pagamento em que esteja previsto o pagamento de remuneração ou amortização, será iniciada a constituição da Reserva de Pagamento, em Disponibilidades, para fazer frente aos respectivos pagamentos devidos. 27.3.1."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 86,
+     "clause": "Suplemento E, cl. 23.10.12",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "Embora haja previsão, no presente Anexo, para constituição de Reserva de Pagamento, para pagamento da remuneração e das Amortizações do Principal Sênior, não há promessa ou garantia, por parte da Administradora ou da Gestora, de que haverá recursos suficientes para a constituição da Reserva de Pagamento, representando esse apenas um objetivo a ser perseguido. 23.10.13. Situação Financeira dos Devedores e sua Deterioração. É possível que a situação financeira dos Devedores sofra deterioração posteriormente o efetivo endosso, ao Fundo, dos Direitos Creditórios. A eventual deterioração e inadimplência de tais Devedores poderá levar à redução da rentabilidade das Cotas. 23.10.14. Risco de Governança."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Manual de provisão para devedores duvidosos da administradora",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 22,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Manual de Provisão Manual de provisão para perdas em ativos de crédito para Devedores disponível na página na internet da Administradora Duvidosos” (https://www.vortx.com.br/informacoes-regulatorias). “Meta de Remuneração” Significa a meta de rentabilidade de cada série de Cotas da Subclasse Sênior, Cotas da Subclasse Mezanino Preferencial, Cotas da Subclasse Mezanino A, Cotas da Subclasse Mezanino B, Cotas da Subclasse Mezanino C e/ou Cotas da Subclasse Mezanino D, conforme aplicável."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "Subordinação fora por 15 dias; FPD 3m ≥ 40%; SPD 3m ≥ 50%, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 120,
+     "clause": "Suplemento E, cl. 31.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "32. EVENTOS DE AVALIAÇÃO 32.1. São considerados Eventos de Avaliação quaisquer das seguintes ocorrências: (a) caso, após 180 (cento e oitenta) dias corridos, contados do início das suas atividades, a Classe Única mantiver, por período superior a 30 (trinta) dias consecutivos, menos de 50% (cinquenta por cento) do seu Patrimônio Líquido representado por Direitos Creditórios; (b) desenquadramento do Índice de Subordinação Sênior, Índice de Subordinação Mezanino Preferencial, Índice de Subordinação Mezanino A ou Índice de Subordinação Mezanino B, sem que haja o seu restabelecimento no prazo de 15 (quinze) dias consecutivos, contados da data de notificação, pela Gestora aos Cotistas titulares de Cotas da Subclasse Júnior, comunicando o respectivo desenquadramento; (c) não pagamento de remuneração ou amortização de Cotas por falta de recursos líquidos no caixa do Fundo, observado o prazo de cura de 5 (cinco) Dias Úteis contados da Data de Pagamento; (d) amortização de Cotas da Subclasse Júnior, de Cotas da Subclasse Mezanino C, de Cotas da Subclasse Mezanino D em desacordo com os procedimentos definidos no presente Regulamento;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 116,
+     "clause": "Suplemento E, cl. 29.5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "de 12 (doze) meses acarretarão um Evento de Avaliação: (a) o Índice de Prazo Médio da Carteira for menor ou igual a 3,50 (três inteiros e cinquenta décimos) meses; (b) o Índice de Prazo Médio da Carteira for maior ou igual a 10 (dez) meses; (c) o Índice de Performance FPD 3m for maior ou igual a 40% (quarenta por cento) ou o Índice de Performance FPD 6m for maior ou igual a 35% (trinta e cinco por cento); (d) o Índice de Performance SPD 3m for maior ou igual a 50% (trinta e cinco por cento) ou o Índice de Performance SPD 6m for maior ou igual a 45% (quarenta e cinco por cento); (e) o Índice de Taxa Média for menor ou igual a 17,0% a.m. (dezessete por cento ao mês); e/ou (f) o Índice de Aquisição de Devedores Inadimplentes for maior ou igual a 1% (um por cento). 30. DOS ATIVOS DA CLASSE ÚNICA, DO PATRIMÔNIO LÍQUIDO E DAS COTAS 30.1. Os ativos da Classe Única terão seu valor calculado, todo Dia Útil, pelo Custodiante, mediante a utilização da metodologia referida abaixo. 30.2. Os Ativos Financeiros integrantes da Carteira da Classe Única terão o seu valor de mercado apurado conforme a metodologia de avaliação descrita no manual de precificação de ativos da Administradora. 30.3."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "Saída de custodiante ou prestador essencial sem substituto, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 124,
+     "clause": "Suplemento E, cl. 33",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "33. EVENTOS DE LIQUIDAÇÃO E LIQUIDAÇÃO DA CLASSE 33.1. As seguintes hipóteses são consideradas eventos de liquidação (“Eventos de Liquidação”): (a) caso seja deliberado na Assembleia que um Evento de Avaliação constitui um Evento de Liquidação; (b) por determinação da CVM, em caso de violação de normas legais ou regulamentares; (c) na hipótese de rescisão ou resilição do contrato de prestação de serviços firmado com o Custodiante, ou renúncia do Custodiante, sem que tenha havido sua substituição por outra instituição, de acordo com os prazos e procedimentos estabelecidos neste Regulamento; (d) renúncia dos Prestadores de Serviço Essencial, sem que tenha havido sua substituição por outra instituição, de acordo com os prazos e procedimentos estabelecidos neste Regulamento; (e) sempre que assim decidido pela unanimidade dos Cotistas em Assembleia de Cotistas especialmente convocada para tal fim;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "Durante todo o prazo da classe",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 56,
+     "clause": "Suplemento E, cl. 17.3.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "17.3.2. Será permitida a revolvência da Carteira, ou seja, a aquisição de novos Direitos Creditórios Elegíveis pela Classe Única com a utilização de recursos decorrentes do pagamento dos Direitos Creditórios Adquiridos, durante todo o prazo de duração da Classe Única, respeitada a ordem de alocação de recursos prevista na Cláusula 28 abaixo 17.4. Após 180 (cento e oitenta) dias, contados da primeira Data de Integralização Inicial do Fundo, o Fundo deverá observar a Alocação Mínima. 17.4.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "amortization": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Cronograma definido no apêndice de cada série",
+   "sources": []
+  },
+  "admin_fee": {
+   "display": "0,35% a.a. do PL, com mínimo de R$ 8 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 52,
+     "clause": "Suplemento E, cl. 16.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "pagará à Administradora a Taxa de Administração, equivalente à soma dos seguintes componentes: Remuneração Serviço (componente da Taxa de Administração) 0,35% (trinta e cinco décimos por cento) ao ano incidentes sobre o Patrimônio Líquido de forma progressiva e complementar, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, Administração fiduciária observado o valor mínimo mensal de (a) R$8.000,00"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "0,65% a.a. do PL, com mínimo de R$ 22 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 53,
+     "clause": "Suplemento E, cl. 16.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "16.2. Pela prestação dos serviços de gestão, a Classe Única pagará à Gestora a Taxa de Gestão, equivalente à soma dos seguintes componentes: Serviço Remuneração 0,65% (sessenta e cinco décimos por cento) ao ano incidentes sobre o Patrimônio Líquido de forma progressiva e complementar, com base em um ano de Gestão 252 (duzentos e cinquenta e dois) Dias Úteis, observado o valor mínimo mensal de R$22.000,00 (vinte e dois mil reais). 16.3."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "text",
+   "reason": "Regulamento veda taxa de performance",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 55,
+     "clause": "Suplemento E, cl. 16.9",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "16.9. Não será cobrada taxa de ingresso, saída do Fundo e taxa de performance. 17. COMPOSIÇÃO DA CARTEIRA DA CLASSE ÚNICA E POLÍTICA DE INVESTIMENTO Composição da Carteira 17.1. A Carteira será composta por Direitos Creditórios e Ativos Financeiros, de acordo com os índices de composição e diversificação da carteira estabelecidos neste Anexo da Classe Única e na legislação aplicável, em cada caso. A Carteira e seus ativos estão sujeitos a diversos riscos, dentre os quais se destacam os especificados na Cláusula 23 deste Anexo da Classe Única."
+    }
+   ]
+  },
+  "target_senior": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "administrator": {
+   "display": "Vórtx DTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 5,
+     "clause": "Suplemento E, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Administradora” É a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição financeira com sede na Cidade e Estado de São Paulo, na Rua Gilberto Sabino, nº 215, 4º andar, Pinheiros, inscrita no CNPJ/MF sob"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Milênio Capital",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 30,
+     "clause": "Suplemento E, cl. 4.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "sob nº 22.610.500/0001-88 (“Administradora”). 4.2. A atividade de gestão profissional da Carteira da Classe Única será realizada pela MILÊNIO CAPITAL GESTÃO DE INVESTIMENTOS LTDA., sociedade autorizada pela CVM para o exercício profissional de administração de carteiras valores mobiliários, por meio do Ato Declaratório nº 12.743, de 21 de dezembro de 2012, com sede na cidade de São Paulo, Estado de São Paulo, na Rua Doutor Renato Paes de Barros, nº 750, 17º andar, conjuntos 171 a 173, Itaim Bibi, CEP 04530-001, inscrita no CNPJ sob o nº 16.804.280/0001-20 (“Gestora”). 4.3. A Administradora poderá contratar, em nome do Fundo, de terceiros devidamente habilitados e autorizados, os serviços de: (a) tesouraria, controle e processamento dos ativos integrantes da Carteira; (b) escrituração das Cotas; (c) auditoria independente; (d) registro dos Direitos Creditórios Adquiridos que sejam passíveis de registro;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "Vórtx DTVM (a administradora)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 14,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Custodiante” A VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., acima qualificada."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 5,
+     "clause": "Suplemento E, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Administradora” É a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição financeira com sede na Cidade e Estado de São Paulo, na Rua Gilberto Sabino, nº 215, 4º andar, Pinheiros, inscrita no CNPJ/MF sob"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "SuperSim Análise de Dados",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 6,
+     "clause": "Suplemento E, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "“Agente de Cobrança A SUPERSIM ANÁLISE DE DADOS E CORRESPONDENTE Extraordinária” BANCÁRIO LTDA., com sede na Cidade de São Paulo, Estado de São Paulo, na Avenida Nove de Julho, nº 5.143, conjunto 121, Jardim Paulista, inscrita no CNPJ/MF sob o nº 33.030.944/0001-60, contratado para realizar a cobrança dos Direitos Creditórios Adquiridos inadimplidos, nos termos do Contrato de Cobrança."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores profissionais",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 50,
+     "clause": "Suplemento E, cl. 14",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "14. PÚBLICO-ALVO DA CLASSE 14.1. As Cotas da Classe Única terão como destinação exclusiva os Investidores Autorizados, que busquem rentabilidade, no longo prazo, compatível com a política de investimento da Classe, e aceitem os riscos associados aos investimentos da Classe. 14.2."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 20,
+     "clause": "Suplemento E",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "tratar de colocação privada ou no termos do artigo 8º da Resolução CVM 160, deverão se enquadrar no conceito de Investidores Profissionais; e (b) quando (1) da subscrição de Cotas em oferta pública sujeita ao rito ordinário de registro, nos termos da Resolução CVM 160, ou (2) da negociação das Cotas no âmbito do mercado secundário, deverão se enquadrar no conceito de Investidores Qualificados. “Investidores Investidores profissionais, conforme definidos no artigo Profissionais” 11 da Resolução CVM 30. “Investidores Investidores qualificados, conforme definidos no artigo Qualificados” 12 da Resolução CVM 30. “IPCA” O Índice Nacional de Preços ao Consumidor Amplo. “Justa Causa” Para os fins de que trata esse Regulamento, será considerada justa causa a comprovação de que a Gestora ou o Agente de Cobrança Extraordinária, conforme o caso: (a) atuou com fraude ou violação grave no desempenho de suas funções, devidamente atestada por decisão judicial transitada em julgado;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1417703",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/12/2026",
+     "page": 29,
+     "clause": "Suplemento E, cl. 3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1417703",
+     "excerpt": "3. PRAZO DE DURAÇÃO 3.1. O funcionamento do Fundo terá início na primeira Data de Integralização Inicial do Fundo. O Fundo terá prazo de duração indeterminado, podendo ser liquidado antecipadamente por deliberação da Assembleia de Cotistas ou mediante a ocorrência de Evento de Liquidação, nos termos deste Regulamento 3.2."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Crédito pessoal da SuperSim em CCBs de R$ 250 a R$ 1 mil e até 390 dias, com subordinação de 45%.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

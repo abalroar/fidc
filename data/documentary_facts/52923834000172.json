@@ -1,0 +1,611 @@
+{
+ "schema_version": 1,
+ "cnpj": "52923834000172",
+ "name": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS COOPER CARD II - CRÉDITOS FINANCEIROS",
+ "fund_type": "Crédito pessoal",
+ "reviewed_at": "2026-12-25T21:20:35Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "1239760",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "22/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Crédito pessoal",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "CCBs de financiamentos do cartão Cooper Card",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 17,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "Direitos Creditórios Todos os direitos creditórios oriundos das CCBs emitidas em razão das Operações de Financiamento, juntamente com seus respectivos encargos e taxas. Direitos Creditórios São os Direitos Creditórios adquiridos pela Classe dos Adquiridos Cedentes. Disponibilidades (a) recursos em caixa; (b) depósitos em conta corrente bancária; e (c) demais Ativos Financeiros da Classe."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 28,
+     "clause": "cl. 3.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "ondições de Cessão na respectiva Data de Aquisição e Pagamento: (a) ser representados por CCBs; (b) ser originados de operações de crédito realizadas pelas Instituições Financeiras Parceiras oriundas, direta ou indiretamente, do uso dos Cartões Cooper Card; e (c) os Devedores dos Direitos Creditórios devem ser pessoas físicas e/ou pessoas jurídicas, respectivamente devidamente inscritas no Cadastro de Pessoas Físicas ou Cadastro Nacional de Pessoas Jurídicas, ambos da Receita Federal do Brasil. 3.4 Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e às Condições de Cessão será realizada pela Gestora. 3.5 Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e das Condições de Cessão será considerada como definitiva. 3.6 O desenquadramento de qualquer Direito Creditório com relação a qualquer Critério de Elegibilidade ou Condição de Cessão, por qualquer motivo, após a sua transferência à Classe, não obrigará a sua alienação pela Classe, nem dará à Classe qualquer pretensão, recurso ou direito de regresso contra os Cedentes, a Administradora, a Gestora, o"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Instituições financeiras parceiras da Cooper Card",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 28,
+     "clause": "cl. 3.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "ondições de Cessão na respectiva Data de Aquisição e Pagamento: (a) ser representados por CCBs; (b) ser originados de operações de crédito realizadas pelas Instituições Financeiras Parceiras oriundas, direta ou indiretamente, do uso dos Cartões Cooper Card; e (c) os Devedores dos Direitos Creditórios devem ser pessoas físicas e/ou pessoas jurídicas, respectivamente devidamente inscritas no Cadastro de Pessoas Físicas ou Cadastro Nacional de Pessoas Jurídicas, ambos da Receita Federal do Brasil. 3.4 Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e às Condições de Cessão será realizada pela Gestora. 3.5 Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e das Condições de Cessão será considerada como definitiva. 3.6 O desenquadramento de qualquer Direito Creditório com relação a qualquer Critério de Elegibilidade ou Condição de Cessão, por qualquer motivo, após a sua transferência à Classe, não obrigará a sua alienação pela Classe, nem dará à Classe qualquer pretensão, recurso ou direito de regresso contra os Cedentes, a Administradora, a Gestora, o"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor": {
+   "display": "Instituições financeiras parceiras",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 13,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "31, de 2 de agosto de 2004, conforme alterada, referentes às Operações de Financiamento. Cedente ou Cedentes Instituições Financeiras Parceiras. Eventualmente, principalmente quando do início de suas atividades, o Fundo poderá adquirir Direitos Creditórios cedidos por outros fundos de investimento. CMN Conselho Monetário Nacional. Condições de Cessão Tem o significado que lhe é atribuído no Capítulo 3 do Anexo II a este Regulamento. Conta Vinculada A conta corrente de titularidade da Cooper Card e movimentação da Classe, por meio de instruções do Custodiante."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor": {
+   "display": "Titulares do cartão, pessoas físicas ou jurídicas",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 28,
+     "clause": "cl. 3.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "ondições de Cessão na respectiva Data de Aquisição e Pagamento: (a) ser representados por CCBs; (b) ser originados de operações de crédito realizadas pelas Instituições Financeiras Parceiras oriundas, direta ou indiretamente, do uso dos Cartões Cooper Card; e (c) os Devedores dos Direitos Creditórios devem ser pessoas físicas e/ou pessoas jurídicas, respectivamente devidamente inscritas no Cadastro de Pessoas Físicas ou Cadastro Nacional de Pessoas Jurídicas, ambos da Receita Federal do Brasil. 3.4 Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e às Condições de Cessão será realizada pela Gestora. 3.5 Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e das Condições de Cessão será considerada como definitiva. 3.6 O desenquadramento de qualquer Direito Creditório com relação a qualquer Critério de Elegibilidade ou Condição de Cessão, por qualquer motivo, após a sua transferência à Classe, não obrigará a sua alienação pela Classe, nem dará à Classe qualquer pretensão, recurso ou direito de regresso contra os Cedentes, a Administradora, a Gestora, o"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não trata de coobrigação dos cedentes",
+   "sources": []
+  },
+  "eligibility": {
+   "display": "CCB não vencida, originada no uso do cartão Cooper Card",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 27,
+     "clause": "cl. 3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "3. Critérios de Elegibilidade e Condições de Cessão 3.1 A aquisição pela Classe de todos e quaisquer Direitos Creditórios deve atender, na respectiva Data de Aquisição e Pagamento, cumulativamente, aos Critérios de Elegibilidade e às Condições de Cessão previstos nas Cláusulas 3.2. e 3.3. 3.2 Os Direitos Creditórios deverão atender aos seguintes Critérios de Elegibilidade, na respectiva Data de Aquisição e Pagamento: (a) os Direitos Creditórios não poderão estar vencidos; (b) os Direitos Creditórios deverão ser expressos em moeda corrente nacional; e (c) os Direitos Creditórios, em relação a cada Devedor, deverão atender ao limite de concentração de no máximo 20% (vinte por cento) do Patrimônio Líquido do Fundo. 3.3 Além de atender ao Critério de Elegibilidade, todos e quaisquer Direitos 31 Creditórios a serem adquiridos pela Classe deverão atender, cumulativamente, às seguintes Condições de Cessão na respectiva Data de Aquisição e Pagamento: (a) ser representados por CCBs;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 28,
+     "clause": "cl. 3.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "ondições de Cessão na respectiva Data de Aquisição e Pagamento: (a) ser representados por CCBs; (b) ser originados de operações de crédito realizadas pelas Instituições Financeiras Parceiras oriundas, direta ou indiretamente, do uso dos Cartões Cooper Card; e (c) os Devedores dos Direitos Creditórios devem ser pessoas físicas e/ou pessoas jurídicas, respectivamente devidamente inscritas no Cadastro de Pessoas Físicas ou Cadastro Nacional de Pessoas Jurídicas, ambos da Receita Federal do Brasil. 3.4 Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e às Condições de Cessão será realizada pela Gestora. 3.5 Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e das Condições de Cessão será considerada como definitiva. 3.6 O desenquadramento de qualquer Direito Creditório com relação a qualquer Critério de Elegibilidade ou Condição de Cessão, por qualquer motivo, após a sua transferência à Classe, não obrigará a sua alienação pela Classe, nem dará à Classe qualquer pretensão, recurso ou direito de regresso contra os Cedentes, a Administradora, a Gestora, o"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "20% do PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 27,
+     "clause": "cl. 3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "3. Critérios de Elegibilidade e Condições de Cessão 3.1 A aquisição pela Classe de todos e quaisquer Direitos Creditórios deve atender, na respectiva Data de Aquisição e Pagamento, cumulativamente, aos Critérios de Elegibilidade e às Condições de Cessão previstos nas Cláusulas 3.2. e 3.3. 3.2 Os Direitos Creditórios deverão atender aos seguintes Critérios de Elegibilidade, na respectiva Data de Aquisição e Pagamento: (a) os Direitos Creditórios não poderão estar vencidos; (b) os Direitos Creditórios deverão ser expressos em moeda corrente nacional; e (c) os Direitos Creditórios, em relação a cada Devedor, deverão atender ao limite de concentração de no máximo 20% (vinte por cento) do Patrimônio Líquido do Fundo. 3.3 Além de atender ao Critério de Elegibilidade, todos e quaisquer Direitos 31 Creditórios a serem adquiridos pela Classe deverão atender, cumulativamente, às seguintes Condições de Cessão na respectiva Data de Aquisição e Pagamento: (a) ser representados por CCBs;"
+    }
+   ],
+   "value": 20.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "pct",
+   "reason": "Regulamento não fixa limite por cedente",
+   "sources": []
+  },
+  "term_max": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não fixa prazo máximo do crédito",
+   "sources": []
+  },
+  "allocation": {
+   "display": "> 50% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 24,
+     "clause": "cl. 2.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "deverá ter alocado parcela superior a 50% (cinquenta por cento) do seu Patrimônio Líquido em Direitos Creditórios. 2.4 Os Direitos Creditórios a serem adquiridos pela Classe deverão ser representados pelos respectivos Documentos Comprobatórios. 2.5 A cessão dos Direitos Creditórios à Classe incluirá todas as suas garantias e demais acessórios. Não haverá limites de concentração por Devedor, emissor ou tipo de Direito Creditório. 2.6 O processo de originação dos Direitos Creditórios encontra-se descrito no Anexo II.A."
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Cota única, sem subordinação",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 58,
+     "clause": "cl. 10.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "ministradora. A qualidade de Cotista caracteriza-se pela abertura de conta de depósitos em seu nome. 10.3 As Cotas serão de uma única subclasse. 10.4 Somente Investidores Qualificados poderão adquirir as Cotas. 10.5 As Cotas terão as seguintes características, vantagens, direitos e obrigações comuns: (a) inexistência de qualquer preferência, prioridade ou subordinação entre si para fins de amortização e/ou resgate; (b) Valor Unitário de Emissão de R$1.000,00 (mil reais); (c) valor unitário calculado todo Dia Útil, para efeito de definição de seu valor de integralização, amortização ou resgate, observados os critérios definidos no Capítulo 11 deste Anexo II ao Regulamento;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "pct",
+   "reason": "Cota única, sem subordinação",
+   "sources": []
+  },
+  "sub_mezz": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "pct",
+   "reason": "Sem cota mezanino",
+   "sources": []
+  },
+  "sub_check": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "text",
+   "reason": "Cota única, sem índice de subordinação",
+   "sources": []
+  },
+  "reserve": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não prevê valor de reserva",
+   "sources": []
+  },
+  "pdd": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não descreve critério de provisão",
+   "sources": []
+  },
+  "eval_triggers": {
+   "display": "Compra fora dos critérios; originação insuficiente por 2 meses, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 63,
+     "clause": "cl. 15",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "15. Eventos de Avaliação 15.1 São considerados Eventos de Avaliação: (a) aquisição, pela Classe, de Direitos Creditórios que estavam em desacordo com os Critérios de Elegibilidade e/ou com as Condições de Cessão previstos neste Regulamento no momento de sua aquisição; (b) ocorrência de eventos que afetem substancialmente ou impossibilitem a originação e aquisição de Direitos Creditórios em montante suficiente para assegurar os níveis mínimos de composição e diversificação da Carteira por 2 (dois) meses consecutivos; (c) renúncia da Administradora, da Gestora e/ou do Custodiante ou o não cumprimento do prazo estipulado no Capítulo 8 deste Anexo II para fins de substituição da Administradora, da Gestora e/ou do Custodiante; (d) apresentação de pedido de declaração judicial de insolvência da Classe."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "Falência ou intervenção de prestador sem substituto, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 64,
+     "clause": "cl. 16",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "16. Eventos de Liquidação Antecipada e Liquidação do Fundo/da Classe 16.1 São considerados Eventos de Liquidação Antecipada quaisquer dos seguintes eventos: (a) caso seja deliberado em Assembleia de Cotistas que um Evento de Avaliação constitui um Evento de Liquidação; (b) caso a Administradora deixe de convocar, no prazo de 5 (cinco) Dias Úteis contados da tomada de conhecimento do fato pela Administradora, a Assembleia de Cotistas na hipótese da ocorrência de qualquer Evento de Avaliação; (c) caso a Administradora, a Gestora ou o Custodiante tenham sua falência decretada ou sofram processo de intervenção, de liquidação judicial ou extrajudicial ou de Regime de Administração Especial Temporária (RAET), desde que não sejam substituídas no prazo estipulado no Capítulo 8 deste Anexo II ao Regulamento; (d) caso haja determinação da CVM nesse sentido, em virtude de descumprimento de disposição legal ou regulamentar;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não fixa período de compra de créditos",
+   "sources": []
+  },
+  "amortization": {
+   "display": "Só por decisão da assembleia, se a carteira permitir",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 61,
+     "clause": "cl. 12.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "se os resultados da Carteira assim permitirem. 12. Amortização e Resgate das Cotas 12.1 As Cotas somente serão amortizadas ou resgatadas mediante aprovação em Assembleia Geral de Cotistas. 12.2 Ademais, observada a ordem de alocação de recursos prevista no Capítulo 13 abaixo, as Cotas somente serão amortizadas se os resultados da Carteira assim permitirem. 13. Ordem de Alocação dos Recursos 13.1 Diariamente a Gestora deverá, por meio dos competentes débitos e créditos realizados na conta de titularidade da Classe, alocar os recursos decorrentes da integralização das Cotas e do recebimento de recursos provenientes da Carteira, e aqueles correspondentes ao valor agregado dos Ativos Financeiros integrantes da Carteira, na seguinte ordem, conforme 65 aplicável: (a) pagamento de despesas e encargos de responsabilidade do Fundo/da Classe, devidos nos termos deste Regulamento e da legislação aplicável; (b) se aplicável, pagamento da Amortização; (c) se aplicável, aquisição de Direitos Creditórios;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "admin_fee": {
+   "display": "0,30% a.a. do PL; mínimo de R$ 28,5 mil/mês a partir do 7º mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 51,
+     "clause": "cl. 7.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "Classe, sem prejuízo do item 7.8 abaixo, a Administradora fará jus a uma Taxa de Administração equivalente a (a) 0,30% (trinta centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo, observado o valor mínimo mensal de (1) R$ 22.800,00 (vinte e dois mil e oitocentos reais), durante os primeiros 6 (seis) meses a contar da Data de Integralização Inicial; e (2) R$ 28.500,00 (vinte e oito mil e quinhentos reais), a partir do 7º (sétimo) mês a contar da Data de Integralização Inicial; (b) acrescidos de R$ 2.500,00 (dois mil e quinhentos reais) mensais, pela atividade de escrituração; (c) acrescidos de R$ 5.000,00 (cinco mil reais) mensais, pela atividade de verificação dos Documentos Comprobató"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "R$ 14,5 mil por mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 51,
+     "clause": "cl. 7.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "uma Taxa de Gestão no valor de R$14.500,00 (quatorze mil e quinhentos reais ) mensais. 7.3 A Taxa de Administração e a Taxa de Gestão serão calculadas e provisionadas todo Dia Útil à base de 1/252 (um inteiro e duzentos e cinquenta e dois avos), sobre o valor do Patrimônio Líquido da Classe, e pagáveis mensalmente, devida a primeira no último Dia Útil do mês em que ocorrer a primeira integralização de Cotas e as demais no último Dia Útil dos meses subsequentes."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "text",
+   "reason": "Regulamento veda taxa de performance",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 53,
+     "clause": "cl. 7.11",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "7.11 Não serão cobradas dos Cotistas quaisquer outras taxas, tais como taxa de performance, taxa de ingresso ou taxa de saída. Ademais, por não haver um distribuidor que atue de forma contínua para a Classe, nenhuma taxa máxima de distribuição será aplicável. 7.12 A Taxa de Administração e a Taxa de Gestão, assim como os demais encargos da Classe, serão igualmente aplicáveis a todas as Cotas. 8."
+    }
+   ]
+  },
+  "target_senior": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "text",
+   "reason": "Cota única, sem meta de remuneração",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "text",
+   "reason": "Sem cota mezanino",
+   "sources": []
+  },
+  "administrator": {
+   "display": "Oliveira Trust DTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 9,
+     "clause": "cl. 6.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "eus respectivos deveres e direitos enquanto prestadores de serviços essenciais do Fundo. Administradora Oliveira Trust Distribuidora de Títulos e Valores Mobiliários S/A, sociedade devidamente autorizada pela CVM a exercer a atividade de administrador de carteiras de títulos e valores mobiliários, conforme Ato Declaratório CVM n.º 6.696, de 21 de fevereiro de 2002, com sede na cidade do Rio de Janeiro, Estado do Rio de Janeiro, na Avenida das Américas, n.º 3.434, Bloco 07, sala 201, Barra da Tijuca, CEP 22640-102, inscrita no CNPJ/MF sob o n.º 36.113.876/0001-91. Agentes de Arrecadação Os Agentes de Arrecadação IF e os Agentes de Arrecadação Lojistas, quando referidos em conjunto. Agente de Arrecadação IF A Instituição Autorizada que venha a ser contratada para a arrecadação ordinária dos Direitos Creditórios Adquiridos. Agentes de Arrecadação Os Estabelecimentos Comerciais Credenc"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Bluewave Asset",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 18,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "Gestora BLUEWAVE ASSET LTDA., sociedade empresária limitada com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Professor Atílio Innocenti, 474, sala 208, Vila Nova Conceição, CEP 04538-001, inscrita no CNPJ/MF sob o nº"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "Oliveira Trust DTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 16,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "Tem o significado que lhe é atribuído no Capítulo 3 do Anexo II a este Regulamento. Custodiante Oliveira Trust Distribuidora de Títulos e Valores Mobiliários S/A, sociedade com sede na cidade do Rio de Janeiro, Estado do Rio de Janeiro, na Avenida das Américas, n.º 3.434, Bloco 07, sala 201, Barra da Tijuca, CEP 22640-102, inscrita no CNPJ/MF sob o n.º 36.113.876/0001-91, autorizada a prestar serviços de custódia e escrituração de valores mobiliários. CVM Comissão de Valores Mobiliários. Data de Aquisição e Data de pagamento pela Classe ao respectivo Cedente do Pagamento Preço de Aquisição dos Direitos Creditórios Adquiridos, em moeda corrente nacional, nos termos dos Contratos de Aquisição e Endosso. Data de Cálculo Todo Dia Útil. Data de Integralização Data da primeira subscrição e integralização de Cotas. Inicial Data de Pagamento Cada data de pagamento de amort"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Cooper Cob (extrajudicial); Práxis e Alexandre Raposo (judicial)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 9,
+     "clause": "cl. 6.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "rrecadação ordinária dos Direitos Creditórios Adquiridos. Agentes de Cobrança (1) agente de cobrança extrajudicial: a Cooper COB, abaixo 13 qualificada, contratada pela Gestora, em nome do Fundo, para a prestação de serviços de agente de cobrança extrajudicial dos Direitos Creditórios Adquiridos inadimplidos, incluindo-se também em suas atividades (a) o monitoramento e envio de relação das movimentações diárias sobre os pagamentos realizados relacionados às Operações de Financiamento; e (b) o fornecimento de relação das Faturas existentes e seu pagamento por meio de Operações de Financiamento."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 10,
+     "clause": "cl. 6.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "Adquiridos; e (2) agentes de cobrança judicial: (a) Práxis Gestão Empresarial Ltda., sociedade com sede na cidade de Maringá, Estado do Paraná, na Av. Pedro Taques, 294, zona 7, Edifício Atrium, 7º andar, sala 705, inscrita no CNPJ sob o nº 12.940.329/0001-11; e (b) Alexandre Raposo Sociedade Individual de Advocacia, sociedade com sede na cidade de Maringá, Estado do Paraná, na Av."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores qualificados",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 58,
+     "clause": "cl. 10.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "10.4 Somente Investidores Qualificados poderão adquirir as Cotas. 10.5 As Cotas terão as seguintes características, vantagens, direitos e obrigações comuns: (a) inexistência de qualquer preferência, prioridade ou subordinação entre si para fins de amortização e/ou resgate;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado; classe fechada",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 33,
+     "clause": "cl. 4.1.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "do, de modo que as Cotas somente serão resgatadas ao término de seu prazo ou em virtude da liquidação da Classe. Uma vez que o prazo de duração da Classe é indeterminado, o Cotista não terá liquidez em seu investimento na Classe, exceto por ocasião das amortizações e dos resgates, nos termos deste Regulamento; ou (b) por meio da alienação de suas Cotas no mercado secundário, observadas as restrições previstas neste Anexo II. Atualmente, o mercado secundário de cotas de fundos de investimento apresenta baixa liquidez, o que pode dificultar a venda das Cotas ou ocasionar a obtenção de um preço de venda que cause perda de patrimônio ao Cotista. Não há qualquer garantia da Administradora, da Gestora, dos Cedentes ou do Custodiante em relação à possibilidade de venda das Cotas no mercado secundário ou ao preço obtido por elas, ou mesmo garantia de saída ao Cotista. (d) Liquidação antecipada da Classe."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1239760",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/06/2026",
+     "page": 33,
+     "clause": "cl. 4.1.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1239760",
+     "excerpt": "em subclasses, sob o regime fechado, de modo que as Cotas somente serão resgatadas ao término de seu prazo ou em virtude da liquidação da Classe. Uma vez que o prazo de duração da Classe é indeterminado, o Cotista não terá liquidez em seu investimento na Classe, exceto por ocasião das amortizações e dos resgates, nos termos deste Regulamento; ou (b) por meio da alienação de suas Cotas no mercado secundário, observadas as restrições previstas neste Anexo II."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "CCBs do cartão Cooper Card, com cota única, sem subordinação; limite de 20% do PL por devedor.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

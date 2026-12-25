@@ -1,0 +1,746 @@
+{
+ "schema_version": 1,
+ "cnpj": "54836930000109",
+ "name": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS METEORO - RESP LTDA",
+ "fund_type": "Crédito pessoal",
+ "reviewed_at": "2026-12-25T21:20:46Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "1343204",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "06/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Crédito pessoal",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "CCBs e empréstimos de clientes do Nubank, com dívidas de cartão",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 28,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Direitos Creditórios Direitos creditórios oriundos de dívidas contraídas pelos Cartão” Devedores frente à Nu Pagamentos, no âmbito de Contrato de Cartão de Crédito, representadas por CCB emitidas em favor da Nu Financeira. “Direitos Creditórios Direitos Creditórios integrantes da carteira da Classe Única."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 37,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "6.2. Origem dos Direitos Creditórios. Os Direitos Creditórios são oriundos de dívidas contraídas pelos Devedores (1) frente à Nu Pagamentos, no âmbito de Contrato de Cartão de Crédito, representadas por CCB emitidas em favor da Nu Financeira; (2) decorrentes de operações de empréstimo bancário celebradas entre os Devedores e a Nu Financeira; ou (3) decorrentes de dívidas previamente incorridas pelos Devedores e que foram renegociadas através da emissão das CCB em benefício do Endossante ou da c"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Nu Pagamentos e Nu Financeira",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 37,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "6.2. Origem dos Direitos Creditórios. Os Direitos Creditórios são oriundos de dívidas contraídas pelos Devedores (1) frente à Nu Pagamentos, no âmbito de Contrato de Cartão de Crédito, representadas por CCB emitidas em favor da Nu Financeira; (2) decorrentes de operações de empréstimo bancário celebradas entre os Devedores e a Nu Financeira; ou (3) decorrentes de dívidas previamente incorridas pelos Devedores e que foram renegociadas através da emissão das CCB em benefício do Endossante ou da c"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor": {
+   "display": "Nu Financeira",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 28,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Cedente” Nu Financeira. ou “Endossante/Cedente” “Entidade Entidade registradora autorizada pelo BACEN para realizar o Registradora” registro de ativos financeiros."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor": {
+   "display": "Pessoas físicas clientes da Nu Pagamentos e da Nu Financeira",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 28,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Devedores” Clientes pessoas físicas (1) da Nu Pagamentos que aderiram ao Contrato de Cartão de Crédito; e (2) da Nu Pagamentos ou da Nu Financeira que celebraram junto a estas operações de empréstimo, e que, posteriormente, emitiram CCB em favor do Endossante ou celebraram com o Endossante contrato de empréstimo, que sejam devedores dos Direitos Creditórios."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "Sem regresso nem coobrigação do cedente",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 38,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "6.2.8. Inexistência de Direito de Regresso e Coobrigação. A Classe Única adquirirá Direitos Creditórios e todos e quaisquer direitos, prerrogativas, garantias e acessórios pertinentes, em caráter definitivo e sem qualquer direito de regresso contra o Endossante/Cedente e/ou coobrigação deste, observados, em qualquer caso: (i) os demais termos e condições deste Anexo Descritivo;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eligibility": {
+   "display": "Vencimento em até 24 meses; até 30% da carteira acima de 12 meses",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 45,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "pelo Custodiante; (e) os Direitos Creditórios não poderão ter data de vencimento final com prazo maior do que 24 (vinte e quatro meses) da Data de Endosso ou Data de Cessão; (f) considerada pro forma a aquisição dos Direitos Creditórios ofertados, a carteira da Classe Única não poderá possuir a concentração maior do que 30% (trinta por cento) de valor presente dos Direitos Creditórios com o prazo de vencimento acima de 12 (doze) meses; e (g) o Preço de Aquisição, em relação a cada Direito Creditório, deverá observar a Taxa de Desconto Mínima. 8.1.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "20% do PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 39,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "6.4.1. Limite de Concentração por Devedor. A Classe Única deverá observar o limite de 20% (vinte por cento) de seu Patrimônio Líquido para adquirir Direitos Creditórios Elegíveis e Ativos Financeiros de Liquidez de um mesmo Devedor, ou de coobrigação de uma mesma pessoa. 6.5."
+    }
+   ],
+   "value": 20.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "pct",
+   "reason": "Cedente única: Nu Financeira",
+   "sources": []
+  },
+  "term_max": {
+   "display": "24 meses do endosso ou da cessão",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 45,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "pelo Custodiante; (e) os Direitos Creditórios não poderão ter data de vencimento final com prazo maior do que 24 (vinte e quatro meses) da Data de Endosso ou Data de Cessão; (f) considerada pro forma a aquisição dos Direitos Creditórios ofertados, a carteira da Classe Única não poderá possuir a concentração maior do que 30% (trinta por cento) de valor presente dos Direitos Creditórios com o prazo de vencimento acima de 12 (doze) meses; e (g) o Preço de Aquisição, em relação a cada Direito Creditório, deverá observar a Taxa de Desconto Mínima. 8.1.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "allocation": {
+   "display": "≥ 67% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 22,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Alocação Mínima” Percentual mínimo de 67% (sessenta e sete por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios Endossados/Cedidos."
+    }
+   ],
+   "value": 67.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Subordinada",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 26,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Cotas Seniores” Significam as cotas integrantes da Subclasse Sênior da presente Classe Única, que não estão subordinadas a nenhuma outra subclasse de Cotas para fins de remuneração e amortização, bem como para a distribuição de rendimentos."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 120,
+     "clause": "Suplemento C",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "Subordinação” Subordinadas em circulação; e (b) o Patrimônio Líquido. “Índice de Subordinação 80% (oitenta por cento). – Meta de Desalavancagem” “Índice de Subordinação 85% (oitenta e cinco por cento). – Meta de Realavancagem” “Índice de Subordinação 95% (noventa e cinco por cento). - Meta para Amortização Subclasse Subordinada” 3. PREMISSAS GERAIS DE CÁLCULO 3.1. Para fins de cálculo do Índice de Cobertura: (a) o Valor Presente a CDI da Projeção Ajustada de Fluxo de Caixa dos Direitos Creditórios será determinado com data base do Dia Útil imediatamente anterior, incluirão o principal e os juros apropriados e não pagos e serão líquidos da provisão para Devedores duvidosos;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "80% (abaixo disso, desalavancagem) · subord./PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 120,
+     "clause": "Suplemento C",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "Subordinação” Subordinadas em circulação; e (b) o Patrimônio Líquido. “Índice de Subordinação 80% (oitenta por cento). – Meta de Desalavancagem” “Índice de Subordinação 85% (oitenta e cinco por cento). – Meta de Realavancagem” “Índice de Subordinação 95% (noventa e cinco por cento). - Meta para Amortização Subclasse Subordinada” 3. PREMISSAS GERAIS DE CÁLCULO 3.1. Para fins de cálculo do Índice de Cobertura: (a) o Valor Presente a CDI da Projeção Ajustada de Fluxo de Caixa dos Direitos Creditórios será determinado com data base do Dia Útil imediatamente anterior, incluirão o principal e os juros apropriados e não pagos e serão líquidos da provisão para Devedores duvidosos;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 63,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "da Classe Única também acarretará na liquidação do Fundo. 15.2. São considerados Eventos de Desalavancagem quaisquer das seguintes hipóteses: (a) caso, verifique-se que o Índice de Cobertura esteja desenquadrado, e não haja o seu reenquadramento nos termos do capítulo 10 do Anexo Descritivo em até 30 (trinta) dias corridos contados do referido desenquadramento; e (b) Caso verifique-se que o Índice de Subordinação esteja abaixo do Índice de Subordinação - Meta de Desalavancagem, e não haja o seu reenquadramento até o atingimento do Índice de Subordinação - Meta para Realavancagem em até 30 (trinta) dias corridos contados do referido desenquadramento nos termos do capítulo 10 do Anexo Descritivo. 15.2.1. Na ocorrência de qualquer Evento de Desalavancagem, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas Seniores e o pagamento da Amortização das Cotas;"
+    }
+   ],
+   "value": 80.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "pct",
+   "reason": "Sem cota mezanino",
+   "sources": []
+  },
+  "sub_check": {
+   "display": "Índice de cobertura com cura de até 30 dias corridos",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 63,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "da Classe Única também acarretará na liquidação do Fundo. 15.2. São considerados Eventos de Desalavancagem quaisquer das seguintes hipóteses: (a) caso, verifique-se que o Índice de Cobertura esteja desenquadrado, e não haja o seu reenquadramento nos termos do capítulo 10 do Anexo Descritivo em até 30 (trinta) dias corridos contados do referido desenquadramento; e (b) Caso verifique-se que o Índice de Subordinação esteja abaixo do Índice de Subordinação - Meta de Desalavancagem, e não haja o seu reenquadramento até o atingimento do Índice de Subordinação - Meta para Realavancagem em até 30 (trinta) dias corridos contados do referido desenquadramento nos termos do capítulo 10 do Anexo Descritivo. 15.2.1. Na ocorrência de qualquer Evento de Desalavancagem, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas Seniores e o pagamento da Amortização das Cotas;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "3 meses de encargos; 50% da amortização 15 dias úteis antes do pagamento",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 83,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "Descritivo, a Administradora deverá manter a Reserva de Encargos, por conta e ordem da Classe Única, desde a Data de Início da Classe Única até a liquidação da Classe Única, equivalente à estimativa do valor necessário para o pagamento dos encargos da Classe Única, referente aos 3 (três) meses subsequentes."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 83,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "Anexo Descritivo, a Administradora deverá manter a Reserva de Amortização, desde a Data de Início da Classe Única até a liquidação da Classe Única, destinada ao pagamento da Amortização ou da amortização total das Cotas Seniores na Data de Pagamento imediatamente seguinte, a ser constituída e recomposta conforme o cronograma a seguir: (a) até 15 (quinze) Dias Úteis antes de cada Data de Pagamento, o saldo da Reserva de Amortização deverá ser equivalente a 50% (cinquenta por cento) do valor integral da Amortização ou da amortização total das Cotas Seniores previsto para a respectiva Data de Pagamento, devidamente atualizado até a"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Régua do manual de provisionamento da administradora",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 94,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "Insuficiência da Provisão para Devedores Duvidosos – As provisões e as perdas com os Direitos Creditórios Endossados/Cedidos serão efetuadas e reconhecidas, respectivamente, de acordo com a regulamentação aplicável, observada, ainda, a régua de provisão para Devedores duvidosos estabelecida no manual de precificação e provisionamento do Administrador, podendo ser consultado em sua página na rede mundial de computadores no endereço http://www.oliveiratrust.com.br."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "Reserva fora por 2 meses; desalavancagem em curso por 90 dias, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 64,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "(c) identificação de uma Inconsistência Relevante pelo Custodiante; (d) verificação do não enquadramento da Reserva de Amortização e/ou da Reserva de Encargos, nas datas e nos montantes previstos neste Anexo Descritivo, desde que tal desenquadramento não tenha sido sanado em 2 (dois) meses; (e) verificação de descumprimento da Alocação Mínima no prazo previsto na Cláusula 6.3, e, após este prazo, verificação de descumprimento da Alocação Mínima após duas Datas de Pagamento consecutivas; (f) Caso a Amortização Regime Caixa decorrente da ocorrência de um Evento de Desalavancagem permaneça em curso pelo prazo de 90 (noventa) dias corridos;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "Prestador sem substituto; insolvência do agente de cobrança, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 66,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "15.5. São considerados Eventos de Liquidação quaisquer das seguintes hipóteses: (a) caso a Assembleia Geral ou a Assembleia Especial não defina um substituto para a Administradora, a Gestora, o Custodiante, o Agente de Controladoria ou aos Agentes de Cobrança Extraordinária, conforme o caso; (b) (1) extinção, liquidação, dissolução, insolvência, pedido de autofalência, pedido de falência não elidido no prazo legal ou decretação de falência dos Agentes de Cobrança Extraordinária; ou (2) pedido de recuperação judicial, independentemente de deferimento pelo juízo competente, ou submissão a qualquer credor ou classe de credores de pedido de negociação de plano de recuperação extrajudicial, formulado por qualquer dos Agentes de Cobrança Extraordinária, independentemente de ter sido requerida homologação judicial d"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "Durante todo o prazo da classe",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 41,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "6.15. Será permitida a revolvência da carteira da Classe Única, ou seja, a aquisição de novos Direitos Creditórios pela Classe Única, com a utilização de recursos decorrentes do pagamento dos Direitos Creditórios Endossados/Cedidos, durante todo o prazo de duração da Classe Única, respeitada a ordem de 39 Docusign Envelope ID: 46A49829-B8AE-874A-82A9-793441EA3FE1 alocação de recursos estabelecida no capítulo 22 do Anexo Descritivo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "amortization": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Cronograma definido no apêndice de cada série",
+   "sources": []
+  },
+  "admin_fee": {
+   "display": "0,15% a.a. do PL, com custódia",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 79,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "21.1. A Taxa de Administração corresponderá à soma dos seguintes componentes: (a) pela prestação dos serviços de administração fiduciária e custódia dos Direitos Creditórios Endossados/Cedidos e dos Ativos Financeiros de Liquidez integrantes da carteira da Classe Única que não sejam passíveis de registro na Entidade Registradora, a Classe Única pagará à Administradora e ao Custodiante uma remuneração equivalente a 0,15% (quinze centésimos por cento) ao ano sobre o Pat"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "0,05% a.a. do PL",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 80,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "pagará à Gestora a Taxa de Gestão, que será composta por: (a) Remuneração pelas atividades de gestão, equivalente a 0,05% (cinco centésimos por cento) ao ano sobre o Patrimônio Líquido, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "text",
+   "reason": "Regulamento exclui taxa de performance",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 82,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "elacionadas da Gestora. 21.11. Não serão cobradas dos Cotistas taxa de ingresso ou taxa de saída, e não será devida taxa de performance. 22. ORDEM DE ALOCAÇÃO DOS RECURSOS 22.1. A partir da Data de Início da Classe Única e até a liquidação da Classe Única, sempre preservada a manutenção de sua boa ordem legal, administrativa e operacional, os recursos decorrentes da integralização das Cotas e do pagamento dos ativos integrantes da carteira da Classe Única serão alocados na seguinte ordem: (1) pagamento dos encargos da Classe Única e dos encargos do Fundo aplicáveis à Classe Única, nos termos do presente Regulamento e da regulamentação aplicável; (2) constituição ou recomposição da Reserva de Encargos; caso aplicável, nos termos do item 23.2;"
+    }
+   ]
+  },
+  "target_senior": {
+   "display": "DI + 1,8% a.a. (1ª série)",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 107,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "vista, no ato de subscrição, ou a prazo, através de chamadas de capital; (l) Índice Referencial: 100% (cem por cento) da Taxa DI, acrescido de uma sobretaxa (spread) de 1,8% (um inteiro e oito décimos por cento) ao ano; (m) meta de valorização: as Cotas Seniores da 1ª Série serão valorizadas todo Dia Útil, a partir da Data da 1ª Integralização (inclusive), sendo que a última valorização ocorrerá no Dia Útil anterior à respectiva data de amortização total (exclusive), nos termos do capítulo 11 do Anexo Descritivo. A meta de valorização será calculada a partir da apropriação diária do Índice Referencial, sob a forma de capitalização composta, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis; (n) amortização: nos termos do capítulo 20 do Anexo Descritivo, observados os itens (o) a (s) abaixo; (o) período de carência para pagamento da remuneração: não aplicável;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "target_mezz": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "text",
+   "reason": "Sem cota mezanino",
+   "sources": []
+  },
+  "administrator": {
+   "display": "Oliveira Trust DTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 22,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Administradora” OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada a funcionar pelo BACEN e devidamente autorizada pela"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Oliveira Trust Servicer",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 29,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Gestora” OLIVEIRA TRUST SERVICER S.A., sociedade devidamente autorizada pela CVM para realização de gestão de valores mobiliários, nos termos do Ato Declaratório CVM nº"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "Oliveira Trust DTVM (a administradora)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 27,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Custodiante” OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada a funcionar pelo BACEN e devidamente autorizada p"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 22,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "“Administradora” OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada a funcionar pelo BACEN e devidamente autorizada pela"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Nu Financeira e Nu Pagamentos",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 22,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "zar a classificação de risco das Cotas, caso aplicável. “Agentes de Cobrança Nu Financeira e Nu Pagamentos. Extraordinária” “Agente de O Custodiante. Controladoria” “Alocação Mínima” Percentual mínimo de 67% (sessenta e sete por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios Endossados/Cedidos. “Amortização” Pagamento uniforme, a todos os Cotistas de uma determinada subclasse, de parcela do valor das suas Cotas, sem a redução de seu número, realizado nos termos do capítulo 20 do Anexo Descritivo, observado o regime de amortização aplicável. “Amortização Dissidente” Significa o critério de alocação de recursos do Fundo para a amortização das Cotas Seniores, a ser adotado após a ocorrência do disposto no ite"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores profissionais",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 36,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "1. PÚBLICO-ALVO 1.1. As Cotas da Classe Única serão destinadas exclusivamente a Investidores Autorizados. 2. REGIME 2.1."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 31,
+     "clause": "Suplemento A",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "Investidores profissionais, conforme definidos no artigo 11 da Autorizados” Resolução CVM nº 30, de 11 de maio de 2021. “Leis Anticorrupção” Em conjunto, a Lei nº 12.846, de 1º de agosto de 2013, e todas as demais leis, regulamentações e exigências oficiais aplicáveis relacionadas a questões antissuborno e anticorrupção. “Nu Financeira” NU FINANCEIRA S.A."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1343204",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "06/10/2026",
+     "page": 4,
+     "clause": "Anexo III",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1343204",
+     "excerpt": "2. PRAZO DE DURAÇÃO 2.1. O funcionamento do Fundo terá início na Data de Início do Fundo. O Fundo terá prazo de duração indeterminado, podendo ser liquidado por deliberação da Assembleia Geral. 3."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Cartão e empréstimos do Nubank sem coobrigação, com meta de subordinação de 80% e prazo de até 24 meses.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

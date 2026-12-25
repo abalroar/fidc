@@ -74,6 +74,30 @@ def _window(doc: Document, start: int, end: int, size: int) -> tuple[int, int]:
     return left, right
 
 
+# "Reserva prevista no Capítulo 13 e detalhada no Anexo": points to the clause, does not state it.
+_POINTER = re.compile(r"(previst|detalhad|definid|descrit|dispost|indicad)[oa]s?\s+(n[oa]s?|d[oa]s?)\s+(respectiv[oa]s?\s+)?(capitulo|clausula|anexo|artigo|item|suplemento|apendice)")
+# What tells the operative clause of a question from a mere mention of its subject.
+OPERATIVE = {
+    "eval_triggers": r"(sao|serao|constitu(em|ira|irao|i)|configur(am|ara|arao|a)|considerad[oa]s?|seguintes)\s+(considerad[oa]s?\s+)?(como\s+|um\s+)?(os\s+)?(seguintes\s+)?(“)?eventos?\s+de\s+avaliacao",
+    "liquidation": r"(sao|serao|constitu(em|ira|irao|i)|configur(am|ara|arao|a)|considerad[oa]s?|seguintes)\s+(considerad[oa]s?\s+)?(como\s+|um\s+)?(os\s+)?(seguintes\s+)?(“)?eventos?\s+de\s+liquidacao",
+    "eligibility": r"(seguintes|atendam|atender)[^.]{0,80}(criterios\s+de\s+elegibilidade|condicoes\s+de\s+cessao)",
+    "reserve": r"reserva[^.]{0,260}(equivalente|correspondente|suficiente|montante|valor|estimad)",
+    "receivables": r"(representad|oriund|decorrent|lastread|emitid)[oa]s?\s+(por|de|em|das?|dos?)\b",
+    "debtor_limit": r"(maximo|ate|exceder|superior|limite)[^.]{0,60}\d\s*%",
+    "assignor_limit": r"(maximo|ate|exceder|superior|limite)[^.]{0,60}\d\s*%",
+    "term_max": r"(vencimento|prazo)[^.]{0,80}\(?[^.]{0,30}(dias|meses|anos)",
+    "admin_fee": r"\d\s*%[^.]{0,80}(a\.\s*a|ao\s+ano)|r\$\s*\d",
+    "mgmt_fee": r"\d\s*%[^.]{0,80}(a\.\s*a|ao\s+ano)|r\$\s*\d",
+    "perf_fee": r"\d\s*%|nao\s+(sera|serao|ha|havera|possui|cobra)",
+    "administrator": r"cnpj", "manager": r"cnpj", "custodian": r"cnpj", "servicer": r"cnpj",
+    "investors": r"(destinad|exclusivamente|publico.alvo)[^.]{0,80}investidores",
+}
+
+EVENT_LISTS = {
+    row: rf"(hipoteses|eventos|situacoes|ocorrencias)[^.:]{{0,120}}(constitu|configur|considerad)[^.:]{{0,40}}eventos?\s+de\s+{word}|eventos?\s+de\s+{word}[^.:]{{0,60}}:\s*\(?(i|a)\)"
+    for row, word in (("eval_triggers", "avaliacao"), ("liquidation", "liquidacao"))
+}
+
 GOVERNANCE_ROWS = {"administrator", "manager", "custodian", "investors", "duration", "quota_structure"}
 
 
@@ -88,6 +112,18 @@ def _score(row, index: int, doc_rank: int, doc: Document, start: int, window: st
         score -= 8
     if len(re.findall(r"\brisco", fold(window))) >= 2:
         score -= 3
+    folded = fold(window)
+    if _POINTER.search(folded) and not re.search(r"\d\s*%|r\$\s*\d|cnpj", folded):
+        score -= 5
+    operative = OPERATIVE.get(row.id)
+    if operative and re.search(operative, folded):
+        score += 5
+    # "As seguintes hipóteses constituem Evento de Avaliação: (i)...": the list itself.
+    if row.id in EVENT_LISTS and re.search(EVENT_LISTS[row.id], folded):
+        score += 5
+    # A party definition carries the company number close to the term.
+    if row.unit == "entity" and re.search(r"cnpj|cadastro nacional", folded) and ("“" in before or '"' in before):
+        score += 4
     if row.id not in GOVERNANCE_ROWS and doc.page_at(start) <= 3:
         score -= 3
     if re.search(r"\(i{1,3}v?\)[^()]{0,60}\(v?i{1,3}\)[^()]{0,60}\(i?x\)", fold(window)) and "elegib" not in row.id:
