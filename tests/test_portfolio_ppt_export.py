@@ -155,12 +155,12 @@ def test_complete_monthly_values_are_preserved_beyond_old_twelve_month_cut_and_i
     assert 'jun/25' in text and 'jun/26' in text
     # The first and last observations must be present in native table cells.
     cells = {cell.text for table in _tables(payload) for row in table.rows for cell in row.cells}
-    money_cells={value.removeprefix('R$ ').removesuffix(' mm') for value in cells}
+    money_cells={value.removeprefix('R$ ').removesuffix(' MM') for value in cells}
     # Four integer digits drop the decimals on screen; the exact values are
     # in the plan (checked above) and in the notes.
     assert '1.003' in money_cells
     assert '1.123' in money_cells
-    assert 'R$ milhões' in text or 'R$ mm' in text
+    assert 'R$ MM' in text
     pd.testing.assert_frame_equal(source,kwargs['outputs'].fund_monthly['00000000000001'])
 
 

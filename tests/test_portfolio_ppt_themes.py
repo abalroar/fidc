@@ -44,7 +44,7 @@ def test_deck_reads_snapshot_themes_appendix_documents_then_coverage():
     assert positions == sorted(positions)
     # A theme is contiguous: its charts and reading table never split apart.
     for theme in order[1:5]:
-        indexes = [index for index, title in enumerate(titles) if theme in title.split(" · ")]
+        indexes = [index for index, title in enumerate(titles[:positions[5]]) if theme in title.split(" · ")]
         assert indexes == list(range(indexes[0], indexes[-1] + 1))
     assert "Séries mensais" not in titles and "Séries IME" not in titles
 
@@ -314,7 +314,7 @@ def test_snapshot_has_no_sparklines_and_sits_beside_the_fund_sheet():
     assert len(tables) == 2 and tables[0].top == tables[1].top and tables[1].left > tables[0].left
 
 
-def test_charts_take_half_the_slide_and_never_stretch_beyond_their_neighbour():
+def test_charts_keep_their_column_and_use_free_vertical_space():
     from services.portfolio_ppt_content import ChartBlock, ChartSeries, SlideSpec, TableBlock
     from services.portfolio_ppt_export import _chart_height, _items, _pack, _place
 
@@ -322,15 +322,16 @@ def test_charts_take_half_the_slide_and_never_stretch_beyond_their_neighbour():
     line = lambda title, step: ChartBlock(title, months, (ChartSeries(title, title, tuple(1.0 + step * i for i in range(12))),))
     two = SlideSpec("Estrutura", "c", (line("PL", .1), line("Subordinação", .2)), layout="panels", section="Estrutura")
     placed = _place(_pack(list(_items(two, DEFAULT_STYLE)), DEFAULT_STYLE)[0], DEFAULT_STYLE)
-    # Side by side, half the content height: they do not grow into free space.
+    # Both charts share the space left by the missing second row.
     assert len(placed) == 2 and placed[0].y == placed[1].y and placed[0].width == placed[1].width
-    assert placed[0].height == placed[1].height == _chart_height(DEFAULT_STYLE)
+    assert placed[0].height == placed[1].height > _chart_height(DEFAULT_STYLE)
     short = TableBlock("Safras · %", pd.DataFrame({"Safra": ["jan/26", "fev/26"], "M1": [1.0, 2.0]}),
                        {"M1": "percent:1"}, numeric_columns=("M1",), compact=True)
     beside = SlideSpec("Migração", "c", (line("Roll", .1), short), layout="panels", section="Migração")
     chart, table = _place(_pack(list(_items(beside, DEFAULT_STYLE)), DEFAULT_STYLE)[0], DEFAULT_STYLE)
-    # Beside a short table the chart keeps its own height, never more.
-    assert chart.height == _chart_height(DEFAULT_STYLE) and table.height < chart.height and chart.y == table.y
+    # The table can use room between its rows as the chart grows.
+    assert chart.height > _chart_height(DEFAULT_STYLE) and table.height < chart.height and chart.y == table.y
+    assert chart.y + chart.height <= DEFAULT_STYLE.content_bottom
     # Never a chart across the whole width.
     assert all(item.width == (DEFAULT_STYLE.content_width - DEFAULT_STYLE.gap) / 2 for item in (chart, *placed))
 
@@ -391,16 +392,16 @@ def test_theme_charts_use_columns_and_lines_with_labels_on_every_point():
     from pptx.oxml.ns import qn
 
     charts = _charts_by_title(_build(_varying_inputs()))
-    pl = charts["PL por classe · R$ milhões"].chart
+    pl = charts["PL por classe · R$ MM"].chart
     plot_tags = [element.tag for element in pl._chartSpace.xpath(".//c:plotArea/*")]
     # Stacked parts, plus an invisible line whose labels are the totals.
     assert qn("c:barChart") in plot_tags and qn("c:lineChart") in plot_tags
     assert pl._chartSpace.xpath(".//c:barChart/c:grouping/@val") == ["stacked"]
     assert charts["Subordinação · %"].chart._chartSpace.xpath(".//c:plotArea/c:lineChart")
-    carteira = charts["Carteira bruta ex-360 · R$ milhões"].chart
+    carteira = charts["Carteira bruta ex-360 · R$ MM"].chart
     assert carteira._chartSpace.xpath(".//c:barChart/c:grouping/@val") == ["clustered"]
     # History in grey, latest month in orange.
-    assert carteira._chartSpace.xpath(".//c:ser/c:spPr/a:solidFill/a:srgbClr/@val") == ["8B9199"]
+    assert carteira._chartSpace.xpath(".//c:ser/c:spPr/a:solidFill/a:srgbClr/@val") == ["878787"]
     assert carteira._chartSpace.xpath(".//c:ser/c:dPt/c:spPr/a:solidFill/a:srgbClr/@val") == ["EC7000"]
     for title, shape in charts.items():
         space = shape.chart._chartSpace

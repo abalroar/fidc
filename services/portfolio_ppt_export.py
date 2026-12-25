@@ -3,7 +3,7 @@
 The renderer builds one presentation from a content plan. It does not restyle or
 concatenate the old presentations. Tables and charts are native Office objects
 (charts in ``portfolio_ppt_charts``): half the slide width each, four to a
-slide, data labels on every point.
+slide, labels adapted to the available space.
 """
 
 from __future__ import annotations
@@ -106,6 +106,10 @@ def format_cell(value: object, token: str = "text") -> str:
             # Four or more integer digits: decimals add width, not information,
             # and push a 13-month table onto two slides.
             decimals = 0
+        if kind in {"percent", "money", "money_value"} and scaled and round(scaled, decimals) == 0:
+            sign = "<" if scaled > 0 else ">−"
+            return ("R$ " if kind == "money" else "") + sign + _br(10 ** -decimals, decimals) + (
+                "%" if kind == "percent" else " MM" if kind == "money" else "")
         if kind == "money":
             return f"R$ {_br(number / 1_000_000, decimals)} mm"
         if kind == "money_value":
@@ -123,6 +127,13 @@ def _clean(text: object) -> str:
     return _CONTROL.sub("", str(text))
 
 
+def _display_text(value: object) -> str:
+    """Only normalize visible units and acronyms. Keep notes and source keys intact."""
+    text = re.sub(r"\bFidc(s?)\b", r"FIDC\1", _clean(value))
+    text = re.sub(r"R\$ (?:milhões|mm)\b", "R$ MM", text)
+    return re.sub(r"(?<=\d) mm\b", " MM", text)
+
+
 def _rgb(value: str) -> RGBColor:
     return RGBColor.from_string(value.lstrip("#"))
 
@@ -137,7 +148,7 @@ def _text(slide, text: str, x: float, y: float, w: float, h: float, *, size: flo
     frame.word_wrap = wrap
     frame.auto_size = MSO_AUTO_SIZE.NONE
     frame.margin_left = frame.margin_right = frame.margin_top = frame.margin_bottom = 0
-    for index, line in enumerate(_clean(text).split("\n")):
+    for index, line in enumerate(_display_text(text).split("\n")):
         paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
         paragraph.alignment = align
         paragraph.space_after = paragraph.space_before = Pt(0)
@@ -182,7 +193,7 @@ def _header(prs, spec, style: PortfolioPptStyle):
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = _rgb(style.white)
     _text(slide, spec.title, style.margin, style.title_top, style.content_width, 34,
-          size=style.title_size, bold=True, style=style)
+          size=style.title_size, bold=True, color=style.ink, style=style)
     _text(slide, spec.context, style.margin, style.context_top, style.content_width, 34,
           size=style.context_size, color=style.muted, style=style)
     # Between the context and the content: what the data of this slide leave
@@ -248,13 +259,8 @@ def _cover(prs, spec, style):
     _text(slide, spec.context, style.margin, top + title_height + 12, style.content_width,
           60, size=16, color=style.muted, style=style)
     metadata = spec.metadata if isinstance(spec.metadata, (tuple, list)) else (spec.metadata,)
-    # No masthead, decorative shape or page counter.
-    content = "\n".join(str(item) for item in metadata if item)
-    lines = _lines(content, style.content_width, style.footer_size)
-    height = len(lines) * 12
-    _text(slide, "\n".join(lines), style.margin, style.footer_top - height + 12,
-          style.content_width, height, size=style.footer_size, color=style.muted, style=style)
-    slide.notes_slide.notes_text_frame.text = content
+    # The final table carries the cut, source and coverage.
+    slide.notes_slide.notes_text_frame.text = "\n".join(str(item) for item in metadata if item)
 
 
 _NUMERIC_TOKENS = {"number", "money", "money_value", "percent", "integer"}
@@ -435,13 +441,18 @@ def _row_tokens(block) -> list[dict[str, str]]:
     return rows
 
 
-def _table(slide, block, x, y, width, *, style, compact=False):
+def _table(slide, block, x, y, width, *, style, compact=False, available=None):
     widths, header_h, heights, size = _table_layout(block, width, style, compact=compact)
     if block.title:
         # The title may be wider than a narrow table: it uses the free width.
         title_size = largest_size((block.title,), width, (style.section_size, 12, 11, 10), bold=True)
         _text(slide, block.title, x, y, width, 19, size=title_size, bold=True, style=style)
         y += 22
+    if width <= _half(style) + 1 and width > sum(widths):
+        widths = [w * width / sum(widths) for w in widths]
+    if available and heights:
+        extra = max(0, available - (22 if block.title else 0) - header_h - sum(heights))
+        heights = [height + min(14., extra / len(heights)) for height in heights]
     width = sum(widths)
     tokens = _row_tokens(block)
     frame = slide.shapes.add_table(len(block.frame) + 1, len(block.frame.columns),
@@ -462,9 +473,9 @@ def _table(slide, block, x, y, width, *, style, compact=False):
             cell = table.cell(row_index, column_index)
             token = block.formats.get(column, "text")
             heading = row_index > 0 and block.frame.index[row_index - 1] in sections
-            cell.text = _clean(value if row_index == 0 or heading else format_cell(value, tokens[row_index - 1].get(column, token)))
+            cell.text = _display_text(value if row_index == 0 or heading else format_cell(value, tokens[row_index - 1].get(column, token)))
             cell.fill.solid()
-            cell.fill.fore_color.rgb = _rgb(style.orange if row_index == 0 else style.white)
+            cell.fill.fore_color.rgb = _rgb(style.ink if row_index == 0 else style.stripe if row_index % 2 == 0 else style.white)
             cell.margin_left = cell.margin_right = Pt(6)
             cell.margin_top = cell.margin_bottom = Pt(2)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -481,7 +492,7 @@ def _table(slide, block, x, y, width, *, style, compact=False):
                     run.font.name = style.font
                     run.font.size = Pt(size)
                     run.font.bold = row_index == 0 or column_index == 0 or bool(getattr(block, "snapshot", False) and column_index == 1)
-                    color = colors.get((row_index - 1, column), style.text)
+                    color = colors.get((block.frame.index[row_index - 1], column), style.text) if row_index else style.white
                     color = {"good": style.good, "bad": style.bad, "neutral": style.muted}.get(color, color)
                     run.font.color.rgb = _rgb(style.white if row_index == 0 else color)
             _borders(cell, style, header=row_index == 0)
@@ -626,10 +637,10 @@ def _kpi(slide, block, x, y, width, height, style):
 
 
 def _chart(slide, block, x, y, width, height, style, *, band=None, compact=False):
-    """One native chart: title and legend inside the chart, data labels on
-    every point. ``compact``: a small multiple, latest value only."""
+    """One native chart with title, legend and selected value labels. ``compact``: a small multiple, latest value only."""
     from services import portfolio_ppt_charts as charts
 
+    block = replace(block, title=_display_text(block.title))
     variable, lines, cap = _chart_notes(block)
     notes_height = _band_height(lines, width)
     legend = charts.legend_band(block, variable, width, compact=compact)
@@ -807,6 +818,14 @@ def _split_table(block, style, width=None, height=None):
 
     for cols in groups:
         selected = replace(block, frame=block.frame.loc[:, cols])
+        # Observations in only one horizontal slice must not create an
+        # entirely unavailable row in the others. Keep original row IDs.
+        if len(groups) > 1 and not sections and all(c in block.numeric_columns for c in cols[block.key_columns:]):
+            from services.portfolio_ppt_content import _prune_empty
+            selected, omitted = _prune_empty(selected)
+            if selected is None:
+                continue
+            selected = replace(selected, notes=(*selected.notes, *omitted))
         start = 0
         while start < len(selected.frame):
             end = start
@@ -862,9 +881,7 @@ BLOCK_GAP = 12.0
 
 
 def _chart_height(style):
-    """Charts take half the width and half the content height: four fill a
-    slide. A chart never grows into free space; beside a taller table it
-    takes the table's height so both end on one line."""
+    """Baseline for the 2 × 2 grid. Sparse layouts receive more room."""
     return (style.content_bottom - style.content_top - BLOCK_GAP) / 2
 
 
@@ -1065,6 +1082,35 @@ def _pack(items, style):
     return slides
 
 
+def _balance_panels(cols, available):
+    """Allocate spare room without expanding text or moving tables out of order."""
+    from services.portfolio_ppt_content import TableBlock
+
+    if not all(cols):
+        return
+    if all(len(col) == 2 for col in cols):
+        rows = list(zip(*cols))
+        needed = [max(item.height for item in row) for row in rows]
+        if sum(needed) + BLOCK_GAP <= available + .1 and any(item.chart for col in cols for item in col):
+            for row, size in zip(rows, needed):
+                for item in row:
+                    item.height = size
+        return
+    if max(map(len, cols)) > 2:
+        return
+    for col in cols:
+        flexible = [item for item in col if item.chart or isinstance(item.block, TableBlock)]
+        if not flexible:
+            continue
+        room = max(0., available - sum(item.height for item in col) - BLOCK_GAP * (len(col) - 1))
+        for item in flexible:
+            if item.chart:
+                item.height += room * .80 / len(flexible)
+            else:
+                row_room = min(12., room / len(flexible) / max(1, len(item.block.frame)))
+                item.height += row_room * len(item.block.frame)
+
+
 def _place(shelves, style):
     """Positions for one slide, top to bottom. Side-by-side blocks start on
     one line; a chart beside a single taller table takes its height."""
@@ -1083,6 +1129,8 @@ def _place(shelves, style):
             placed.append(item)
             y += item.height + BLOCK_GAP
             continue
+        if len(shelves) == 1:
+            _balance_panels(shelf["cols"], style.content_bottom - style.content_top)
         if all(len(col) <= 1 for col in shelf["cols"]):
             charts = [col[0] for col in shelf["cols"] if col and col[0].chart]
             band = max((c.band for c in charts), default=0)
@@ -1128,7 +1176,7 @@ def _draw_items(prs, title, items, style, fallback, read=None):
         if isinstance(item.block, ChartBlock):
             _chart(slide, item.block, item.x, item.y, item.width, item.height, style, band=item.band)
         elif isinstance(item.block, TableBlock):
-            _table(slide, item.block, item.x, item.y, item.width, style=style, compact=item.compact)
+            _table(slide, item.block, item.x, item.y, item.width, style=style, compact=item.compact, available=item.height)
         elif item.full:
             lines = _lines(item.block.text, item.width, style.table_size)
             y = item.y
@@ -1209,7 +1257,13 @@ def _render(spec, style, dividers=None):
             titles = [" · ".join(dict.fromkeys(item.group for item in placed if item.group)) or group["title"] for placed in slides]
             read: set[str] = set()
             for position, (title, placed) in enumerate(zip(titles, slides)):
-                numbered = _numbered(title, titles[:position + 1].count(title), titles.count(title))
+                if title.startswith("Apêndice · séries"):
+                    topics = list(dict.fromkeys(item.block.title.split(" · ")[0] for item in placed
+                                                if item.group == "Apêndice · séries" and item.block.title))
+                    subject = " e ".join(topics[:2]) if topics else "Indicadores"
+                    title = title.replace("Apêndice · séries", "Apêndice · " + subject)
+                original = titles[position]
+                numbered = _numbered(title, titles[:position + 1].count(original), titles.count(original))
                 _draw_items(prs, numbered, placed, style, pages[0], read)
         counts.append((group["label"], len(prs.slides._sldIdLst) - before))
     return prs, counts
@@ -1221,13 +1275,14 @@ def _merge_small_themes(groups, style):
     from services.portfolio_ppt_content import SECTION_APPENDIX, SECTION_COVERAGE, SECTION_DOCUMENTS, THEME_TITLES
 
     themes = set(THEME_TITLES.values())
-    closing = {SECTION_APPENDIX, SECTION_DOCUMENTS, SECTION_COVERAGE}
+    closing = {SECTION_APPENDIX, SECTION_DOCUMENTS}
     merged = []
     for group in groups:
         group = {**group, "items": [] if group["pages"][0].layout == "grid" else
                  [replace(item, group=group["title"]) for page in group["pages"] for item in _items(page, style)]}
         previous = merged[-1] if merged else None
         if (previous is not None and group["label"] in themes and previous["themes"]
+                and group["label"] != THEME_TITLES["rentabilidade"] and previous["label"] != THEME_TITLES["rentabilidade"]
                 and len(_pack(previous["items"], style)) == 1 and len(_pack(group["items"], style)) == 1):
             candidate = [*previous["items"], _Item(None, None, False, 0.0), *group["items"]]
             if len(_pack(candidate, style)) == 1:

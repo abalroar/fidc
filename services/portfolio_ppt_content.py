@@ -32,6 +32,9 @@ from services.fund_return_matrix import (
 from services.portfolio_data_quality import (
     FALL, LOST_RETURNS, UNRECONCILED, DataIssue, ageing_sentence, fall_sentence, funds_ageing_sentence, issue_notes, month_ranges, return_sentence,
 )
+from services.portfolio_ppt_materiality import (
+    COVERAGE_NOTE, COVERAGES, RESIDUAL_PCT, ROLL_FLOOR_PCT, class_gap, coverage_status, near_profiles, presentation_frame, separate_scales,
+)
 from services.presentation_text import document_comparison_value, public_document_text
 from services.fundonet_ppt_export import _format_brl_compact
 
@@ -342,7 +345,7 @@ def _history_tables(title: str, frame: pd.DataFrame) -> list[TableBlock]:
 
 def _quality_block(frame: pd.DataFrame, origin: str) -> TableBlock | None:
     source = _ordered(frame)
-    state_columns = [column for column in source if any(token in str(column).lower() for token in ("status", "quality", "coverage", "missing", "fonte", "source")) and not pd.api.types.is_numeric_dtype(source[column])]
+    state_columns = [column for column in source if not str(column).startswith("_") and any(token in str(column).lower() for token in ("status", "quality", "coverage", "missing", "fonte", "source")) and not pd.api.types.is_numeric_dtype(source[column])]
     if source.empty or not state_columns:
         return None
     time_column = "competencia" if "competencia" in source else "competencia_dt" if "competencia_dt" in source else None
@@ -595,7 +598,10 @@ def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFr
         if source.empty or column not in source:
             continue
         value, position = _last_value(source, column)
-        not_applicable = False
+        status = source.iloc[-1].get("_coverage", "") if column in COVERAGES else ""
+        if status or column == "subordinacao_total_ex360_pct" and source.iloc[-1].get("_class_gap", False):
+            value, position = None, len(source) - 1
+        not_applicable = status == "N/A"
         if column == "pdd_npl_over90_ex360_pct" and _number(source.iloc[-1][column]) is None:
             denominator_source = credit if "npl_over90_ex360" in credit else base
             denominator = _number(denominator_source.iloc[-1].get("npl_over90_ex360")) if not denominator_source.empty else None
@@ -608,6 +614,9 @@ def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFr
         view, month = source.iloc[:position + 1], _row_month(source.iloc[position])
         display = "N/A · NPL zero" if not_applicable else _format_brl_compact(value) if unit == "R$" else \
             _br(value, 1) + ("%" if unit == "%" and value is not None else f" {unit}" if value is not None else "")
+        if status == "N/R":
+            display = "N/R · base residual"
+            notes.append(COVERAGE_NOTE)
         if column == "carteira_ex360" and source is credit:
             delta = _number(credit.iloc[position].get("carteira_ex360_mom_pct"))
             annual = _number(credit.iloc[position].get("carteira_ex360_yoy_pct"))
@@ -637,23 +646,24 @@ def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFr
         if not_applicable:
             notes.append("Cobertura PDD / NPL > 90d ex-360: não aplicável; NPL é zero na posição. N/A é distinto de dado não reportado (N/D).")
     summary = getattr(dashboard, "summary", {}) or {}
-    defaults = _ordered(_frame(getattr(dashboard, "default_history_df", None)))
+    defaults = presentation_frame(_ordered(_frame(getattr(dashboard, "default_history_df", None))), ime=True)
     if "cobertura_pct" in summary:
         summary_cut = _month(summary_competencia or getattr(dashboard, "latest_competencia", None))
         history_cut = _month(defaults.iloc[-1].get("competencia", defaults.iloc[-1].get("competencia_dt"))) if not defaults.empty else "N/D"
         same_cut = summary_cut != "N/D" and summary_cut == history_cut
         label = "Cobertura provisão / vencidos · IME" + (f" (posição {summary_cut})" if not same_cut else "")
         value, view = _number(summary["cobertura_pct"]), defaults
-        overdue = _number(defaults.iloc[-1].get("inadimplencia_pct")) if same_cut else None
-        if overdue == 0:
+        state = defaults.iloc[-1].get("_coverage", "") if same_cut else coverage_status(summary, ime=True)
+        if state:
             value = None
-        if value is None and same_cut and overdue != 0 and "cobertura_pct" in defaults:
+        if value is None and same_cut and not state and "cobertura_pct" in defaults:
             # As in the other rows: the last month that has it, with its date.
             value, position = _last_value(defaults, "cobertura_pct")
             if value is not None:
                 view = defaults.iloc[:position + 1]
                 label += f" ({_row_month(defaults.iloc[position])})"
-        row = {"Indicador": label, "Valor": "N/A · sem vencidos" if value is None and overdue == 0 else _br(value, 1) + ("%" if value is not None else "")}
+        display = {"N/A": "N/A · sem vencidos", "N/R": "N/R · base residual"}.get(state)
+        row = {"Indicador": label, "Valor": display or _br(value, 1) + ("%" if value is not None else "")}
         for heading, months in (("Var. mensal", 1), ("Var. anual", 12)):
             change = _variation(view, "cobertura_pct", months) if value is not None and same_cut else None
             residual = change is not None and abs(change) > COVERAGE_LIMIT  # one of the two months had almost no overdue balance
@@ -692,6 +702,10 @@ def _fund_comparison(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd
         for column, label in specs:
             source = _ordered(monitor if column in monitor else monthly)
             value, position = _last_value(source, column) if not source.empty else (None, -1)
+            if not source.empty and column in COVERAGES and source.iloc[-1].get("_coverage", ""):
+                value, position = None, len(source) - 1
+            if not source.empty and column == "subordinacao_total_ex360_pct" and source.iloc[-1].get("_class_gap", False):
+                value, position = None, len(source) - 1
             row[label] = _br(value / 1_000_000, 1) if value is not None and _unit(column) == "R$" else _br(value, 1)
             if column == "pdd_npl_over90_ex360_pct" and value is not None and value > COVERAGE_LIMIT:
                 row[label] = f"> {_br(COVERAGE_LIMIT, 0)}"
@@ -701,7 +715,10 @@ def _fund_comparison(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd
             if column == "pdd_npl_over90_ex360_pct" and (source.empty or _number(source.iloc[-1].get(column)) is None):
                 denominator_source = _ordered(monitor if "npl_over90_ex360" in monitor else monthly)
                 denominator = _number(denominator_source.iloc[-1].get("npl_over90_ex360")) if not denominator_source.empty else None
-                if denominator == 0:
+                if not source.empty and source.iloc[-1].get("_coverage") == "N/R":
+                    row[label] = "N/R"
+                    notes.append(COVERAGE_NOTE)
+                elif denominator == 0:
                     row[label] = "N/A · NPL zero"
                     notes.append(f"{name} · CNPJ {cnpj}: cobertura PDD / NPL > 90d ex-360 não aplicável; NPL é zero na posição. N/D continua reservado ao dado indisponível.")
             if not source.empty:
@@ -776,6 +793,7 @@ _THEME_TABLES = (
                                           "pdd_npl_over90_ex360_pct", "pdd_npl90_ex360_pct")),
     # Regulation view: overdue / PL (most FIDC regulations set default triggers on PL).
     ("atraso", "Atraso acumulado / PL", "%", _OVER_PL_COLUMNS),
+    ("atraso", "Atraso acumulado / carteira bruta", "%", ("npl_over30_pct", "npl_over90_pct")),
     ("atraso", "Aging · saldos por faixa", "R$", ("atraso_ate30", "atraso_31_60", "atraso_61_90", "atraso_91_120",
                                                   "atraso_121_150", "atraso_151_180", "atraso_181_360", "atraso_361_720",
                                                   "atraso_721_1080", "atraso_1080")),
@@ -883,6 +901,35 @@ def _rows_block(title: str, unit: str, rows: list[_Row], notes: Iterable[str] = 
                       compact=len(frame) > 11)
 
 
+def _annotate_ratios(block: TableBlock, monthly: pd.DataFrame, monitor: pd.DataFrame, defaults: pd.DataFrame) -> TableBlock:
+    """Flag original class values in the appendix. Never display a residual coverage ratio."""
+    states, disputed = {}, set()
+    for source in (monitor, monthly):
+        for row in source.to_dict("records"):
+            month = _month(row.get("competencia"))
+            if class_gap(row):
+                disputed.add(month)
+            if state := coverage_status(row):
+                states[month] = state
+    ime = {_month(row.get("competencia")): coverage_status(row, ime=True) for row in defaults.to_dict("records")}
+    if not disputed and not states and not any(ime.values()):
+        return block
+    values, colors, notes = block.frame.astype(object), {}, list(block.notes)
+    for index, label in enumerate(values["Indicador"]):
+        if label.startswith(("Subordinação", "PL sênior", "PL subordinado", "PL mezanino")):
+            colors.update({(index, m): "bad" for m in disputed if m in values})
+        if label.startswith(("Cobertura PDD", "Cobertura provisão")):
+            for month, status in (ime if label.startswith("Cobertura provisão") else states).items():
+                if status and month in values:
+                    if status == "N/R":
+                        notes.append(COVERAGE_NOTE)
+                        notes.append(f"{label} · {month} · razão calculada {_br(values.at[index, month], 2)}%.")
+                    values.at[index, month] = status
+    if colors:
+        notes.append("Em vermelho, meses sem conciliação das classes com o PL ou com subordinação fora de 0% a 100%.")
+    return replace(block, frame=values, cell_colors=colors, notes=tuple(dict.fromkeys(notes)))
+
+
 def _theme_tables(monthly: pd.DataFrame, monitor: pd.DataFrame, dashboard: Any = None) -> tuple[dict[str, list[TableBlock]], list[str]]:
     """All series of one scope, grouped by theme. Returns the tables and the
     sentences that explain each row left out for being a repetition."""
@@ -894,6 +941,7 @@ def _theme_tables(monthly: pd.DataFrame, monitor: pd.DataFrame, dashboard: Any =
     ime: dict[tuple[str, str, str], list[_Row]] = {}
     ime_tables: list[tuple[str, str, str, list[_Row], tuple[str, ...]]] = []
     ime_fallback: list[tuple[str, TableBlock]] = []
+    defaults = pd.DataFrame()
     if dashboard is not None:
         subordination = _frame(getattr(dashboard, "subordination_history_df", None))
         ime[("estrutura", "Subordinação e crescimento da carteira", "%")] = list(_frame_rows(subordination, ("subordinacao_pct",), "IME").values())
@@ -960,7 +1008,10 @@ def _theme_tables(monthly: pd.DataFrame, monitor: pd.DataFrame, dashboard: Any =
                 if selected and not frame.empty:
                     time_column = [c for c in ("competencia",) if c in frame]
                     notes.append(_raw_note(_ordered(frame)[[*time_column, *selected]]))
-            tables[theme].append(_rows_block(title, unit, rows, notes))
+            block = _rows_block(title, unit, rows, notes)
+            if theme in {"estrutura", "atraso"}:
+                block = _annotate_ratios(block, monthly, monitor, defaults)
+            tables[theme].append(block)
     for theme, title, unit, rows, notes in ime_tables:
         rows = [row for row in rows if keep(theme, unit, row)]
         if rows:
@@ -1045,10 +1096,8 @@ def _limited_coverage(chart: ChartBlock | None) -> ChartBlock | TextBlock | None
         return None
     values = [(month, value) for month, value in zip(chart.categories, chart.series[0].values) if value is not None]
     if values and all(value > COVERAGE_LIMIT for _, value in values):
-        month, value = values[-1]
-        months = "em todos os meses informados" if len(values) > 1 else f"em {month}"
-        return TextBlock(chart.title, f"Provisão acima de {_br(COVERAGE_LIMIT / 100, 0)} vezes o NPL > 90d {months}: "
-                         f"{_br(value, 0)}% em {month}.")
+        return TextBlock(chart.title, "A provisão superou dez vezes o NPL nos meses com cobertura calculável. "
+                         "O apêndice detalha os saldos e as razões.")
     return replace(chart, limit=COVERAGE_LIMIT)
 
 
@@ -1121,6 +1170,113 @@ def _trivial_sentence(chart: ChartBlock) -> TextBlock:
             qualifier = "nas competências disponíveis" if len(valid) < len(spec.values) else "em todo o período"
             parts.append(f"{spec.label}: {_br(valid[0][1], spec.decimals)}{suffix} {qualifier}.")
     return TextBlock(chart.title, "\n".join(parts))
+
+
+def _pairs(blocks: Iterable[Any]) -> list[tuple[Any, Any]]:
+    selected = [block for block in blocks if block is not None]
+    return [(selected[i], selected[i + 1] if i + 1 < len(selected) else None) for i in range(0, len(selected), 2)]
+
+
+def _peak(row: _Row | None) -> float:
+    return max((abs(v) for x in row.values.values() if (v := _number(x)) is not None), default=0) if row else 0
+
+
+def _credit_panels(rows, ime, credit, dashboard, key):
+    """Use separate axes for different orders of magnitude, without a dual-axis plot."""
+    pieces = []
+    late, allowance = ime.get("inadimplencia_pct"), ime.get("provisao_pct_direitos")
+    split = late and allowance and separate_scales(late.values.values(), allowance.values.values())
+    first, old, total = (rows.get(k) for k in ("npl_1_90_pct", "npl_91_360_pct", "npl_1_360_pct"))
+    shared = bool(late and total and _same_values(late, total, "%"))
+    if first or old:
+        series = [(f"{key}:npl_1_90_pct", "1–90 dias", first), (f"{key}:npl_91_360_pct", "91–360 dias", old)]
+        title = "NPL por faixa / carteira ex-360 · %"
+        if _peak(old) < RESIDUAL_PCT and first:
+            # Preserve the total when the second bucket is too small to draw.
+            series = [(f"{key}:npl_1_90_pct", "Vencidos", total or first)]
+            title = ("Vencidos de 1 a 360 dias" if total else "Vencidos de 1 a 90 dias") + " / carteira ex-360 · %"
+        pieces.append(_chart_from_rows(title, series, "%", kind="stacked",
+                                      notes=("A carteira ex-360 exclui créditos vencidos há mais de 360 dias.",)))
+    else:
+        pieces.append(_chart_from_rows("NPL / carteira ex-360 · %", [
+            (f"{key}:npl_over{d}_ex360_pct", f"NPL > {d}d", rows.get(f"npl_over{d}_ex360_pct")) for d in (30, 90)], "%"))
+    reported = [("ime:inadimplencia_pct", "Vencidos", late), ("ime:provisao_pct_direitos", "Provisão", allowance)]
+    if split or shared or not (late and allowance):
+        for i, (series_key, label, row) in enumerate(reported):
+            if row is None or (i == 0 and shared):
+                continue
+            pieces.append(_chart_from_rows(f"{label} / direitos creditórios (IME) · %", [(series_key, label, row)], "%",
+                                           decimals=2 if i else 1, notes=("Base do IME. Séries completas no apêndice.",)))
+    else:
+        pieces.append(_chart_from_rows("Vencidos e provisão / direitos creditórios (IME) · %", reported, "%",
+                                      notes=("Base do IME. Séries completas no apêndice.",)))
+    coverage = _limited_coverage(_chart_from_rows("Cobertura PDD / NPL > 90d ex-360 · %",
+        [(f"{key}:pdd_npl_over90_ex360_pct", "PDD / NPL > 90d", rows.get("pdd_npl_over90_ex360_pct"))], "%", kind="column"))
+    status = credit.get("_coverage", pd.Series(dtype="object"))
+    residual = int(status.eq("N/R").sum())
+    if residual and coverage is None:
+        zeros = int(status.eq("N/A").sum())
+        parts = [f"Em {residual} {'mês' if residual == 1 else 'meses'}, a base foi residual (N/R)."]
+        if zeros:
+            parts.append(f"O NPL foi zero em {zeros} {'mês' if zeros == 1 else 'meses'} (N/A).")
+        if "npl_over90_ex360" in credit:
+            high = _number(credit.loc[status.eq("N/R"), "npl_over90_ex360"].max())
+            if high is not None:
+                parts.append(f"Maior saldo residual de R$ {_br(high, 2)}.")
+        coverage = TextBlock("Cobertura PDD / NPL > 90d ex-360", " ".join(parts))
+    elif residual and isinstance(coverage, ChartBlock):
+        coverage = replace(coverage, caption=(*coverage.caption, f"Base residual em {residual} mês(es). Ver apêndice."))
+    pieces.extend((_aging_chart(dashboard) if dashboard is not None else None, coverage))
+    return _pairs(pieces)
+
+
+def _overdue_panels(rows, key):
+    def get(d, unit):
+        return rows.get(f"npl_over{d}_{unit}pct")
+
+    # A comparison is redundant only when *both* maturities match.
+    pairs = [(get(d, ""), get(d, "pl_")) for d in (30, 90)]
+    same = all((a is None and b is None) or (a and b and near_profiles(a.values, b.values)) for a, b in pairs)
+    blocks = []
+    for suffix, base in (("", "carteira bruta"), ("pl_", "PL")):
+        if same and suffix:
+            continue
+        series = [(f"{key}:npl_over{d}_{suffix}pct", f"NPL > {d}d", get(d, suffix)) for d in (30, 90) if get(d, suffix)]
+        if not series:
+            continue
+        # Keep the actual threshold in the title of a single-line chart.
+        visible = [item for item in series if _peak(item[2]) >= RESIDUAL_PCT]
+        if not visible:
+            if not any(_number(v) is not None for _, _, row in series for v in row.values.values()):
+                continue
+            if not blocks:
+                message = ("Os saldos informados ficaram abaixo de 0,005%." if any(_peak(item[2]) for item in series)
+                           else "Sem atraso nas observações informadas.")
+                blocks.append(TextBlock(f"Atraso acumulado / {base}", message))
+            continue
+        title = (visible[0][1] if len(visible) == 1 else "Atraso acumulado") + f" / {base} · %"
+        chart = _chart_from_rows(title, visible, "%", decimals=2)
+        if same:
+            chart = replace(chart, caption=("O apêndice traz as duas bases de cálculo, carteira bruta e PL.",))
+        blocks.append(chart)
+    return blocks
+
+
+def _roll_panel(rows, key):
+    series = [(f"{key}:{c}", _ALIASES[c].replace(" / a vencer", ""), rows[c]) for c in _ROLL_COLUMNS if c in rows]
+    points = [(abs(number), month, label, number) for _, label, row in series for month, value in row.values.items()
+              if (number := _number(value)) is not None]
+    if not points:
+        return None
+    peak, month, label, value = max(points)
+    if peak < ROLL_FLOOR_PCT:
+        if peak == 0:
+            return TextBlock("Migração por faixa", "As taxas de migração foram zero nos meses com base de cálculo.")
+        number = _br(value, 3) + "%" if peak >= .0005 else "menos de 0,001%"
+        return TextBlock("Migração por faixa", f"{label} atingiu {number} em {month}, maior valor do período. "
+                         "Todas as taxas ficaram abaixo de 0,05%.")
+    return _chart_from_rows("Roll rates · %", series, "%", decimals=2,
+                           notes=("Faixa de atraso atual dividida pela carteira a vencer em M-3, M-4, M-5 ou M-6.",))
 
 
 def _reading_date(value: Any) -> str:
@@ -1220,6 +1376,16 @@ def _clean_series_labels(frame: pd.DataFrame) -> pd.DataFrame:
 _WINDOW_COLUMN = "Meses"
 
 
+def _months_counted(summary: pd.DataFrame) -> dict[str, int]:
+    """Legacy exports without series identifiers can use unique labels only."""
+    counts = {}
+    for row in summary.to_dict("records"):
+        label = str(row.get("class_label") or row.get("label") or "").strip()
+        months = str(row.get("trailing_12m_competencias_utilizadas") or "").split(",")
+        counts[label] = 0 if label in counts else sum("/" in m for m in months)
+    return {label: count for label, count in counts.items() if count}
+
+
 def _return_windows(matrix: pd.DataFrame, summary: pd.DataFrame) -> tuple[list[tuple[str, ...]], list[str]]:
     """Mark stale/discontinuous windows and keep very short extrapolations in notes."""
     by_key = {}
@@ -1276,6 +1442,30 @@ def _with_partial_windows(block: Any) -> Any:
                    numeric_columns=tuple(column for column in block.numeric_columns if column != _WINDOW_COLUMN))
 
 
+def _monthly_return_charts(matrix: pd.DataFrame, months: list[str]) -> list[ChartBlock]:
+    """Separate junior volatility from the senior series when space permits."""
+    groups = {"Sênior": [], "Subordinada e mezanino": []}
+    for index, row in matrix.iterrows():
+        label = str(row[RETURN_SERIES_COLUMN]).split(" (até ")[0].split(" (com intervalos)")[0]
+        values = tuple(_number(row[m]) for m in months)
+        if len([v for v in values if v is not None]) < 3 or len({round(v, 2) for v in values if v is not None}) < 2:
+            continue
+        group = "Sênior" if re.search(r"s[êe]nior", label, flags=re.I) else "Subordinada e mezanino"
+        groups[group].append(ChartSeries(f"returns:{len(groups[group])}", label, values, "%", 2))
+    if sum(map(len, groups.values())) > 6 or any(len(series) > 4 for series in groups.values()):
+        return []
+    charts = []
+    for group, series in groups.items():
+        if not series:
+            continue
+        name = group
+        if group != "Sênior":
+            name = "Cotas subordinadas" if all(s.label.startswith("Subordinada") for s in series) else "Outras séries"
+        title = "Retorno mensal · " + (series[0].label if len(series) == 1 else name) + " · %"
+        charts.append(ChartBlock(title, tuple(months), tuple(series), "%", (CVM_RETURN_REINVESTMENT_NOTE,)))
+    return charts
+
+
 def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_rates_by_fund, benchmark_spreads_by_fund,
                    lost: Iterable[str] = ()) -> dict[str, Any]:
     """``lost``: classes whose return is N/D for a reason said on the slide."""
@@ -1311,8 +1501,11 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     rest_columns = [column for column in matrix if column not in summary_columns and column not in month_columns]
     formats = {str(column): "number:0" if "bps" in str(column) else "percent:2" for column in matrix.columns[1:]}
     label_note = "Séries originais: " + "; ".join(raw_series) + "\n" + "\n".join(window_notes)
-    lost = set(lost)
-    keep_rows = tuple(index for index, label in zip(matrix.index, raw_series) if label in lost)
+    if lost:
+        label_note += "\nRetornos sem conciliação: " + ", ".join(sorted(lost)) + "."
+    # A series with no usable return does not merit an empty row. Its
+    # identity, window and filing problem remain in the coverage notes.
+    keep_rows = ()
     informed = [number for column in [*month_columns, RETURN_TRAILING_12M_COLUMN, RETURN_YTD_COLUMN] if column in matrix
                 for value in matrix[column] if (number := _number(value)) is not None]
     if informed and all(value == 0 for value in informed):
@@ -1328,9 +1521,10 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
                 f"> {_br(COVERAGE_LIMIT, 0)}%" if (number := _number(value)) is not None and number > COVERAGE_LIMIT else value
                 for value in table[RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN]]
         if RETURN_TRAILING_12M_COLUMN in table:
+            legacy = _months_counted(summary_frame) if not matrix.attrs.get("series_keys") else {}
             table.insert(table.columns.get_loc(RETURN_TRAILING_12M_COLUMN) + 1, _WINDOW_COLUMN, pd.Series(
-                [len(used) if used and _number(value) is not None else None
-                 for used, value in zip(periods, table[RETURN_TRAILING_12M_COLUMN], strict=True)], index=table.index, dtype=object))
+                [(len(used) or legacy.get(label)) if _number(value) is not None else None
+                 for label, used, value in zip(raw_series, periods, table[RETURN_TRAILING_12M_COLUMN], strict=True)], index=table.index, dtype=object))
         result["summary_block"] = TableBlock("Retorno acumulado por série · %", table,
             {**{str(c): formats[str(c)] for c in summary_columns[1:]}, _WINDOW_COLUMN: "number:0"},
             (CVM_RETURN_REINVESTMENT_NOTE, label_note), tuple(map(str, table.columns[1:])), keep_rows=keep_rows)
@@ -1366,6 +1560,7 @@ def _return_blocks(outputs: Any, cnpj: str, monthly: pd.DataFrame, monthly_cdi_r
     cdi_notes = (CVM_RETURN_REINVESTMENT_NOTE, f"CDI: {matrix.attrs.get('cdi_source', 'benchmark não solicitado')}",
                  f"CDI sem competência: {matrix.attrs.get('cdi_missing_competencias', ())}", label_note)
     if month_columns:
+        result["history_charts"] = _monthly_return_charts(matrix, month_columns)
         result["monthly_block"] = TableBlock("Retorno mensal por série · %", matrix[[RETURN_SERIES_COLUMN, *month_columns]].copy(),
             {str(c): "percent:2" for c in month_columns}, cdi_notes, tuple(map(str, month_columns)), keep_rows=keep_rows)
     if rest_columns:
@@ -1699,8 +1894,12 @@ def build_portfolio_deck_spec(
                          "appendix" if appendix else "content", layout, section,
                          tuple(text for text in caveat if text), tuple(text for text in reading if text))
 
-    snapshot = _snapshot(scopes, dashboard, dashboard_summary_competencia)
-    comparison = _fund_comparison(scopes)
+    # Views used by charts and comparisons leave unreconciled months blank.
+    # Keep the original frames for the appendix, including the two NPL bases.
+    visual_scopes = [(cnpj, name, presentation_frame(monthly), presentation_frame(monitor), cohorts)
+                     for cnpj, name, monthly, monitor, cohorts in scopes]
+    snapshot = _snapshot(visual_scopes, dashboard, dashboard_summary_competencia)
+    comparison = _fund_comparison(visual_scopes)
     if comparison is not None and not comparison.numeric_columns:
         comparison = None  # no fund has any value: the coverage slide says why
     annex_mode = fund_annex if fund_annex != "auto" else ("metrics" if len(funds) <= FUND_ANNEX_MAX_FUNDS else "summary")
@@ -1720,13 +1919,15 @@ def build_portfolio_deck_spec(
     main_dashboard = dashboard
     theme_tables, omitted = _theme_tables(main_monthly, main_monitor, main_dashboard)
     coverage_notes.extend(omitted)
+    original_monthly = main_monthly
+    main_monthly, main_monitor = visual_scopes[0][2:4]
     credit = main_monitor if not main_monitor.empty else main_monthly
     rows_main = {**_frame_rows(main_monthly, [c for _, _, _, cols in _THEME_TABLES for c in cols], "Base mensal"),
                  **{k: v for k, v in _frame_rows(main_monitor, [c for _, _, _, cols in _THEME_TABLES for c in cols], "Monitoramento").items()
                     if k not in main_monthly}}
     ime_rows: dict[str, _Row] = {}
     if main_dashboard is not None:
-        ime_rows.update(_frame_rows(_frame(getattr(main_dashboard, "subordination_history_df", None)), ("subordinacao_pct",), "IME"))
+        ime_rows.update(_frame_rows(presentation_frame(_frame(getattr(main_dashboard, "subordination_history_df", None)), ime=True), ("subordinacao_pct",), "IME"))
         ime_rows.update(_frame_rows(_frame(getattr(main_dashboard, "default_history_df", None)),
                                     ("inadimplencia_pct", "provisao_pct_direitos", "cobertura_pct"), "IME"))
     key = main_cnpj
@@ -1756,11 +1957,21 @@ def build_portfolio_deck_spec(
         classes = [s for s in (series("pl_senior", "Sênior"), series("pl_subordinada_mezz_ex360", "Subordinada + mezanino")) if s]
     pl_by_class = _chart_from_rows("PL por classe · R$ milhões", classes, "R$ mm", kind="stacked",
                                    notes=("Classes de cota da base mensal; total no topo da coluna.",)) if len(classes) >= 2 else None
-    pl_share = _share_chart("PL por classe · % do PL", pl_by_class)
-    apart, apart_note = _classes_against_total(pl_by_class, rows_main.get("pl_total"))
-    if apart:
-        pl_by_class = replace(pl_by_class, caption=(apart,), notes=(*pl_by_class.notes, apart_note))
-        pl_share = replace(pl_share, caption=("Participação de cada classe na soma das classes.",))
+    pl_share = _share_chart("Participação na soma das classes · %", pl_by_class)
+    gaps = [_row_month(row) for _, row in main_monthly.iterrows() if row.get("_class_gap", False)]
+    apart, apart_note = "", ""
+    if gaps:
+        raw = _frame_rows(original_monthly, ("pl_senior", "pl_mezzanino", "pl_subordinada_strict"), "Base mensal")
+        original = _chart_from_rows("", [(k, k, v) for k, v in raw.items()], "R$ mm", kind="stacked")
+        apart, apart_note = _classes_against_total(original, rows_main.get("pl_total"))
+        if apart_note:
+            all_document_sources.append(apart_note)
+        if pl_by_class is not None:
+            pl_by_class = replace(pl_by_class, caption=(apart or "Classes sem conciliação com o PL. Ver apêndice.",),
+                                  notes=(*pl_by_class.notes, apart_note))
+        # A second source cannot silently bridge the gap left in the first.
+        subordination_series = [(code, label, replace(row, values={m: None if m in gaps else v for m, v in row.values.items()}))
+                                for code, label, row in filter(None, subordination_series)]
     theme_pairs["estrutura"].append((pl_by_class, pl_share))
     theme_pairs["estrutura"].append((
         _chart_from_rows("Subordinação · %", [s for s in subordination_series if s], "%",
@@ -1768,32 +1979,10 @@ def build_portfolio_deck_spec(
         _chart_from_rows("Carteira bruta ex-360 · R$ milhões", [s for s in (series("carteira_ex360", "Carteira ex-360"),) if s], "R$ mm", kind="column",
                          notes=("Último mês em laranja.",)),
     ))
-    severity = [s for s in (series("npl_1_90_pct", "1–90 dias"), series("npl_91_360_pct", "91–360 dias")) if s]
-    theme_pairs["atraso"].append((
-        _chart_from_rows("NPL ex-360 por faixa · % da carteira", severity, "%", kind="stacked",
-                         notes=("Denominador: carteira bruta ex-360; vencidos acima de 360 dias excluídos.",)) if severity else
-        _chart_from_rows("NPL / carteira ex-360 · %", [s for s in (series("npl_over30_ex360_pct", "NPL > 30d"), series("npl_over90_ex360_pct", "NPL > 90d")) if s], "%",
-                         notes=("Denominador: carteira bruta ex-360; vencidos acima de 360 dias excluídos.",)),
-        _chart_from_rows("Vencidos e provisão / direitos creditórios (IME) · %",
-                         [s for s in (series("inadimplencia_pct", "Vencidos", ime_rows), series("provisao_pct_direitos", "Provisão", ime_rows)) if s], "%",
-                         notes=("Informe mensal (IME); denominador próprio, não substituído pelo NPL ex-360.",)),
-    ))
-    theme_pairs["atraso"].append((
-        _limited_coverage(_chart_from_rows("Cobertura PDD / NPL > 90d ex-360 · %", [s for s in (series("pdd_npl_over90_ex360_pct", "PDD / NPL > 90d"),) if s], "%", kind="column",
-                                           notes=("Último mês em laranja.",))),
-        _aging_chart(main_dashboard) if main_dashboard is not None else None,
-    ))
-    # Same numerators, two denominators: PL (regulation trigger) beside the gross portfolio.
-    gross_over_rows = _frame_rows(main_monthly, ("npl_over30_pct", "npl_over90_pct"), "Base mensal")
-    theme_pairs["atraso"].append((
-        _chart_from_rows("Atraso acumulado / PL · %", [s for s in (series("npl_over30_pl_pct", "NPL > 30d"), series("npl_over90_pl_pct", "NPL > 90d")) if s], "%",
-                         notes=("Critério usual de regulamento: vencidos / PL FIDC total (PL oficial do informe mensal).",)),
-        _chart_from_rows("Atraso acumulado / carteira bruta · %",
-                         [s for s in (series("npl_over30_pct", "NPL > 30d", gross_over_rows), series("npl_over90_pct", "NPL > 90d", gross_over_rows)) if s], "%",
-                         notes=("Mesmos numeradores; denominador: carteira bruta (direitos creditórios).",)),
-    ))
-    roll_chart = _chart_from_rows("Roll rates · %", [series(c, _ALIASES[c].replace(" / a vencer", "")) for c in _ROLL_COLUMNS if series(c)], "%", decimals=2,
-                                  notes=("Proxies: faixa de atraso atual / carteira a vencer M-3, M-4, M-5 ou M-6.",))
+    # Distinct bases, even when two measures happen to have the same value.
+    theme_pairs["atraso"] = _credit_panels(rows_main, ime_rows, credit, main_dashboard, key)
+    over_panels = _overdue_panels(rows_main, key)
+    roll_chart = _roll_panel(rows_main, key)
     complete_cohorts = _cohort_matrix(main_cohorts, recent=False) if not main_cohorts.empty else pd.DataFrame()
     cohort_panel = None
     cohorts_in_panel = False
@@ -1809,7 +1998,7 @@ def build_portfolio_deck_spec(
             # One cohort is a sentence, not a matrix.
             cells = [f"{column} {_br(value, 1)}%" for column, value in zip(view.columns[1:], view.iloc[0, 1:]) if _number(value) is not None]
             cohort_panel = TextBlock("Safras · %", f"Safra {view.iloc[0, 0]}: " + ("; ".join(cells) or "sem valores") + ".") if len(view) else None
-    theme_pairs["migracao"].append((roll_chart, cohort_panel))
+    theme_pairs["migracao"] = _pairs([*over_panels, cohort_panel, roll_chart])
     if not complete_cohorts.empty and not cohorts_in_panel:
         theme_tables["migracao"].append(TableBlock("Safras · %", complete_cohorts, {str(c): "percent:1" for c in complete_cohorts.columns[1:]},
                                                    (_raw_note(main_cohorts), "Safra proxy, numerador, denominador e estados originais preservados."),
@@ -1852,6 +2041,8 @@ def build_portfolio_deck_spec(
         result = returns_by_fund[fund_scopes[0][0]]
         if "chart" in result:
             theme_pairs["rentabilidade"].append((result["chart"], replace(result["summary_block"], compact=True)))
+            if len(result["summary_block"].frame) <= 6:
+                theme_pairs["rentabilidade"].extend(_pairs(result.get("history_charts", [])))
         elif "summary_block" in result:
             block = result["summary_block"]
             if isinstance(block, TextBlock) or (table_placement == "appendix" and len(block.frame) <= BODY_TABLE_ROWS):
@@ -1937,7 +2128,9 @@ def build_portfolio_deck_spec(
     readings = {theme: (_theme_reading(theme, rows_main),) for theme, _ in THEMES}
     mismatch = ("Retornos informados à CVM. Há diferenças em relação à variação das cotas, detalhadas nas notas de cobertura."
                 if any(issue.kind == UNRECONCILED for issue in recent) else "")
-    caveats = {"estrutura": (), "atraso": (ageing_note,), "migracao": (ageing_note,),
+    gap_note = (f"Composição do PL e subordinação sem conciliação em {month_ranges(gaps)}. Valores destacados no apêndice."
+                if gaps else "")
+    caveats = {"estrutura": (gap_note,), "atraso": (ageing_note,), "migracao": (ageing_note,),
                "rentabilidade": (return_sentence(recent, funds=not single_fund), fall_sentence(recent, funds=not single_fund), mismatch)}
     for theme, title in THEMES:
         pairs, kpis = _panel_pairs(theme_pairs[theme])
@@ -1994,7 +2187,7 @@ def build_portfolio_deck_spec(
                                     appendix=True, section=SECTION_FUNDS))
     elif not single_fund and annex_mode == "metrics":
         # By metric, not by fund: each page puts every fund side by side.
-        metric_pages, constant = _fund_metric_charts(fund_scopes)
+        metric_pages, constant = _fund_metric_charts([scope for scope in visual_scopes if scope[0] != "consolidado"])
         coverage_notes.extend(constant)
         for title, charts in metric_pages:
             by_age = title.startswith(("NPL", "Cobertura", "Roll"))
@@ -2220,6 +2413,14 @@ def build_portfolio_deck_spec(
             all_document_sources.append(str(line))
             continue
         context_rows.append({"Referência": label if content else "Contexto", "Conteúdo": content or label})
+    # Keep query metadata off the cover, combine it into one closing row.
+    details = dict(str(line).split(": ", 1) for line in reference_lines if ": " in str(line))
+    query = [details.get("Consulta solicitada") or requested_period_label, details.get("Consulta")]
+    if any(query):
+        context_rows.append({"Referência": "Janela solicitada e consulta", "Conteúdo": " · ".join(x for x in query if x)})
+    for key in ("Posição comum", "Última competência observada"):
+        if details.get(key):
+            context_rows.append({"Referência": key, "Conteúdo": details[key]})
     by_label = {row["Referência"]: row for row in context_rows}
     if "Posição comum" in by_label and "Última competência observada" in by_label:
         last = by_label["Última competência observada"]
@@ -2253,6 +2454,12 @@ def build_portfolio_deck_spec(
             base_rows.append({"Referência": "Regulamento" if single_fund else "Regulamentos", "Conteúdo": content[:1].upper() + content[1:] + "." + when})
     if any(issue.kind == FALL for issue in recent):
         base_rows.append({"Referência": "Quedas de cota confirmadas", "Conteúdo": fall_sentence(recent, funds=not single_fund) + " Valores nas notas."})
+    if gaps:
+        base_rows.append({"Referência": "PL por classe", "Conteúdo": gap_note})
+    if "_coverage" in credit and credit["_coverage"].eq("N/R").any() or (
+            main_dashboard is not None and any(coverage_status(row, ime=True) == "N/R" for row in
+                                               _frame(getattr(main_dashboard, "default_history_df", None)).to_dict("records"))):
+        base_rows.append({"Referência": "Cobertura da provisão", "Conteúdo": COVERAGE_NOTE})
     if mismatch:
         base_rows.append({"Referência": "Rentabilidade informada", "Conteúdo": mismatch})
     if any(issue.kind not in {FALL, UNRECONCILED} for issue in issues):
@@ -2430,7 +2637,8 @@ def build_portfolio_deck_spec(
     metadata = (f"{len(funds)} fundo{'s' if len(funds) != 1 else ''} · {period}",
                 f"Período solicitado: {requested_period_label or period}",
                 "Consulta: " + now.astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y %H:%M"))
-    return DeckSpec(portfolio_name, f"Carteira · {period}", metadata, tuple(page for page in ordered if page is not None))
+    subject = f"{len(funds)} fundos" if len(funds) > 1 else "Análise da carteira"
+    return DeckSpec(portfolio_name, f"{subject} · {period}", metadata, tuple(page for page in ordered if page is not None))
 
 
 __all__ = ["TableBlock", "ChartSeries", "ChartBlock", "TextBlock", "SlideSpec", "DeckSpec", "THEMES",

@@ -9,26 +9,28 @@ class PortfolioPptStyle:
     height: float = 540
     margin: float = 30
     title_top: float = 17
-    title_size: float = 25
-    context_top: float = 61
-    reading_top: float = 79
+    title_size: float = 20
+    context_top: float = 46
+    reading_top: float = 68
     reading_size: float = 11
-    context_size: float = 12
-    content_top: float = 105
+    context_size: float = 11
+    content_top: float = 98
     content_bottom: float = 478
-    footer_top: float = 498
+    footer_top: float = 504
     footer_size: float = 9
     font: str = "Calibri"
-    text: str = "24282E"
-    muted: str = "626970"
+    text: str = "262626"
+    ink: str = "000512"
+    stripe: str = "F2F2F2"
+    muted: str = "595959"
     orange: str = "EC7000"
-    grid: str = "E8EAED"
+    grid: str = "E6E6E6"
     white: str = "FFFFFF"
-    good: str = "16713B"
-    bad: str = "B32624"
+    good: str = "277928"
+    bad: str = "C00000"
     table_size: float = 11
     table_min_size: float = 10
-    section_size: float = 13
+    section_size: float = 11
     chart_size: float = 11
     chart_series_limit: int = 4
     month_columns: int = 13
@@ -46,22 +48,23 @@ DEFAULT_STYLE = PortfolioPptStyle()
 # Green and red belong to documented financial comparisons, never to series.
 SERIES_COLORS = {
     # Itaú BBA palette: vivid orange, black and greys.
-    "pl_senior": "1F1F1F", "pl_mezzanino": "8B9199", "pl_subordinada_strict": "EC7000",
+    "returns:0": "000512", "returns:1": "EC7000", "returns:2": "777777", "returns:3": "ADADAD",
+    "pl_senior": "000512", "pl_mezzanino": "878787", "pl_subordinada_strict": "EC7000",
     "pl_subordinada_mezz_ex360": "EC7000",
-    "subordinacao_total_ex360_pct": "EC7000", "subordinacao_pct": "1F1F1F",
-    "npl_1_90_pct": "1F1F1F", "npl_91_360_pct": "EC7000",
-    "npl_over30_ex360_pct": "EC7000", "npl_over90_ex360_pct": "1F1F1F",
-    "npl_over30_pl_pct": "EC7000", "npl_over90_pl_pct": "1F1F1F",
-    "npl_over30_pct": "EC7000", "npl_over90_pct": "1F1F1F",
-    "inadimplencia_pct": "1F1F1F", "provisao_pct_direitos": "EC7000",
-    "cobertura_pct": "626970", "pdd_npl_over90_ex360_pct": "8B9199",
-    "carteira_ex360": "8B9199", "pl_total": "1F1F1F", "duration_months": "626970",
-    "roll_61_90_m3_pct": "1F1F1F", "roll_91_120_m4_pct": "626970",
-    "roll_121_150_m5_pct": "8B9199", "roll_151_180_m6_pct": "EC7000",
-    "Até 30d": "C4C8CD", "31–90d": "8B9199", "91–180d": "626970", "181–360d": "1F1F1F", "> 360d": "EC7000",
-    "inadimplencia_pct_legacy": "EC7000", "over_1_pct": "EC7000", "over_30_pct": "1F1F1F",
-    "over_60_pct": "626970", "over_90_pct": "8B9199", "over_180_pct": "ACB1B7", "over_360_pct": "C4C8CD",
-    "pdd_pct": "8B9199", "cobertura_pdd_over90_pct": "626970",
+    "subordinacao_total_ex360_pct": "EC7000", "subordinacao_pct": "000512",
+    "npl_1_90_pct": "000512", "npl_91_360_pct": "EC7000",
+    "npl_over30_ex360_pct": "EC7000", "npl_over90_ex360_pct": "000512",
+    "npl_over30_pl_pct": "EC7000", "npl_over90_pl_pct": "000512",
+    "npl_over30_pct": "EC7000", "npl_over90_pct": "000512",
+    "inadimplencia_pct": "000512", "provisao_pct_direitos": "EC7000",
+    "cobertura_pct": "595959", "pdd_npl_over90_ex360_pct": "878787",
+    "carteira_ex360": "878787", "pl_total": "000512", "duration_months": "595959",
+    "roll_61_90_m3_pct": "000512", "roll_91_120_m4_pct": "595959",
+    "roll_121_150_m5_pct": "878787", "roll_151_180_m6_pct": "EC7000",
+    "Até 30d": "C4C4C4", "31–90d": "878787", "91–180d": "595959", "181–360d": "000512", "> 360d": "EC7000",
+    "inadimplencia_pct_legacy": "EC7000", "over_1_pct": "EC7000", "over_30_pct": "000512",
+    "over_60_pct": "595959", "over_90_pct": "878787", "over_180_pct": "ACACAC", "over_360_pct": "C4C4C4",
+    "pdd_pct": "878787", "cobertura_pdd_over90_pct": "595959",
 }
 
 
@@ -72,5 +75,5 @@ def series_color(key: str, style: PortfolioPptStyle = DEFAULT_STYLE) -> str:
     metric = key.rsplit(":", 1)[-1]
     if metric in SERIES_COLORS:
         return SERIES_COLORS[metric]
-    shades = (style.text, style.muted, "8B9199", "ACB1B7")
+    shades = (style.text, style.muted, "878787", "ACACAC")
     return shades[sum((index + 1) * ord(char) for index, char in enumerate(key)) % len(shades)]
