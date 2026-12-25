@@ -15,3 +15,9 @@ gatherUsageStats = false
 [client]
 toolbarMode = "minimal"
 showSidebarNavigation = false
+
+[runner]
+# Por padrão o Streamlit varre toda a memória do processo após cada clique e trava
+# todas as sessões enquanto isso: 0,9 s com uma carteira de 101 fundos aberta.
+# O coletor automático do Python continua ligado.
+postScriptGC = false
