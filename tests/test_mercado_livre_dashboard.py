@@ -1415,6 +1415,52 @@ class MercadoLivreDashboardTests(unittest.TestCase):
         assert loaded is not None
         self.assertTrue(loaded.warnings_df.empty)
 
+    def test_outputs_cache_follows_the_informes_it_was_built_from(self) -> None:
+        dashboard = _dashboard(
+            fund_name="FIDC A",
+            cnpj="11111111000111",
+            pl_total=100.0,
+            pl_senior=75.0,
+            pl_mezz=15.0,
+            pl_sub=10.0,
+            carteira=1_000.0,
+            pdd=100.0,
+            buckets={4: 40.0, 7: 10.0, 8: 10.0},
+        )
+        outputs = build_mercado_livre_outputs(
+            portfolio_id="portfolio-1", portfolio_name="Carteira",
+            dashboards_by_cnpj={"11111111000111": ("FIDC A", dashboard)}, period_label="01/2026 a 01/2026",
+        )
+        funds = (PortfolioFund(cnpj="11111111000111", display_name="FIDC A"),)
+        key = {"portfolio_id": "portfolio-1", "period_key": "2026-01-01::2026-01-01", "portfolio_funds": funds}
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            source = {"cache_dir": tmp_dir, "files": {}}
+            root = save_outputs_to_cache(
+                outputs, **key, base_dir=Path(tmp_dir), ime_sources={"11111111000111": source}
+            )
+            for current in (True, False):
+                with patch(
+                    "services.mercado_livre_dashboard.informe_source_is_current", return_value=current
+                ) as check:
+                    loaded = load_outputs_from_cache(**key, base_dir=Path(tmp_dir))
+                self.assertEqual(current, loaded is not None)
+                self.assertEqual(source, check.call_args.args[0])
+
+            # Saídas de versões anteriores, sem registro da origem, são recalculadas.
+            metadata = json.loads((root / "metadata.json").read_text(encoding="utf-8"))
+            del metadata["ime_sources"]
+            (root / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+            self.assertIsNone(load_outputs_from_cache(**key, base_dir=Path(tmp_dir)))
+
+    def test_excel_export_leaves_out_the_cache_control_record(self) -> None:
+        outputs = MercadoLivreOutputs(
+            fund_monthly={}, fund_wide={}, consolidated_monthly=pd.DataFrame(), consolidated_wide=pd.DataFrame(),
+            warnings_df=pd.DataFrame(), metadata={"portfolio_name": "Carteira", "ime_sources": {"1": {}}},
+        )
+        sheet = pd.read_excel(BytesIO(build_excel_export_bytes(outputs)), sheet_name="Metadados")
+        self.assertEqual(["portfolio_name"], sheet["chave"].tolist())
+
     def test_outputs_cache_invalidates_empty_required_csvs(self) -> None:
         dashboard = _dashboard(
             fund_name="FIDC A",

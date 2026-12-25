@@ -224,8 +224,16 @@ def render_saved_portfolio_delete_manager(
             st.rerun()
 
 
-@_cache_data_decorator
 def load_fidc_catalog_cached() -> pd.DataFrame:
+    # As fontes disponíveis entram na chave: um catálogo vazio ou parcial, montado enquanto
+    # a CVM não respondia, deixa de valer assim que o cadastro carrega.
+    loaded_sources = getattr(cvm_cadastro, "loaded_catalog_sources", None)
+    return _load_fidc_catalog_cached(loaded_sources() if callable(loaded_sources) else ())
+
+
+@_cache_data_decorator
+def _load_fidc_catalog_cached(loaded_sources: tuple[bool, ...]) -> pd.DataFrame:
+    _ = loaded_sources
     direct_loader = getattr(cvm_cadastro, "list_fidc_catalog", None)
     if callable(direct_loader):
         return direct_loader()

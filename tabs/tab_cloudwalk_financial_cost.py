@@ -48,6 +48,7 @@ from services.fidc_model.b3_curves import fetch_latest_taxaswap_curve
 from services.fidc_model.curves import INTERPOLATION_METHOD_FLAT_FORWARD_252, interpolate_curve
 from services.fund_name_display import short_fund_name as shared_short_fund_name
 from services.identifier_utils import format_cnpj, normalize_cnpj_digits
+from services.ime_loader import repair_cached_informes
 from services.waterfall_schedule import DEFAULT_REFERENCE_DATE, only_digits
 from tabs.ime_portfolio_support import build_portfolio_record_label_lookup, list_saved_portfolios
 
@@ -597,6 +598,8 @@ def _run_cost_engine(
     lines = list(funding_lines)
     fund_name_map = dict(fund_names)
     priced_cnpjs = {only_digits(line.cnpj) for line in lines if line.included and line.has_rate}
+    # Os motores abaixo leem os manifestos do cache direto e usam a última competência listada.
+    repair_cached_informes(DEFAULT_RUNTIME_CACHE_ROOT)
     snapshots = load_ime_financial_snapshots(
         scope_cnpjs,
         fund_names=fund_name_map,
