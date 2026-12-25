@@ -322,7 +322,7 @@ class ClientRetryTests(unittest.TestCase):
             return io.BytesIO(outcome)
 
         client = FundosNetClient()
-        client.opener = SimpleNamespace(open=open_)
+        client.transport = SimpleNamespace(read=lambda request, **kwargs: open_(request, kwargs["timeout"]).read())
         with patch("services.fundonet_client.time.sleep"):
             return client.download_documento(1)
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import Future, ThreadPoolExecutor
 import json
 import re
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from typing import Callable, Iterable
 import pandas as pd
 
 from services.fundonet_client import FundosNetClient, only_digits
+from services.fundonet_document_cache import InformeDocumentCache, shared_document_cache
 from services.fundonet_errors import (
     DocumentDownloadError,
     DocumentParseError,
@@ -26,6 +28,7 @@ from services.fundonet_export import (
 )
 from services.fundonet_models import DocumentoFundo
 from services.fundonet_parser import ParsedInformeXml, parse_informe_mensal_xml
+from services.fundonet_transport import MAX_SIMULTANEOUS_REQUESTS
 
 
 ProgressCallback = Callable[[int, int, str], None]
@@ -49,8 +52,12 @@ class InformeMensalResult:
 
 
 class InformeMensalService:
-    def __init__(self, client: FundosNetClient | None = None) -> None:
+    def __init__(
+        self, client: FundosNetClient | None = None, *, document_cache: InformeDocumentCache | None = None
+    ) -> None:
         self.client = client or FundosNetClient()
+        # Um cliente próprio pode apontar para outra fonte: só usa o cache que lhe for dado.
+        self.document_cache = document_cache or (shared_document_cache() if client is None else None)
 
     def run(
         self,
@@ -59,6 +66,30 @@ class InformeMensalService:
         data_final: date,
         *,
         progress_callback: ProgressCallback | None = None,
+    ) -> InformeMensalResult:
+        executor = ThreadPoolExecutor(MAX_SIMULTANEOUS_REQUESTS, thread_name_prefix="fundonet-doc")
+        try:
+            return self._run(
+                cnpj_fundo, data_inicial, data_final, progress_callback=progress_callback, executor=executor
+            )
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
+
+    def _download(self, doc: DocumentoFundo) -> bytes:
+        if self.document_cache is None:
+            return self.client.download_documento(doc.id)
+        return self.document_cache.load(
+            doc.id, competencia=doc.competencia_label, download=self.client.download_documento
+        )
+
+    def _run(
+        self,
+        cnpj_fundo: str,
+        data_inicial: date,
+        data_final: date,
+        *,
+        progress_callback: ProgressCallback | None,
+        executor: ThreadPoolExecutor,
     ) -> InformeMensalResult:
         audit_rows: list[dict] = []
         workspace_dir = Path(tempfile.mkdtemp(prefix="fundonet-ime-"))
@@ -163,6 +194,9 @@ class InformeMensalService:
 
         provider_error: ProviderUnavailableError | None = None
 
+        # Os downloads correm em paralelo; o processamento segue a ordem das competências.
+        downloads: list[Future[bytes]] = [executor.submit(self._download, doc) for doc in documentos_selecionados]
+
         total_docs = len(documentos_selecionados)
         total_steps = total_docs + 2
         for index, doc in enumerate(documentos_selecionados, start=1):
@@ -184,7 +218,7 @@ class InformeMensalService:
                 status_documento=doc.status,
             )
             try:
-                xml_bytes = self.client.download_documento(doc.id)
+                xml_bytes = downloads[index - 1].result()
                 parsed = parse_informe_mensal_xml(xml_bytes, doc_id=doc.id)
                 scalar_df, list_df = self._decorate_parsed_frames(parsed, doc)
                 tidy_scalar_df = self._build_tidy_contract(contas_base_df=scalar_df, cnpj_fundo=cnpj)

@@ -16,6 +16,12 @@ import urllib.request
 
 from services.fundonet_errors import AuthenticationRequiredError, ProviderUnavailableError
 from services.fundonet_models import DocumentoFundo, FundoResolution
+from services.fundonet_transport import (
+    SHARED_TRANSPORT,
+    FundosNetTransport,
+    ProviderAskedToWaitError,
+    requested_wait_seconds,
+)
 
 
 BASE_URL = "https://fnet.bmfbovespa.com.br/fnet/publico"
@@ -58,12 +64,14 @@ class FundosNetClient:
         timeout_seconds: int = 30,
         max_retries: int = 2,
         user_agent: str = DEFAULT_USER_AGENT,
+        transport: FundosNetTransport | None = None,
     ) -> None:
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
         self.user_agent = user_agent
         self.cookie_jar = CookieJar()
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookie_jar))
+        self.transport = transport or SHARED_TRANSPORT
         self.csrf_token: Optional[str] = None
         self.referer_url: Optional[str] = None
 
@@ -289,10 +297,19 @@ class FundosNetClient:
         for attempt in range(retry_limit + 1):
             request = urllib.request.Request(url, headers=headers, method="GET")
             try:
-                with self.opener.open(request, timeout=timeout_seconds) as response:
-                    return response.read()
+                return self.transport.read(
+                    request, opener=self.opener, cookie_jar=self.cookie_jar, timeout=timeout_seconds
+                )
             except urllib.error.HTTPError as exc:
                 body = _read_error_body(exc)
+                requested_wait = requested_wait_seconds(exc.headers) if exc.code in (429, 503) else None
+                if exc.code == 429 or requested_wait is not None:
+                    # A pausa vale para o processo todo: os outros pedidos também esperam.
+                    self.transport.pause(
+                        requested_wait if requested_wait is not None else self._retry_sleep_seconds(attempt, error_stage)
+                    )
+                    if attempt < retry_limit:
+                        continue
                 if exc.code == 403:
                     raise AuthenticationRequiredError(
                         f"Requisição bloqueada pelo provedor (HTTP 403) em {path}.",
@@ -321,6 +338,9 @@ class FundosNetClient:
                         "timeout_seconds": timeout_seconds,
                     },
                 ) from exc
+            except ProviderAskedToWaitError as exc:
+                last_error = exc
+                break
             except (OSError, http.client.HTTPException) as exc:
                 # O urllib só converte em URLError as falhas ao enviar o pedido. Um corpo
                 # cortado (IncompleteRead) ou uma conexão derrubada na resposta
