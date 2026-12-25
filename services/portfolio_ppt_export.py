@@ -888,6 +888,13 @@ def _split_table(block, style, width=None, height=None):
                     break
             if end > start:
                 end = _clean_break(selected.frame, start, end, sections)
+                # Keep the last two funds together on short, tall text tables.
+                # Only move a row if the next page can hold both in full.
+                if not sections and end - start >= 3 and len(selected.frame) - end == 1:
+                    tail = replace(selected, frame=selected.frame.iloc[end - 1:])
+                    if (not str(tail.frame.iat[0, 0]).lstrip().startswith("↳")
+                            and _measure(tail, width, style) <= height):
+                        end -= 1
                 chunk = replace(selected, frame=piece(selected.frame, start, end))
                 if start or end < len(selected.frame):
                     chunk = _visible_slice(chunk, remove_rows=False)
@@ -1164,21 +1171,61 @@ def _balance_panels(cols, available):
                 item.height += row_room * len(item.block.frame)
 
 
+def _shelf_height(shelf):
+    if shelf["full"] is not None:
+        return shelf["full"].height
+    return max((sum(i.height for i in col) + BLOCK_GAP * (len(col) - 1)
+                for col in shelf["cols"] if col), default=0)
+
+
+def _balance_last_tables(slides, style):
+    """Keep a short final summary with the series to which it belongs."""
+    if len(slides) < 2:
+        return
+    previous, last = slides[-2:]
+    limit = style.content_bottom - style.content_top
+
+    def height(page):
+        return sum(_shelf_height(s) for s in page) + BLOCK_GAP * (len(page) - 1)
+
+    if height(last) >= .45 * limit:
+        return
+    first = last[0]["full"] or last[0]["cols"][0][0]
+    if not hasattr(first.block, "frame"):
+        return
+    while len(previous) > 1:
+        item = previous[-1]["full"]
+        if not item or not hasattr(item.block, "frame") or item.group != first.group:
+            break
+        if item.block.title.split(" · ")[0] != first.block.title.split(" · ")[0]:
+            break
+        moved = item.height + BLOCK_GAP
+        if height(last) + moved > limit or height(previous) - moved <= height(last):
+            break
+        last.insert(0, previous.pop())
+
+
 def _place(shelves, style):
     """Positions for one slide, top to bottom. Side-by-side blocks start on
     one line; a chart beside a single taller table takes its height."""
     half = _half(style)
 
-    def height_of(shelf):
-        if shelf["full"] is not None:
-            return shelf["full"].height
-        return max((sum(i.height for i in col) + BLOCK_GAP * (len(col) - 1) for col in shelf["cols"] if col), default=0)
+    # A small table below a full-width table no longer has a neighbour.
+    # Recheck its text at the new width before sharing the spare space.
+    if len(shelves) > 1 and any(s["full"] for s in shelves):
+        for i, shelf in enumerate(shelves):
+            items = [item for col in shelf["cols"] or () for item in col]
+            if len(items) == 1 and hasattr(items[0].block, "frame"):
+                item = items[0]
+                height = _measure(item.block, style.content_width, style, item.compact)
+                if height <= item.height:
+                    shelves[i] = {**shelf, "full": replace(item, full=True, height=height), "cols": None}
 
     # Consecutive full-width comparison tables can share the remaining
     # room. Keep a fixed gap and cap the growth of each data row.
     if len(shelves) > 1 and all(s["full"] and hasattr(s["full"].block, "frame") for s in shelves):
         available = style.content_bottom - style.content_top - BLOCK_GAP * (len(shelves) - 1)
-        extra = max(0., available - sum(height_of(s) for s in shelves))
+        extra = max(0., available - sum(_shelf_height(s) for s in shelves))
         rows = sum(len(s["full"].block.frame) for s in shelves)
         for shelf in shelves:
             item = shelf["full"]
@@ -1208,7 +1255,7 @@ def _place(shelves, style):
             charts = [col[0] for col in shelf["cols"] if col and col[0].chart]
             band = max((c.band for c in charts), default=0)
             for chart in charts:
-                chart.height, chart.band = height_of(shelf), band
+                chart.height, chart.band = _shelf_height(shelf), band
         else:
             # Rows of charts, two by two: plots of one row start together.
             for left, right in zip(*shelf["cols"]):
@@ -1221,7 +1268,7 @@ def _place(shelves, style):
                 item.x, item.y, item.width = style.margin + side * (half + style.gap), cy, half
                 placed.append(item)
                 cy += item.height + BLOCK_GAP
-        y += height_of(shelf) + BLOCK_GAP
+        y += _shelf_height(shelf) + BLOCK_GAP
     return placed
 
 
@@ -1341,7 +1388,9 @@ def _render(spec, style, dividers=None):
         if len(pages) == 1 and pages[0].layout == "grid":
             _draw_grid(prs, pages[0], style)
         else:
-            slides = [_place(shelves, style) for shelves in _pack(group["items"], style)]
+            packed = _pack(group["items"], style)
+            _balance_last_tables(packed, style)
+            slides = [_place(shelves, style) for shelves in packed]
             # A slide shared by two sections names both.
             titles = [" · ".join(dict.fromkeys(item.group for item in placed if item.group)) or group["title"] for placed in slides]
             read: set[str] = set()

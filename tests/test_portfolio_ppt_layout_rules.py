@@ -110,3 +110,28 @@ def test_wide_comparison_keeps_every_column_on_the_slide():
     numeric = tuple(frame.columns[2:])
     pieces = list(export._table_chunks(TableBlock("Comparação entre fundos", frame, {column: "number:1" for column in numeric}, numeric_columns=numeric), STYLE))
     assert [len(piece.frame.columns) for piece in pieces] == [8]
+
+
+def test_last_summary_follows_its_history_and_uses_whole_width():
+    def item(label, height, full=True):
+        block = TableBlock(label, pd.DataFrame({"Série": ["A"], "12m": ["2,50%"]}))
+        return export._Item(block, None, full, height, group="Apêndice")
+
+    items = [item("Migração · safras", 161), item("Retorno · mensal", 112),
+             item("Retorno · mensal (cont.)", 79), item("Retorno · 12m", 90, False)]
+    pages = export._pack(items, STYLE)
+    assert len(pages) == 2 and len(pages[-1]) == 1
+    export._balance_last_tables(pages, STYLE)
+    assert [len(page) for page in pages] == [2, 2]
+    placed = [part for page in pages for part in export._place(page, STYLE)]
+    assert [part.block.title for part in placed] == [part.block.title for part in items]
+    assert all(part.width == STYLE.content_width for part in placed)
+    assert all(part.y + part.height <= STYLE.content_bottom + .5 for part in placed)
+
+
+def test_last_pair_of_funds_stays_together_if_it_fits():
+    block = TableBlock("Comparativo", pd.DataFrame({"Fundo": list("ABCDE"), "Gestão": ["Gestor"] * 5}))
+    height = export._measure(export.replace(block, frame=block.frame.iloc[:4]), STYLE.content_width, STYLE)
+    pieces = list(export._split_table(block, STYLE, height=height))
+    assert [len(p.frame) for p in pieces] == [3, 2]
+    assert pd.concat(p.frame for p in pieces).equals(block.frame)
