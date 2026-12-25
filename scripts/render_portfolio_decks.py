@@ -99,7 +99,10 @@ def _private_cache(cache: Path, out: Path) -> None:
 
 
 def _cache_key(record, period, visual_months, today):
-    selection = (2, sys.version_info[:2], record.id, record.name, [f.to_dict() for f in record.funds],
+    from services.mercado_livre_dashboard import CALCULATION_SCHEMA_VERSION
+    from tabs.tab_fidc_ime import DASHBOARD_SCHEMA_VERSION
+
+    selection = (3, CALCULATION_SCHEMA_VERSION, DASHBOARD_SCHEMA_VERSION, sys.version_info[:2], record.id, record.name, [f.to_dict() for f in record.funds],
                  period.cache_key, period.mode, visual_months or display_month_count_for_period(period), today)
     return hashlib.sha256(json.dumps(selection, sort_keys=True).encode()).hexdigest()
 
