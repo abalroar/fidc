@@ -452,7 +452,7 @@ def _table(slide, block, x, y, width, *, style, compact=False, available=None):
         widths = [w * width / sum(widths) for w in widths]
     if available and heights:
         extra = max(0, available - (22 if block.title else 0) - header_h - sum(heights))
-        heights = [height + min(14., extra / len(heights)) for height in heights]
+        heights = [height + min(20., extra / len(heights)) for height in heights]
     width = sum(widths)
     tokens = _row_tokens(block)
     frame = slide.shapes.add_table(len(block.frame) + 1, len(block.frame.columns),
@@ -1125,6 +1125,8 @@ def _place(shelves, style):
     for shelf in shelves:
         if shelf["full"] is not None:
             item = shelf["full"]
+            if len(shelves) == 1 and hasattr(item.block, "frame"):
+                item.height = style.content_bottom - style.content_top
             item.x, item.y, item.width = style.margin, y, style.content_width
             placed.append(item)
             y += item.height + BLOCK_GAP

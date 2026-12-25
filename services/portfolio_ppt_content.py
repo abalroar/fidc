@@ -1225,7 +1225,7 @@ def _credit_panels(rows, ime, credit, dashboard, key):
                 parts.append(f"Maior saldo residual de R$ {_br(high, 2)}.")
         coverage = TextBlock("Cobertura PDD / NPL > 90d ex-360", " ".join(parts))
     elif residual and isinstance(coverage, ChartBlock):
-        coverage = replace(coverage, caption=(*coverage.caption, f"Base residual em {residual} mês(es). Ver apêndice."))
+        coverage = replace(coverage, caption=(*coverage.caption, f"Base residual em {residual} {'mês' if residual == 1 else 'meses'}. Ver apêndice."))
     pieces.extend((_aging_chart(dashboard) if dashboard is not None else None, coverage))
     return _pairs(pieces)
 
@@ -1654,7 +1654,9 @@ def _position_at_deck_month(found: dict[str, str], competence: str, monthly: pd.
     current = {"Posição": month, "PL": _format_brl_compact(worth)}
     if net is not None:
         current["Direitos creditórios / PL"] = _br(net / worth * 100, 1) + "%"
-    if subordinated is not None:
+    if last.get("_class_gap", False):
+        found = {key: value for key, value in found.items() if key not in ("Cotas sênior / PL", "Cotas subordinadas / PL")}
+    if subordinated is not None and not last.get("_class_gap", False):
         current["Cotas sênior / PL"] = _br(100 - subordinated, 1) + "%"
         current["Cotas subordinadas / PL"] = _br(subordinated, 1) + "%"
     if single_fund:
@@ -1827,6 +1829,7 @@ def build_portfolio_deck_spec(
     data_issues = tuple(data_issues)
     subordination_minimums = {_digits(cnpj): text for cnpj, text in (subordination_minimums or {}).items()}
     regulation_status = tuple(regulation_status)
+    status_by_fund = {status.cnpj: status for status in regulation_status}
     single_fund = len(funds) <= 1
     scopes = _scope_frames(funds, outputs, monitor_outputs)
     # Funds without any monthly record (failed load, no informe) leave the
@@ -2211,8 +2214,9 @@ def build_portfolio_deck_spec(
     issuance_tables = []
     # RDB evidence exists for one basket only: elsewhere it is not a gap.
     with_rdb = any(not _is_missing(getattr(item, "rdb_finding", None)) for item in analytical_data)
-    monthly_by_fund = {_digits(cnpj): monthly for cnpj, _, monthly, *_ in scopes}
+    monthly_by_fund = {_digits(cnpj): monthly for cnpj, _, monthly, *_ in visual_scopes}
     for item in analytical_data:
+        status = status_by_fund.get(_digits(getattr(item, "cnpj", "")))
         name = name_for(getattr(item, "cnpj", ""), short_fund_name(str(getattr(item, "name", "FIDC"))) or str(getattr(item, "name", "FIDC")))
         competence = _month(getattr(item, "competence", None))
         fields = (("Posição documental", competence), ("CNPJ", getattr(item, "cnpj", None)),
@@ -2227,6 +2231,10 @@ def build_portfolio_deck_spec(
                   ("RDB · leitura", getattr(item, "rdb_finding", None)), ("RDB · fonte", getattr(item, "rdb_source", None)))
         found = {label: str(value) for label, value in fields if not _is_missing(value)}
         absent = [label for label, value in fields if _is_missing(value) and not (label.startswith("RDB") and not with_rdb)]
+        if status and not status.matched:
+            found.pop("Subordinação mínima", None)
+            if any(f.field == "Subordinação mínima" for f in status.highlights):
+                absent = [field for field in absent if field != "Subordinação mínima"]
         undated = {"Volume emitido identificado", "Primeira emissão", "Última emissão"}
         if undated <= set(absent):
             absent = [label for label in absent if label not in undated] + ["Emissões (volume e datas)"]
@@ -2337,14 +2345,23 @@ def build_portfolio_deck_spec(
     def subordination_summary(name: str) -> str | None:
         """Known structure only: the curated 'Subordinação mínima da <classe>'
         fields. Free legal text is never paraphrased."""
+        cnpj = next((key for key, known in canonical.items() if known == name), "")
+        status = status_by_fund.get(cnpj)
+        if status and not status.matched:
+            return next((f.text for f in status.highlights if f.field == "Subordinação mínima"), None)
         fields = curated_short.get(name, {})
         parts = [f"{label.split(' da ', 1)[1].capitalize()}: {value}" for label, value in fields.items()
                  if label.casefold().startswith("subordinação mínima da ")]
         if parts:
             return "; ".join(parts)
-        cnpj = next((key for key, known in canonical.items() if known == name), "")
         return subordination_minimums.get(cnpj)
 
+    highlights = [s for s in regulation_status if s.highlights]
+    # A brief reading is scoped to named provisions. Do not carry the
+    # contractual minimum of a superseded regulation into the snapshot.
+    if single_fund and not position_rows and regulation_status:
+        position_rows.append((deck_entity, {}, ()))
+    sheet_included: set[str] = set()
     sheet_blocks = []
     if single_fund and position_rows:
         name, found, validations = position_rows[0]
@@ -2353,8 +2370,41 @@ def build_portfolio_deck_spec(
             found = {**found, "Subordinação mínima": summary_text + (" · cláusula integral nas notas" if len(found["Subordinação mínima"]) > _LONG_CELL else "")}
             if len(position_rows[0][1]["Subordinação mínima"]) > _LONG_CELL:
                 clauses.append({"Ref.": f"C{len(clauses) + 1}", "Campo": f"{name} · Subordinação mínima", "Cláusula integral": position_rows[0][1]["Subordinação mínima"]})
-        rows = [{"Campo": label, "Informação": value} for label, value in found.items() if label != "CNPJ"]
-        rows += [{"Campo": "Regulamento", "Informação": status.sentence()} for status in regulation_status[:1] if status.sentence()]
+        info = getattr(dashboard, "fund_info", {}) or {}
+        status = next(iter(regulation_status), None)
+        cadastro = {}
+        if status or info:
+            cnpj = _digits(main_cnpj)
+            if len(cnpj) == 14:
+                cadastro["CNPJ"] = f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}"
+            for field, names in (("Administração", ("nm_admin", "nome_administrador")),
+                                 ("Gestão", ("nm_gestor", "nome_gestor")),
+                                 ("Custódia", ("nm_custodiante", "nome_custodiante"))):
+                value = next((str(info[k]) for k in names if not _is_missing(info.get(k))), "")
+                if value:
+                    if field == "Custódia" and cadastro.get("Administração") == value:
+                        cadastro["Adm. e custódia"] = cadastro.pop("Administração")
+                    else:
+                        cadastro[field] = value
+        entries = {**cadastro, **{k: v for k, v in found.items() if k != "CNPJ"}}
+        if status and status.latest_id:
+            entries["Regulamento"] = status.document if status.current else status.sentence()
+            validations = (*validations, status.url, status.sentence())
+        elif status and status.sentence():
+            entries["Regulamento"] = status.sentence()
+        if status and status.highlights:
+            for fact in status.highlights[:2]:
+                if len(entries) >= 10:
+                    break
+                entries[fact.field] = f"{fact.text.rstrip('.')} · {fact.citation}"
+                sheet_included.add(fact.field)
+        elif summary_text and "Subordinação mínima" not in entries:
+            entries["Subordinação mínima"] = summary_text
+        if "Subordinação mínima" in entries:
+            missing_fields[name] = [f for f in missing_fields.get(name, ()) if f != "Subordinação mínima"]
+            if not missing_fields[name]:
+                missing_fields.pop(name)
+        rows = [{"Campo": field, "Informação": value} for field, value in entries.items()]
         if rows:
             frame = _shorten_long_cells(pd.DataFrame(rows), name, clauses, target=clause_target)
             sheet_blocks.append(TableBlock("Ficha do fundo", frame, notes=validations, compact=True))
@@ -2387,13 +2437,38 @@ def build_portfolio_deck_spec(
     sheet_beside_snapshot = single_fund and bool(sheet_blocks) and head[0] is not None
     if sheet_beside_snapshot:
         head[0] = replace(head[0], blocks=(*head[0].blocks, *(replace(block, compact=False) for block in sheet_blocks)), layout="panels",
-                          source=f"{head[0].source} · posição documental Fundos.NET/B3",
+                          source=f"{head[0].source} · Cadastro CVM · Fundos.NET/B3",
                           notes=(*head[0].notes, *sheet_notes, *clause_notes))
     # Sheet, emissions and matrices form one documentary flow.
-    outdated = [status for status in regulation_status if status.newer]
-    regulation_reading = "" if not outdated else (
-        f"Regulamento: {outdated[0].sentence()[:1].lower()}{outdated[0].sentence()[1:]}." if single_fund else
-        f"{len(outdated)} de {len(regulation_status)} fundos têm regulamento publicado depois da versão lida (lista em Referências e cobertura).")
+    outdated = [status for status in regulation_status if status.historical]
+    regulation_reading = ""
+    if outdated:
+        if single_fund:
+            regulation_reading = f"Matriz histórica. Documento de {_reading_date(outdated[0].read)}. "
+            regulation_reading += ("Os parâmetros atualizados constam da ficha e da leitura do regulamento."
+                                   if highlights else "A versão da matriz não foi confirmada na última consulta.")
+        else:
+            regulation_reading = (f"A matriz inclui versões históricas de {len(outdated)} fundos. "
+                                  "O quadro de regulamentos e as notas identificam as versões.")
+    brief_rows, brief_sources = [], []
+    for status in highlights:
+        name = name_for(status.cnpj, short_fund_name(legal_names.get(status.cnpj, "")) or status.cnpj)
+        brief_sources.append(f"{name} · CNPJ {status.cnpj} · {status.document} · {status.url}")
+        for fact in status.highlights:
+            if single_fund and fact.field in sheet_included:
+                continue
+            if single_fund:
+                brief_rows.append({"Parâmetro": fact.field, "Condição contratual": fact.text, "Página": fact.citation})
+            else:
+                brief_rows.append({"Fundo": name, "Parâmetro": fact.field, "Condição contratual": fact.text,
+                                   "Regulamento": f"{status.document} · {fact.citation}"})
+    if brief_rows:
+        label = "Parâmetros do regulamento" if single_fund else "Regulamentos por fundo"
+        source = "Fundos.NET · " + (highlights[0].document if single_fund else "Regulamentos da carteira")
+        documentary_slides.append(slide(label, deck_entity, (TableBlock(
+            "Critérios da classe" if single_fund else "Parâmetros revisados", pd.DataFrame(brief_rows),
+            compact=not single_fund, notes=tuple(brief_sources)),), section=label, source=source,
+            reading=("Os critérios são contratuais. A posição do informe mensal usa as bases indicadas em cada gráfico.",)))
     documentary_slides.append(slide("Ficha documental", deck_entity, (*(() if sheet_beside_snapshot else sheet_blocks), *issuance_tables),
                                     caveat=(regulation_reading,),
                                     source="CVM / Fundos.NET · posição documental · Fundos.NET/B3 · emissões",
@@ -2443,13 +2518,15 @@ def build_portfolio_deck_spec(
         when = f" Consulta ao Fundos.NET em {_reading_date(checked)}." if checked else ""
         if single_fund:
             content = "; ".join(status.sentence() for status in regulation_status if status.sentence())
-        elif outdated:
-            listed = [f"{name_for(status.cnpj, status.cnpj)} ({status.latest_label})" for status in outdated]
-            content = f"publicados depois da versão lida em {len(outdated)} de {len(regulation_status)} fundos" + (
-                f": {', '.join(listed)}" if len(listed) <= 6 else "; lista nas notas")
-            all_document_sources.append("Regulamentos publicados depois da versão lida: " + "; ".join(listed) + ".")
         else:
-            content = "nenhum publicado depois da versão lida"
+            matched = sum(s.matched for s in regulation_status)
+            unchecked = len(regulation_status) - matched - len(highlights)
+            content = (f"{matched} fundos com a versão da matriz confirmada. "
+                       f"{len(highlights)} com leitura dos principais parâmetros da versão listada. "
+                       f"{unchecked} sem confirmação da leitura mais recente")
+        for status in regulation_status:
+            all_document_sources.append(f"{name_for(status.cnpj, status.cnpj)} · {status.cnpj} · "
+                                        f"{status.document} · {status.sentence()} · {status.url}")
         if content:
             base_rows.append({"Referência": "Regulamento" if single_fund else "Regulamentos", "Conteúdo": content[:1].upper() + content[1:] + "." + when})
     if any(issue.kind == FALL for issue in recent):
@@ -2590,8 +2667,7 @@ def build_portfolio_deck_spec(
                           "séries mensais de cada fundo na página da carteira."})
     for warning in export_warnings:
         if "pacote comparativo não localizado" in str(warning):
-            warning = "Regulamento sem leitura revisada: a ficha e os quadros de documentos não entram." if single_fund else \
-                "Regulamentos sem leitura revisada para todos os fundos: a ficha e os quadros de documentos não entram."
+            warning = "Sem matriz documental completa. As leituras disponíveis identificam o documento e a data."
         base_rows.append({"Referência": "Parte indisponível", "Conteúdo": public_document_text(warning)})
     quality_rows, quality_notes = [], []
     for frame, origin in ((main_monthly, "Base mensal"), (main_monitor, "Monitoramento")):

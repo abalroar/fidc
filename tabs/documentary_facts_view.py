@@ -55,6 +55,45 @@ def _evidence(section, key: str) -> None:
             st.markdown(f"> {escape(item['excerpt'])}")
 
 
+def render_regulation_readings(portfolio: Any) -> bool:
+    """Show the current, scoped readings separately from the dated, full matrices."""
+    from services.fund_name_display import short_fund_name
+    from services.identifier_utils import format_cnpj
+    from services.regulation_versions import portfolio_regulation_status
+
+    readings = portfolio_regulation_status(portfolio.funds)
+    if not any(s.highlights or s.historical or (s.latest_id and not s.current) for s in readings):
+        return False
+    names = {fund.cnpj: short_fund_name(getattr(fund, "display_name", "") or fund.cnpj) for fund in portfolio.funds}
+    st.markdown("### Regulamentos")
+    by_fund = {s.cnpj: s for s in readings}
+    key = next(iter(by_fund))
+    if len(by_fund) > 1:
+        order = sorted(by_fund, key=lambda k: (not by_fund[k].highlights, names[k]))
+        key = st.selectbox(
+            "Fundo do regulamento", options=order,
+            format_func=lambda c: f"{names[c]} · {format_cnpj(c)}",
+            key=f"portfolio_regulation::{portfolio.id}",
+        )
+    item = by_fund[key]
+    if item.url:
+        st.markdown(f"[Regulamento · {item.document}]({item.url})")
+    if item.sentence():
+        st.caption(item.sentence() + ".")
+    if item.highlights:
+        frame = pd.DataFrame([
+            {"Parâmetro": fact.field, "Condição contratual": fact.text, "Página": fact.citation}
+            for fact in item.highlights
+        ])
+        st.markdown(_table("Principais parâmetros", frame, 0), unsafe_allow_html=True)
+    if item.checked:
+        st.caption(f"Fundos.NET · consulta em {item.checked_label} · páginas do PDF, contadas a partir da capa.")
+    if any(s.historical for s in readings):
+        st.caption("A matriz detalhada inclui documentos anteriores ou sem confirmação de versão. "
+                   "As datas e as fontes de cada campo constam da leitura documental.")
+    return bool(item.highlights)
+
+
 def render_documentary_facts(portfolio: Any) -> None:
     view = build_view(portfolio)
     st.markdown("### Documentos")
@@ -68,7 +107,7 @@ def render_documentary_facts(portfolio: Any) -> None:
     st.caption("— não se aplica ao fundo · n/d não localizado nos documentos lidos (motivo em Pendências)")
     if view.missing:
         names = ", ".join(c.short for c in view.columns if c.cnpj in view.missing)
-        st.info(f"Fundo ainda sem leitura documental: {names}. A comparação mostra os demais e inclui este fundo na fila de leitura.")
+        st.info(f"Sem matriz detalhada para {names}. A comparação mantém os fundos com matriz disponível.")
 
     token = re.sub(r"[^A-Za-z0-9_-]", "", str(getattr(portfolio, "id", "carteira")))
     readings = [(c.short, c.leitura) for c in view.columns if c.leitura]

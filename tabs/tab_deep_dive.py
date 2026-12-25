@@ -331,9 +331,13 @@ def render_tab_deep_dive(
         # fund of the basket is approved; versions are never mixed in a basket.
         from services.documentary_facts import portfolio_has_any_facts, portfolio_ready
         legacy = [m for m in manifests if deep_dive_matches_portfolio(m, selected_portfolio.id, selected_signature)]
+        from tabs.documentary_facts_view import render_regulation_readings
+        has_readings = render_regulation_readings(selected_portfolio)
         if portfolio_ready(selected_portfolio) or (not legacy and portfolio_has_any_facts(selected_portfolio)):
             from tabs.documentary_facts_view import render_documentary_facts
             render_documentary_facts(selected_portfolio)
+            return
+        if has_readings and not legacy:
             return
     if not manifests:
         st.info("Ainda não há curadoria documental disponível.")

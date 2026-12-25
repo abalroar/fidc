@@ -559,11 +559,14 @@ def _render_portfolio_analysis_content(
     # keeps documentary diligence usable for baskets without an IME cache and
     # avoids fetching 24 months merely to read a regulation.
     from services.documentary_diligence import has_documentary_diligence
+    from services.regulation_versions import portfolio_regulation_status
     # Scope, display window and coverage notes are filled after the data loads
     # but must read above the tabs they govern.
     header_slot = st.container()
     early_tabs = None
-    if has_documentary_diligence(selected_portfolio):
+    if has_documentary_diligence(selected_portfolio) or any(
+        s.highlights for s in portfolio_regulation_status(selected_portfolio.funds)
+    ):
         early_tabs = _render_portfolio_view_tabs(selected_portfolio)
         if early_tabs[-1].open:
             with early_tabs[-1]:
@@ -1451,8 +1454,10 @@ def _portfolio_download_context_signature(
         "services/portfolio_ppt_export.py", "services/portfolio_ppt_content.py",
         "services/portfolio_ppt_style.py", "services/portfolio_ppt_charts.py",
         "services/portfolio_ppt_metrics.py", "services/portfolio_data_quality.py",
-        "services/regulation_versions.py", "data/regulation_versions.json",
+        "services/portfolio_ppt_materiality.py", "services/fund_return_matrix.py",
+        "services/regulation_versions.py", "data/regulation_versions.json", "data/regulation_highlights.json",
     ))
+    source_paths.update(root / "data/documentary_facts" / f"{f.cnpj}.json" for f in selected_portfolio.funds)
     for directory in ("data/regulatory_profiles", "data/regulatory_knowledge", "data/deep_dives"):
         source_paths.update(path for path in (root / directory).rglob("*") if path.is_file())
     # Os valores carregados são resumidos uma vez; as versões dos arquivos, a cada execução.
@@ -1504,6 +1509,7 @@ def _prepare_complete_portfolio_pptx(
     from services.regulation_versions import portfolio_regulation_status
     from services.on_demand_download import PreparedDownload
 
+    regulation_status = portfolio_regulation_status(selected_portfolio.funds)
     dashboard_cnpjs = {scope.cnpj for scope in analysis.scopes if scope.kind == "fund"}
     fund_monthly = getattr(analysis.outputs, "fund_monthly", {}) or {}
     output_cnpjs = set(fund_monthly)
@@ -1551,16 +1557,18 @@ def _prepare_complete_portfolio_pptx(
             },
             fund_monthly=fund_monthly if quantitative else None,
         )
-        if not documentary_pages:
+        if not documentary_pages and not (regulation_status and all(s.current for s in regulation_status)):
             warnings.append("Curadoria documental: pacote comparativo não localizado para esta cesta.")
     except Exception as exc:  # noqa: BLE001
         documentary_manifest, documentary_pages = None, ()
         warnings.append(f"Curadoria documental: {exc}")
     bundle = analysis.aggregate_bundle
     dashboard = getattr(bundle, "dashboard", None) if consistent else None
-    if dashboard is None and consistent and len(selected_portfolio.funds) == 1:
+    # Aggregating one fund loses its administrator, manager and custodian.
+    if consistent and len(selected_portfolio.funds) == 1:
         scope = next((scope for scope in analysis.scopes if scope.kind == "fund"), None)
-        dashboard = getattr(scope, "dashboard", None)
+        if getattr(scope, "dashboard", None) is not None:
+            dashboard = scope.dashboard
     context = analysis.reference_context or build_portfolio_presentation_context(
         analysis=analysis, portfolio=selected_portfolio, period=period,
     )
@@ -1592,7 +1600,7 @@ def _prepare_complete_portfolio_pptx(
         monthly_cdi_rates_by_fund=monthly_cdi, benchmark_spreads_by_fund=spreads,
         presentation_context=context, export_warnings=tuple(warnings),
         include_conclusions=include_conclusions, table_placement=table_placement,
-        data_issues=data_issues, regulation_status=portfolio_regulation_status(selected_portfolio.funds),
+        data_issues=data_issues, regulation_status=regulation_status,
         subordination_minimums={fund.cnpj: minimum_subordination(fund.cnpj) for fund in selected_portfolio.funds},
     )
     return PreparedDownload(data=payload, warnings=tuple(warnings))
@@ -1746,7 +1754,10 @@ def _documentary_portfolio_content(portfolio: PortfolioRecord, *, reference_comp
     from services.documentary_facts import build_view, monthly_positions, portfolio_ready
     if portfolio_ready(portfolio):
         from tabs.documentary_facts_view import facts_comparison_content
-        manifest, pages = facts_comparison_content(portfolio, build_view(portfolio, monthly_positions(fund_monthly)) if fund_monthly else None)
+        if fund_monthly:
+            manifest, pages = facts_comparison_content(portfolio, build_view(portfolio, monthly_positions(fund_monthly)))
+        else:
+            manifest, pages = facts_comparison_content(portfolio)
         return manifest, tuple(pages)
 
     from services.deep_dive_store import deep_dive_portfolio_match_rank, list_deep_dives

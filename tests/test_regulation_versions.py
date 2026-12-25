@@ -72,3 +72,64 @@ def test_missing_documents_say_the_command_that_downloads_them(tool, monkeypatch
     assert "refresh_documentary_corpus.py --only-cnpj 12345678000190 --network" in tool.missing_documents("12.345.678/0001-90")
     monkeypatch.setattr(tool, "current_documents", lambda cnpj: ([object()], []))
     assert tool.missing_documents("12345678000190") == ""
+
+
+def test_late_delivery_of_an_older_document_is_not_the_most_recent_regulation():
+    documents = [SimpleNamespace(id=90, is_active=True, data_referencia_dt="2026-01-15", data_entrega_dt="2026-01-16"),
+                 SimpleNamespace(id=99, is_active=True, data_referencia_dt="2025-10-06", data_entrega_dt="2026-01-28")]
+    assert newest_regulation(documents)["id"] == 90
+    assert regulation_status("12345678000190", facts=FACTS, versions=_listed(90)).newer
+
+
+def _highlights():
+    return {"schema": 1, "reviewed_at": "2026-10-01", "funds": {"12345678000190": {
+        **_listed(200)["funds"]["12345678000190"], "sha256": "a" * 64, "facts": [
+            {"field": "Recebíveis", "text": "CCBs.", "evidence": [
+                {"anchor": "cédulas", "page": 13}, {"anchor": "CCB", "page": 12}]}]}}}
+
+
+def test_updated_summary_preserves_scope_and_separate_previous_matrix_date():
+    status = regulation_status("12345678000190", facts=FACTS, versions=_listed(200), highlights=_highlights())
+    assert status.newer and status.current and not status.matched and status.historical
+    assert status.highlights[0].citation == "p. 12, 13"
+    assert "matriz detalhada" in status.sentence() and "01/10/2025" in status.sentence()
+    assert "07/08/2026" in status.sentence() and "ainda não" not in status.sentence()
+    assert status.url.endswith("id=200")
+
+
+@pytest.mark.parametrize("field,value", [
+    ("date", "2026-08-08"), ("id", 199), ("delivered", "2026-08-09"), ("sha256", "bad"),
+    ("facts", [{}]), ("facts", [{"field": "Prazo", "text": "x", "evidence": [{"anchor": "a", "page": 0}]}]),
+])
+def test_review_never_follows_another_document_or_accepts_missing_sources(field, value):
+    data = _highlights()
+    data["funds"]["12345678000190"][field] = value
+    status = regulation_status("12345678000190", facts=None, versions=_listed(200), highlights=data)
+    assert not status.current and not status.highlights
+
+
+def test_identity_and_approval_are_required_before_using_a_detailed_reading():
+    listed = _listed(100, "2025-10-01")
+    for facts in (dict(FACTS, validation={"approved": False}), dict(FACTS, cnpj="99999999000110")):
+        assert not regulation_status("12345678000190", facts=facts, versions=listed).current
+    assert not regulation_status("12345678000190x", facts=FACTS, versions=listed).current
+    assert not regulation_status("12345678000190", facts=FACTS, versions=_listed(100, "2025-10-02")).current
+
+
+def test_offline_document_check_compares_original_file_and_physical_pages(monkeypatch, tmp_path):
+    import hashlib
+    from scripts import check_regulation_versions as check
+
+    key = "12345678000190"
+    payload = b"local test file"
+    (tmp_path / (key + ".pdf")).write_bytes(payload)
+    highlights = _highlights()
+    with pytest.raises(ValueError, match="difere"):
+        check.check_evidence(key, tmp_path, _listed(200), highlights)
+    highlights["funds"][key]["sha256"] = hashlib.sha256(payload).hexdigest()
+    monkeypatch.setattr(check.subprocess, "run", lambda *a, **kw: SimpleNamespace(
+        stdout=("\f" * 11 + "CCB\fCÉDU-LAS").encode()))
+    check.check_evidence(key, tmp_path, _listed(200), highlights)
+    highlights["funds"][key]["facts"][0]["evidence"][0]["page"] = 11
+    with pytest.raises(ValueError, match="página 11"):
+        check.check_evidence(key, tmp_path, _listed(200), highlights)
