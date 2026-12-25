@@ -293,3 +293,20 @@ def test_stack_legend_does_not_turn_a_small_overdue_balance_into_zero():
               ChartSeries("b", "31–90d", (.001,) * 24, "%", 1))
     block = ChartBlock("Aging", tuple(str(x) for x in range(24)), series, "%", kind="stacked")
     assert series_names(block, [(s, s.values) for s in series]) == ["Até 30d >99,9%", "31–90d <0,1%"]
+
+
+def test_large_basket_composition_uses_exact_month_and_verified_total():
+    from services.portfolio_ppt_content import _largest_balances
+
+    def scope(name, balance, month="11/2026"):
+        return name, name, pd.DataFrame([{"competencia": month, "pl_total": balance}])
+
+    total = scope("Consolidado", 28)
+    total[2]["funds_present_count"] = 7
+    scopes = [total, scope("Antigo", 97, "10/2026"), *(scope(str(v), v) for v in range(1, 8))]
+    panel = _largest_balances(scopes)
+    assert panel.frame.Fundo.tolist() == ["7", "6", "5", "4", "3", "Demais fundos (2)"]
+    assert panel.frame["% do total"].sum() == pytest.approx(100)
+    assert _largest_balances(scopes[:-1]) is None
+    total[2]["pl_total"] = 30
+    assert _largest_balances(scopes) is None

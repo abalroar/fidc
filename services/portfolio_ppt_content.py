@@ -689,6 +689,42 @@ def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFr
     return TableBlock(name, frame, notes=tuple(notes), numeric_columns=tuple(c for c in ("Valor", "Var. mensal", "Var. anual") if c in frame), cell_colors=colors, snapshot=True)
 
 
+def _largest_balances(scopes) -> TableBlock | None:
+    """Largest contributors to NAV in one month. Never mix earlier fund positions."""
+    consolidated = _ordered(scopes[0][2])
+    if consolidated.empty:
+        return None
+    latest = consolidated.iloc[-1]
+    month = _row_month(latest)
+    total = _number(latest.get("pl_total"))
+    count = _number(latest.get("funds_present_count"))
+    if not total or total <= 0 or not count:
+        return None
+    balances = []
+    for _, name, monthly, *_ in scopes[1:]:
+        if monthly.empty:
+            continue
+        end = _ordered(monthly).iloc[-1]
+        if _row_month(end) != month:
+            continue
+        amount = _number(end.get("pl_total"))
+        if amount is None or amount < 0:
+            return None
+        balances.append((name, amount))
+    if len(balances) != count or abs(math.fsum(value for _, value in balances) - total) > .01:
+        return None
+    balances.sort(key=lambda pair: -pair[1])
+    if len(balances) > 6:
+        others = math.fsum(value for _, value in balances[5:])
+        balances[5:] = [(f"Demais fundos ({len(balances) - 5})", others)]
+    rows = [{"Fundo": name, "PL (R$ MM)": value, "% do total": 100 * value / total} for name, value in balances]
+    return TableBlock(f"Composição do PL consolidado · {month}", pd.DataFrame(rows),
+                      {"PL (R$ MM)": "money_value:1", "% do total": "percent:1"},
+                      ("A participação considera o PL dos fundos com informe no mês. "
+                       "Os pesos não representam a alocação de um investidor.",),
+                      ("PL (R$ MM)", "% do total"))
+
+
 def _fund_comparison(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFrame]]) -> TableBlock | None:
     """One row per fund, so the table grows downwards for any basket size
     and every fund shows its own position cut."""
@@ -2069,6 +2105,11 @@ def build_portfolio_deck_spec(
             "As posições de FIAGRO aparecem separadamente no apêndice e ficam fora dos totais de FIDC.")))
     head: list[SlideSpec | None] = [slide("Snapshot", deck_entity, tuple(block for block in (snapshot, comparison)
                                                                     if block is not None and not block.frame.empty), caveat=(perimeter, registration_notice, older,), notes=perimeter_counts)]
+
+    if annex_comparison is not None and head[0] is not None:
+        contribution = _largest_balances(visual_scopes)
+        if contribution is not None:
+            head[0] = replace(head[0], blocks=(*head[0].blocks, contribution), layout="panels")
 
     # ---- Main scope (single fund or consolidated): charts and series by theme.
     main_dashboard = dashboard
