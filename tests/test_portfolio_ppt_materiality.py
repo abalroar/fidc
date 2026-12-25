@@ -404,3 +404,12 @@ def test_partial_comparison_names_the_horizon_and_keeps_cell_formats():
     full = _with_partial_windows(table)
     assert full.numeric_columns == ("Acum. 12m (%)",)
     assert list(full.frame) == ["Série", "Acum. 12m (%)"]
+
+
+def test_document_continuation_names_the_visible_criteria_and_not_the_sections_on_prior_pages():
+    from types import SimpleNamespace
+    from services.portfolio_ppt_export import _document_subject
+    rows = pd.DataFrame({"Critério": ["Custos e remuneração", "Taxa", "Eventos e fluxo"],
+                         "Fundo": ["", "1%", ""]}, index=[8, 9, 10])
+    block = TableBlock("Documentos (cont.)", rows, section_rows=(0, 4, 8, 10))
+    assert _document_subject([SimpleNamespace(group="Documental", block=block)]) == "Custos e remuneração · Eventos e fluxo"

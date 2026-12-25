@@ -1374,6 +1374,29 @@ def _groups(spec):
     return groups
 
 
+def _document_subject(placed) -> str:
+    """Use only section rows actually present on this continuation page."""
+    titles = {
+        "Emissões documentadas": "Emissões", "Ficha dos fundos": "Perfil dos fundos",
+        "Regulamentos por fundo": "Regulamentos", "Condições dos regulamentos": "Regulamentos",
+        "Documentos e pares": "Comparação com pares", "Comparativo da cesta": "Comparação entre fundos",
+        "Documentos": "Condições contratuais",
+    }
+    topics = []
+    for item in placed:
+        if item.group != "Documental":
+            continue
+        block = item.block
+        sections = getattr(block, "section_rows", ())
+        labels = [str(block.frame.at[i, block.frame.columns[0]]) for i in block.frame.index if i in sections] if sections else []
+        topic = block.title.removesuffix(" (cont.)").split(" · ")[0]
+        topics.extend(labels or [titles.get(topic, topic)])
+    names = list(dict.fromkeys(x for x in topics if x))
+    if len(names) <= 2:
+        return " · ".join(names)
+    return ", ".join([names[0].split(" e ")[0], *(s.split(" e ")[0].lower() for s in names[1:])])
+
+
 def _render(spec, style, dividers=None):
     prs = Presentation()
     prs.slide_width, prs.slide_height = Pt(style.width), Pt(style.height)
@@ -1401,6 +1424,10 @@ def _render(spec, style, dividers=None):
                     subjects = list(dict.fromkeys("Estrutura" if topic.startswith("Estrutura") else topic for topic in topics))
                     subject = " · ".join(subjects[:3]) if subjects else "Indicadores"
                     title = title.replace("Apêndice · séries", "Apêndice · " + subject)
+                if title == "Documental":
+                    subject = _document_subject(placed)
+                    if subject and text_width(f"{title} · {subject} (99/99)", style.title_size, bold=True) < style.content_width:
+                        title = f"{title} · {subject}"
                 original = titles[position]
                 numbered = _numbered(title, titles[:position + 1].count(original), titles.count(original))
                 _draw_items(prs, numbered, placed, style, pages[0], read)
