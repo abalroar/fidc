@@ -67,7 +67,7 @@ LOST_RETURNS = ("cota", "amortizacao")
 
 @dataclass(frozen=True)
 class DataIssue:
-    """One filed figure that the deck shows as N/D."""
+    """One filed observation omitted or shown with a qualification."""
     kind: str  # "faixas", "prazos", FALL or a key of RETURN_REASONS
     cnpj: str
     month: str
@@ -76,6 +76,8 @@ class DataIssue:
     # Overdue balance (R$); the return (%) with the amortization for
     # "amortizacao"; the return itself for FALL.
     amount: float = 0.0
+    payment_pct: float = 0.0
+    per_unit: bool = False
 
 
 def month_label(value: Any) -> str:
@@ -364,19 +366,25 @@ def _quota_values(dashboard: Any) -> dict[tuple[str, pd.Timestamp], tuple[float 
     return {key: value for key, value in values.items() if value != (None, None)}
 
 
-def _payments(dashboard: Any, labels: Mapping[str, str]) -> dict[tuple[str, pd.Timestamp], float]:
-    """Amortization paid (R$) by class and month. A redemption cancels quotas
-    and does not change their value."""
+def _payments(dashboard: Any, labels: Mapping[str, str], *, field: str = "valor_total") -> dict[tuple[str, pd.Timestamp], float]:
+    """Sum an identified class's amortizations, never redemptions. A partial
+    series of payments per unit cannot stand in for the month's full amount."""
     frame = getattr(dashboard, "event_history_df", None)
-    if not isinstance(frame, pd.DataFrame) or frame.empty or not {"competencia", "event_type"} <= set(frame.columns):
+    if not isinstance(frame, pd.DataFrame) or frame.empty or not {"competencia", "event_type", field} <= set(frame.columns):
         return {}
     paid: dict[tuple[str, pd.Timestamp], float] = {}
+    incomplete = set()
     for row in frame.to_dict("records"):
-        date, amount = _date(row["competencia"]), _number(row.get("valor_total")) or 0
-        if date is not None and str(row["event_type"]).startswith("amortiza") and amount > 0:
-            key = (str(row.get("class_key") or labels.get(str(row.get("label")), row.get("label"))), date)
+        date = _date(row["competencia"])
+        if date is None or not str(row["event_type"]).startswith("amortiza"):
+            continue
+        key = (str(row.get("class_key") or labels.get(str(row.get("label")), row.get("label"))), date)
+        amount = _number(row.get(field))
+        if amount is not None and amount > 0:
             paid[key] = paid.get(key, 0.0) + amount
-    return paid
+        elif field == "valor_cota" and (_number(row.get("valor_total")) or 0) > 0:
+            incomplete.add(key)
+    return {key: amount for key, amount in paid.items() if key not in incomplete}
 
 
 def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dashboard: Any) -> tuple[pd.DataFrame, pd.DataFrame, list[DataIssue]]:
@@ -388,6 +396,7 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
     junior = {date for (key, date), (_, net_worth) in quotas.items() if key.startswith("subordinada") and (net_worth or 0) > MIN_CLASS_PL}
     labels = {str(row.get("label")): _class_key(row) for row in history.to_dict("records")}
     paid = _payments(dashboard, labels)
+    per_unit = _payments(dashboard, labels, field="valor_cota")
     issues, blank = [], []
     flagged: dict[str, set[pd.Timestamp]] = {}
     empty: dict[str, set[pd.Timestamp]] = {}
@@ -399,7 +408,12 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
         quota, net_worth = quotas.get((key, date), (None, None))
         previous_quota, previous_net_worth = quotas.get((key, month_before), (None, None))
         change = quota_change(quota, previous_quota, previous_net_worth)
-        amortized = paid.get((key, date), 0.0) / previous_net_worth * 100 if change is not None else 0.0
+        # A subscription or redemption changes the number of quotas. Prefer
+        # the actual payment per quota, using the prior balance only as fallback.
+        unit = per_unit.get((key, date))
+        amortized = 0.
+        if change is not None:
+            amortized = (unit / previous_quota if unit else paid.get((key, date), 0.) / previous_net_worth) * 100
         listed = (key, date) in quotas or date not in reported
         if value == 0 and window_start is not None and date < window_start:
             # Balances start later than returns: a class without net assets
@@ -408,8 +422,10 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
         reason = return_problem(value, macro, change=change, amortized=amortized, net_worth=net_worth, listed=listed)
         if not reason and value == 0 and month_before in reported and (net_worth or 0) > MIN_CLASS_PL >= (previous_net_worth or 0):
             reason = "estreia"
-        uncertain = (not reason and change is not None and value - change > max(1., .01 * abs(value))
-                     and not amortized)
+        # Neither a simple difference nor arithmetic addition proves the
+        # return (flows and reinvestment dates may differ). Retain the filing.
+        uncertain = (not reason and change is not None
+                     and abs(value - change - amortized) > max(1., .01 * abs(value)))
         fell = (not reason and not uncertain and not amortized and value < -_RETURN_LIMIT.get(macro, float("inf"))
                 and date in junior and change is not None)
         if reason:
@@ -418,7 +434,8 @@ def _clean_returns(cnpj: str, history: pd.DataFrame, summary: pd.DataFrame, dash
             (empty if nothing_earned else flagged).setdefault(key, set()).add(date)
         if reason or fell or uncertain:
             issues.append(DataIssue(reason or (FALL if fell else UNRECONCILED), cnpj, month_label(date), str(row.get("class_label") or row.get("label") or key),
-                                    _br(value, 2) + "%", value if fell else (change or 0.0) + amortized))
+                                    _br(value, 2) + "%", value if fell else (change if uncertain else (change or 0.0) + amortized),
+                                    amortized if uncertain else 0., bool(unit) if uncertain else False))
     if blank:
         history = history.copy()
         history["retorno_mensal_pct"] = pd.to_numeric(history["retorno_mensal_pct"], errors="coerce")
@@ -684,9 +701,11 @@ def issue_notes(issues: Iterable[DataIssue], names: Mapping[str, str]) -> list[s
         elif issue.kind == "estreia":
             first_months.setdefault((name, issue.subject), []).append(issue.month)
         elif issue.kind == UNRECONCILED:
+            basis = "da cota anterior" if issue.per_unit else "do PL anterior da série"
+            payment = (f"A amortização equivale a {_br(issue.payment_pct, 2)}% {basis}." if issue.payment_pct
+                       else "Sem amortização identificada para a série.")
             lines.append(f"{name} · {issue.subject} · {issue.month}: retorno informado de {issue.original}, "
-                         f"variação da cota de {_br(issue.amount, 2)}%. Sem amortização identificada para a série. "
-                         "Mantido o retorno informado, sem estimar fluxos.")
+                         f"variação da cota de {_br(issue.amount, 2)}%. {payment} Mantido o retorno do informe.")
         elif issue.kind == FALL:
             lines.append(f"{name} · {issue.subject} · {issue.month}: retorno de {issue.original}, confirmado pela cota e mantido; "
                          "subordinada com PL positivo e sem amortização no informe.")

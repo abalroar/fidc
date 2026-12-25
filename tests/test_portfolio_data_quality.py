@@ -168,3 +168,24 @@ def test_payment_can_reconcile_a_flat_return_and_reported_performance_is_never_i
     assert [i.kind for i in issues] == ["cota"]
     monthly, _, issues = _one_class([1.0, 1.2], [(1000.0, WORTH), (980.0, WORTH)])
     assert monthly[-1] == 1.2 and [i.kind for i in issues] == ["diferenca"]
+
+
+def test_amortization_per_unit_handles_flows_and_keeps_unexplained_differences_visible():
+    from services.portfolio_data_quality import _clean_returns, issue_notes
+    hist = pd.DataFrame([{"competencia": "02/2026", "class_key": "sr", "class_macro": "senior",
+                          "class_label": "Cota 1", "retorno_mensal_pct": 1.0}])
+    balances = pd.DataFrame([{"competencia": period, "class_key": "sr", "vl_cota": quota, "pl": WORTH}
+                             for period, quota in [("01/2026", 1000.), ("02/2026", 960.)]])
+    event = {"competencia": "02/2026", "class_key": "sr", "event_type": "amortizacao",
+             "valor_total": WORTH * .07, "valor_cota": 50.}
+    dashboard = SimpleNamespace(quota_pl_history_df=balances, event_history_df=pd.DataFrame([event]))
+    shown, _, issues = _clean_returns("1", hist, pd.DataFrame(), dashboard)
+    assert shown["retorno_mensal_pct"].iloc[0] == 1.0 and not issues
+    dashboard.event_history_df = pd.DataFrame([dict(event, valor_cota=20.)])
+    shown, _, issues = _clean_returns("1", hist, pd.DataFrame(), dashboard)
+    assert shown["retorno_mensal_pct"].iloc[0] == 1.0
+    assert len(issues) == 1 and issues[0].kind == "diferenca"
+    assert "2,00% da cota anterior" in issue_notes(issues, {})[0]
+    dashboard.event_history_df = pd.DataFrame([event, dict(event, valor_cota=None, valor_total=WORTH*.01)])
+    _, _, issues = _clean_returns("1", hist, pd.DataFrame(), dashboard)
+    assert "8,00% do PL anterior" in issue_notes(issues, {})[0]
