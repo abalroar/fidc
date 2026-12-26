@@ -3,7 +3,7 @@
  "cnpj": "29226654000110",
  "name": "INVESTCRED FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
  "fund_type": "Crédito pessoal",
- "reviewed_at": "2026-10-13T16:17:14Z",
+ "reviewed_at": "2026-12-26T04:17:57Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -33,6 +33,13 @@
    "title": "Instrumento Particular de Emissão de Cotas",
    "date": "26/12/2024",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=808919"
+  },
+  "D5": {
+   "document_id": "1023848",
+   "kind": "Ata",
+   "title": "AGE",
+   "date": "28/10/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023848"
   }
  },
  "facts": {
@@ -307,11 +314,51 @@
    }
   },
   "sub_senior": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "PL/sênior ≥ 307%; subordinadas ≥ 2,07x a sênior, na 2ª e na 3ª série",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Relação mínima subordinadas/sênior definida no suplemento de cada série",
-   "sources": []
+   "reason": "Cálculo contratual usa a tabela de provisão do Anexo V; a posição do informe é aproximada",
+   "sources": [
+    {
+     "doc": "id1023848",
+     "document_id": "1023848",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "28/10/2025",
+     "page": 8,
+     "clause": "Suplemento",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023848",
+     "excerpt": "quenta por cento) a.a., acrescidos da variação da Taxa DI; Corporativo | Interno j) Razão de Garantia: 307% (trezentos e sete por cento), calculada conforme definição do glossário e descrito no Anexo V do Regulamento; k) Índice de Cobertura Sênior: 2,07x (duas vezes e sete centésimos), o qual, para referência, é igual a R$310.500.000,00 (trezentos e dez milhões e quinhentos mil reais) de cotas subordinadas na Data de Emissão, calculado conforme definição do glossário e descrito no Anexo V do Regulamento; l) Datas de Amortização (cronograma de amortizações programadas): amortização mensal, sem carência em relação à parcela correspondente à remuneração das cotas, e com carência de 66 (sessenta e seis) meses em relação à parcela equivalente ao principal das cotas sênior, considerando a data da 1ª (primeira) integralização de Cotas Seniores da 2ª Série (“Principal”); m) Data de Início da Amortização do Principal: 02 de dezembro de 2027;"
+    },
+    {
+     "doc": "id1023848",
+     "document_id": "1023848",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "28/10/2025",
+     "page": 9,
+     "clause": "Suplemento",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023848",
+     "excerpt": "érie; h) Data de Resgate: 36 (trinta e seis) meses após a data de emissão; i) Benchmark Sênior: 2,50% (dois inteiros e cinquenta por cento) a.a., acrescidos da variação da Taxa DI; j) Razão de Garantia: 307% (trezentos e sete por cento), calculada conforme definição do glossário e descrito no Anexo V do Regulamento; k) Índice de Cobertura Sênior: 2,07x (duas vezes e sete centésimos), o qual, para Corporativo | Interno referência, é igual a R$186.300.000,00 (cento e oitenta e seis milhões e trezentos mil reais) de cotas subordinadas na Data de Emissão, calculado conforme definição do glossário e descrito no Anexo V do Regulamento; l) Datas de Amortização (cronograma de amortizações programadas): amortização mensal, sem carência em relação à parcela correspondente à remuneração das cotas, e com carência de 24 (vinte e quatro) meses em relação à parcela equivalente ao principal das cotas sênior, considerando a data da 1ª (primeira) integralização de Cotas Seniores da 3ª Série (“Principal”); m) Data de Início da Amortização do Principal: 02 de dezembro de 2027; n) Regime de Distribuição: garantia firme de colocação, nos termos da Resolução CVM nº 160, de 13 de julho de 2022,conforme alterada. A oferta será intermediada pelo ITAÚ BBA ASSESSORIA FINANCEIRA S.A."
+    },
+    {
+     "doc": "id1023849",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 16,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "todos os fins, bem como seus respectivos aditamentos. Razão de Garantia significa a razão entre (a) o Patrimônio Líquido da Classe Única e (b) o valor total das Cotas Seniores da Classe Única em circulação. Reserva de Caixa significa uma reserva de caixa equivalente a, no mínimo, 1 (um) mês de despesas ordinárias da Classe Única, a ser constituída e controlada pela Gestora, para fins de cobertura dos encargos e despesas da Classe Única. Resolução CVM 30/21 significa a Resolução CVM nº 30, de 11 de maio de 2021 de 2013, conforme alterada, ou qualquer outra norma que venha a substituí-la. Resolução CVM 175/22 significa a Resolução da CVM nº 175, de 23 de dezembro de 2022, conforme alterada, que dispõe sobre a constituição, o funcionamento e a divulgação de informações dos fundos de investimento, bem como sobre a prestação de serviços para os fundos, in"
+    }
+   ],
+   "basis": "PL/sr",
+   "value": 307.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "sub_mezz": {
    "display": "—",
@@ -321,21 +368,43 @@
    "sources": []
   },
   "sub_check": {
-   "display": "Índice apurado diariamente pela gestora",
+   "display": "Diária, pela gestora; 15 dias seguidos fora do mínimo geram avaliação",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D1",
+     "doc": "id1023849",
      "document_id": "1023849",
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "29/10/2025",
-     "page": 15,
-     "clause": "Anexo IV",
+     "page": 63,
+     "clause": "Anexo, cl. 9.20",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
-     "excerpt": "Índice de Subordinação é o índice correspondente à razão entre (a) o valor total das Cotas Subordinadas e (b) o valor do Patrimônio Líquido da Classe Única, calculada diariamente pela Gestora. Instituições Financeiras são as instituições financeiras autorizadas a funcionar Conveniadas perante o BACEN com quem tenham sido celebrados Acordos Operacionais Credsystem para concessão de crédito aos Devedores."
+     "excerpt": "nforme definição do glossário e metodologia descrita no Anexo V ao presente Regulamento (“Índice de Cobertura Sênior”). O Índice de Cobertura Sênior será verificado diariamente pela Gestora. 9.21. A Classe Única terá como razão de garantia o percentual mínimo a ser indicado no Suplemento da respectiva série de Cotas, calculado conforme definição do glossário e metodologia descrita no Anexo V ao presente Regulamento (a “Razão de Garantia”). 9.22. Caso o Índice de Cobertura Sênior e/ou a Razão de Garantia, dispostos nos Artigos 9.20 e 9.21 acima não seja observado por 15 (quinze) dias consecutivos, a Administradora comunicará, imediatamente, tal ocorrência aos Cotistas, mediante o envio de correspondência ou por meio eletrônico, em ambos os casos com aviso de recebimento, tomando, em seguida, as demais medidas dispostas neste Anexo. VALORIZAÇÃO DAS COTAS E DOS ATIVOS DA CLASSE ÚNICA E ORDEM DE ALOCAÇÃO DOS RECURSOS 10.1. As Cotas da Classe Única, independentemente da Subclasse, serão calculadas todo Dia Útil conforme alocação de recursos da sua carteira abaixo descrita."
+    },
+    {
+     "doc": "id1023849",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 63,
+     "clause": "Anexo, cl. 9.22",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "forme definição do glossário e metodologia descrita no Anexo V ao presente Regulamento (a “Razão de Garantia”). 9.22. Caso o Índice de Cobertura Sênior e/ou a Razão de Garantia, dispostos nos Artigos 9.20 e 9.21 acima não seja observado por 15 (quinze) dias consecutivos, a Administradora comunicará, imediatamente, tal ocorrência aos Cotistas, mediante o envio de correspondência ou por meio eletrônico, em ambos os casos com aviso de recebimento, tomando, em seguida, as demais medidas dispostas neste Anexo. VALORIZAÇÃO DAS COTAS E DOS ATIVOS DA CLASSE ÚNICA E ORDEM DE ALOCAÇÃO DOS RECURSOS 10.1. As Cotas da Classe Única, independentemente da Subclasse, serão calculadas todo Dia Útil conforme alocação de recursos da sua carteira abaixo descrita. A primeira atribuição de resultados ocorrerá no Dia Útil seguinte à data de subscrição inicial da respectiva Subclasse e/ou série de Cotas, e a última na respectiva data de resgate. Na alocação de recursos da carteira da Classe Única, será adotado o seguinte procedimento: (a) pagamento das despesas e encargos da Classe Única devidos, nos termos deste Regulamento e a legislação aplicável; (b) recomposição da Reserva de Caixa, exceto na ocorrência de um Evento de Liquidação;"
+    },
+    {
+     "doc": "id1023849",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 70,
+     "clause": "Anexo, cl. 12.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "r Endossante cujos Direitos Creditórios representem pelo menos 50% (cinquenta por cento) da carteira da Classe Única; (viii) desenquadramento do Índice de Cobertura Sênior e/ou da Razão de Garantia por um período de 15 (quinze) dias consecutivos; (ix) caso haja qualquer questionamento judicial e/ou realizado por autoridade governamental a respeito da existência, validade, regularidade e/ou formalização dos Direitos Creditórios Elegíveis transferidos à Classe Única, que afete adversamente a Classe Única, de maneira a prejudicar a sua continuidade; (x) impossibilidade de aquisição de Direitos Creditórios Elegíveis devido à ordem judicial e/ou de autoridade governamental, que perdure por 20 (vinte) Dias Úteis consecutivos; (xi) em caso de descumprimento e/ou, conforme o caso, indícios de descumprimento das condições estabelecidas no Artigo 8.1.2 acima, que perdure por 20 (vinte) Dias Úteis consecutivos; (xii) caso, em determinado trimestre, seja verificado que a aquisição de Direitos Creditórios Elegíveis pelo Fundo seja 50% (cinquenta por cento) inferior em comparação com o último trimestre;"
     }
    ],
    "legacy": {
