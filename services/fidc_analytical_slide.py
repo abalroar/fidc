@@ -136,7 +136,7 @@ def _short_name(name: str) -> str:
 
 def _clean_remuneration(value: object) -> str:
     text = _display(value)
-    supported = re.search(r"\b(CDI|DI\s*\+|Taxa DI|IPCA|IGP-M|prefixad|residual|conforme (?:boletim|suplemento|regulamento)|não aplicável|N/D)\b", text, re.I)
+    supported = re.search(r"\b(CDI|DI\s*\+|Taxa DI|IPCA|IGP-M|prefixad[ao]s?|residual|conforme (?:boletim|suplemento|regulamento)|não aplicável|N/D)\b", text, re.I)
     return text if supported and len(text) <= 180 else "N/D — texto extraído sem associação confiável"
 
 

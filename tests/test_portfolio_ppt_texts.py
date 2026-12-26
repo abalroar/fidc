@@ -117,6 +117,13 @@ def test_price_of_a_quota_is_not_an_issued_volume(volume, expected):
     assert _money_mm(volume) == expected
 
 
+def test_fixed_rate_is_kept_as_a_documented_remuneration():
+    from services.fidc_analytical_slide import _clean_remuneration
+
+    assert _clean_remuneration("Prefixada, 18,70% a.a.") == "Prefixada, 18,70% a.a."
+    assert _clean_remuneration("prefixado 21,40% a.a.") == "prefixado 21,40% a.a."
+
+
 def test_funds_of_the_same_family_keep_whole_and_distinct_names():
     from services.fund_name_display import short_fund_name
 
