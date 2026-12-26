@@ -103,9 +103,11 @@ def refresh_saved_portfolios_cache() -> None:
 
 def save_portfolio_record(portfolio: PortfolioRecord) -> PortfolioRecord:
     store = build_portfolio_store(get_portfolio_store_config())
-    stored = store.save_portfolio(portfolio)
-    list_saved_portfolios_cached.clear()
-    return stored
+    try:
+        return store.save_portfolio(portfolio)
+    finally:
+        # Reload the catalogue on the next visit, including after a conflict.
+        refresh_saved_portfolios_cache()
 
 
 def delete_portfolio_record(portfolio_id: str) -> None:

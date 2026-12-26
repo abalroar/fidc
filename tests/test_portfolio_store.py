@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from urllib import error
 
 from services.portfolio_store import (
     GitHubPortfolioStore,
+    LocalPortfolioStore,
     PortfolioFund,
     PortfolioRecord,
     build_portfolio_store,
@@ -210,6 +212,73 @@ class PortfolioStoreTests(unittest.TestCase):
         self.assertEqual(2, len(requests_seen))
         self.assertEqual("GET", requests_seen[0].get_method())
         self.assertEqual("PUT", requests_seen[1].get_method())
+
+    def test_same_basket_retains_timestamp_and_only_real_edits_write(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = LocalPortfolioStore(Path(tmp) / "carteiras.json")
+            saved = store.save_portfolio(PortfolioRecord(
+                id="carteira", name="Crédito", funds=(PortfolioFund("12345678000199", "Fundo"),),
+                created_at="2026-04-14T12:00:00Z", updated_at="2026-04-14T12:00:00Z",
+            ))
+            with patch("services.portfolio_store.write_json_atomic", side_effect=AssertionError("unnecessary update")):
+                self.assertEqual(saved, store.save_portfolio(replace(saved, updated_at="2026-12-25T10:11:12Z")))
+            edited = store.save_portfolio(replace(saved, notes="Preservar a nota"))
+            self.assertEqual("Preservar a nota", edited.notes)
+            with self.assertRaisesRegex(ValueError, "mudou durante"):
+                store.save_portfolio(replace(saved, name="Nome antigo", updated_at="2026-04-14T11:00:00Z"))
+            self.assertEqual([edited], store.list_portfolios())
+
+    def test_interrupted_local_update_leaves_the_last_saved_basket_intact(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = LocalPortfolioStore(Path(tmp) / "carteiras.json")
+            saved = store.save_portfolio(PortfolioRecord(
+                id="carteira", name="Crédito", funds=(PortfolioFund("12345678000199", "Fundo"),),
+                created_at="2026-04-14T12:00:00Z", updated_at="2026-04-14T12:00:00Z",
+            ))
+            before = store.path.read_bytes()
+            with patch("services.json_storage.os.replace", side_effect=OSError("interruption")):
+                with self.assertRaises(OSError):
+                    store.save_portfolio(replace(saved, notes="Nova nota"))
+                with self.assertRaises(OSError):
+                    store.delete_portfolio(saved.id)
+            self.assertEqual(before, store.path.read_bytes())
+            self.assertEqual([store.path], list(Path(tmp).iterdir()))
+
+    def test_github_skips_noop_including_after_a_conflict(self) -> None:
+        store = GitHubPortfolioStore(repo="org/test", branch="main", path="portfolios.json", token="test")
+        record = PortfolioRecord(id="carteira", name="Cesta", funds=(PortfolioFund("12345678000199", "Fundo"),),
+                                 created_at="2026-04-14T12:00:00Z", updated_at="2026-04-14T12:00:00Z")
+        payload = {"portfolios": [record.to_dict()]}
+        with (patch.object(store, "_fetch_file", return_value=(payload, "current")),
+              patch.object(store, "_write_file") as put):
+            self.assertEqual(record, store.save_portfolio(replace(record, updated_at="2026-12-25T10:11:12Z")))
+            put.assert_not_called()
+        with (patch.object(store, "_fetch_file", side_effect=[({"portfolios": []}, "old"), (payload, "new")]),
+              patch.object(store, "_write_file", side_effect=error.HTTPError("", 409, "Conflict", None, None)) as put):
+            self.assertEqual(record, store.save_portfolio(record))
+            put.assert_called_once()
+
+    def test_github_retries_other_edits_without_overwriting_the_same_portfolio(self) -> None:
+        store = GitHubPortfolioStore(repo="org/test", branch="main", path="portfolios.json", token="test")
+        base = PortfolioRecord(id="cesta", name="Antes", funds=(PortfolioFund("12345678000199", "Fundo"),),
+                               created_at="2026-04-14T12:00:00Z", updated_at="2026-04-14T12:00:00Z")
+        edit = replace(base, name="Depois")
+        previous = {"portfolios": [base.to_dict()]}
+        for latest in ([], [replace(base, notes="Alterada")], [base, replace(base, id="b", name="Outra")]):
+            with self.subTest(latest=latest):
+                current = {"portfolios": [item.to_dict() for item in latest]}
+                conflict = error.HTTPError("", 409, "Conflict", None, None)
+                with (patch.object(store, "_fetch_file", side_effect=[(previous, "old"), (current, "new")]),
+                      patch.object(store, "_write_file", side_effect=[conflict, None]) as put):
+                    if base not in latest:
+                        with self.assertRaisesRegex(ValueError, "mudou durante"):
+                            store.save_portfolio(edit)
+                        put.assert_called_once()
+                    else:
+                        self.assertEqual("Depois", store.save_portfolio(edit).name)
+                        self.assertEqual(2, put.call_count)
+                        self.assertEqual("new", put.call_args.kwargs["sha"])
+                        self.assertEqual({"Depois", "Outra"}, {p["name"] for p in put.call_args.args[0]["portfolios"]})
 
     def test_github_delete_retries_write_conflict(self) -> None:
         payload = {

@@ -185,3 +185,31 @@ def test_last_half_width_tables_share_the_two_pages_without_reordering():
     assert all(len(shelves) == 1 and export._shelf_height(shelves[0]) > 85 for shelves in pages)
     ordered = [part for shelves in pages for part in sorted(export._place(shelves, STYLE), key=lambda it: (it.y, it.x))]
     assert [part.block.title for part in ordered] == [part.block.title for part in items]
+
+
+@pytest.mark.parametrize("columns", [False, True])
+def test_short_cdi_summary_stays_with_last_months_even_after_a_continuation(columns):
+    def item(title, height, *, full=False):
+        block = TableBlock(title, pd.DataFrame({"Série": ["Sênior"], "Valor": [1.2]}))
+        page = SlideSpec("Apêndice", "", (block,), section="Apêndice · tabelas")
+        return export._Item(block, page, full, height, group="Apêndice · séries")
+
+    monthly = "Rentabilidade · Retorno mensal por série · %"
+    if columns:
+        earlier = [item("Migração e safras · Aging (cont.)", 172), item("Migração e safras · Roll", 130),
+                   item("Migração e safras · Sazonalidade", 130), item("Migração e safras · Safras", 88)]
+        earlier[0].follows = True
+        final = item(monthly, 88)
+    else:
+        earlier = [item(monthly, 95.5, full=True), item(monthly + " (cont.)", 95.5, full=True)]
+        final = item(monthly + " (cont.)", 67, full=True)
+    summary = item("Rentabilidade · CDI e spread no ano", 111 if columns else 90)
+    items = [*earlier, final, summary]
+    slides = export._pack(items, STYLE)
+    assert len(slides) == 2 and len(slides[-1]) == 1
+    export._balance_last_tables(slides, STYLE, items)
+    placed = [export._place(page, STYLE) for page in slides]
+    assert [i.block for i in placed[-1]] == [final.block, summary.block]
+    assert all(i.width == STYLE.content_width for i in placed[-1])
+    assert sorted(id(i.block) for page in placed for i in page) == sorted(id(i.block) for i in items)
+    assert all(i.y + i.height <= STYLE.content_bottom + .5 for page in placed for i in page)
