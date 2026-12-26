@@ -215,23 +215,31 @@ def test_short_cdi_summary_stays_with_last_months_even_after_a_continuation(colu
     assert all(i.y + i.height <= STYLE.content_bottom + .5 for page in placed for i in page)
 
 
-def test_single_drawn_line_keeps_its_cutoff_even_when_another_series_rounds_flat():
-    from services.portfolio_ppt_content import _Row, _overdue_panels, _roll_panel
+def test_the_body_shows_only_the_first_roll():
+    from services.portfolio_ppt_content import _Row, _roll_panel
 
     def row(values):
         return _Row("taxa", dict(zip(MONTHS, values, strict=True)))
 
-    near = row((.0082, .0083, .0098, .0092, .0085, .0095))
-    moving = row((.0031, .0055, .0084, .0082, .0074, .0072))
-    chart, = _overdue_panels({"npl_over30_pct": near, "npl_over90_pct": moving}, "F")
-    drawn, notes, _ = export._chart_notes(chart)
-    assert chart.title == "NPL > 90d / carteira bruta · %"
-    assert [s.label for s, _ in drawn] == ["NPL > 90d"]
-    assert notes == ["NPL > 30d: 0,0082% a 0,0098%."]
-    assert chart.series[0].values == tuple(near.values.values())
     roll = _roll_panel({"roll_61_90_m3_pct": row((0, 0, .3, .4, .2, .5)),
-                        "roll_91_120_m4_pct": row((0, 0, 0, 0, 0, 0))}, "F")
-    assert roll.title == "Roll 61–90 M-3 · %"
+                        "roll_91_120_m4_pct": row((0, 0, .1, .2, 0, 0))}, "F")
+    assert roll.title == "Roll 61–90 dias / carteira a vencer 3 meses antes · %"
+    assert len(roll.series) == 1
+
+
+def test_sentences_go_to_the_reading_line_while_they_fit():
+    from dataclasses import replace
+
+    from services.portfolio_ppt_content import TextBlock
+
+    chart = ChartBlock("NPL · %", MONTHS, (ChartSeries("a", "A", (1, 2, 3, 4, 5, 6)),))
+    short = TextBlock("Roll 61–90 dias · %", "zero nos meses com base de cálculo.")
+    page = SlideSpec("Migração e safras", "Fundo", (chart, short), layout="panels")
+    items = export._fold_short_notes(list(export._items(page, STYLE)), STYLE)
+    assert [i.block for i in items] == [chart]
+    assert items[0].page.reading == ("Roll 61–90 dias: zero nos meses com base de cálculo.",)
+    long = replace(page, blocks=(chart, TextBlock("Texto", "palavra " * 90)))
+    assert len(export._fold_short_notes(list(export._items(long, STYLE)), STYLE)) == 2
 
 
 def test_grid_reallocates_rounded_flats_without_saying_the_balance_was_zero():
@@ -262,19 +270,6 @@ def test_grid_keeps_the_fund_visible_if_the_summary_band_is_full():
     export._draw_grid(prs, page, STYLE)
     text = " ".join(s.text for s in prs.slides[0].shapes if s.has_text_frame)
     assert "Saldo estável" in text and "1,0%, constante no período." in text
-
-
-def test_two_varying_lines_keep_their_shared_title_and_legend():
-    from services.portfolio_ppt_content import _Row, _overdue_panels
-
-    chart, = _overdue_panels({
-        "npl_over30_pct": _Row("30d", dict(zip(MONTHS, (1, 2, 3, 4, 5, 6), strict=True))),
-        "npl_over90_pct": _Row("90d", dict(zip(MONTHS, (0, .2, .4, .5, .8, 1), strict=True))),
-    }, "A")
-    drawn, notes, _ = export._chart_notes(chart)
-    assert chart.title == "Atraso acumulado / carteira bruta · %"
-    assert [s.label for s, _ in drawn] == ["NPL > 30d", "NPL > 90d"]
-    assert not notes
 
 
 def test_flat_reading_distinguishes_a_positive_residue_and_a_single_dated_balance():

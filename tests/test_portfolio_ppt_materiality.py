@@ -5,10 +5,12 @@ import pytest
 
 from services.portfolio_ppt_charts import _hidden_labels
 from services.portfolio_ppt_content import (
-    _Row, ChartBlock, TableBlock, TextBlock, _credit_panels, _overdue_panels, _roll_panel, _theme_tables,
+    _Row, ChartBlock, TableBlock, TextBlock, _roll_panel, _theme_tables,
 )
 from services.portfolio_ppt_export import _table_chunks, format_cell
-from services.portfolio_ppt_materiality import coverage_status, near_profiles, presentation_frame, separate_scales
+from services.portfolio_ppt_materiality import (
+    NOT_YET, coverage_status, presentation_frame, provision_below_write_off, separate_scales, single_class,
+)
 from services.portfolio_ppt_style import DEFAULT_STYLE
 
 
@@ -45,7 +47,7 @@ def test_class_reconciliation_uses_components_and_keeps_the_raw_tables():
     assert filtered["subordinacao_total_ex360_pct"].dropna().tolist() == [33.3, 35.5]
     assert filtered["pdd_npl_over90_ex360_pct"].dropna().tolist() == [1500.]
     assert filtered["pl_total"].equals(base["pl_total"])
-    tables, _ = _theme_tables(base, base)
+    tables, _, _ = _theme_tables(base, base)
     pl = next(t for t in tables["estrutura"] if t.title.startswith("Subordinação"))
     assert pl.frame.at[0, "dez/24"] == 203.35 and pl.cell_colors[(0, "dez/24")] == "bad"
     npl = next(t for t in tables["atraso"] if "Cobertura" in " ".join(t.frame.Indicador))
@@ -54,24 +56,34 @@ def test_class_reconciliation_uses_components_and_keeps_the_raw_tables():
     pd.testing.assert_frame_equal(base, original)
 
 
-def test_different_orders_of_magnitude_separate_and_redundant_bases_share_a_plot():
+def test_different_orders_of_magnitude_separate_and_a_residual_roll_is_a_sentence():
     months = ["mai/26", "jun/26", "jul/26"]
     def row(*v):
         return _Row("nome", dict(zip(months, v, strict=True)))
 
-    first, second = row(14., 13., 14.2), row(.28, .19, .26)
-    assert separate_scales(first.values.values(), second.values.values())
-    credit = _credit_panels({}, {"inadimplencia_pct": first, "provisao_pct_direitos": second}, pd.DataFrame(), None, "X")
-    assert [len(block.series) for pair in credit for block in pair if isinstance(block, ChartBlock)] == [1, 1]
-    a, b = row(.1, 2.24, .1), row(.1, 2.26, .1)
-    assert near_profiles(a.values, b.values)
-    assert not near_profiles(a.values, row(.1, 2.26, None).values)
-    charts = _overdue_panels({"npl_over30_pct": a, "npl_over30_pl_pct": b,
-                              "npl_over90_pct": row(0., 0., 0.), "npl_over90_pl_pct": row(0., 0., 0.)}, "X")
-    assert len(charts) == 1 and charts[0].title == "NPL > 30d / carteira bruta · %"
+    assert separate_scales(row(14., 13., 14.2).values.values(), row(.28, .19, .26).values.values())
     note = _roll_panel({"roll_61_90_m3_pct": row(0., .016, .002)}, "X")
     assert isinstance(note, TextBlock) and "0,016%" in note.text and "jun/26" in note.text
     assert isinstance(_roll_panel({"roll_61_90_m3_pct": row(0., .05, .002)}, "X"), ChartBlock)
+
+
+def test_provision_smaller_than_the_written_off_balance_is_not_a_zero_coverage():
+    row = {"pdd_total": 15.62e6, "pdd_ex360": 0., "npl_over360": 22.16e6, "npl_over90_ex360": 39.56e6, "npl_over90_ex360_pct": 2.35}
+    assert provision_below_write_off(row) and coverage_status(row) == "N/D"
+    # A real zero, a residue left after the write-off and an empty ratio keep their state.
+    assert not provision_below_write_off({**row, "pdd_total": 0.})
+    assert not provision_below_write_off({**row, "pdd_total": 30e6, "pdd_ex360": 7.84e6})
+    assert not provision_below_write_off({**row, "npl_over90_ex360": 0.})
+
+
+@pytest.mark.parametrize(("senior", "mezzanine", "junior", "expected"), [
+    (100., 0., 0., True), (0., 0., 100., True), (0., 100., 0., True), (70., 0., 30., False), (0., 40., 60., False)])
+def test_one_class_has_no_subordination_to_show(senior, mezzanine, junior, expected):
+    row = {"pl_total": 100., "pl_senior": senior, "pl_mezzanino": mezzanine, "pl_subordinada_strict": junior}
+    assert single_class(row) is expected
+    view = presentation_frame(pd.DataFrame([{**row, "competencia": "11/2026", "subordinacao_total_pct": 100. - senior}]))
+    assert ("_single_class" in view and bool(view["_single_class"].iloc[0])) is expected
+    assert pd.isna(view["subordinacao_total_pct"].iloc[0]) is expected
 
 
 def test_label_thinning_keeps_first_last_and_material_peaks():
@@ -104,7 +116,7 @@ def test_growth_on_economically_residual_cash_balance_does_not_distort_the_appen
         "carteira_ex360": [580451797.66, 647619631.93],
         "carteira_ex360_yoy_pct": [41759119500.0, 1881.298],
     })
-    blocks, _ = _theme_tables(pd.DataFrame(), rows)
+    blocks, _, _ = _theme_tables(pd.DataFrame(), rows)
     growth = next(b for b in blocks["estrutura"] if "crescimento" in b.title)
     assert growth.frame["ago/26"].iloc[0] == "N/R"
     assert growth.frame["nov/26"].iloc[0] == pytest.approx(1881.298)
@@ -206,7 +218,7 @@ def test_history_coverage_refers_to_the_selected_funds_not_the_cache():
     monthly = pd.DataFrame({"competencia": ["11/2026", "10/2026"], "funds_present_count": [76, 77],
                             "funds_expected_count": [100, 100]})
     caption, counts = _perimeter(monthly, requested=101)
-    assert "nov/26 inclui 76 de 101 fundos" in caption
+    assert "76 de 101 fundos em nov/26" in caption
     assert "varia" in caption and "77 de 101" in counts[0]
     assert not _perimeter(monthly, requested=1)[0]
 
@@ -354,21 +366,15 @@ def test_short_comparison_shares_a_table_and_keeps_brl_unit():
     assert format_cell(block.frame.at[0, "nov/26"], block.formats["nov/26"]) == "<0,001"
 
 
-def test_two_observations_use_a_table_while_different_zero_states_are_explicit():
+def test_two_observations_of_a_roll_use_a_table():
     from services.portfolio_ppt_content import _short_migration, _shown_pct
-    rows = {"npl_over30_pct": _Row("A", {"set/26": 2., "out/26": 3.}),
-            "npl_over90_pct": _Row("B", {"set/26": 0., "out/26": 0.})}
-    overdue = _overdue_panels(rows, "F")
-    panel = _short_migration(rows, overdue, None, None)[0]
+    rows = {"roll_61_90_m3_pct": _Row("A", {"set/26": 2., "out/26": 3.})}
+    panel = _short_migration(rows, None, _roll_panel(rows, "F"))[1]
     assert isinstance(panel, TableBlock) and panel.frame["out/26"].tolist() == [3.]
-    rows["npl_over30_pct"] = _Row("A", {"set/26": .003, "out/26": .001})
-    summary = _overdue_panels(rows, "F")[0].text
-    assert "30d abaixo de 0,005%" in summary and "90d zero" in summary
     assert _shown_pct(99.9991) == ">99,9%" and _shown_pct(100.) == "100,0%"
 
 
-def test_roll_base_applies_to_charts_roll_table_and_seasonality_without_erasing_a_missing_month():
-    from services.portfolio_ppt_content import _roll_matrix
+def test_roll_base_applies_to_charts_and_roll_table_without_erasing_a_missing_month():
     from services.portfolio_ppt_materiality import MIGRATION_NOTE
     key = "roll_121_150_m5_pct"
     raw = pd.DataFrame({"competencia": ["11/2023", "12/2023", "01/2024"], "carteira_bruta": [188_982_542., 1.e7, 1.e7],
@@ -379,11 +385,7 @@ def test_roll_base_applies_to_charts_roll_table_and_seasonality_without_erasing_
     assert table.frame.at[0, "nov/23"] == "N/R" and table.frame.at[0, "dez/23"] == 13.
     assert pd.isna(table.frame.at[0, "jan/24"]) and MIGRATION_NOTE in table.notes
     assert any("11,39" in s and "75.956.111,50%" in s for s in table.notes)
-    season = raw.rename(columns={"roll_121_150_m5_den": "denominator", key: "value_pct"})
-    season = season.assign(year=[2023, 2023, 2024], month=[11, 12, 1], metric_name="Roll 121-150 M-5")
-    rolled = _roll_matrix(season, raw)
-    assert rolled.at[0, "nov"] == "N/R" and rolled.at[0, "dez"] == 13. and pd.isna(rolled.at[1, "jan"])
-    assert raw.at[0, key] == 75_956_111.5 and season.at[0, "value_pct"] == 75_956_111.5
+    assert raw.at[0, key] == 75_956_111.5
 
 
 def test_cohort_materiality_uses_month_of_origin_only_and_preserves_unobserved_cycles():
@@ -393,8 +395,33 @@ def test_cohort_materiality_uses_month_of_origin_only_and_preserves_unobserved_c
         "cohort_dt": pd.to_datetime(["2026-01-01", "2026-01-01", "2026-02-01"]),
         "mes_ciclo": ["M1", "M2", "M1"], "denominador": [100., 100., 100.], "valor_pct": [4., None, 0.]})
     report = _cohort_matrix(cohorts, recent=False, monitor=monitor)
-    assert report.at[0, "M1"] == "N/R" and pd.isna(report.at[0, "M2"])
+    assert report.at[0, "M1"] == "N/R" and report.at[0, "M2"] == NOT_YET
     assert report.at[1, "M1"] == 0. and cohorts.at[0, "valor_pct"] == 4.
+
+
+def test_months_that_have_not_happened_are_blank_and_a_gap_is_not():
+    from services.portfolio_ppt_content import _cohort_matrix
+    monitor = pd.DataFrame({"competencia": ["01/2026", "02/2026", "03/2026"], "carteira_bruta": [10e6] * 3})
+    dates = {"Jan-26": "2026-01-01", "Fev-26": "2026-02-01"}
+    cohorts = pd.DataFrame([{"cohort": name, "cohort_dt": pd.Timestamp(date), "mes_ciclo": cycle, "denominador": 5e6, "valor_pct": value}
+                            for name, date, cycle, value in (
+                                ("Jan-26", dates["Jan-26"], "M1", 4.), ("Jan-26", dates["Jan-26"], "M2", None), ("Jan-26", dates["Jan-26"], "M3", None),
+                                ("Fev-26", dates["Fev-26"], "M1", 2.), ("Fev-26", dates["Fev-26"], "M2", None))])
+    table = _cohort_matrix(cohorts, recent=False, monitor=monitor)
+    assert pd.isna(table.at[0, "M2"])  # March is in the base: a real gap
+    assert table.at[0, "M3"] == NOT_YET and table.at[1, "M2"] == NOT_YET
+    assert format_cell(table.at[0, "M3"], "percent:1") == "" and format_cell(table.at[0, "M2"], "percent:1") == "N/D"
+
+
+def test_cohort_tint_compares_each_month_with_itself():
+    from services.portfolio_ppt_content import _heat
+    frame = pd.DataFrame({"Safra": list("abcd"), "M1": [10., 20., 30., 40.], "M2": [1., 1.1, 1.2, 1.3], "M3": [1., NOT_YET, NOT_YET, NOT_YET]})
+    fills = _heat(frame)
+    assert {index for index, column in fills if column == "M1"} == {1, 2, 3}
+    assert len({fills[(index, "M1")] for index in (1, 2, 3)}) == 3
+    assert not any(column in {"M2", "M3"} for _, column in fills)  # flat column and too few vintages
+    outlier = _heat(pd.DataFrame({"Safra": list("abcd"), "M1": [880., 10., 20., 36.]}))
+    assert outlier[(0, "M1")] == outlier[(3, "M1")] and (2, "M1") in outlier and (1, "M1") not in outlier
 
 
 def test_partial_comparison_names_the_horizon_and_keeps_cell_formats():

@@ -18,7 +18,7 @@ term_max: 126 meses; carência ≤ 185 dias | o24
 allocation: ≥ 50% do PL (67% para fins tributários) | c29,c28 | value=50
 quota_structure: Sênior / Mez. A / Mez. B / Júnior (Solfácil) | o30,c36
 sub_senior: Cobertura sênior ≥ 133,3% (desalavancagem 1) ou 130,7% (nível 2) | q1 | basis=cobertura | value=133.3
-sub_mezz: Mez. A ≥ 5% · Mez. B ≥ 2,5% · Júnior ≥ 2% do PL | o30,c36
+sub_mezz: Mez. A ≥ 5% · Mez. B ≥ 2,5% · Júnior ≥ 2% do PL | o30,c36 | basis=mez/PL
 sub_check: Verificação pela gestora; rompimento leva ao regime sequencial | c57
 reserve: Despesas de 3 meses e reserva de MTM do hedge | o40
 pdd: Manual da administradora, com regras do anexo da classe | c3

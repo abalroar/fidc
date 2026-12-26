@@ -203,13 +203,15 @@ class VencidosPlPortfolioDeckTests(unittest.TestCase):
     def _block_titles(spec) -> list[str]:
         return [str(getattr(block, "title", "")) for page in spec.slides for block in page.blocks]
 
-    def test_deck_shows_pl_and_gross_portfolio_charts_and_pl_table(self) -> None:
+    def test_deck_keeps_one_arrears_base_and_the_pl_view_in_one_row(self) -> None:
         from tests.test_portfolio_ppt_export import _spec
 
-        titles = self._block_titles(_spec(self._kwargs(with_pl=True)))
-        self.assertIn("Atraso acumulado / PL · %", titles)
-        self.assertIn("Atraso acumulado / carteira bruta · %", titles)
-        self.assertIn("Atraso e provisão · Atraso acumulado / PL · %", titles)
+        spec = _spec(self._kwargs(with_pl=True))
+        titles = self._block_titles(spec)
+        self.assertFalse(any("Atraso acumulado" in title for title in titles))
+        rows = [str(row.iloc[0]) for page in spec.slides for block in page.blocks if hasattr(block, "frame")
+                for _, row in block.frame.iterrows() if str(row.iloc[0]).endswith("/ PL") and "NPL" in str(row.iloc[0])]
+        self.assertEqual(rows, ["NPL > 90d / PL"])
 
     def test_deck_without_pl_columns_has_no_empty_pl_blocks(self) -> None:
         from tests.test_portfolio_ppt_export import _spec

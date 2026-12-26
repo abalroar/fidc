@@ -16,6 +16,12 @@ COVERAGE_NOTE = (
     "N/R indica cobertura sem representatividade. O denominador é positivo e inferior a R$ 1 "
     "ou a 0,005% da carteira de referência. N/A indica denominador zero. N/D indica dado indisponível."
 )
+PROVISION_NOTE = (
+    "Cobertura N/D: a provisão informada é menor que o saldo vencido há mais de 360 dias, "
+    "excluído da base ex-360. Não há como separar a parcela dos demais vencidos."
+)
+#: Cells of months that have not happened yet: empty, unlike missing data (N/D).
+NOT_YET = " "
 GROWTH_NOTE = (
     "N/R na variação de saldos indica base inicial positiva inferior a R$ 1 "
     "ou a 0,005% do saldo final. Os valores calculados constam das notas."
@@ -58,6 +64,21 @@ def residual_growth(amount: Any, growth_pct: Any) -> bool:
     return residual_base(start, end)
 
 
+def provision_below_write_off(row: Mapping) -> bool:
+    """The ex-360 provision is the total less the balance overdue for more
+    than 360 days, floored at zero. A floored zero is not a zero provision."""
+    total, left, old = (_value(row.get(k)) for k in ("pdd_total", "pdd_ex360", "npl_over360"))
+    if not _value(row.get("npl_over90_ex360")):
+        return False  # nothing to cover: the ratio has no denominator either way
+    return None not in (total, left, old) and total > 0 and left <= 0 and total <= old
+
+
+def single_class(row: Mapping) -> bool:
+    """All the net worth in one type of quota: subordination does not apply."""
+    parts = [_value(row.get(col)) for col in ("pl_senior", "pl_mezzanino", "pl_subordinada_strict")]
+    return None not in parts and sum(abs(v) >= 1 for v in parts) == 1
+
+
 def coverage_status(row: Mapping, *, ime: bool = False) -> str:
     """Use the actual denominator, never the coverage multiple as a proxy."""
     amount = _value(row.get("inadimplencia_total" if ime else "npl_over90_ex360"))
@@ -74,6 +95,8 @@ def coverage_status(row: Mapping, *, ime: bool = False) -> str:
             ratio = 100 * amount / base
     if ratio is not None and 0 < ratio < RESIDUAL_PCT:
         return "N/R"
+    if not ime and provision_below_write_off(row):
+        return "N/D"
     if amount is None and ratio == 0 and ime and _value(row.get("cobertura_pct")) is None:
         return "N/A"
     return ""
@@ -102,8 +125,9 @@ def presentation_frame(frame: pd.DataFrame, *, ime: bool = False) -> pd.DataFram
     records = frame.to_dict("records")
     flags = [coverage_status(row, ime=ime) for row in records]
     gaps = [class_gap(row) for row in records]
+    single = [single_class(row) for row in records]
     rolls = [residual_rolls(row) for row in records] if not ime else []
-    if not any(gaps) and not any(flags) and not any(rolls):
+    if not any(gaps) and not any(flags) and not any(rolls) and not any(single):
         return frame
     view = frame.copy()
     if any(rolls):
@@ -114,6 +138,11 @@ def presentation_frame(frame: pd.DataFrame, *, ime: bool = False) -> pd.DataFram
         for key in ("cobertura_pct",) if ime else COVERAGES:
             if key in view:
                 view[key] = view[key].where(view["_coverage"].eq(""))
+    if any(single):
+        view["_single_class"] = single
+        for key in SUBORDINATION:
+            if key in view:
+                view[key] = view[key].mask(view["_single_class"])
     if any(gaps):
         view["_class_gap"] = gaps
         for key in (*SUBORDINATION, "pl_senior", "pl_subordinada_strict", "pl_subordinada_mezz_ex360", "pl_mezzanino"):
@@ -126,19 +155,3 @@ def separate_scales(first: Sequence, second: Sequence) -> bool:
     """Split when one line uses less than 1/8 of the other line's amplitude."""
     maxima = [max((abs(v) for x in series if (v := _value(x)) is not None), default=0) for series in (first, second)]
     return min(maxima) > 0 and max(maxima) >= 8 * min(maxima)
-
-
-def near_profiles(a: Mapping, b: Mapping) -> bool:
-    """Two denominators have the same visual profile only on matching months.
-
-    Every difference must be <= 0.10 pp AND <= 10% of the peak. A missing
-    observation is never compared with a zero, even on a near-flat graph.
-    """
-    pairs = [(_value(a.get(m)), _value(b.get(m))) for m in set(a) | set(b)]
-    if any((x is None) != (y is None) for x, y in pairs):
-        return False
-    observed = [(x, y) for x, y in pairs if x is not None and y is not None]
-    if len(observed) < 3:
-        return False
-    peak = max(max(abs(x), abs(y)) for x, y in observed)
-    return max(abs(x - y) for x, y in observed) <= min(.10, .10 * peak)

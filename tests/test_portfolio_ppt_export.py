@@ -282,37 +282,6 @@ def test_identical_class_names_preserve_independent_class_keys():
     assert '0,00%' in cells and '1,01%' in cells
 
 
-def test_internal_pct_name_uses_percent_unit_in_the_monthly_annex():
-    kwargs = _inputs(months=2)
-    kwargs['dashboard'] = SimpleNamespace(
-        latest_competencia='07/2025', summary={},
-        default_history_df=pd.DataFrame({'competencia':['06/2025','07/2025'],
-                                        'provisao_pct_direitos':[17.25,18.10]}),
-    )
-    spec = _spec(kwargs)
-    owners = [(block, row) for page in spec.slides for block in page.blocks
-              if hasattr(block, 'frame') for _, row in block.frame.iterrows()
-              if str(row.iloc[0]) == 'Provisão / direitos creditórios']
-    assert owners and all(block.formats.get('jul/25') == 'percent:2' for block, _ in owners)
-    assert '18,10%' in _visible_text(_build(kwargs))
-
-
-def test_original_summary_cut_is_visible_and_does_not_use_another_month_delta():
-    kwargs = _inputs(months=2)
-    kwargs['dashboard'] = SimpleNamespace(
-        latest_competencia='07/2025', summary={'cobertura_pct':200.0},
-        default_history_df=pd.DataFrame({'competencia':['06/2025','07/2025'],
-                                        'cobertura_pct':[90.0,100.0]}),
-    )
-    kwargs['dashboard_summary_competencia'] = '08/2025'
-    spec = _spec(kwargs)
-    snapshot = next(page for page in spec.slides if page.title == 'Snapshot').blocks[0]
-    row = snapshot.frame[snapshot.frame['Indicador'].str.contains('Cobertura provisão')].iloc[0]
-    assert 'ago/25' in row['Indicador'] and row['Valor'] == '200,0%'
-    assert row['Var. mensal'] == 'N/D'
-    assert kwargs['dashboard'].summary['cobertura_pct'] == 200.0
-
-
 def test_positive_small_balance_is_not_displayed_as_zero_in_snapshot():
     kwargs = _inputs(months=1)
     cnpj = kwargs['funds'][0].cnpj

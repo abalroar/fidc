@@ -18,7 +18,7 @@ term_max: n/d | Prazo máximo dos contratos não localizado no regulamento | why
 allocation: ≥ 50% do PL em direitos creditórios | c29 | value=50
 quota_structure: Sênior / Mezanino (A e B) / Júnior | c32,c33
 sub_senior: 22% · subord./PL; sobe se atraso > 60 dias passar de 6% | q2 | basis=mez+jr/PL | value=22
-sub_mezz: Mezanino A: mínimo de 2% do PL | c35
+sub_mezz: Mezanino A: mínimo de 2% do PL | c35 | basis=mez/PL
 sub_check: n/d | Frequência de apuração e prazo de cura não localizados
 reserve: Reservas de amortização e de despesas e encargos | c38,c39
 pdd: n/d | Regra de provisão sem trecho localizável no texto extraído | why=A leitura anterior não tem fonte localizável no acervo

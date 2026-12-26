@@ -23,7 +23,7 @@ term_max: n/d | Prazo individual não localizado em trecho contínuo | why=Respo
 allocation: n/d | Alocação mínima sem trecho contínuo localizado | why=Resposta anterior sem trecho localizável no regulamento vigente
 quota_structure: Sênior / Mezanino A / Mezanino B / Subordinada júnior | q6,q7
 sub_senior: 25% · subord./PL | q6 | basis=mez+jr/PL | value=25
-sub_mezz: Mezanino A protegida por ≥ 10% (júnior + mezanino B) | q7 | basis=jr/PL | value=10
+sub_mezz: Mezanino A protegida por ≥ 10% (júnior + mezanino B) | q7 | basis=mez inf.+jr/PL | value=10
 sub_check: Diária, pela gestora | q6
 reserve: Reserva de despesas e encargos | o43
 pdd: n/d | Critério de provisão não localizado em trecho contínuo | why=Resposta anterior sem trecho localizável no regulamento vigente
