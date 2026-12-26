@@ -1188,6 +1188,36 @@ def _shelf_height(shelf):
 
 def _balance_last_tables(slides, style, items=()):
     """Keep a short final summary with the series to which it belongs."""
+    _redistribute_last_tables(slides, style, items)
+    if len(slides) < 2 or len(items) < 2:
+        return
+    previous, last = slides[-2:]
+    history, summary = items[-2:]
+    # The last monthly observations may be a continuation or the bottom
+    # of a column. Move just that intact table above an isolated summary.
+    if (len(last) != 1 or summary.group != "Apêndice · séries" or history.group != summary.group
+            or not all(hasattr(i.block, "frame") and i.block.title.startswith("Rentabilidade · ")
+                       and len(i.block.frame) <= 3 for i in (history, summary))):
+        return
+    content = [i for col in (last[0]["cols"] or [[last[0]["full"]]]) for i in col]
+    if len(content) != 1 or content[0] is not summary:
+        return
+    pair = [replace(i, full=True, height=_measure(i.block, style.content_width, style, i.compact))
+            for i in (history, summary)]
+    if sum(i.height for i in pair) + BLOCK_GAP > style.content_bottom - style.content_top:
+        return
+    if previous[-1]["full"] is history and len(previous) >= 3:
+        previous.pop()
+    else:
+        column = next((col for col in previous[-1]["cols"] or () if len(col) >= 2 and col[-1] is history), None)
+        if column is None:
+            return
+        column.pop()
+    slides[-1] = [{"full": i, "cols": None} for i in pair]
+
+
+def _redistribute_last_tables(slides, style, items):
+    """Balance complete tables first, keeping the original reading order."""
     if len(slides) < 2:
         return
     previous, last = slides[-2:]
