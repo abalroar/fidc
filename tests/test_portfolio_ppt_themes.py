@@ -44,7 +44,7 @@ def test_deck_reads_snapshot_themes_appendix_documents_then_coverage():
     assert positions == sorted(positions)
     # A theme is contiguous: its charts and reading table never split apart.
     for theme in order[1:5]:
-        indexes = [index for index, title in enumerate(titles) if theme in title.split(" · ")]
+        indexes = [index for index, title in enumerate(titles[:positions[5]]) if theme in title.split(" · ")]
         assert indexes == list(range(indexes[0], indexes[-1] + 1))
     assert "Séries mensais" not in titles and "Séries IME" not in titles
 
@@ -314,7 +314,7 @@ def test_snapshot_has_no_sparklines_and_sits_beside_the_fund_sheet():
     assert len(tables) == 2 and tables[0].top == tables[1].top and tables[1].left > tables[0].left
 
 
-def test_charts_take_half_the_slide_and_never_stretch_beyond_their_neighbour():
+def test_charts_keep_their_column_and_use_free_vertical_space():
     from services.portfolio_ppt_content import ChartBlock, ChartSeries, SlideSpec, TableBlock
     from services.portfolio_ppt_export import _chart_height, _items, _pack, _place
 
@@ -322,15 +322,16 @@ def test_charts_take_half_the_slide_and_never_stretch_beyond_their_neighbour():
     line = lambda title, step: ChartBlock(title, months, (ChartSeries(title, title, tuple(1.0 + step * i for i in range(12))),))
     two = SlideSpec("Estrutura", "c", (line("PL", .1), line("Subordinação", .2)), layout="panels", section="Estrutura")
     placed = _place(_pack(list(_items(two, DEFAULT_STYLE)), DEFAULT_STYLE)[0], DEFAULT_STYLE)
-    # Side by side, half the content height: they do not grow into free space.
+    # Both charts share the space left by the missing second row.
     assert len(placed) == 2 and placed[0].y == placed[1].y and placed[0].width == placed[1].width
-    assert placed[0].height == placed[1].height == _chart_height(DEFAULT_STYLE)
+    assert placed[0].height == placed[1].height > _chart_height(DEFAULT_STYLE)
     short = TableBlock("Safras · %", pd.DataFrame({"Safra": ["jan/26", "fev/26"], "M1": [1.0, 2.0]}),
                        {"M1": "percent:1"}, numeric_columns=("M1",), compact=True)
     beside = SlideSpec("Migração", "c", (line("Roll", .1), short), layout="panels", section="Migração")
     chart, table = _place(_pack(list(_items(beside, DEFAULT_STYLE)), DEFAULT_STYLE)[0], DEFAULT_STYLE)
-    # Beside a short table the chart keeps its own height, never more.
-    assert chart.height == _chart_height(DEFAULT_STYLE) and table.height < chart.height and chart.y == table.y
+    # The table can use room between its rows as the chart grows.
+    assert chart.height > _chart_height(DEFAULT_STYLE) and table.height < chart.height and chart.y == table.y
+    assert chart.y + chart.height <= DEFAULT_STYLE.content_bottom
     # Never a chart across the whole width.
     assert all(item.width == (DEFAULT_STYLE.content_width - DEFAULT_STYLE.gap) / 2 for item in (chart, *placed))
 
@@ -391,16 +392,16 @@ def test_theme_charts_use_columns_and_lines_with_labels_on_every_point():
     from pptx.oxml.ns import qn
 
     charts = _charts_by_title(_build(_varying_inputs()))
-    pl = charts["PL por classe · R$ milhões"].chart
+    pl = charts["PL por classe · R$ MM"].chart
     plot_tags = [element.tag for element in pl._chartSpace.xpath(".//c:plotArea/*")]
     # Stacked parts, plus an invisible line whose labels are the totals.
     assert qn("c:barChart") in plot_tags and qn("c:lineChart") in plot_tags
     assert pl._chartSpace.xpath(".//c:barChart/c:grouping/@val") == ["stacked"]
     assert charts["Subordinação · %"].chart._chartSpace.xpath(".//c:plotArea/c:lineChart")
-    carteira = charts["Carteira bruta ex-360 · R$ milhões"].chart
+    carteira = charts["Carteira bruta ex-360 · R$ MM"].chart
     assert carteira._chartSpace.xpath(".//c:barChart/c:grouping/@val") == ["clustered"]
     # History in grey, latest month in orange.
-    assert carteira._chartSpace.xpath(".//c:ser/c:spPr/a:solidFill/a:srgbClr/@val") == ["8B9199"]
+    assert carteira._chartSpace.xpath(".//c:ser/c:spPr/a:solidFill/a:srgbClr/@val") == ["878787"]
     assert carteira._chartSpace.xpath(".//c:ser/c:dPt/c:spPr/a:solidFill/a:srgbClr/@val") == ["EC7000"]
     for title, shape in charts.items():
         space = shape.chart._chartSpace
@@ -427,3 +428,46 @@ def test_no_chart_spans_the_whole_slide_width():
     presentation = Presentation(BytesIO(_build(_inputs(months=13, funds=3))))
     widths = [shape.width for slide in presentation.slides for shape in slide.shapes if shape.has_chart]
     assert widths and max(widths) <= Pt((DEFAULT_STYLE.content_width - DEFAULT_STYLE.gap) / 2) + 1
+
+
+def test_partial_return_windows_use_identity_and_show_end_dates_and_gaps():
+    from services.fund_return_matrix import (RETURN_SERIES_COLUMN, RETURN_TRAILING_12M_COLUMN,
+        RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN, RETURN_TRAILING_12M_SPREAD_GAP_COLUMN)
+    from services.portfolio_ppt_content import _return_windows
+
+    matrix = pd.DataFrame({RETURN_SERIES_COLUMN: ["Sênior", "Sênior"], RETURN_TRAILING_12M_COLUMN: [2., 10.],
+                           RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN: [30., 4.],
+                           RETURN_TRAILING_12M_SPREAD_GAP_COLUMN: [2780., 180.]})
+    matrix.attrs["series_keys"] = ("B", "A")
+    summary = pd.DataFrame({"class_key": ["A", "B"], "class_label": "Sênior", "latest_competencia": "04/2026",
+                            "trailing_12m_competencias_utilizadas": ["02/2026, 03/2026, 04/2026", "01/2026, 03/2026"]})
+    windows, notes = _return_windows(matrix, summary)
+    assert list(map(len, windows)) == [2, 3]
+    assert matrix[RETURN_SERIES_COLUMN].tolist() == ["Sênior (até mar/26, com intervalos)", "Sênior"]
+    assert matrix[RETURN_TRAILING_12M_COLUMN].tolist() == [2., 10.]
+    assert matrix[RETURN_TRAILING_12M_IMPLIED_SPREAD_COLUMN].isna().tolist() == [True, False]
+    assert matrix[RETURN_TRAILING_12M_SPREAD_GAP_COLUMN].isna().tolist() == [True, False]
+    assert any("2.780,00" in line for line in notes)
+
+
+def test_window_end_in_accumulations_never_relabels_later_monthly_observations():
+    from services.portfolio_ppt_content import _return_blocks
+    outputs = _inputs(months=3, series=2)["outputs"]
+    key = next(iter(outputs.fund_monthly))
+    summary = outputs.fund_return_summary[key]
+    summary["trailing_12m_competencias_utilizadas"] = ["06/2025", "06/2025, 07/2025"]
+    result = _return_blocks(outputs, key, outputs.fund_monthly[key], None, None)
+    assert "até jul/25" in result["summary_block"].frame.iloc[1, 0]
+    monthly = result["monthly_block"].frame
+    assert "até" not in monthly.iloc[1, 0] and monthly.at[1, "ago/25"] == 1.01
+
+
+def test_comparison_of_old_and_new_funds_marks_date_of_a_closed_funds_last_return():
+    from services.portfolio_ppt_content import _return_blocks
+    outputs = _inputs(months=3, series=2)["outputs"]
+    outputs.metadata["display_period_end"] = "2026-01-01"
+    key = next(iter(outputs.fund_monthly))
+    outputs.fund_return_summary[key]["trailing_12m_competencias_utilizadas"] = "06/2025, 07/2025, 08/2025"
+    result = _return_blocks(outputs, key, outputs.fund_monthly[key], None, None)
+    assert "até ago/25" in result["summary_block"].frame.iloc[1, 0]
+    assert "até" not in result["monthly_block"].frame.iloc[1, 0]

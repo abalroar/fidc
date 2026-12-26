@@ -34,6 +34,8 @@ from services.ime_loader import informe_source_is_current
 from openpyxl.styles import Alignment, Font, PatternFill, Side, Border
 from openpyxl.utils import get_column_letter
 
+from services.return_evidence import ReturnEvidence, load_evidence, save_evidence
+
 
 PT_MONTH_ABBR = {
     1: "jan",
@@ -140,7 +142,7 @@ PRIMITIVE_SUM_COLUMNS = [
 ]
 
 WIDE_TABLE_COLUMNS = ["Bloco", "Métrica", "Memória / fórmula"]
-CALCULATION_SCHEMA_VERSION = 11
+CALCULATION_SCHEMA_VERSION = 13
 OFFICIAL_PL_PATH = "DOC_ARQ/LISTA_INFORM/PATRLIQ/VL_PATRIM_LIQ"
 
 
@@ -154,6 +156,7 @@ class MercadoLivreOutputs:
     metadata: dict[str, Any]
     fund_return_history: dict[str, pd.DataFrame] = field(default_factory=dict)
     fund_return_summary: dict[str, pd.DataFrame] = field(default_factory=dict)
+    fund_return_evidence: dict[str, ReturnEvidence] = field(default_factory=dict)
 
 
 def build_mercado_livre_outputs(
@@ -168,6 +171,7 @@ def build_mercado_livre_outputs(
     fund_wide: dict[str, pd.DataFrame] = {}
     fund_return_history: dict[str, pd.DataFrame] = {}
     fund_return_summary: dict[str, pd.DataFrame] = {}
+    evidence: dict[str, ReturnEvidence] = {}
     warnings: list[dict[str, object]] = []
     official_pl_by_cnpj = official_pl_by_cnpj or {}
     for cnpj, (fund_name, dashboard) in dashboards_by_cnpj.items():
@@ -180,6 +184,7 @@ def build_mercado_livre_outputs(
         fund_monthly[cnpj] = monthly
         fund_wide[cnpj] = build_wide_table(monthly, scope_name=fund_name)
         fund_return_history[cnpj] = getattr(dashboard, "return_history_df", pd.DataFrame()).copy()
+        evidence[cnpj] = ReturnEvidence.from_dashboard(dashboard)
         fund_return_summary[cnpj] = getattr(dashboard, "return_summary_df", pd.DataFrame()).copy()
         warnings.extend(_warning_rows(monthly, scope_name=fund_name, cnpj=cnpj))
 
@@ -224,6 +229,7 @@ def build_mercado_livre_outputs(
         metadata=metadata,
         fund_return_history=fund_return_history,
         fund_return_summary=fund_return_summary,
+        fund_return_evidence=evidence,
     )
 
 
@@ -421,6 +427,7 @@ def save_outputs_to_cache(
         frame.to_csv(root / f"return_history_{_safe_path_token(cnpj)}.csv", index=False)
     for cnpj, frame in outputs.fund_return_summary.items():
         frame.to_csv(root / f"return_summary_{_safe_path_token(cnpj)}.csv", index=False)
+    save_evidence(root, outputs.fund_return_evidence)
     outputs.consolidated_monthly.to_csv(root / "monthly_consolidado.csv", index=False)
     outputs.consolidated_wide.to_csv(root / "wide_consolidado.csv", index=False)
     outputs.warnings_df.to_csv(root / "warnings.csv", index=False)
@@ -498,6 +505,9 @@ def load_outputs_from_cache(
             return None
     if not _ime_sources_are_current(metadata, period_key=period_key):
         return None
+    evidence = load_evidence(root)
+    if evidence is None:
+        return None
     fund_monthly: dict[str, pd.DataFrame] = {}
     fund_wide: dict[str, pd.DataFrame] = {}
     fund_return_history: dict[str, pd.DataFrame] = {}
@@ -544,6 +554,7 @@ def load_outputs_from_cache(
         metadata=metadata,
         fund_return_history=fund_return_history,
         fund_return_summary=fund_return_summary,
+        fund_return_evidence=evidence,
     )
 
 

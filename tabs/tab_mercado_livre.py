@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 
 from services.ime_period import (
+    PERIOD_PRESET_OPTIONS,
     ImePeriodSelection,
     build_custom_period,
     build_preset_period,
@@ -73,7 +74,13 @@ from tabs.tab_fidc_ime_carteira import (
 SOMATORIO_FIDCS_TITLE = "Soma de FIDCs"
 DISPLAY_WINDOW_FULL_OPTION = "Todo período carregado"
 DISPLAY_WINDOW_DECEMBERS_OPTION = "Dezembros + Ano Atual"
-DISPLAY_WINDOW_OPTIONS = (DISPLAY_WINDOW_FULL_OPTION, "6M", "12M", "24M", "36M", "YTD", DISPLAY_WINDOW_DECEMBERS_OPTION, "Customizado")
+DISPLAY_WINDOW_OPTIONS = (
+    DISPLAY_WINDOW_FULL_OPTION,
+    *(f"{n}M" for n in PERIOD_PRESET_OPTIONS),
+    "YTD",
+    DISPLAY_WINDOW_DECEMBERS_OPTION,
+    "Customizado",
+)
 YOY_LOOKBACK_MONTHS = 12
 CONSOLIDATED_SCOPE_VALUE = "__consolidated__"
 
@@ -525,6 +532,7 @@ def _tag_outputs_requested_period(outputs, *, requested_period: ImePeriodSelecti
                 value.isoformat()
                 for value in _continuous_months(requested_period.start_month, requested_period.end_month)
             ],
+            "requested_period_mode": requested_period.mode,
             "requested_window_option": _window_option_for_period(requested_period),
             "calculation_period_label": calculation_period.label,
             "calculation_period_start": calculation_period.start_month.isoformat(),
@@ -537,6 +545,8 @@ def _tag_outputs_requested_period(outputs, *, requested_period: ImePeriodSelecti
 
 
 def _window_option_for_period(period: ImePeriodSelection) -> str:
+    if period.mode == "preset" and period.preset_months in PERIOD_PRESET_OPTIONS:
+        return f"{period.preset_months}M"
     if period.start_month == date(period.end_month.year, 1, 1):
         return "YTD"
     month_count = _month_count(period.start_month, period.end_month)
@@ -1057,9 +1067,13 @@ def _render_loaded_period_window(
     )
 
     if selected == "Customizado":
-        default_start = _clamp_month(shift_month(loaded_end, -11), loaded_start, loaded_end)
-        if state_namespace and st.session_state.get(start_key, default_start) not in available:
-            st.session_state[start_key] = default_start
+        # O mês inicial sugerido pode cair numa lacuna dos informes. Mantenha
+        # os limites dentro da consulta e preserve as lacunas no interior.
+        cutoff = shift_month(loaded_end, -11)
+        default_start = next(value for value in available if value >= cutoff)
+        start = st.session_state.get(start_key) or default_start
+        if start not in available:
+            st.session_state[start_key] = next((value for value in available if value >= start), loaded_end)
         left, right = st.columns(2)
         with left:
             start_month = st.selectbox(
@@ -1070,8 +1084,9 @@ def _render_loaded_period_window(
                 format_func=_format_month_option_label,
             )
         end_candidates = [value for value in available if value >= start_month]
-        if state_namespace and st.session_state.get(end_key, loaded_end) not in end_candidates:
-            st.session_state[end_key] = end_candidates[-1]
+        end = st.session_state.get(end_key) or loaded_end
+        if end not in end_candidates:
+            st.session_state[end_key] = next((value for value in reversed(end_candidates) if value <= end), loaded_end)
         with right:
             end_month = st.selectbox(
                 "Competência final exibida",
@@ -1104,12 +1119,21 @@ def _display_control_key(control: str, namespace: str | None = None) -> str:
 
 
 def _reset_display_window_if_loaded_range_changed(outputs, *, loaded_start: date, loaded_end: date, state_namespace: str | None = None) -> None:  # noqa: ANN001
-    range_key = f"{loaded_start.isoformat()}::{loaded_end.isoformat()}"
+    # A mesma base pode atender a consultas diferentes. Redefina o filtro
+    # visual quando mudar a consulta, preservando-o nas demais interações.
+    metadata = getattr(outputs, "metadata", None) or {}
+    range_key = (
+        loaded_start, loaded_end,
+        metadata.get("requested_period_start"), metadata.get("requested_period_end"),
+        metadata.get("requested_period_mode"), metadata.get("requested_window_option"),
+    )
     state_key = _display_control_key("loaded_range", state_namespace)
     if st.session_state.get(state_key) == range_key:
         return
     st.session_state[state_key] = range_key
     default_window = _default_display_window_for_outputs(outputs)
+    if state_namespace and metadata.get("requested_period_mode") == "custom":
+        default_window = "Customizado"
     st.session_state[_display_control_key("window", state_namespace)] = default_window
     if state_namespace:
         for control in ("window", "start", "end"):
@@ -1816,7 +1840,9 @@ def _resolve_existing_portfolio_for_save(
 
 def _outputs_session_key(*, selected_portfolio: PortfolioRecord, period: ImePeriodSelection) -> str:
     identity = portfolio_identity_key(selected_portfolio.funds, fallback=selected_portfolio.id)
-    return f"ml_outputs::{identity}::{period.cache_key}"
+    from services.mercado_livre_dashboard import CALCULATION_SCHEMA_VERSION
+
+    return f"ml_outputs::{CALCULATION_SCHEMA_VERSION}::{identity}::{period.cache_key}"
 
 
 def _build_official_pl_by_cnpj(

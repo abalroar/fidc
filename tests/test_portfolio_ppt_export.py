@@ -137,7 +137,7 @@ def test_fund_comparison_distinguishes_zero_denominator_from_missing_coverage():
     # One row per fund; the coverage column keeps N/A distinct from N/D.
     table = next(table for table in tables if table.cell(0, 0).text == 'Fundo')
     header = [cell.text for cell in table.rows[0].cells]
-    column = header.index('Cobertura PDD / NPL > 90d (%)')
+    column = header.index('PDD / NPL > 90d ex-360 (%)')
     assert [row.cells[column].text for row in list(table.rows)[1:]] == ['N/A · NPL zero', 'N/D', 'N/D']
 
 
@@ -155,12 +155,12 @@ def test_complete_monthly_values_are_preserved_beyond_old_twelve_month_cut_and_i
     assert 'jun/25' in text and 'jun/26' in text
     # The first and last observations must be present in native table cells.
     cells = {cell.text for table in _tables(payload) for row in table.rows for cell in row.cells}
-    money_cells={value.removeprefix('R$ ').removesuffix(' mm') for value in cells}
+    money_cells={value.removeprefix('R$ ').removesuffix(' MM') for value in cells}
     # Four integer digits drop the decimals on screen; the exact values are
     # in the plan (checked above) and in the notes.
     assert '1.003' in money_cells
     assert '1.123' in money_cells
-    assert 'R$ milhões' in text or 'R$ mm' in text
+    assert 'R$ MM' in text
     pd.testing.assert_frame_equal(source,kwargs['outputs'].fund_monthly['00000000000001'])
 
 
@@ -337,9 +337,14 @@ def test_cdi_benchmark_comparison_keeps_accumulated_spreads_and_bps_precision():
         monthly_cdi_rates=rates,benchmark_spreads=kwargs['benchmark_spreads_by_fund'][cnpj]))
     payload=_build(kwargs)
     observed={cell.text for table in _tables(payload) for row in table.rows for cell in row.cells}
+    headings = {'CDI Ac. Últ. 12m (%)': 'CDI 12m (%)',
+                'Spread CDI Impl. Últ. 12m (% a.a.)': 'Spread sobre CDI (% a.a.)',
+                'CDI Acumulado YTD (%)': 'CDI no ano (%)',
+                'Spread CDI Impl. YTD (% a.a.)': 'Spread sobre CDI no ano (% a.a.)',
+                'Gap YTD vs Emissão (bps)': 'Diferença no ano vs. emissão (bps)'}
     for column in expected:
         if any(term in column for term in ('CDI','Spread','Gap')):
-            assert column in observed
+            assert headings.get(column, column) in observed
             assert set(expected[column]).issubset(observed)
     assert 'B3 fixture completa' in _visible_text(payload)
 
@@ -383,3 +388,43 @@ def test_dense_table_pagination_rechecks_width_and_height_after_each_slice():
             assert shape.left>=0 and shape.top>=0
             assert shape.left+shape.width<=presentation.slide_width
             assert shape.top+shape.height<=presentation.slide_height
+
+
+def test_current_package_has_no_template_author_printer_or_stale_thumbnail():
+    payload = _build(_inputs())
+    deck = Presentation(BytesIO(payload))
+    assert deck.core_properties.author == deck.core_properties.last_modified_by == "Toma Conta"
+    assert not deck.core_properties.comments
+    assert deck._element.sldSz.get("type") == "screen16x9"
+    with ZipFile(BytesIO(payload)) as package:
+        assert not any("printerSettings" in p or "thumbnail" in p for p in package.namelist())
+
+
+def test_offline_chart_check_finds_a_zero_filled_gap_in_the_embedded_excel():
+    from scripts.check_portfolio_decks import check_presentation
+
+    payload = _build(_inputs(missing=True))
+    totals = check_presentation(payload)
+    assert totals["points"] > 0 and totals["tables"] > 0
+    deck = Presentation(BytesIO(payload))
+    for slide in deck.slides:
+        for shape in slide.shapes:
+            if not shape.has_chart:
+                continue
+            for series in shape.chart.series:
+                if None not in series.values:
+                    continue
+                from openpyxl.utils.cell import range_to_tuple
+                formula, = series._ser.xpath("./c:val/c:numRef/c:f")
+                sheet, (column, start, _, _) = range_to_tuple(formula.text)
+                part = shape.chart.part.chart_workbook.xlsx_part
+                book = load_workbook(BytesIO(part.blob))
+                book[sheet].cell(row=start + series.values.index(None), column=column, value=0)
+                altered = BytesIO()
+                book.save(altered)
+                part.blob = altered.getvalue()
+                deck.save(altered := BytesIO())
+                with pytest.raises(ValueError, match="gráfico None, planilha 0"):
+                    check_presentation(altered.getvalue())
+                return
+    pytest.fail("a série sintética precisa ter uma lacuna")

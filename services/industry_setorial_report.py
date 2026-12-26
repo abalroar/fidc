@@ -355,7 +355,7 @@ def _market(d):
                 detail=("Demais elegíveis reúne debêntures simples, CRI, CRA, notas comerciais e promissórias, CPR-F, CDCA e outros certificados e títulos de securitização. "
                         "Ficam fora ações, outros fundos e debêntures conversíveis.",
                         "Em 2023 o histórico granular da CVM tem cobertura limitada. Cada coluna mantém a mesma fonte em todos os anos.",
-                        "A página 04 calcula tíquetes por oferta na CVM. A página 05 mede os créditos atribuídos aos coordenadores."),
+                        "A aba Tíquetes usa as ofertas da CVM. O ranking da ANBIMA mede os créditos atribuídos aos coordenadores."),
                 supporting=(Table("CVM · Base das variações em R$ bi", ("Data", *[r[0] for r in table]),
                                   ("txt",)+("n2",)*len(keys), [(r["label"], *(scaled(r[k]) for k in keys)) for r in rows]),))
 
@@ -605,7 +605,7 @@ def _types(d):
     coverage = Table("Cobertura do cadastro por volume", ("Base", "Período", "R$ bi", "CNPJs ou ofertas", "Com tipo", "Cobertura"),
                      ("txt","txt","n2","n0","n0","pct"), [(label, r["label"], r["total"]/1e9, r["count"], r["covered"], r["coverage"])
                      for label, key in [("PL","stocks"),("Emissões","issues")] for r in d[key]])
-    bridge = Table("Conciliação com a página 03 · R$ bi", ("Período", "CVM · Ofertas", "FICs identificados", "Emissões ex-FIC"),
+    bridge = Table("Conciliação com as emissões registradas na CVM · R$ bi", ("Período", "CVM · Ofertas", "FICs identificados", "Emissões ex-FIC"),
                    ("txt","n2","n2","n2"), [(r["label"],r["gross"]/1e9,r["excluded"]/1e9,r["total"]/1e9) for r in d["issues"]])
     proposed = Table(f"As {len(NATURES)} naturezas propostas e os campos mais próximos na CVM",
                      ("Proposta da ANBIMA · versão resumida", "Tabela II · correspondência parcial"),
@@ -709,7 +709,7 @@ def _lessons():
                         "Confira os códigos de requerimento e de registro antes de somar os valores.",
                     ("Tipos de FIDC", "Como comparar"):
                         "Confira a cobertura e detalhe “Outros” por foco e segmento da carteira.",
-                })], ("Os cortes de cada série aparecem nas páginas correspondentes. O ano corrente inclui somente os meses disponíveis.",),
+                })], ("Cada indicador tem sua própria data de referência. O ano corrente inclui somente os meses disponíveis.",),
                 slide=SlideText(
                     'Critérios de comparação entre CVM, BCB e ANBIMA',
                     'A comparação entre as séries depende do período de referência e da unidade de contagem adotada por cada fonte',

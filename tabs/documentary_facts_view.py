@@ -1,6 +1,7 @@
 """Documentos tab: comparative table built from reviewed per-fund facts."""
 from __future__ import annotations
 
+import math
 import re
 from html import escape
 from typing import Any
@@ -55,6 +56,52 @@ def _evidence(section, key: str) -> None:
             st.markdown(f"> {escape(item['excerpt'])}")
 
 
+def render_regulation_readings(portfolio: Any) -> bool:
+    """Show the current, scoped readings separately from the dated, full matrices."""
+    from services.fund_name_display import short_fund_name
+    from services.identifier_utils import format_cnpj
+    from services.regulation_versions import comparable_terms, portfolio_regulation_status
+
+    readings = portfolio_regulation_status(portfolio.funds)
+    if not any(s.highlights or s.historical or (s.latest_id and not s.current) for s in readings):
+        return False
+    names = {fund.cnpj: short_fund_name(getattr(fund, "display_name", "") or fund.cnpj) for fund in portfolio.funds}
+    st.markdown("### Regulamentos")
+    comparison = comparable_terms(readings, names)
+    if comparison:
+        st.markdown(_table("Condições dos regulamentos", pd.DataFrame(comparison), 0), unsafe_allow_html=True)
+        for item in readings:
+            st.markdown(f"[{names[item.cnpj]} · {item.document}]({item.url})")
+        st.caption("Fundos.NET · comparação dos critérios indicados. As páginas do PDF incluem a capa.")
+        return True
+    by_fund = {s.cnpj: s for s in readings}
+    key = next(iter(by_fund))
+    if len(by_fund) > 1:
+        order = sorted(by_fund, key=lambda k: (not by_fund[k].highlights, names[k]))
+        key = st.selectbox(
+            "Fundo do regulamento", options=order,
+            format_func=lambda c: f"{names[c]} · {format_cnpj(c)}",
+            key=f"portfolio_regulation::{portfolio.id}",
+        )
+    item = by_fund[key]
+    if item.url:
+        st.markdown(f"[Regulamento · {item.document}]({item.url})")
+    if item.sentence():
+        st.caption(item.sentence() + ".")
+    if item.highlights:
+        frame = pd.DataFrame([
+            {"Parâmetro": fact.field, "Condição contratual": fact.text, "Página": fact.citation}
+            for fact in item.highlights
+        ])
+        st.markdown(_table("Principais parâmetros", frame, 0), unsafe_allow_html=True)
+    if item.checked:
+        st.caption(f"Fundos.NET · consulta em {item.checked_label} · páginas do PDF, contadas a partir da capa.")
+    if any(s.historical for s in readings):
+        st.caption("A matriz detalhada inclui documentos anteriores ou sem confirmação de versão. "
+                   "As datas e as fontes de cada campo constam da leitura documental.")
+    return bool(item.highlights)
+
+
 def render_documentary_facts(portfolio: Any) -> None:
     view = build_view(portfolio)
     st.markdown("### Documentos")
@@ -68,7 +115,7 @@ def render_documentary_facts(portfolio: Any) -> None:
     st.caption("— não se aplica ao fundo · n/d não localizado nos documentos lidos (motivo em Pendências)")
     if view.missing:
         names = ", ".join(c.short for c in view.columns if c.cnpj in view.missing)
-        st.info(f"Fundo ainda sem leitura documental: {names}. A comparação mostra os demais e inclui este fundo na fila de leitura.")
+        st.info(f"Sem matriz detalhada para {names}. A comparação mantém os fundos com matriz disponível.")
 
     token = re.sub(r"[^A-Za-z0-9_-]", "", str(getattr(portfolio, "id", "carteira")))
     readings = [(c.short, c.leitura) for c in view.columns if c.leitura]
@@ -108,7 +155,8 @@ def render_documentary_facts(portfolio: Any) -> None:
 
 def _downloads(portfolio: Any, view, token: str) -> None:
     from services.on_demand_download import current_download_store, download_context_signature, render_native_deferred_download
-    paths = tuple(FACTS_DIR / f"{c.cnpj}.json" for c in view.columns)
+    from services.regulation_versions import VERSIONS_PATH, HIGHLIGHTS_PATH
+    paths = (VERSIONS_PATH, HIGHLIGHTS_PATH, *(FACTS_DIR / f"{c.cnpj}.json" for c in view.columns))
     signature = download_context_signature(getattr(portfolio, "id", ""), tuple(c.cnpj for c in view.columns), view.competence, source_paths=paths)
     namespace = "documentary_facts"
     store = current_download_store(st.session_state, namespace=namespace, signature=signature)
@@ -137,17 +185,25 @@ def facts_comparison_content(portfolio: Any, view=None):
     pages = []
     if view.layout == "transposed":
         frame = pd.DataFrame(view.transposed)
-        for start in range(0, len(frame), 20):
-            pages.append(DocumentComparisonPage("Comparativo da cesta", frame.iloc[start:start + 20].reset_index(drop=True),
-                                                (IME_NOTE,), (), preserve_typed_statuses=True))
+        # Even chunks avoid a one-fund tail for baskets of 21, 41, … funds.
+        size = max(1, math.ceil(len(frame) / max(1, math.ceil(len(frame) / 20))))
+        for start in range(0, len(frame), size):
+            group = frame.iloc[start:start + size].reset_index(drop=True)
+            included = set(group["Fundo"])
+            source = tuple(f"{c.short}: {d.get('kind', 'Documento')} {d.get('date', '')} (ID {d['document_id']})"
+                           for c in view.columns if c.short in included
+                           for d in c.documents.values() if d.get("document_id"))
+            pages.append(DocumentComparisonPage("Comparativo da cesta", group, (IME_NOTE,), source,
+                                                preserve_typed_statuses=True))
     else:
-        numbers = {(c.short, f"{d.get('kind', 'Documento')} {d.get('date', '')}"): d.get("document_id") for c in view.columns for d in c.documents.values()}
         for (title, frame, notes), section in zip(view_frames(view), view.sections):
-            # The number finds the document at Fundos.NET.
-            sources = []
-            for source in section.sources:
-                fund, _, documents = source.partition(": ")
-                sources.append(f"{fund}: " + "; ".join(f"{name} (ID {numbers[(fund, name)]})" if numbers.get((fund, name)) else name for name in documents.split(", ")))
+            # Two instruments can have the same date and kind. Cite the actual
+            # source of each field instead of reconstructing its ID from a date.
+            sources = list(dict.fromkeys(
+                f"{item['fund']}: {item['row']} · {item['source']}"
+                + (f" (ID {item['document_id']})" if item.get("document_id") else "")
+                for item in section.evidence
+            )) or section.sources
             pages.append(DocumentComparisonPage(title, frame, tuple(notes) + tuple(section.differences), tuple(sources),
                                                 preserve_typed_statuses=True))
     return manifest, pages

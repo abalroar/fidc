@@ -14,6 +14,8 @@ import tempfile
 from urllib.parse import urljoin
 import zipfile
 
+from services.json_storage import write_json_atomic as write_json_atomic
+
 
 MONTHLY_URL = "https://dados.cvm.gov.br/dados/FIDC/DOC/INF_MENSAL/DADOS/"
 HISTORICAL_URL = MONTHLY_URL + "HIST/"
@@ -149,15 +151,3 @@ def refresh_archive(source: SourceArchive, previous: dict, backup_dir: Path) -> 
         return {"url": source.url, "path": str(source.path), "sha256": new_sha,
                 "bytes": source.path.stat().st_size, "etag": response.get("etag", ""),
                 "last_modified": response.get("last-modified", ""), "changed": changed}
-
-
-def write_json_atomic(path: Path, payload: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, name = tempfile.mkstemp(prefix=".state-", dir=path.parent)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            json.dump(payload, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
-        os.replace(name, path)
-    finally:
-        Path(name).unlink(missing_ok=True)

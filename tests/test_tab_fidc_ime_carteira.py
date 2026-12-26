@@ -227,7 +227,7 @@ class TabFidcImeCarteiraTests(unittest.TestCase):
         self.assertEqual("edit", _normalize_portfolio_editor_mode(None, has_portfolios=True))
         self.assertEqual("create", _normalize_portfolio_editor_mode("create", has_portfolios=True))
 
-    def test_sync_portfolio_fund_names_from_results_persists_resolved_name(self) -> None:
+    def test_loading_resolves_cnpj_without_saving_or_changing_the_update_time(self) -> None:
         portfolio = PortfolioRecord(
             id="portfolio-1",
             name="Carteira Teste",
@@ -252,34 +252,25 @@ class TabFidcImeCarteiraTests(unittest.TestCase):
         self.assertIsNotNone(updated)
         assert updated is not None
         self.assertEqual("FIDC Resolvido", updated.funds[0].display_name)
-        mocked_save.assert_called_once()
+        self.assertEqual(portfolio.updated_at, updated.updated_at)
+        self.assertEqual("12345678000199", portfolio.funds[0].display_name)
+        mocked_save.assert_not_called()
 
-    def test_sync_portfolio_fund_names_ignores_predictable_duplicate_selection(self) -> None:
+    def test_loading_historical_names_does_not_overwrite_the_catalogue(self) -> None:
         portfolio = PortfolioRecord(
-            id="portfolio-1",
-            name="Carteira Teste",
-            funds=(PortfolioFund(cnpj="12345678000199", display_name="12345678000199"),),
-            created_at="2026-04-15T00:00:00Z",
-            updated_at="2026-04-15T00:00:00Z",
+            id="historico", name="Carteira Teste",
+            funds=(PortfolioFund(cnpj="12345678000199", display_name="FIDC A"),
+                   PortfolioFund(cnpj="12345678000270", display_name="FIDC B")),
+            created_at="2026-04-15T00:00:00Z", updated_at="2026-07-15T00:00:00Z", notes="Cesta",
         )
-        results = {
-            "12345678000199": {
-                "context": {
-                    "portfolio_fund_name_resolved": "FIDC Resolvido",
-                }
-            }
-        }
-
-        with patch(
-            "tabs.tab_fidc_ime_carteira.save_portfolio_record",
-            side_effect=ValueError("Já existe uma seleção idêntica salva com este nome e a mesma cesta de fundos (57f3418c)."),
-        ):
-            updated = _sync_portfolio_fund_names_from_results(
-                selected_portfolio=portfolio,
-                results=results,
-            )
-
-        self.assertIsNone(updated)
+        results = {"12345678000199": {"context": {"portfolio_fund_name_resolved": "FIDC A 2024"}}}
+        with patch("tabs.tab_fidc_ime_carteira.save_portfolio_record") as save:
+            resolved = _sync_portfolio_fund_names_from_results(selected_portfolio=portfolio, results=results)
+        save.assert_not_called()
+        self.assertEqual(["FIDC A 2024", "FIDC B"], [f.display_name for f in resolved.funds])
+        self.assertEqual("FIDC A", portfolio.funds[0].display_name)
+        self.assertEqual((portfolio.id, portfolio.updated_at, portfolio.notes),
+                         (resolved.id, resolved.updated_at, resolved.notes))
 
     def test_sync_temporary_portfolio_fund_name_does_not_persist_record(self) -> None:
         portfolio = build_temporary_portfolio_from_cnpj(

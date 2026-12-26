@@ -1,11 +1,10 @@
-# Reinício completo do Streamlit: curadoria e PPTX simplificados, headers laranja e branco (2026-10-07).
 altair>=5
 matplotlib
 openpyxl
-pandas
+pandas>=2.1
 pdfplumber
 plotly>=5
 pypdf
-python-pptx
+python-pptx>=1.0.2
 reportlab
 streamlit>=1.56.0

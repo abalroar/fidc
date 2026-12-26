@@ -534,18 +534,21 @@ def test_navigation_and_footnotes():
     app = AppTest.from_function(_app, default_timeout=20).run()
     assert not app.exception and not app.error
     assert len(app.get("download_button")) == 2
-    assert app.button(key="setorial_anterior").disabled
-    app.button(key="setorial_proxima").click().run()
-    assert app.selectbox(key="setorial_pagina").value == 2
-    app.selectbox(key="setorial_pagina").set_value(5).run()
+    nav = app.button_group(key="setorial_tema")
+    assert nav.options == list(ui._TOPICS) and len(nav.options) == len(reports.INDEX)
+    assert not app.selectbox and not app.button
+    assert "Indicadores dos FIDCs" in " ".join(x.proto.body for x in app.get("html"))
+    nav.set_value(2).run()
+    assert app.button_group(key="setorial_tema").value == 2
+    app.button_group(key="setorial_tema").set_value(5).run()
     view = " ".join(x.proto.body for x in app.get("html"))
     assert "critérios diferentes" in view and "Tipo 3" in view and "10%" in view
-    app.selectbox(key="setorial_pagina").set_value(8).run()
+    app.button_group(key="setorial_tema").set_value(8).run()
     assert len(app.get("plotly_chart")) == 4
     view = " ".join(x.proto.body for x in app.get("html"))
     assert "15 naturezas" in view and "Com ≥ 2 cedentes" in view and "N/D à parte" in view
-    app.selectbox(key="setorial_pagina").set_value(10).run()
-    assert app.button(key="setorial_proxima").disabled
+    app.button_group(key="setorial_tema").set_value(10).run()
+    assert "Como interpretar os indicadores" in " ".join(x.proto.body for x in app.get("html"))
     assert not app.exception and not app.error
 
 
@@ -679,7 +682,7 @@ def test_industry_header_distinguishes_complete_stock_partial_month_and_offers(
 
     assert not app.exception and not app.error and not app.warning
     assert not app.tabs
-    assert len(app.selectbox[0].options) == 10
+    assert len(app.button_group(key="setorial_tema").options) == 10
     shown = " ".join(element.proto.body for element in app.get("html"))
     assert f"PL {period(current, stock=True)}" in shown
     assert f"Ofertas CVM {period(data['offers_comp'], stock=True)}" in shown
@@ -700,22 +703,47 @@ def test_app_uses_only_the_setorial_entry_point():
     )
 
 
-def test_files_are_built_only_on_click_with_the_period_on_screen(monkeypatch):
-    built, buttons = [], {}
-    monkeypatch.setattr(ui, "public_exports", lambda pages: built.append(pages) or (b"pptx", b"xlsx"))
-    monkeypatch.setattr(ui.st, "download_button", lambda label, data, **_: buttons.update({label: data}))
+def test_new_selection_shows_the_page_before_building_the_files(monkeypatch):
+    events, built = [], []
+    render, waiting = ui._render, ui._waiting
+    monkeypatch.setattr(ui, "public_exports", lambda pages: events.append("build") or built.append(pages) or (b"pptx", b"xlsx"))
+    monkeypatch.setattr(ui, "_render", lambda page: events.append("page") or render(page))
+    monkeypatch.setattr(ui, "_waiting", lambda slots: events.append("waiting") or waiting(slots))
+    ui._public_downloads.clear()
+
+    def run(app):
+        events.clear()
+        app.run()
+        buttons = app.get("download_button")
+        # Bytes registrados na página: o arquivo não é descartado por outra sessão.
+        assert not app.exception and [b.proto.label for b in buttons] == ["PowerPoint", "Excel"]
+        assert not any(b.proto.disabled or b.proto.deferred_file_id for b in buttons)
+        return list(events)
+
+    app = AppTest.from_function(_app, default_timeout=20)
+    assert run(app) == ["waiting", "page", "build"]
+    app.button_group(key="setorial_tema").set_value(6)
+    assert run(app) == ["page"]
+    windows = list(json.loads(ui.DATA.read_bytes())["offers"])
+    if len(windows) > 1:
+        app.session_state["setorial_ofertas"] = windows[-1]
+        assert run(app) == ["waiting", "page", "build"]
+        assert built[0][5] != built[1][5]
+    ui._public_downloads.clear()
+
+
+def test_failed_files_keep_the_page_and_recover(monkeypatch):
+    def fail(_):
+        raise RuntimeError("falha")
+
+    monkeypatch.setattr(ui, "public_exports", fail)
     ui._public_downloads.clear()
     app = AppTest.from_function(_app, default_timeout=20).run()
-    app.selectbox(key="setorial_pagina").set_value(6).run()
-    first = buttons["PowerPoint"]
-    windows = list(json.loads(ui.DATA.read_bytes())["offers"])
-    app.session_state["setorial_ofertas"] = windows[-1]
+    assert not app.exception and len(app.error) == 1 and "indisponíveis" in app.error[0].value
+    assert not app.get("download_button") and app.get("plotly_chart")
+    monkeypatch.setattr(ui, "public_exports", lambda _: (b"pptx", b"xlsx"))
     app.run()
-    assert not app.exception and not app.error and not built
-    assert (buttons["PowerPoint"](), buttons["Excel"]()) == (b"pptx", b"xlsx")
-    assert buttons["PowerPoint"]() == b"pptx" and len(built) == 1  # um só cálculo para os dois arquivos
-    first()
-    assert len(built) == (2 if len(windows) > 1 else 1)  # cada botão guarda o período da sua tela
+    assert not app.error and len(app.get("download_button")) == 2
     ui._public_downloads.clear()
 
 
@@ -750,3 +778,49 @@ def test_unexpected_package_parts_are_rejected(case):
     }
     with pytest.raises(ValueError):
         office._check_package(zipped(samples[case]), links=set(), charts=int(case == "nested"))
+
+
+def test_dashboard_metrics_follow_their_own_reference_period(snapshot):
+    summary = ui._overview(snapshot)
+    for record, field, month, stock in (
+        (snapshot["pl"][-1], "pl", "comp", True),
+        (snapshot["credit"][-1], "fidc_receivables_brl", "competencia", True),
+        (snapshot["comparison"], "cvm", "comp", False),
+        (snapshot["comparison"], "bulletin", "comp", False),
+    ):
+        assert f"R$ {reports.fmt(record[field] / 1e9)} bi" in summary
+        assert data.period(record[month], stock=stock) in summary
+    snapshot["comparison"].update(cvm=0, bulletin=None)
+    assert "<dd>R$ 0,0 bi</dd>" in ui._overview(snapshot)
+    assert "<dd>N/D</dd>" in ui._overview(snapshot)
+
+
+def test_dashboard_keeps_both_windows_between_topics(snapshot):
+    app = AppTest.from_function(_app, default_timeout=20).run()
+    for topic, key, options in [(6, "setorial_ofertas", snapshot["offers"]),
+                                (7, "setorial_registros", snapshot["ranking"]["registrations"])]:
+        app.button_group(key="setorial_tema").set_value(topic).run()
+        if len(options) > 1:
+            app.button_group(key="_" + key).set_value(list(options)[-1]).run()
+    app.button_group(key="setorial_tema").set_value(1).run()
+    assert not app.exception and not app.error
+    assert app.session_state["setorial_ofertas"] == list(snapshot["offers"])[-1]
+    assert app.session_state["setorial_registros"] == list(snapshot["ranking"]["registrations"])[-1]
+
+
+def test_neutral_series_and_orange_are_shared_by_page_and_slides(snapshot, slides):
+    for page, slide in zip(reports.build_pages(snapshot), slides.slides, strict=True):
+        charts = [s.chart for s in slide.shapes if s.has_chart]
+        for i, chart in enumerate(charts):
+            expected = office.palette(page.number, i)
+            assert all(code == "FF5500" or code == code[:2] * 3 for code in expected)
+            assert tuple(str(s.format.fill.fore_color.rgb) for s in chart.series) == expected
+            fig = ui._figure(page, i)
+            assert tuple(s.marker.color.lstrip("#") if isinstance(s.marker.color, str)
+                         else s.marker.color[-1].lstrip("#") for s in fig.data) == expected
+
+
+def test_active_topic_uses_current_and_legacy_streamlit_button_markup():
+    assert '.st-key-setorial_tema button[aria-checked="true"]' in ui._CSS
+    assert '.st-key-setorial_tema [data-testid="stBaseButton-segmented_controlActive"]' in ui._CSS
+    assert '.st-key-setorial_tema [role="radiogroup"] button' in ui._CSS

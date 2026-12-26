@@ -88,15 +88,15 @@ def test_zero_of_the_first_month_is_not_a_return_and_leaves_the_window():
 def test_unconfirmed_month_leaves_the_accumulated_return_without_value():
     monthly, summary, issues = _one_class([1.0, 118.0, 1.0], [(1000.0, WORTH), (980.0, WORTH), (989.8, WORTH)])
     assert monthly[0] == 1.0 and pd.isna(monthly[1]) and pd.isna(summary["retorno_12m_pct"])
-    assert return_sentence(issues) == "Retorno N/D em Sênior 1 (fev/26): a variação da cota não confirma o retorno informado."
+    assert return_sentence(issues) == "Retorno N/D em Sênior 1 (fev/26). A variação da cota não confirma o retorno informado."
 
 
 def test_senior_loss_confirmed_by_the_quota_is_kept_and_said():
     monthly, summary, issues = _one_class([1.0, -20.0], [(1000.0, WORTH), (800.0, WORTH)])
     assert monthly == [1.0, -20.0] and summary["retorno_12m_pct"] == 5.0
     assert [issue.kind for issue in issues] == [FALL]
-    assert fall_sentence(issues) == ("Sênior 1 teve queda de cota (-20,00% em fev/26) com a subordinada ainda positiva; "
-                                     "o informe não registra amortização no mês.")
+    assert fall_sentence(issues) == ("Sênior 1 teve queda de cota (-20,00% em fev/26) com PL positivo na subordinada. "
+                                     "O informe não registra amortização no mês.")
     assert return_sentence(issues) == ""
 
 
@@ -105,10 +105,11 @@ def test_return_sentence_counts_only_what_differs_between_series():
         return DataIssue(kind, "1", "jan/26", subject)
 
     same = [issue("cota", "A"), issue("cota", "B"), issue("amortizacao", "B")]
-    assert return_sentence(same) == ("Retorno N/D em 2 séries: a variação da cota não confirma o retorno informado; "
-                                     "em 1 delas, além disso, o retorno informado não inclui a amortização paga no mês.")
+    assert return_sentence(same) == ("Retorno N/D em 2 séries. A cota não confirma o retorno em 2 séries "
+                                     "e a amortização ficou fora do cálculo em 1 série. Os dois casos ocorrem em 1 série.")
     apart = [issue("cota", "A"), issue("amortizacao", "B")]
-    assert return_sentence(apart).startswith("Retorno N/D em 2 séries: em 1, a variação")
+    assert return_sentence(apart) == ("Retorno N/D em 2 séries. A cota não confirma o retorno em 1 série "
+                                      "e a amortização ficou fora do cálculo em 1 série.")
 
 
 def test_total_overdue_stays_when_only_the_split_by_age_is_lost():
@@ -120,3 +121,132 @@ def test_total_overdue_stays_when_only_the_split_by_age_is_lost():
     assert shown["percentual"].tolist()[:3] == [50.0, 49.0, 40.0] and pd.isna(shown["percentual"].iloc[3])
     lost = clean_dashboard(SimpleNamespace(default_over_history_df=over), filed, cleaned.assign(npl_over1=[10.0, None])).default_over_history_df
     assert pd.isna(lost["percentual"].iloc[1])
+
+
+def test_unreliable_component_stops_at_affected_columns_and_dates_in_the_basket():
+    from services.meli_credit_monitor import COHORT_STEPS
+
+    bad = _ageing(SPREAD, (1000., *[0.] * 9), SPREAD, SPREAD, SPREAD)
+    good = _ageing(*[SPREAD] * 5)
+    basket = good.assign(npl_over1=[166., 1083., 166., 166., 166.], npl_over90_ex360_pct=4.,
+                         roll_61_90_m3_pct=1., pl_total=2300., carteira_bruta=2000.)
+    outputs = SimpleNamespace(fund_monthly={"bad": bad, "good": good}, consolidated_monthly=basket)
+    first_step, _, lag = COHORT_STEPS[0]
+    cohorts = pd.DataFrame({"cohort_dt": [pd.Timestamp("2026-02-01") - pd.DateOffset(months=lag),
+                                            pd.Timestamp("2026-02-01"), pd.Timestamp("2026-03-01")],
+                            "mes_ciclo": first_step, "valor_pct": 20., "numerador": 2., "denominador": 10.})
+    monitor = SimpleNamespace(consolidated_monitor=basket, consolidated_cohorts=cohorts)
+    cleaned, checked, issues = clean_for_presentation(outputs, monitor)
+    assert [(issue.cnpj, issue.month) for issue in issues] == [("bad", "fev/26")]
+    assert checked.consolidated_monitor.equals(cleaned.consolidated_monthly)
+    assert checked.consolidated_monitor["npl_over1"].isna().tolist() == [False, True, False, False, False]
+    assert checked.consolidated_monitor["roll_61_90_m3_pct"].isna().tolist() == [False, True, False, False, True]
+    assert checked.consolidated_monitor["pl_total"].eq(2300.).all()
+    assert checked.consolidated_cohorts["valor_pct"].isna().tolist() == [True, True, False]
+    assert cohorts["valor_pct"].notna().all() and basket.loc[1, "npl_over1"] == 1083.
+    assert cleaned.fund_monthly["good"] is good
+
+
+def test_negative_or_incomplete_ageing_is_not_a_zero_and_the_ime_summary_cannot_restore_it():
+    bad = _ageing(SPREAD, (-20., *SPREAD[1:]), (None, *SPREAD[1:])).assign(npl_over1=83.)
+    cleaned, _, issues = clean_for_presentation(SimpleNamespace(fund_monthly={"x": bad}), None)
+    assert [(issue.kind, issue.month) for issue in issues] == [("saldo", "fev/26"), ("saldo", "mar/26")]
+    assert cleaned.fund_monthly["x"].npl_over1.isna().tolist() == [False, True, True]
+    dashboard = SimpleNamespace(summary={"cobertura_pct": 150., "pl": 420.}, latest_competencia="03/2026")
+    assert clean_dashboard(dashboard, bad, cleaned.fund_monthly["x"]).summary == {"cobertura_pct": None, "pl": 420.}
+    assert dashboard.summary["cobertura_pct"] == 150.
+
+
+def test_ageing_does_not_compare_non_consecutive_months():
+    filed = _ageing(SPREAD, (83., *[0.] * 9)).assign(competencia=["01/2026", "04/2026"])
+    assert clean_for_presentation(SimpleNamespace(fund_monthly={"x": filed}), None)[-1] == ()
+
+
+def test_payment_can_reconcile_a_flat_return_and_reported_performance_is_never_invented():
+    assert return_problem(0., "senior", change=-4., amortized=4.) == ""
+    monthly, summary, issues = _one_class([1.0, 1.2], [(1000.0, WORTH), (1030.0, WORTH)])
+    assert pd.isna(monthly[-1]) and pd.isna(summary["retorno_12m_pct"])
+    assert [i.kind for i in issues] == ["cota"]
+    monthly, _, issues = _one_class([1.0, 1.2], [(1000.0, WORTH), (980.0, WORTH)])
+    assert monthly[-1] == 1.2 and [i.kind for i in issues] == ["diferenca"]
+
+
+def test_amortization_per_unit_handles_flows_and_keeps_unexplained_differences_visible():
+    from services.portfolio_data_quality import _clean_returns, issue_notes
+    hist = pd.DataFrame([{"competencia": "02/2026", "class_key": "sr", "class_macro": "senior",
+                          "class_label": "Cota 1", "retorno_mensal_pct": 1.0}])
+    balances = pd.DataFrame([{"competencia": period, "class_key": "sr", "vl_cota": quota, "pl": WORTH}
+                             for period, quota in [("01/2026", 1000.), ("02/2026", 960.)]])
+    event = {"competencia": "02/2026", "class_key": "sr", "event_type": "amortizacao",
+             "valor_total": WORTH * .07, "valor_cota": 50.}
+    dashboard = SimpleNamespace(quota_pl_history_df=balances, event_history_df=pd.DataFrame([event]))
+    shown, _, issues = _clean_returns("1", hist, pd.DataFrame(), dashboard)
+    assert shown["retorno_mensal_pct"].iloc[0] == 1.0 and not issues
+    dashboard.event_history_df = pd.DataFrame([dict(event, valor_cota=20.)])
+    shown, _, issues = _clean_returns("1", hist, pd.DataFrame(), dashboard)
+    assert shown["retorno_mensal_pct"].iloc[0] == 1.0
+    assert len(issues) == 1 and issues[0].kind == "diferenca"
+    assert "2,00% da cota anterior" in issue_notes(issues, {})[0]
+    dashboard.event_history_df = pd.DataFrame([event, dict(event, valor_cota=None, valor_total=WORTH*.01)])
+    _, _, issues = _clean_returns("1", hist, pd.DataFrame(), dashboard)
+    assert "8,00% do PL anterior" in issue_notes(issues, {})[0]
+
+
+def test_reused_series_numbers_never_splice_two_different_quota_histories():
+    from services.portfolio_data_quality import SERIES_BREAK, _clean_returns, issue_notes, _possible_renumbering
+
+    # Two distinct, unique balances exchange labels. The individual quota
+    # prices remain within 2% across the two labels.
+    balances = pd.DataFrame([
+        {"competencia": month, "class_key": code, "class_macro": "senior", "qt_cotas": qty, "vl_cota": value,
+         "pl": qty * value}
+        for month, entries in [("12/2025", [("A", 2000., 10.), ("B", 5000., 100.)]),
+                               ("01/2026", [("A", 5000., 101.), ("B", 2000., 10.1)])]
+        for code, qty, value in entries])
+    history = balances[["competencia", "class_key", "class_macro"]].copy()
+    history["retorno_mensal_pct"] = 1.
+    summary = pd.DataFrame({"class_key": ["A", "B"], "retorno_ano_pct": 1., "retorno_12m_pct": 2.01,
+        "trailing_12m_status": "completo", "ytd_status": "completo",
+        "trailing_12m_competencias_utilizadas": "12/2025, 01/2026", "ytd_competencias_utilizadas": "01/2026"})
+    dashboard = SimpleNamespace(quota_pl_history_df=balances)
+    monthly, totals, issues = _clean_returns("F", history, summary, dashboard)
+    assert {issue.kind for issue in issues} == {SERIES_BREAK} and len(issues) == 2
+    assert all("outras séries" in note for note in issue_notes(issues, {}))
+    assert monthly["retorno_mensal_pct"].tolist() == [1.] * 4
+    assert monthly["series_interruption"].tolist() == [False, False, True, True]
+    assert totals["retorno_12m_pct"].isna().all() and totals["retorno_ano_pct"].tolist() == [1., 1.]
+    assert "series_interruption" not in history and summary["retorno_12m_pct"].notna().all()
+    # A single coincidence or a missing intermediate month is insufficient.
+    dashboard.quota_pl_history_df = balances.iloc[:3]
+    assert not _possible_renumbering(dashboard)
+    dashboard.quota_pl_history_df = balances.replace({"01/2026": "02/2026"})
+    assert not _possible_renumbering(dashboard)
+
+
+def test_historical_cutoff_removes_future_cohort_observations_but_keeps_calendar_gaps():
+    cohort = pd.DataFrame({"cohort_dt": [pd.Timestamp("2026-01-01")] * 3, "mes_ciclo": ["M1", "M2", "M3"],
+                           "valor_pct": [0., None, 10.]})
+    outputs = SimpleNamespace(fund_monthly={"a": pd.DataFrame()}, metadata={"display_period_end": "2026-03-01"})
+    monitor = SimpleNamespace(fund_cohorts={"a": cohort}, consolidated_cohorts=cohort)
+    _, clean, _ = clean_for_presentation(outputs, monitor)
+    for table in (clean.fund_cohorts["a"], clean.consolidated_cohorts):
+        assert table["mes_ciclo"].tolist() == ["M1", "M2"]
+        assert table.at[0, "valor_pct"] == 0. and pd.isna(table.at[1, "valor_pct"])
+    assert len(cohort) == 3
+
+
+def test_reported_positive_month_with_unexplained_quota_gap_is_not_annualized_or_compounded():
+    monthly, summary, issues = _one_class([1.0, 29.32], [(101.0, WORTH), (51.0, WORTH / 2)], macro="subordinada")
+    assert monthly == [1., 29.32] and [i.kind for i in issues] == ["diferenca"]
+    assert pd.isna(summary["retorno_12m_pct"])
+    assert summary["retorno_12m_sem_conciliacao_pct"] == 5.0  # raw summary from the fixture
+
+
+def test_zero_value_and_equity_on_both_closes_without_payment_do_not_support_a_positive_return():
+    from services.portfolio_data_quality import issue_notes
+    monthly, _, issues = _one_class([1.2, .5, 1.4], [(100., WORTH), (0., 0.), (0., 0.)])
+    assert monthly[1] == .5  # positive opening balance, possibly the last payment
+    assert pd.isna(monthly[2]) and [i.kind for i in issues] == ["sem_pl"]
+    assert "1,40%" in issue_notes(issues, {})[0]
+    monthly, _, _ = _one_class([1.2, .5], [(0., 0.), (0., 0.)], payments=[("02/2026", 10_000.)])
+    assert monthly[1] == .5

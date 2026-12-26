@@ -22,8 +22,8 @@ FACTS_DIR = ROOT / "data" / "documentary_facts"
 IME_DIR = ROOT / "data" / "documentary_diligence" / "ime"
 
 ABSENT_DISPLAY = {"nd": "n/d", "not_applicable": "—"}
-IME_NOTE = ("Posição mensal do IME; o regulamento apura diariamente. Vigência pela versão mais recente "
-            "do regulamento anterior à competência.")
+IME_NOTE = ("A comparação usa a posição mensal do IME. A folga só aparece quando a base e a versão "
+            "permitem a comparação. A medição contratual pode ter outra periodicidade.")
 TRANSPOSED_ROWS = ("fund_type", "quota_structure", "sub_senior", "allocation", "debtor_limit", "reserve",
                    "admin_fee", "target_senior", "originator")
 SIDE_BY_SIDE_MAX = 8
@@ -153,8 +153,7 @@ def _ime_values(cnpj: str, competence: str) -> dict:
 
 def common_competence(cnpjs: list[str]) -> str | None:
     sets = [set(_competences(c)) for c in cnpjs]
-    sets = [s for s in sets if s]
-    if not sets:
+    if not sets or not all(sets):
         return None
     common = set.intersection(*sets)
     return max(common) if common else None
@@ -169,7 +168,9 @@ def _ratio(values: Mapping, numerator: str, denominator: str = "net_asset_value"
     if num is None or den is None or den <= 0:
         return None
     if subtract:
-        num = num - (values.get(subtract) or 0)
+        if values.get(subtract) is None:
+            return None
+        num -= values[subtract]
     return num / den * 100
 
 
@@ -398,9 +399,16 @@ def _common_position(columns: list[Column], positions: Mapping[str, Mapping[str,
 def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | None = None) -> BasketView:
     """``positions`` (see ``monthly_positions``) replaces the stored monthly
     documents when it brings every fund to a later common month."""
+    from services.regulation_versions import portfolio_regulation_status
+
     columns, missing = _columns(portfolio)
     cnpjs = [c.cnpj for c in columns]
     competence = common_competence(cnpjs)
+    if competence and positions:
+        # A historical deck must not silently use a later local IME.
+        ends = [max(rows) for key, rows in positions.items() if key in cnpjs and rows]
+        if ends and competence > min(ends):
+            competence = None
     values = {c: (_ime_values(c, competence) if competence else {}) for c in cnpjs}
     recent = _common_position(columns, positions or {})
     if recent and recent > (competence or ""):
@@ -409,6 +417,23 @@ def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | 
     layout = "single" if size == 1 else "side_by_side" if size <= SIDE_BY_SIDE_MAX else "transposed"
     types = {c.fund_type for c in columns if c.fund_type}
     view = BasketView(layout, columns, competence, [], [], missing=missing)
+    # Keep the historical wording, but never compute a current cushion
+    # against a superseded, unidentified or later instrument.
+    versions = {v.cnpj: v for v in portfolio_regulation_status(columns)}
+
+    def compare(c: Column, key: str) -> Observation:
+        fact = c.facts.get(key) or {}
+        status = versions.get(c.cnpj)
+        if status and competence and fact.get("value") is not None:
+            if status.historical or (status.latest_id and not status.matched):
+                return Observation(note="A matriz usa outra versão ou a consulta não confirmou o documento.")
+            if status.matched and status.read[:7].replace("-", "") > competence:
+                return Observation(note="O regulamento da matriz é posterior à competência observada.")
+            if status.matched and not any(str(src.get("document_id")) == str(status.latest_id)
+                                          for src in fact.get("sources", ())):
+                return Observation(note="O limite consta de outro instrumento. A comparação requer a regra da classe.")
+        return observe(key, fact, values.get(c.cnpj, {}), c.fund_type)
+
     peers = _peer_index(_facts_signature()) if layout == "single" else {}
     if layout == "single" and columns and columns[0].fund_type:
         view.peers_label = f"Pares: {columns[0].fund_type}"
@@ -433,7 +458,7 @@ def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | 
                                       if (c.facts.get(row.id) or {}).get("status") == "confirmed" and (c.facts.get(row.id) or {}).get("value") is not None else None
                                       for c in columns]
             if row.ime:
-                observations = [observe(row.id, c.facts.get(row.id, {}), values.get(c.cnpj, {}), c.fund_type) for c in columns]
+                observations = [compare(c, row.id) for c in columns]
                 if any(o.observed is not None for o in observations):
                     section.has_ime = True
                     observed = [(_pct(o.observed) if o.observed is not None else (o.note and "n/d") or "—") for o in observations]
@@ -444,14 +469,15 @@ def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | 
                         headroom.append("")
                     section.rows.append((label, observed))
                     section.rows.append(("↳ Folga sobre o mínimo", headroom))
-                    for column, observation in zip(columns, observations):
-                        if observation.observed is None and observation.note and column.facts.get(row.id, {}).get("status") == "confirmed":
-                            view.pending.append({"fund": column.short, "row": f"IME · {row.label}", "reason": observation.note})
+                for column, observation in zip(columns, observations):
+                    if observation.observed is None and observation.note and column.facts.get(row.id, {}).get("status") == "confirmed":
+                        view.pending.append({"fund": column.short, "row": f"IME · {row.label}", "reason": observation.note})
             for column in columns:
                 fact = column.facts.get(row.id) or {}
-                for source in fact.get("sources", [])[:2]:
+                for source in fact.get("sources", []):
                     section.evidence.append({"fund": column.short, "row": row.label, "display": fact.get("display", ""),
-                                             "source": _source_label(source), "url": source.get("url", ""), "excerpt": source.get("excerpt", "")})
+                                             "source": _source_label(source), "document_id": source.get("document_id"),
+                                             "url": source.get("url", ""), "excerpt": source.get("excerpt", "")})
         if not section.rows:
             continue
         if layout != "single":
@@ -473,7 +499,7 @@ def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | 
         if not column.facts:
             view.pending.append({"fund": column.short, "row": "Fundo", "reason": "Fundo ainda sem leitura documental; incluído na fila de leitura."})
     if layout == "transposed":
-        view.transposed = _transposed(columns, values)
+        view.transposed = _transposed(columns, {c.cnpj: compare(c, "sub_senior") for c in columns})
     return view
 
 
@@ -516,13 +542,13 @@ def _num(value: float) -> str:
     return f"{value:g}".replace(".", ",")
 
 
-def _transposed(columns: list[Column], values: Mapping) -> list[dict]:
+def _transposed(columns: list[Column], observations: Mapping[str, Observation]) -> list[dict]:
     rows = []
     for column in sorted(columns, key=lambda c: (c.fund_type or "zz", c.short)):
         record = {"Fundo": column.short}
         for row_id in TRANSPOSED_ROWS:
             record[ROW_BY_ID[row_id].label] = _cell(column, row_id)
-        observation = observe("sub_senior", column.facts.get("sub_senior", {}), values.get(column.cnpj, {}), column.fund_type)
+        observation = observations[column.cnpj]
         record["Folga subord."] = _pct(observation.headroom, signed=True) if observation.headroom is not None else "—"
         rows.append(record)
     return rows

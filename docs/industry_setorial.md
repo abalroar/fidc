@@ -1,6 +1,6 @@
 # Dados da Indústria
 
-O Streamlit, o Excel e o PowerPoint usam os mesmos dez quadros, na mesma ordem.
+O painel abre com os saldos de PL e direitos creditórios e os volumes de ofertas da CVM e da ANBIMA. Os cartões mostram a data de cada saldo e o último intervalo comum dos dois fluxos. As dez abas seguem a ordem do PowerPoint e do Excel.
 
 | Página | Seção | Fonte e unidade de análise |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ O Streamlit, o Excel e o PowerPoint usam os mesmos dez quadros, na mesma ordem.
 | 09 | Riscos e mitigantes | Perguntas para a análise dos informes e documentos das ofertas |
 | 10 | Lições aprendidas | Critérios para comparar as três fontes |
 
-O seletor permite ir direto à página desejada. **Anterior** e **Próxima** percorrem as dez páginas. As escolhas de período nas páginas 06 e 07 permanecem nos dois arquivos, mesmo ao mudar de página. O Excel reúne as tabelas, as bases dos gráficos e os links de origem. O PowerPoint contém gráficos nativos com dados editáveis, tabelas e critérios nas notas.
+As abas **Maiores ofertas** e **Originação** guardam seus períodos separadamente. Os dois arquivos respeitam as escolhas ao navegar entre os temas. As barras do painel e do PowerPoint usam a mesma escala de cinzas neutros, com destaque em laranja. O Excel reúne as tabelas, as bases dos gráficos e os links de origem. O PowerPoint contém gráficos nativos com dados editáveis, tabelas e critérios nas notas.
 
 A página carrega somente `data/industry_study/setorial.json`. O formato v3 admite os dados numéricos, as datas, os códigos públicos, as categorias previstas, os resumos de verificação e um índice de denominações dos emissores selecionados. A validação recusa campos adicionais e alterações no índice ou nos vínculos que divirjam do resumo calculado na coleta. Os arquivos são gerados em memória.
 
