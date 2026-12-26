@@ -10,6 +10,7 @@ q7: * "“Custodiante” Significa o Administrador, na qualidade de custodiante 
 q8: * "Investidores Profissionais; e (ii) será intermediada por instituição financeira"
 q9: * "subclasse sênior emitida pelo Fundo, a qual não está subordinada às demais Cotas"
 q10: * "provisão para perdas e perdas efetivas em relação aos Direitos Creditórios devidos por um Devedor"
+q11: * "Não há relação mínima entre (i) Patrimônio Líquido do Fundo e o valor total da Cota Sênior a ser observado"
 receivables: CCBs de financiamento de sistemas fotovoltaicos | q1
 originator: Solfácil, via plataforma, com instituições financeiras parceiras | q3,q2
 assignor: Instituições financeiras parceiras emissoras das CCBs | q2
@@ -21,7 +22,7 @@ assignor_limit: n/d | Limite por instituição parceira não fixado no regulamen
 term_max: n/d | Prazo máximo não localizado em trecho contínuo | why=Resposta anterior sem trecho localizável no regulamento vigente
 allocation: ≥ 67% do PL em direitos creditórios | o26 | value=67
 quota_structure: Sênior / Subordinada júnior | q9
-sub_senior: n/d | Índice de subordinação não localizado em trecho contínuo
+sub_senior: sem mínimo no regulamento (cl. 5.17) | q11
 sub_mezz: — | Sem cota mezanino descrita
 sub_check: n/d | Periodicidade de apuração não localizada
 reserve: n/d | Reserva de caixa sem valor localizado em trecho contínuo | why=Resposta anterior sem trecho localizável no regulamento vigente

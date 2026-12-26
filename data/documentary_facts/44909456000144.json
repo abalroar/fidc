@@ -259,11 +259,24 @@
    }
   },
   "sub_senior": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "sem mínimo no regulamento (cl. 5.17)",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Índice de subordinação não localizado em trecho contínuo",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1401040",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "25/11/2026",
+     "page": 22,
+     "clause": "cl. 5.17",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1401040",
+     "excerpt": "5.17. Não há relação mínima entre (i) Patrimônio Líquido do Fundo e o valor total da Cota Sênior a ser observado, e (ii) Patrimônio Líquido do Fundo e o valor total das Cotas Subordinadas Mezanino a ser observado."
+    }
+   ],
+   "value": null
   },
   "sub_mezz": {
    "display": "—",

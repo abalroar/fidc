@@ -4,8 +4,8 @@ import pandas as pd
 import pytest
 
 from services.portfolio_data_quality import (
-    AGEING_BUCKETS, FALL, DataIssue, ageing_sentence, clean_dashboard, clean_for_presentation, fall_sentence, month_ranges, return_problem,
-    return_sentence,
+    AGEING_BUCKETS, FALL, DataIssue, ageing_sentence, clean_dashboard, clean_for_presentation, fall_sentence, month_ranges, portfolio_gap_sentence,
+    portfolio_gaps, return_problem, return_sentence,
 )
 
 
@@ -250,3 +250,45 @@ def test_zero_value_and_equity_on_both_closes_without_payment_do_not_support_a_p
     assert "1,40%" in issue_notes(issues, {})[0]
     monthly, _, _ = _one_class([1.2, .5], [(0., 0.), (0., 0.)], payments=[("02/2026", 10_000.)])
     assert monthly[1] == .5
+
+
+def _portfolio_history(balances, worth, bought, securities):
+    months = [f"{month:02d}/2026" for month in range(1, len(balances) + 1)]
+    return (pd.DataFrame({"competencia": months, "carteira_bruta": balances, "carteira_ex360": balances, "pl_total": worth}),
+            pd.DataFrame({"competencia": months, "aquisicoes": bought, "valores_mobiliarios": securities}))
+
+
+GAP = ([270e6, 30e6, 295e6], [300e6, 300e6, 305e6], [40e6, 5e6, 41e6], [36.4e6, 294.2e6, 20e6])
+
+
+def test_receivables_filed_under_another_asset_for_one_month_have_no_value():
+    frame, assets = _portfolio_history(*GAP)
+    dashboards = {"1": SimpleNamespace(asset_history_df=assets)}
+    cleaned, _, issues = clean_for_presentation(SimpleNamespace(fund_monthly={"1": frame}), SimpleNamespace(), dashboards)
+    shown = cleaned.fund_monthly["1"]
+    assert shown["carteira_bruta"].isna().tolist() == shown["carteira_ex360"].isna().tolist() == [False, True, False]
+    assert shown["pl_total"].tolist() == GAP[1]  # net worth was filed as usual
+    assert portfolio_gap_sentence(issues) == ("Carteira N/D em fev/26: o informe traz R$ 30,0 MM em direitos creditórios e "
+                                              "R$ 294,2 MM em valores mobiliários, contra R$ 36,4 MM no mês anterior.")
+    assert portfolio_gap_sentence(issues, {"1": "Alfa"}).startswith("Carteira N/D em Alfa (fev/26)")
+
+
+@pytest.mark.parametrize("position, values", [
+    (2, [40e6, 5e6, 200e6]),        # the fund bought the portfolio again
+    (1, [300e6, 60e6, 305e6]),      # net worth fell with it: a real reduction
+    (2, [40e6, 5e6, None]),         # without the purchases nothing is said
+    (0, [270e6, 200e6, 295e6]),     # an ordinary fall
+])
+def test_a_real_fall_of_the_receivables_stays_as_filed(position, values):
+    history = list(GAP)
+    history[position] = values
+    assert portfolio_gaps(*_portfolio_history(*history)) == {}
+
+
+@pytest.mark.parametrize("scale, hidden", [(2, True), (1000, False)])
+def test_basket_loses_the_month_only_if_the_missing_balance_would_show(scale, hidden):
+    frame, assets = _portfolio_history(*GAP)
+    basket = frame.assign(carteira_bruta=[270e6 * scale] * 3, carteira_ex360=[270e6 * scale] * 3)
+    cleaned, _, _ = clean_for_presentation(SimpleNamespace(fund_monthly={"1": frame}, consolidated_monthly=basket), SimpleNamespace(),
+                                           {"1": SimpleNamespace(asset_history_df=assets)})
+    assert bool(cleaned.consolidated_monthly["carteira_bruta"].isna()[1]) is hidden

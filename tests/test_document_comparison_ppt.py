@@ -304,7 +304,7 @@ def test_prepared_portfolio_download_contains_comparison_and_documentary_notes()
     assert prepared.warnings == ()
     legacy.assert_not_called()
     presentation = Presentation(BytesIO(prepared.data))
-    assert len(presentation.slides) >= 3
+    assert len(presentation.slides) >= 2  # the references share the documentary slide
     rows=[[cell.text for cell in row.cells] for table in _native_tables(presentation) for row in table.rows]
     assert any('LTV individual' in row and '≤ 80%' in row for row in rows)
     assert any('Índice de perdas 90' in row and '≤ 5%' in row for row in rows)

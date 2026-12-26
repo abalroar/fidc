@@ -1612,7 +1612,7 @@ def _prepare_complete_portfolio_pptx(
     table_placement: str = "appendix",
 ):
     """Compose the requested portfolio once, using the existing analytical results."""
-    from services.documentary_facts import minimum_subordination
+    from services.documentary_facts import minimum_subordination, without_minimum
     from services.fidc_analytical_slide import build_slide_data
     from services.portfolio_data_quality import clean_dashboard, clean_for_presentation
     from services.portfolio_supplements import market_references, special_status
@@ -1701,7 +1701,7 @@ def _prepare_complete_portfolio_pptx(
         outputs, monitor_outputs, data_issues = clean_for_presentation(
             calculation, monitor_outputs, history_dashboards,
         )
-        if any(issue.kind in {"faixas", "saldo", "prazos"} for issue in data_issues):
+        if any(issue.kind in {"faixas", "saldo", "prazos", "carteira"} for issue in data_issues):
             if len(selected_portfolio.funds) == 1:
                 filed, cleaned = (next(iter((getattr(source, "fund_monitor", None) or {}).values()), pd.DataFrame())
                                   for source in (analysis.monitor_outputs, monitor_outputs))
@@ -1725,7 +1725,7 @@ def _prepare_complete_portfolio_pptx(
         registration_notice=special_status(selected_portfolio.funds[0].cnpj) if len(selected_portfolio.funds) == 1 else "",
         supplementary=supplement_pages(selected_portfolio, period),
         market=market_references(selected_portfolio.funds, period),
-        subordination_minimums={fund.cnpj: minimum_subordination(fund.cnpj) for fund in selected_portfolio.funds},
+        subordination_minimums={fund.cnpj: minimum_subordination(fund.cnpj) or without_minimum(fund.cnpj) for fund in selected_portfolio.funds},
     )
     return PreparedDownload(data=payload, warnings=tuple(warnings))
 

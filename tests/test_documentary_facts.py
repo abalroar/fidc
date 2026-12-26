@@ -224,5 +224,24 @@ class PublishedFactsTests(unittest.TestCase):
                     self.assertTrue(fact["reason"], (path.name, row_id))
 
 
+
+def test_margin_is_not_calculated_without_receivables_or_under_an_unfinished_grace_period():
+    empty = facts.observe("allocation", _fact("≥ 50% do PL", 50), {"credit_rights": 0, "net_asset_value": 100.0, "pdd": 0}, "Consignado")
+    assert empty.state == "sem carteira no informe" and empty.headroom is None
+    values = {"subordinated_and_mezzanine_quotas": 20.0, "net_asset_value": 100.0}
+    waiting = facts.observe("sub_senior", _fact("≥ 25% do PL; 15% na carência", 25), values, "Consignado")
+    assert waiting.observed == 20.0 and waiting.headroom is None and "carência" in waiting.note
+    assert facts.observe("sub_senior", _fact("≥ 25% do PL", 25), values, "Consignado").headroom == -5.0
+
+
+def test_missing_minimum_is_said_only_when_the_approved_reading_says_so():
+    with _Store() as store:
+        store.fund("1" * 14, "Consignado", {"sub_senior": {"display": "", "status": "nd", "reason": "sem percentual no regulamento vigente", "sources": []}})
+        store.fund("2" * 14, "Consignado", {"sub_senior": {"display": "", "status": "nd", "reason": "cláusula não localizada", "sources": []}})
+        store._clear()
+        assert facts.without_minimum("1" * 14) == "sem percentual no regulamento vigente"
+        assert facts.without_minimum("2" * 14) == ""
+
+
 if __name__ == "__main__":
     unittest.main()

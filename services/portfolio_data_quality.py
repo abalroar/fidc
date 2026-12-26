@@ -5,10 +5,13 @@ that context, so a figure the same report contradicts does not become a chart
 point or an accumulated return: it is shown as N/D, the reader is told why in
 one sentence and the filed value stays in the notes.
 
-Two cases are treated:
+Three cases are treated:
 
 * ageing: all overdue balance filed in one bucket, in a month whose
   neighbours have it spread and cannot be reconciled with it;
+* portfolio: the receivables fall in one month and come back in the next by
+  more than was bought, while net worth holds: part of them was filed under
+  another asset line;
 * returns: a monthly return that the quota value of the same report does not
   confirm, one that leaves out the amortization paid in the month (the quota
   falls, or stands still, by what was paid) and a zero filed for a class
@@ -70,7 +73,7 @@ LOST_RETURNS = ("cota", "amortizacao")
 @dataclass(frozen=True)
 class DataIssue:
     """One filed observation omitted or shown with a qualification."""
-    kind: str  # "faixas", "prazos", FALL or a key of RETURN_REASONS
+    kind: str  # "faixas", "prazos", "carteira", FALL or a key of RETURN_REASONS
     cnpj: str
     month: str
     subject: str = ""
@@ -214,6 +217,41 @@ def _collapsed_maturities(frame: pd.DataFrame) -> set[pd.Timestamp]:
             if spread >= 2 and month.open_maturities == 1 and month.maturing[-1] > 0}
 
 
+#: A month under this share of both neighbours is checked as a filing gap.
+_GAP_SHARE = .7
+
+
+def portfolio_gaps(frame: pd.DataFrame, assets: pd.DataFrame | None) -> dict[pd.Timestamp, tuple[float, float | None, float | None]]:
+    """Months whose receivables left the report without leaving the fund:
+    ``{month: (receivables, securities, securities a month before)}``.
+
+    A fund that really sold or collected its portfolio has to buy it again.
+    Here the balance returns by more than the purchases of the next month, and
+    net worth did not follow the fall. Without the purchases nothing is said."""
+    if not isinstance(assets, pd.DataFrame) or not {"competencia", "aquisicoes"} <= set(assets.columns):
+        return {}
+    if frame.empty or not {"competencia", "carteira_bruta", "pl_total"} <= set(frame.columns):
+        return {}
+    filed = {_date(row["competencia"]): row for row in assets.to_dict("records")}
+    rows = {_date(row["competencia"]): (_number(row["carteira_bruta"]), _number(row["pl_total"])) for row in frame.to_dict("records")}
+    found = {}
+    for date, (balance, worth) in rows.items():
+        if date is None or balance is None or worth is None:
+            continue
+        before, after = date - pd.offsets.MonthBegin(), date + pd.offsets.MonthBegin()
+        around = [rows.get(before), rows.get(after)]
+        if any(other is None or None in other for other in around):
+            continue
+        bought = _number(filed.get(after, {}).get("aquisicoes"))
+        if (bought is None or balance >= _GAP_SHARE * min(other[0] for other in around)
+                or worth < .9 * min(other[1] for other in around)
+                or around[1][0] - balance <= 1.5 * bought):
+            continue
+        found[date] = (balance, _number(filed.get(date, {}).get("valores_mobiliarios")),
+                       _number(filed.get(before, {}).get("valores_mobiliarios")))
+    return found
+
+
 _TOTAL_COLUMNS = {"npl_over1", "npl_over1_pct", "npl_over1_pl_pct", "pdd_npl_over1_pct", "prazo_vencidos"}
 #: Lost together with the total: what falls due and its term.
 _FALLING_DUE_COLUMNS = ("carteira_a_vencer", "carteira_em_dia", "carteira_em_dia_mais_ate30", "duration_days", "duration_months")
@@ -221,6 +259,8 @@ _EX360_COLUMNS = {
     "carteira_ex360", "pdd_ex360", "pl_total_ex360", "pl_subordinada_mezz_ex360", "subordinacao_total_ex360_pct",
     "pdd_ex360_carteira_ex360_pct", "carteira_liquida_ex360", "carteira_ex360_mom_pct", "carteira_ex360_yoy_pct",
 }
+#: Lost when the receivables themselves are not all in the report.
+_PORTFOLIO_COLUMNS = ("carteira_bruta", "carteira_liquida", "pdd_carteira_bruta_pct")
 _ROLL_LAGS = {"roll_61_90_m3": 3, "roll_91_120_m4": 4, "roll_121_150_m5": 5, "roll_151_180_m6": 6}
 
 
@@ -242,11 +282,12 @@ class _AgeingMask:
     total: frozenset[pd.Timestamp]
     over360: frozenset[pd.Timestamp]
     maturities: frozenset[pd.Timestamp]
+    portfolio: frozenset[pd.Timestamp] = frozenset()
 
     @classmethod
     def union(cls, masks: list[_AgeingMask]) -> _AgeingMask:
         return cls(*(frozenset().union(*(getattr(mask, name) for mask in masks))
-                     for name in ("split", "total", "over360", "maturities")))
+                     for name in ("split", "total", "over360", "maturities", "portfolio")))
 
 
 def _ageing_mask(cnpj: str, frame: pd.DataFrame, issues: list[DataIssue]) -> _AgeingMask | None:
@@ -283,6 +324,19 @@ def _ageing_mask(cnpj: str, frame: pd.DataFrame, issues: list[DataIssue]) -> _Ag
     return _AgeingMask(frozenset(split), frozenset(total), frozenset(old), frozenset(maturities))
 
 
+def _gap_mask(cnpj: str, gaps: Mapping[pd.Timestamp, tuple], issues: list[DataIssue]) -> _AgeingMask | None:
+    """Every ratio over the receivables goes with them, and so do the later
+    ones that use the month as their base."""
+    if not gaps:
+        return None
+    for date, (balance, securities, before) in sorted(gaps.items()):
+        moved = (f"R$ {_br(securities / 1e6, 1)} MM em valores mobiliários, contra R$ {_br(before / 1e6, 1)} MM no mês anterior"
+                 if securities is not None and before is not None and securities > before else "")
+        issues.append(DataIssue("carteira", cnpj, month_label(date), moved, f"R$ {_br(balance / 1e6, 1)} MM em direitos creditórios", balance))
+    dates = frozenset(gaps)
+    return _AgeingMask(dates, dates, dates, dates, dates)
+
+
 def _clean_ageing(frame: pd.DataFrame, mask: _AgeingMask) -> pd.DataFrame:
     if frame.empty or "competencia" not in frame:
         return frame
@@ -291,6 +345,7 @@ def _clean_ageing(frame: pd.DataFrame, mask: _AgeingMask) -> pd.DataFrame:
     _blank(out, dates.isin(mask.split), [c for c in map(str, out.columns) if _bucket_column(c) and c not in _TOTAL_COLUMNS])
     _blank(out, dates.isin(mask.total), (*_TOTAL_COLUMNS, *_FALLING_DUE_COLUMNS))
     _blank(out, dates.isin(mask.over360), _EX360_COLUMNS)
+    _blank(out, dates.isin(mask.portfolio), _PORTFOLIO_COLUMNS)
     for lag, suffix in ((1, "mom"), (12, "yoy")):
         _blank(out, dates.isin([date + pd.DateOffset(months=lag) for date in mask.over360]),
                (f"carteira_ex360_{suffix}_pct",))
@@ -598,6 +653,16 @@ def _changed(container: Any, tables: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _material_gaps(gaps: Mapping[pd.Timestamp, tuple], frame: pd.DataFrame, basket: Any) -> frozenset[pd.Timestamp]:
+    """Months in which what one fund left out would show in the basket."""
+    if not isinstance(basket, pd.DataFrame) or not {"competencia", "carteira_bruta"} <= set(basket.columns):
+        return frozenset()
+    total = {_date(month): _number(value) for month, value in zip(basket["competencia"], basket["carteira_bruta"], strict=True)}
+    own = {_date(month): _number(value) for month, value in zip(frame["competencia"], frame["carteira_bruta"], strict=True)}
+    return frozenset(date for date, (balance, *_) in gaps.items()
+                     if (own.get(date - pd.offsets.MonthBegin()) or 0) - balance > _MATERIAL * (total.get(date) or 0))
+
+
 def clean_for_presentation(outputs: Any, monitor_outputs: Any, dashboards: Mapping[str, Any] | None = None,
                            ) -> tuple[Any, Any, tuple[DataIssue, ...]]:
     """Copies of the analytical outputs with contradictory figures as N/D.
@@ -611,13 +676,20 @@ def clean_for_presentation(outputs: Any, monitor_outputs: Any, dashboards: Mappi
     cutoff = _date((getattr(outputs, "metadata", None) or {}).get("display_period_end"))
     issues: list[DataIssue] = []
     masks = []
+    basket = getattr(outputs, "consolidated_monthly", None)
     for cnpj, frame in monthly.items():
-        mask = _ageing_mask(cnpj, frame, issues)
+        gaps = portfolio_gaps(frame, getattr(dashboards.get(cnpj), "asset_history_df", None))
+        ageing = _ageing_mask(cnpj, frame, issues)
+        gap = _gap_mask(cnpj, gaps, issues)
+        mask = _AgeingMask.union([ageing or _AgeingMask.union([]), gap]) if gap else ageing
         if mask is None:
             if cutoff is not None and cnpj in cohorts:
                 cohorts[cnpj] = _clean_cohorts(cohorts[cnpj], _AgeingMask.union([]), cutoff)
             continue
-        masks.append(mask)
+        if ageing is not None:
+            masks.append(ageing)
+        if gap is not None and (dates := _material_gaps(gaps, frame, basket)):
+            masks.append(_AgeingMask(dates, dates, dates, dates, dates))
         monthly[cnpj] = _clean_ageing(frame, mask)
         if cnpj in monitor:
             monitor[cnpj] = _clean_ageing(monitor[cnpj], mask)
@@ -715,6 +787,19 @@ def ageing_sentence(issues: Iterable[DataIssue]) -> str:
     return f"Atraso por faixa N/D em {month_ranges(issue.month for issue in found)}: o informe {why}."
 
 
+def portfolio_gap_sentence(issues: Iterable[DataIssue], names: Mapping[str, str] | None = None) -> str:
+    """Months without the receivables, and where the report put the balance."""
+    found = [issue for issue in issues if issue.kind == "carteira"]
+    if not found:
+        return ""
+    if names is None:
+        return " ".join(f"Carteira N/D em {issue.month}: o informe traz {issue.original}"
+                        + (f" e {issue.subject}" if issue.subject else "") + "." for issue in found)
+    who = "; ".join(f"{names.get(cnpj, cnpj)} ({month_ranges(i.month for i in found if i.cnpj == cnpj)})"
+                    for cnpj in dict.fromkeys(issue.cnpj for issue in found))
+    return f"Carteira N/D em {who}: saldo informado incompatível com os meses vizinhos. Valores nas notas."
+
+
 def funds_ageing_sentence(issues: Iterable[DataIssue], names: Mapping[str, str]) -> str:
     """Several funds side by side: who has months without a value by age."""
     months: dict[str, list[str]] = {}
@@ -784,6 +869,9 @@ def issue_notes(issues: Iterable[DataIssue], names: Mapping[str, str]) -> list[s
             lines.append(f"{name} · {issue.month}: {issue.original}" + (f", todos na faixa {issue.subject}." if issue.subject else ", sem abertura por faixa."))
         elif issue.kind == "saldo":
             lines.append(f"{name} · {issue.month}: {issue.original}, {issue.subject}.")
+        elif issue.kind == "carteira":
+            lines.append(f"{name} · {issue.month}: {issue.original}" + (f"; {issue.subject}" if issue.subject else "")
+                         + ". O saldo volta no mês seguinte acima das aquisições informadas. Carteira e indicadores do mês exibidos como N/D.")
         elif issue.kind == "prazos":
             lines.append(f"{name} · {issue.month}: todo o saldo a vencer informado acima de 1.080 dias; duration sem valor.")
         elif issue.kind == "sem_pl" and issue.original and issue.original != "0,00%":

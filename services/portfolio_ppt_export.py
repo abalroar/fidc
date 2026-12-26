@@ -1119,11 +1119,32 @@ def _split_to_fit(item, available, style):
             for order, piece in enumerate((head, *rest))]
 
 
+def _rejoined(pieces, queue, style):
+    """What a split leaves goes on with the next part of the same table.
+    Parts sized before the split would leave a page half empty."""
+    if not pieces or not queue:
+        return [*pieces, *queue]
+    left, after = pieces[-1], queue[0]
+    if (after.block is None or not hasattr(after.block, "frame") or getattr(left.block, "section_rows", ()) or left.full != after.full
+            or list(left.block.frame.columns) != list(after.block.frame.columns)
+            or left.block.title.removesuffix(" (cont.)") != after.block.title.removesuffix(" (cont.)")
+            or not after.block.title.endswith("(cont.)")):
+        return [*pieces, *queue]
+    width = style.content_width if left.full else _half(style)
+    whole = replace(left.block, frame=pd.concat([left.block.frame, after.block.frame]), compact=left.compact)
+    chunks = _table_chunks(whole, style, width, style.content_bottom - style.content_top)
+    joined = [replace(left, block=replace(piece, title=after.block.title), height=_measure(piece, width, style, left.compact)) for piece in chunks]
+    # The last of them may in turn be short before the part that comes next.
+    return [*pieces[:-1], *joined[:-1], *_rejoined(joined[-1:], queue[1:], style)]
+
+
 def _pack(items, style):
     """Two-column shelves, filled in reading order. A half item goes to the
     shorter column of the open shelf; a full item closes it. A slide ends only
     when the next piece does not fit. The rest of a table comes under its
     beginning or to the right of it. Returns slides as lists of shelves."""
+    from services.portfolio_ppt_content import SECTION_COVERAGE, SECTION_DOCUMENTS
+
     limit = style.content_bottom - style.content_top + .5
     slides, shelves, top, cols = [], [], 0.0, None
     placed_on = 0  # column of the last half item
@@ -1151,7 +1172,7 @@ def _pack(items, style):
             if shelves and top + item.height > limit:
                 pieces = _split_to_fit(item, limit - top - .5, style)
                 if pieces:
-                    item, queue = pieces[0], [*pieces[1:], *queue]
+                    item, queue = pieces[0], _rejoined(pieces[1:], queue, style)
                 else:
                     new_slide()
             shelves.append({"top": top, "full": item, "cols": None})
@@ -1159,7 +1180,12 @@ def _pack(items, style):
             continue
         if cols is None:
             if shelves and top + item.height > limit:
-                new_slide()
+                # Documentary rows go on under a short table of emissions.
+                pieces = _split_to_fit(item, limit - top - .5, style) if getattr(item.page, "section", "") in {SECTION_DOCUMENTS, SECTION_COVERAGE} else None
+                if pieces:
+                    item, queue = pieces[0], [*pieces[1:], *queue]
+                else:
+                    new_slide()
             cols, placed_on = [[], []], 0
             shelves.append({"top": top, "full": None, "cols": cols})
         bottoms = [shelves[-1]["top"] + sum(i.height + BLOCK_GAP for i in col) for col in cols]
@@ -1524,7 +1550,8 @@ def _groups(spec):
 def _document_subject(placed) -> str:
     """Use only section rows actually present on this continuation page."""
     titles = {
-        "Emissões documentadas": "Emissões", "Ficha dos fundos": "Perfil dos fundos",
+        "Emissões documentadas": "Emissões", "Emissões sem data, volume e remuneração localizados": "Emissões",
+        "Ficha dos fundos": "Perfil dos fundos",
         "Regulamentos por fundo": "Regulamentos", "Condições dos regulamentos": "Regulamentos",
         "Documentos e pares": "Comparação com pares", "Comparativo da cesta": "Comparação entre fundos",
         "Documentos": "Condições contratuais",
@@ -1626,7 +1653,7 @@ def _merge_small_themes(groups, style):
             if len(_pack(candidate, style)) == 1:
                 previous.update(items=candidate, pages=[*previous["pages"], *group["pages"]])
                 continue
-        if (previous is not None and previous["label"] in closing and group["label"] in closing and group["items"]):
+        if (previous is not None and previous["label"] in closing and group["label"] in {*closing, SECTION_COVERAGE} and group["items"]):
             # Series appendix, documentation and references close the deck;
             # neighbours share a slide when that saves one.
             candidate = [*previous["items"], _Item(None, None, False, 0.0), *group["items"]]
