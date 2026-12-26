@@ -71,7 +71,8 @@ def minimum_subordination(cnpj: object) -> str:
     """"Sênior: 20% · subord./PL; Mezanino: ..." from the approved reading;
     "" when it has no confirmed minimum."""
     facts = (load_facts(cnpj) or {}).get("facts") or {} if fund_approved(cnpj) else {}
-    parts = [f"{label}: {fact['display']}" for key, label in (("sub_senior", "Sênior"), ("sub_mezz", "Mezanino"))
+    parts = [fact["display"] if fact["display"].startswith(label) else f"{label}: {fact['display']}"
+             for key, label in (("sub_senior", "Sênior"), ("sub_mezz", "Mezanino"))
              if (fact := facts.get(key) or {}).get("status") == "confirmed" and fact.get("display")]
     return "; ".join(parts)
 

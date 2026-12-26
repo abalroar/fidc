@@ -2844,9 +2844,11 @@ def build_portfolio_deck_spec(
     # RDB evidence exists for one basket only: elsewhere it is not a gap.
     with_rdb = any(not _is_missing(getattr(item, "rdb_finding", None)) for item in analytical_data)
     monthly_by_fund = {_digits(cnpj): monthly for cnpj, _, monthly, *_ in visual_scopes}
+    cnpj_by_name = {name: key for key, name in canonical.items()}
     for item in analytical_data:
         status = status_by_fund.get(_digits(getattr(item, "cnpj", "")))
         name = name_for(getattr(item, "cnpj", ""), short_fund_name(str(getattr(item, "name", "FIDC"))) or str(getattr(item, "name", "FIDC")))
+        cnpj_by_name.setdefault(name, _digits(getattr(item, "cnpj", "")))  # a FIAGRO is not in the monthly report of FIDCs
         competence = _month(getattr(item, "competence", None))
         fields = (("Posição documental", competence), ("CNPJ", getattr(item, "cnpj", None)),
                   ("Classificação", getattr(item, "classification", None)),
@@ -2982,7 +2984,7 @@ def build_portfolio_deck_spec(
     def subordination_summary(name: str) -> str | None:
         """Known structure only: the curated 'Subordinação mínima da <classe>'
         fields. Free legal text is never paraphrased."""
-        cnpj = next((key for key, known in canonical.items() if known == name), "")
+        cnpj = cnpj_by_name.get(name, "")
         status = status_by_fund.get(cnpj)
         if status and not status.matched:
             return next((f.text for f in status.highlights if f.field == "Subordinação mínima"), None)

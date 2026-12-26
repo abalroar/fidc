@@ -562,7 +562,10 @@ def build_update(cnpj: str, work: Path) -> tuple[str, str]:
     notices = [d for d in fresh if d not in full]
     # The new text replaces the regulations cited, not an issuance document that is only missing from this machine.
     issued = {doc["document_id"] for doc in published["documents"].values() if "emiss" in str(doc.get("kind", "")).casefold()}
-    replaced = {doc_id for doc_id in cited - issued if doc_id not in every or every[doc_id].classification in {"regulamento", "anexo"}} if full else set()
+    # Minutes long enough to carry the whole regulation as an annex are replaced too.
+    whole = {doc_id for doc_id in cited - issued if doc_id in every and (every[doc_id].classification in {"regulamento", "anexo"} or (
+        every[doc_id].classification == "assembleia" and (every[doc_id].pages or 0) > NOTICE_PAGES))}
+    replaced = whole | {doc_id for doc_id in cited - issued if doc_id not in every} if full else set()
     labels = cache["labels"]
     for doc in fresh:
         labels.setdefault(doc.id, f"D{len(labels) + 1}")  # citable even when no published passage is in it
@@ -570,7 +573,7 @@ def build_update(cnpj: str, work: Path) -> tuple[str, str]:
     for doc in notices:
         report.append(f"\n## Ato curto, leia inteiro ({labels[doc.id]}, id {doc.id})\n{_clean(doc.text)[:6000]}")
 
-    older = [every[doc_id] for doc_id in cited if doc_id in every and every[doc_id].classification in {"regulamento", "anexo"}]
+    older = [every[doc_id] for doc_id in sorted(whole)]
     base = Tokens.of("\n".join(doc.folded for doc in older)) if older else None
     candidates_cache = cache["candidates"]
     tokens: dict[str, Tokens] = {}

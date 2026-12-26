@@ -3,52 +3,59 @@
  "cnpj": "47936340000192",
  "name": "FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS AGROINDUSTRIAIS OPEA AGRO INSUMOS RESPONSABILIDADE LIMI",
  "fund_type": "Agro/FIAGRO",
- "reviewed_at": "2026-10-14T13:02:15Z",
+ "reviewed_at": "2026-12-26T04:05:30Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
+   "document_id": "1387438",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "10/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438"
+  },
+  "D2": {
    "document_id": "862072",
    "kind": "Regulamento",
    "title": "Instrumento Particular de Alteração do Regulamento",
    "date": "11/03/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=862072"
   },
-  "D2": {
+  "D3": {
    "document_id": "801978",
    "kind": "Regulamento",
    "title": "Regulamento",
    "date": "12/12/2024",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=801978"
   },
-  "D3": {
+  "D4": {
    "document_id": "1071652",
    "kind": "Instrumento de emissão",
    "title": "Anúncio de Encerramento",
    "date": "28/12/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1071652"
   },
-  "D4": {
+  "D5": {
    "document_id": "1030080",
    "kind": "Instrumento de emissão",
    "title": "Anúncio de Início",
    "date": "06/11/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1030080"
   },
-  "D5": {
+  "D6": {
    "document_id": "1027147",
    "kind": "Instrumento de emissão",
    "title": "Aviso ao Mercado",
    "date": "03/11/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1027147"
   },
-  "D6": {
+  "D7": {
    "document_id": "800242",
    "kind": "Instrumento de emissão",
    "title": "Instrumento Particular de Emissão de Cotas",
    "date": "12/12/2024",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=800242"
   },
-  "D7": {
+  "D8": {
    "document_id": "1038524",
    "kind": "Ata",
    "title": "AGE",
@@ -71,15 +78,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 131,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 146,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "er dia que não seja sábado, domingo ou feriado declarado nacional; “Direitos Creditórios”: Significam os direitos creditórios do agronegócio performados, vincendos, existentes, livres e desimpedidos de quaisquer ônus ou gravame, de titularidade da Cedente, originados no âmbito de Operações de Compra a Prazo de Insumos representados por Notas Fiscais, que sejam cedidos pela Cedente nos termos do Contrato de Cessão e do respectivo Termo de Cessão, podendo ser denominados em moeda corrente nacional ou, observada a legislação aplicável às respectivas operações, conter cláusula de indexação cambial a moedas estrangeiras, permanecendo a liquidação perante o Fundo sempre em moeda corrente nacional, na Conta Autorizada; “Direitos Creditórios Significam os Direitos Creditórios Elegíveis adquiridos pela Adquiridos”: Classe Única;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "Útil qualquer dia que não seja sábado, domingo ou feriado declarado nacional; Página 161 de 202 JUR_SP - 58767692v4 - 1040068.579751 “Direitos Creditórios”: Significam os direitos creditórios do agronegócio performados, vincendos, existentes, livres e desimpedidos de quaisquer ônus ou gravame, de titularidade da Cedente, originados no âmbito de Operações de Compra a Prazo de Insumos representados por Notas Fiscais, que sejam cedidos pela Cedente nos termos do Contrato de Cessão e do respectivo Termo de Cessão, podendo ser denominados em moeda corrente nacional ou, observada a legislação aplicável às respectivas operações, conter cláusula de indexação cambial a moedas estrangeiras, permanecendo a liquidação perante o Fundo sempre em moeda corrente nacional, na Conta Autorizada; “Direitos Creditórios Significam os Direitos Creditórios Elegíveis adquiridos pela Classe Adquiridos"
     }
    ],
    "legacy": {
@@ -89,21 +96,21 @@
    }
   },
   "originator": {
-   "display": "BASF",
+   "display": "BASF Agricultural Solutions Brasil",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 124,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 139,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "lasse Única, formada por Direitos Creditórios Adquiridos e Ativos Financeiros; “Cedente”: A BASF S.A., sociedade por ações de capital fechado, com sede na Cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 14.171, 10º ao 12º e 14º ao 17º andar, Torre C - Crystal Tower, Vila Gertrudes, inscrita no CNPJ/MF sob o nº 48.539.407/0001-18, cujas cessões não contarão com coobrigação; “Classe Única” ou A classe única de Cotas do Fundo, cujos Cotistas possuem “Classe Única – responsabilidade limitada, nos termos do item 2.1 do Anexo Página 124 de 168 #9347864v6 Responsabilidade I a este Regulamento, e, a qual é formada por 3 (três) Limitada”: subclasses de Cotas, quais sejam: (i) subclasse de Cotas Seniores; (ii) subclasse de Cotas Subordinadas Mezanino; e (iii) subclasse de Cotas Subordinadas Júnior; “CMN”: O Conselho Monetário Nacional;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "da Classe Única, formada por Direitos Creditórios Adquiridos e Ativos Financeiros; “Cedente” ou “BASF”: ABASF Agricultural Solutions Brasil Ltda, sociedade limitada, com sede na Cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 14.171, 10º ao 12º e 14º ao 17º andar, Torre C - Crystal Tower, Vila Gertrudes, inscrita no CNPJ/MF sob o nº 59.844.287/0001-89, cujas cessões não contarão com coobrigação; “Classe Única” ou “Classe A classe única de Cotas do Fundo, cujos Cotistas possuem Única – Responsabilidade responsabilidade limitada, nos termos do item Erro! Fonte de Limitada”: referência não encontrada. do Anexo I a este Regulamento, e, a qual é formada por 3 (três) subclasses de Cotas, quais sejam: (i) subclasse de Cotas Seniores; (ii) subclasse de Cotas Subordinadas Mezanino; e (iii) subclasse de Cotas Subordinadas Júnior; “CMN”: O Conselho Monetário Nacional; “CNPJ"
     }
    ],
    "legacy": {
@@ -113,21 +120,21 @@
    }
   },
   "assignor": {
-   "display": "BASF",
+   "display": "BASF Agricultural Solutions Brasil",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 124,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 139,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "lasse Única, formada por Direitos Creditórios Adquiridos e Ativos Financeiros; “Cedente”: A BASF S.A., sociedade por ações de capital fechado, com sede na Cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 14.171, 10º ao 12º e 14º ao 17º andar, Torre C - Crystal Tower, Vila Gertrudes, inscrita no CNPJ/MF sob o nº 48.539.407/0001-18, cujas cessões não contarão com coobrigação; “Classe Única” ou A classe única de Cotas do Fundo, cujos Cotistas possuem “Classe Única – responsabilidade limitada, nos termos do item 2.1 do Anexo Página 124 de 168 #9347864v6 Responsabilidade I a este Regulamento, e, a qual é formada por 3 (três) Limitada”: subclasses de Cotas, quais sejam: (i) subclasse de Cotas Seniores; (ii) subclasse de Cotas Subordinadas Mezanino; e (iii) subclasse de Cotas Subordinadas Júnior; “CMN”: O Conselho Monetário Nacional;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "da Classe Única, formada por Direitos Creditórios Adquiridos e Ativos Financeiros; “Cedente” ou “BASF”: ABASF Agricultural Solutions Brasil Ltda, sociedade limitada, com sede na Cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 14.171, 10º ao 12º e 14º ao 17º andar, Torre C - Crystal Tower, Vila Gertrudes, inscrita no CNPJ/MF sob o nº 59.844.287/0001-89, cujas cessões não contarão com coobrigação; “Classe Única” ou “Classe A classe única de Cotas do Fundo, cujos Cotistas possuem Única – Responsabilidade responsabilidade limitada, nos termos do item Erro! Fonte de Limitada”: referência não encontrada. do Anexo I a este Regulamento, e, a qual é formada por 3 (três) subclasses de Cotas, quais sejam: (i) subclasse de Cotas Seniores; (ii) subclasse de Cotas Subordinadas Mezanino; e (iii) subclasse de Cotas Subordinadas Júnior; “CMN”: O Conselho Monetário Nacional; “CNPJ"
     }
    ],
    "legacy": {
@@ -137,15 +144,27 @@
    }
   },
   "debtor": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Produtores rurais, cooperativas e distribuidores de insumos",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Perfil de devedores não descrito em trecho contínuo",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 54,
+     "clause": "cl. 5.18",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "TOS CREDITÓRIOS, COBRANÇA DOS DIREITOS CREDITÓRIOS E DIREITOS CREDITÓRIOS INADIMPLIDOS Origem e Aquisição dos Direitos Creditórios. Serão considerados Devedores dos Direitos Creditórios os produtores rurais, pessoas físicas e/ou jurídicas, cooperativas de produtores rurais, bem como outras pessoas jurídicas que exerçam a atividade de distribuição dos referidos Insumos, originados pela Cedente e previamente aprovados pela Gestora. 6.2. A Cedente celebrará com o Fundo o Contrato de Cessão, regulando os termos e condições da cessão de Direitos Creditórios ao Fundo. 6.3. A Cedente, quando da cessão de Direitos Creditórios, observará a política vigente de cadastro, originação e concessão de crédito, cujos principais termos e condições estão dispostos no Anexo IV deste Regulamento. A Política de Crédito e Originação constante do Anexo IV deste Regulamento poderá ser alterada a qualquer momento, desde que tais alterações não sejam materiais e não causem impactos relevantes na originação, mediante avaliação conjunta da Cedente e da Gestora, exceto no Período de Investimento, nesse caso qualquer alteração à Política de Crédito e Originação deverá ser objeto de deliberação da Assembleia Geral. 6.4."
+    }
+   ],
    "legacy": {
     "value": "Produtores PF/PJ, cooperativas e distribuidores de insumos",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "kept",
+    "why": ""
    }
   },
   "recourse": {
@@ -155,15 +174,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 124,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 139,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "7º andar, Torre C - Crystal Tower, Vila Gertrudes, inscrita no CNPJ/MF sob o nº 48.539.407/0001-18, cujas cessões não contarão com coobrigação; “Classe Única” ou A classe única de Cotas do Fundo, cujos Cotistas possuem “Classe Única – responsabilidade limitada, nos termos do item 2.1 do Anexo Página 124 de 168 #9347864v6 Responsabilidade I a este Regulamento, e, a qual é formada por 3 (três) Limitada”: subclasses de Cotas, quais sejam: (i) subclasse de Cotas Seniores; (ii) subclasse de Cotas Subordinadas Mezanino; e (iii) subclasse de Cotas Subordinadas Júnior; “CMN”: O Conselho Monetário Nacional; “CNPJ/MF”: Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda; “Código ANBIMA”: O “Código de Administração e Gestão de Recursos de Terceiros”, editado pela ANBIMA, vigente na presente data; “Código Civil”: A Lei nº 10.406, de 10 de janeiro de 2002, conforme alterada;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "ao 17º andar, Torre C - Crystal Tower, Vila Gertrudes, inscrita no CNPJ/MF sob o nº 59.844.287/0001-89, cujas cessões não contarão com coobrigação; “Classe Única” ou “Classe A classe única de Cotas do Fundo, cujos Cotistas possuem Única – Responsabilidade responsabilidade limitada, nos termos do item Erro! Fonte de Limitada”: referência não encontrada. do Anexo I a este Regulamento, e, a qual é formada por 3 (três) subclasses de Cotas, quais sejam: (i) subclasse de Cotas Seniores; (ii) subclasse de Cotas Subordinadas Mezanino; e (iii) subclasse de Cotas Subordinadas Júnior; “CMN”: O Conselho Monetário Nacional; “CNPJ/MF”: Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda; “Código ANBIMA”: O “Código de Administração e Gestão de Recursos de Terceiros”, editado pela ANBIMA, vigente na presente data; “Código Civil”: A Lei nº 10.406, de 10 de janeiro de 2002, conforme alterada; “Código"
     }
    ],
    "legacy": {
@@ -173,74 +192,96 @@
    }
   },
   "eligibility": {
-   "display": "Prazo até 360 dias; Barter ≤ 20% e pessoa física ≤ 15% do PL",
+   "display": "Prazo de 120 a 360 dias; sem atraso > 5 dias; pessoa física ≤ 15% do PL",
    "status": "confirmed",
    "unit": "list",
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 54,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 57,
      "clause": "cl. 7.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "Gestor, com base nas (ii) os Direitos Creditórios deverão ter prazo informações do Agente de máximo de vencimento de até 360 (trezentos e Formalização e do Cedente sessenta) dias com base na Data de Aquisição; DIREITOS CREDITÓRIOS (“PRAZO”) Gestor, com base nas os Direitos Creditórios deverão ter prazo (iii) informações do Agente de mínimo de vencimento de até 120 (cento e Formalização e do Cedente vinte) dias com base na Data de Aquisição; DIREITOS CREDITÓRIOS (“PRAZO GLOBAL”) considerando-se pro forma a aquisição pretendida, o valor presente dos Direitos Creditórios com prazo de vencimento superior Gestor, com base nas a 240 (duzentos e quarenta) dias com base na informações do Agente de (iv) Data de Aquisição devem estar limitados a 25% Formalização, do Cedente e (vinte e cinco por cento) do Patrimônio Líquido do Custodiante. do Fundo."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "PRAZO”) Gestora, com base nas (ii) os Direitos Creditórios deverão ter prazo máximo informações do Agente de de vencimento de até 360 (trezentos e sessenta) Formalização e da Cedente dias com base na Data de Aquisição; DIREITOS CREDITÓRIOS (“PRAZO”) Gestora, com base nas os Direitos Creditórios deverão ter prazo mínimo (iii) informações do Agente de de vencimento de até 120 (cento e vinte) dias com Formalização e da Cedente base na Data de Aquisição; CRITÉRIOS DE ELEGIBILIDADE VERIFICAÇÃO DIREITOS CREDITÓRIOS (“PRAZO GLOBAL”) considerando-se pro forma a aquisição pretendida, o valor presente dos Direitos Creditórios com prazo Gestora, com base nas de vencimento superior a 240 (duzentos e informações do Agente de (iv) quarenta) dias com base na Data de Aquisição deve Formalização, da Cedente e do estar limitado a 25% (vinte e cinco por cento) do Custodiante. Patrimônio Líquido do Fundo. Em caso de desenquadramento, só serão aceitos Direitos Creditórios com prazo de vencimento menor ou inferior a 240 (duzentos e quarenta) dias; DEVEDORES (“INADIMPLÊNCIA”) os Devedores (considerado individualmente ou em Gestora, com base nas (v) conjunto com as demais integrantes do seu Grupo informações do Agente de Econômico) não poderão estar inadimplentes em Formalização e da Cedente relação ao Fundo por mais de 5 (cinco) dias na Data de Aquisição; CRITÉRIOS DE ELEGIBILIDADE VERIFICAÇÃO DEVEDORES (“CONCENTRAÇÃO GLOBAL”) considerando-se pro forma a aquisição pretendida, a soma do valor nominal dos Devedores de Direitos Creditórios que sejam Pessoa Física deverá ser no máximo 15% (quinze por cento) do Patrimônio Gestora"
     },
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 2,
-     "clause": "cl. 3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "aliação; (c) Incluir como Critério de Elegibilidade: “DIREITOS CREDITÓRIOS (CONCENTRAÇÃO GLOBAL)”, de modo a limitar o valor de face dos Direitos Creditórios que são Operação de Barter a 20% (vinte por cento) do Patrimônio Líquido da Classe. Em consequência, será incluído o item (v) do rol previsto no artigo 7.1. do Anexo Descritivo da Classe, que passará a viger com a seguinte redação: CRITÉRIOS DE ELEGIBILIDADE VERIFICAÇÃO DIREITOS CREDITÓRIOS (“CONCENTRAÇÃO GLOBAL”) considerando-se pro forma a aquisição pretendida, o valor de face dos Direitos Creditórios que Gestor, com base nas são Operação de Barter devem informações do estar limitados a 20% (vinte por Agente de (v) cento) do Patrimônio Líquido da Formalização, do Classe, sendo certo que, até o dia Cedente e do 31 de dezembro de 2025, será Custodiante. considerado como Patrimônio"
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 57,
+     "clause": "cl. 7.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "TÓRIOS (“PRAZO”) Gestora, com base nas os Direitos Creditórios deverão ter prazo mínimo (iii) informações do Agente de de vencimento de até 120 (cento e vinte) dias com Formalização e da Cedente base na Data de Aquisição; CRITÉRIOS DE ELEGIBILIDADE VERIFICAÇÃO DIREITOS CREDITÓRIOS (“PRAZO GLOBAL”) considerando-se pro forma a aquisição pretendida, o valor presente dos Direitos Creditórios com prazo Gestora, com base nas de vencimento superior a 240 (duzentos e informações do Agente de (iv) quarenta) dias com base na Data de Aquisição deve Formalização, da Cedente e do estar limitado a 25% (vinte e cinco por cento) do Custodiante. Patrimônio Líquido do Fundo."
     },
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 55,
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 58,
      "clause": "cl. 7.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "considerando-se pro forma a aquisição pretendida, a soma do valor nominal dos Devedores de Direitos Creditórios que sejam Pessoa Física deverá ser no máximo 15% (quinze por cento) do Patrimônio Líquido do Gestor, com base nas Fundo, sendo certo que, até o dia 31 de informações do Agente de (vii) dezembro de 2025, será considerado como Formalização, do Cedente e Patrimônio Líquido, o maior entre: (i) R$ do Custodiante 1.300.000.000,00 (um bilhão e trezentos milhões de reais); ou (ii) o Patrimônio Líquido do Fundo. Em caso de desenquadramento, só serão aceitos Devedores de Direitos Creditórios que sejam Pessoa Jurídica;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "informações do Agente de Econômico) não poderão estar inadimplentes em Formalização e da Cedente relação ao Fundo por mais de 5 (cinco) dias na Data de Aquisição; CRITÉRIOS DE ELEGIBILIDADE VERIFICAÇÃO DEVEDORES (“CONCENTRAÇÃO GLOBAL”) considerando-se pro forma a aquisição pretendida, a soma do valor nominal dos Devedores de Direitos Creditórios que sejam Pessoa Física deverá ser no máximo 15% (quinze por cento) do Patrimônio Gestora, com base nas Líquido do Fundo, sendo certo que, até o dia 31 de informações do Agente de (vi) dezembro de 2026, será considerado como Formalização, da Cedente e do Patrimônio Líquido, o maior entre: (i) R$ Custodiante 1.500.000.000,00 (um bilhão e quinhentos milhões de reais); ou (ii) o Patrimônio Líquido do Fundo."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 59,
+     "clause": "cl. 7.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "GLOBAL”) considerando-se pro forma a aquisição pretendida, a soma do valor nominal dos Devedores de Direitos Creditórios que sejam Pessoa Física deverá ser no máximo 15% (quinze por cento) do Patrimônio Gestora, com base nas Líquido do Fundo, sendo certo que, até o dia 31 de informações do Agente de (vi) dezembro de 2026, será considerado como Formalização, da Cedente e do Patrimônio Líquido, o maior entre: (i) R$ Custodiante 1.500.000.000,00 (um bilhão e quinhentos milhões de reais); ou (ii) o Patrimônio Líquido do Fundo. Em caso de desenquadramento, só serão aceitos Devedores de Direitos Creditórios que sejam Pessoa Jurídica; GRUPO"
     }
    ],
    "legacy": {
     "value": "Prazo≤360 dias; vencimento≥30 dias antes de 10/09/2026; Barter≤20% PL; PF≤15% PL",
     "decision": "revised",
-    "why": "Texto integral prevalece: Ata 07/11/2025, cl. 7.1"
+    "why": "Texto integral prevalece: Regulamento 10/11/2026, cl. 7.1"
    }
   },
   "debtor_limit": {
-   "display": "Por devedor: até 20% do PL",
+   "display": "Grupo econômico ≤ 3% do PL, exceto devedores especiais; teto de 20% por devedor",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 47,
-     "clause": "cl. 5.4",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "ntegralização de Cotas, a Classe Única deverá observar a Alocação Mínima. 5.4. Limite de Concentração por Devedor. A aplicação de recursos em Direitos Creditórios e outros ativos de responsabilidade ou coobrigação de um mesmo Devedor está limitada a 20% (vinte por cento) do Patrimônio Líquido da Classe Única. 5.4.1. Para efeito de cálculo dos limites, consideram-se como pertencentes a um único Devedor os Direitos Creditórios Elegíveis e Ativos Financeiros de liquidez de responsabilidade ou coobrigação de Devedores integrantes de um mesmo grupo econômico. #9347864v6 5.4.2. O percentual mencionado no item 5.4 acima deve ser cumprido mensalmente, com base no Patrimônio Líquido da Classe Única ao final do mês imediatamente anterior. 5.4.3. As aplicações em Direitos Creditórios decorrentes de receitas públicas originárias ou derivadas da União, dos Estados, do Distrito Federal e dos Municípios ou de suas autarquias e fundações, assim como em Direitos Creditórios cedidos ou originados por empresas controladas pelo poder público, não estão submetidas ao limite de concentração por devedor previsto no item 5.4 acima. 5.4.4."
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 59,
+     "clause": "cl. 7.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "base nas integrantes do seu Grupo Econômico), deve estar informações do Agente de (vii) limitada a 3% (três por cento) do Patrimônio Formalização, da Cedente e do Líquido da Classe, sendo certo que, até o dia 31 de Custodiante dezembro de 2026, será considerado como Patrimônio Líquido, o maior entre: (i) R$ 1.500.000.000,00 (um bilhão e quinhentos milhões de reais); ou (ii) o Patrimônio Líquido do Fundo; CRITÉRIOS DE ELEGIBILIDADE VERIFICAÇÃO GRUPO ECONÔMICO (“CONCENTRAÇÃO”) considerando-se pro forma a cessão pretendida, a soma do valor de face dos Direitos Creditórios devidos por um mesmo Devedor Especial, não Gestora, com base nas poderá representar concentrações superiores às informações do Agente de (viii) descritas no Acordo Operacional, sendo certo que, Formalização, da Cedente e do até o dia 31 de dezembro de 2026, será Custodiante considerado como Patrimônio Líquido, o maior entre: (i) R$ 1.500.000.000,00 (um bilhão e quinhentos milhões de reais);"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 49,
+     "clause": "cl. 5.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "1ª Integralização de Cotas, a Classe Única deverá observar a Alocação Mínima. 5.4. Limite de Concentração por Devedor. A aplicação de recursos em Direitos Creditórios e outros ativos de responsabilidade ou coobrigação de um mesmo Devedor está limitada a 20% (vinte por cento) do Patrimônio Líquido da Classe Única. 5.4.1. Para efeito de cálculo dos limites, consideram-se como pertencentes a um único Devedor os Direitos Creditórios Elegíveis e Ativos Financeiros de liquidez de responsabilidade ou coobrigação de Devedores integrantes de um mesmo grupo econômico. 5.4.2. O percentual mencionado no item 5.4 acima deve ser cumprido mensalmente, com base no Patrimônio Líquido da Classe Única ao final do mês imediatamente anterior. 5.4.3. As aplicações em Direitos Creditórios decorrentes de receitas públicas originárias ou derivadas da União, dos Estados, do Distrito Federal e dos Municípios ou de suas autarquias e fundações, assim como em Direitos Creditórios cedidos ou originados por empresas controladas pelo poder público, não estão submetidas ao limite de concentração por devedor previsto no item 5.4 acima. 5.4.4. A"
     }
    ],
-   "value": 20.0,
+   "value": 3.0,
    "legacy": {
     "value": "Devedor/grupo≤20% PL; Barter≤20%; PF≤15%; base transitória até 31/12/2025 não extrapolada",
     "decision": "revised",
-    "why": "Texto integral prevalece: Ata 07/11/2025, cl. 5.4"
+    "why": "Texto integral prevalece: Regulamento 10/11/2026, cl. 7.1"
    }
   },
   "assignor_limit": {
@@ -262,21 +303,21 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 54,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 57,
      "clause": "cl. 7.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "Gestor, com base nas (ii) os Direitos Creditórios deverão ter prazo informações do Agente de máximo de vencimento de até 360 (trezentos e Formalização e do Cedente sessenta) dias com base na Data de Aquisição; DIREITOS CREDITÓRIOS (“PRAZO”) Gestor, com base nas os Direitos Creditórios deverão ter prazo (iii) informações do Agente de mínimo de vencimento de até 120 (cento e Formalização e do Cedente vinte) dias com base na Data de Aquisição; DIREITOS CREDITÓRIOS (“PRAZO GLOBAL”) considerando-se pro forma a aquisição pretendida, o valor presente dos Direitos Creditórios com prazo de vencimento superior Gestor, com base nas a 240 (duzentos e quarenta) dias com base na informações do Agente de (iv) Data de Aquisição devem estar limitados a 25% Formalização, do Cedente e (vinte e cinco por cento) do Patrimônio Líquido do Custodiante. do Fundo."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "PRAZO”) Gestora, com base nas (ii) os Direitos Creditórios deverão ter prazo máximo informações do Agente de de vencimento de até 360 (trezentos e sessenta) Formalização e da Cedente dias com base na Data de Aquisição; DIREITOS CREDITÓRIOS (“PRAZO”) Gestora, com base nas os Direitos Creditórios deverão ter prazo mínimo (iii) informações do Agente de de vencimento de até 120 (cento e vinte) dias com Formalização e da Cedente base na Data de Aquisição; CRITÉRIOS DE ELEGIBILIDADE VERIFICAÇÃO DIREITOS CREDITÓRIOS (“PRAZO GLOBAL”) considerando-se pro forma a aquisição pretendida, o valor presente dos Direitos Creditórios com prazo Gestora, com base nas de vencimento superior a 240 (duzentos e informações do Agente de (iv) quarenta) dias com base na Data de Aquisição deve Formalização, da Cedente e do estar limitado a 25% (vinte e cinco por cento) do Custodiante. Patrimônio Líquido do Fundo. Em caso de desenquadramento, só serão aceitos Direitos Creditórios com prazo de vencimento menor ou inferior a 240 (duzentos e quarenta) dias; DEVEDORES (“INADIMPLÊNCIA”) os Devedores (considerado individualmente ou em Gestora, com base nas (v) conjunto com as demais integrantes do seu Grupo informações do Agente de Econômico) não poderão estar inadimplentes em Formalização e da Cedente relação ao Fundo por mais de 5 (cinco) dias na Data de Aquisição; CRITÉRIOS DE ELEGIBILIDADE VERIFICAÇÃO DEVEDORES (“CONCENTRAÇÃO GLOBAL”) considerando-se pro forma a aquisição pretendida, a soma do valor nominal dos Devedores de Direitos Creditórios que sejam Pessoa Física deverá ser no máximo 15% (quinze por cento) do Patrimônio Gestora"
     }
    ],
    "legacy": {
     "value": "Prazo≤360 dias; vencimento≥30 dias antes de 10/09/2026; Barter≤20% PL; PF≤15% PL",
     "decision": "revised",
-    "why": "Texto integral prevalece: Ata 07/11/2025, cl. 7.1"
+    "why": "Texto integral prevalece: Regulamento 10/11/2026, cl. 7.1"
    }
   },
   "allocation": {
@@ -286,15 +327,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 122,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 136,
      "clause": "cl. 7.4",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "Agente Formalização e de Cobrança Extrajudicial e o Agente de Cobrança Judicial; Cobrança”: “Alocação Mínima”: O percentual mínimo de 50% (cinquenta por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios Elegíveis; “Amortização de Significa, com relação a cada Data de Pagamento, a Principal”: amortização de parcela do valor de principal das Cotas, calculado nos termos deste Regulamento e do respectivo Apêndice, conforme aplicável, acrescida de eventual Amortização Extraordinária; “Amortização Significa a Meta de Amortização de Principal de cada série Extraordinária”: e/ou classe de Cotas será acrescida de valor correspondente à Amortização Extraordinária, conforme a ordem de alocação de recursos prevista Capítulo X do Anexo I ao Regulamento; “Amortização Significa a ordem de alocação de recursos decorrentes da Sequencial” integralização das Cotas e do recebimento dos recursos decorrentes dos ativos integrantes da Carteira da Classe Única, conforme prevista no Capítulo X do Anexo I ao Regulamento;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "e Cobrança”: Cobrança Extrajudicial e o Agente de Cobrança Judicial; “Alocação Mínima”: O percentual mínimo de 50% (cinquenta por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios Elegíveis; “Amortização de Significa, com relação a cada Data de Pagamento, a amortização Principal”: de parcela do valor de principal das Cotas, calculado nos termos deste Regulamento e do respectivo Apêndice, conforme aplicável, acrescida de eventual Amortização Extraordinária; “Amortização Significa que a Meta de Amortização de Principal de cada série Extraordinária”: e/ou classe de Cotas será acrescida de valor correspondente à Amortização Extraordinária, conforme a ordem de alocação de recursos prevista no Capítulo X do Anexo I ao Regulamento; “Amortização Sequencial” Significa a ordem de alocação de recursos decorrentes da integralização das Cotas e do recebimento dos recursos decorrentes dos ativos integrantes da Carteira da Classe Única, Página 151 de 202 JUR_SP - 58767692v4 - 1040068.579751 conforme prevista no Capítulo X do Anexo I ao Regulamento; “ANBIMA"
     }
    ],
    "value": 50.0,
@@ -310,95 +351,118 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 67,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 74,
      "clause": "cl. 12.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "o denominador é igual ao Patrimônio Líquido da Classe Única; d) “Índice de Subordinação Sênior” significa a razão entre o valor total das Cotas Subordinadas e o Patrimônio Líquido, que deverá ser apurada pela Gestora; e deverá corresponder a, no mínimo, 25% (vinte e cinco por cento); #9347864v6 e) \"Índice de Subordinação Mezanino” significa a razão entre o valor total das Cotas Subordinadas Junior e o Patrimônio Líquido, que deverá ser apurada pelo Gestor e deverá corresponder a, no mínimo, 0,5% (cinco décimos por cento); f) “Quantidade Mínima de Devedores” significa a quantidade mínima de Devedores de Direitos Creditórios que compõem a carteira de ativos da Classe Única em um dado momento;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "e o denominador é igual ao Patrimônio Líquido médio da Classe Única no mesmo período; d) “Índice de Subordinação Sênior” significa a razão entre o valor total das Cotas Subordinadas e o Patrimônio Líquido, que deverá ser apurada pela Gestora; e deverá corresponder a, no mínimo, 20% (vinte por cento); e) \"Índice de Subordinação Mezanino” significa a razão entre o valor total das Cotas Subordinadas Júnior e o Patrimônio Líquido, que deverá ser apurada pela Gestora e deverá corresponder a, no mínimo,1% (um por cento); f) “Quantidade Mínima de Devedores” significa a quantidade mínima de Devedores de Direitos Creditórios que compõem a carteira de ativos da Classe Única em um dado momento; e"
     },
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 68,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 74,
      "clause": "cl. 12.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "#9347864v6 e) \"Índice de Subordinação Mezanino” significa a razão entre o valor total das Cotas Subordinadas Junior e o Patrimônio Líquido, que deverá ser apurada pelo Gestor e deverá corresponder a, no mínimo, 0,5% (cinco décimos por cento); f) “Quantidade Mínima de Devedores” significa a quantidade mínima de Devedores de Direitos Creditórios que compõem a carteira de ativos da Classe Única em um dado momento; e g) “Índice de Atrasos” (Aging) significa, para cada mês, o percentual de atrasos das faixas de 0 a 30 dias, 31 a 60 dias, 61 a 90 dias, 91 a 120 dias, 121 a 150 dias, 151 a 180 dias e maiores que 180 dias cujo numerador é igual à soma dos valores nominais (valor de face) dos Direitos Creditórios Adquiridos atrasado na faixa e o denominador é igual ao total dos valores nominais (valor de face) dos Direitos Creditórios Adquiridos. 12.2. A Gestora verificará os Índices de Monitoramento dispostos no item 12.1 acima. 12.3."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "por cento); e) \"Índice de Subordinação Mezanino” significa a razão entre o valor total das Cotas Subordinadas Júnior e o Patrimônio Líquido, que deverá ser apurada pela Gestora e deverá corresponder a, no mínimo,1% (um por cento); f) “Quantidade Mínima de Devedores” significa a quantidade mínima de Devedores de Direitos Creditórios que compõem a carteira de ativos da Classe Única em um dado momento; e g) “Índice de Atrasos” (Aging) significa, para cada mês, o percentual de atrasos das faixas de 0 a 30 dias, 31 a 60 dias, 61 a 90 dias, 91 a 120 dias, 121 a 150 dias, 151 a 180 dias e maiores que 180 dias cujo numerador é igual à soma dos valores nominais (valor de face) dos Direitos Creditórios Adquiridos atrasado na faixa e o denominador é igual ao total dos valores nominais (valor de face) dos Direitos Creditórios Adquiridos. 12.2. A Gestora verificará os Índices de Monitoramento dispostos no item 12.1 acima. 12.2.1. Para"
     }
    ],
    "legacy": {
     "value": "Relação sênior / PL≤75%; índice de subordinação sênior abaixo 25% gera monitoramento",
     "decision": "revised",
-    "why": "Texto integral prevalece: Ata 07/11/2025, cl. 12.1"
+    "why": "Texto integral prevalece: Regulamento 10/11/2026, cl. 12.1"
    }
   },
   "sub_senior": {
-   "display": "25% · subord./PL",
+   "display": "20% · subord./PL",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 67,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 74,
      "clause": "cl. 12.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "o denominador é igual ao Patrimônio Líquido da Classe Única; d) “Índice de Subordinação Sênior” significa a razão entre o valor total das Cotas Subordinadas e o Patrimônio Líquido, que deverá ser apurada pela Gestora; e deverá corresponder a, no mínimo, 25% (vinte e cinco por cento); #9347864v6 e) \"Índice de Subordinação Mezanino” significa a razão entre o valor total das Cotas Subordinadas Junior e o Patrimônio Líquido, que deverá ser apurada pelo Gestor e deverá corresponder a, no mínimo, 0,5% (cinco décimos por cento); f) “Quantidade Mínima de Devedores” significa a quantidade mínima de Devedores de Direitos Creditórios que compõem a carteira de ativos da Classe Única em um dado momento;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "e o denominador é igual ao Patrimônio Líquido médio da Classe Única no mesmo período; d) “Índice de Subordinação Sênior” significa a razão entre o valor total das Cotas Subordinadas e o Patrimônio Líquido, que deverá ser apurada pela Gestora; e deverá corresponder a, no mínimo, 20% (vinte por cento); e) \"Índice de Subordinação Mezanino” significa a razão entre o valor total das Cotas Subordinadas Júnior e o Patrimônio Líquido, que deverá ser apurada pela Gestora e deverá corresponder a, no mínimo,1% (um por cento); f) “Quantidade Mínima de Devedores” significa a quantidade mínima de Devedores de Direitos Creditórios que compõem a carteira de ativos da Classe Única em um dado momento; e"
     }
    ],
    "basis": "mez+jr/PL",
-   "value": 25.0,
+   "value": 20.0,
    "legacy": {
     "value": "Relação sênior / PL≤75%; índice de subordinação sênior abaixo 25% gera monitoramento",
     "decision": "revised",
-    "why": "Texto integral prevalece: Ata 07/11/2025, cl. 12.1"
+    "why": "Texto integral prevalece: Regulamento 10/11/2026, cl. 12.1"
    }
   },
   "sub_mezz": {
-   "display": "0,5% · júnior/PL",
+   "display": "1% · júnior/PL",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 68,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 74,
      "clause": "cl. 12.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "#9347864v6 e) \"Índice de Subordinação Mezanino” significa a razão entre o valor total das Cotas Subordinadas Junior e o Patrimônio Líquido, que deverá ser apurada pelo Gestor e deverá corresponder a, no mínimo, 0,5% (cinco décimos por cento); f) “Quantidade Mínima de Devedores” significa a quantidade mínima de Devedores de Direitos Creditórios que compõem a carteira de ativos da Classe Única em um dado momento; e g) “Índice de Atrasos” (Aging) significa, para cada mês, o percentual de atrasos das faixas de 0 a 30 dias, 31 a 60 dias, 61 a 90 dias, 91 a 120 dias, 121 a 150 dias, 151 a 180 dias e maiores que 180 dias cujo numerador é igual à soma dos valores nominais (valor de face) dos Direitos Creditórios Adquiridos atrasado na faixa e o denominador é igual ao total dos valores nominais (valor de face) dos Direitos Creditórios Adquiridos. 12.2. A Gestora verificará os Índices de Monitoramento dispostos no item 12.1 acima. 12.3."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "por cento); e) \"Índice de Subordinação Mezanino” significa a razão entre o valor total das Cotas Subordinadas Júnior e o Patrimônio Líquido, que deverá ser apurada pela Gestora e deverá corresponder a, no mínimo,1% (um por cento); f) “Quantidade Mínima de Devedores” significa a quantidade mínima de Devedores de Direitos Creditórios que compõem a carteira de ativos da Classe Única em um dado momento; e g) “Índice de Atrasos” (Aging) significa, para cada mês, o percentual de atrasos das faixas de 0 a 30 dias, 31 a 60 dias, 61 a 90 dias, 91 a 120 dias, 121 a 150 dias, 151 a 180 dias e maiores que 180 dias cujo numerador é igual à soma dos valores nominais (valor de face) dos Direitos Creditórios Adquiridos atrasado na faixa e o denominador é igual ao total dos valores nominais (valor de face) dos Direitos Creditórios Adquiridos. 12.2. A Gestora verificará os Índices de Monitoramento dispostos no item 12.1 acima. 12.2.1. Para"
     }
    ],
    "basis": "jr/PL",
-   "value": 0.5,
+   "value": 1.0,
    "legacy": {
     "value": "",
     "decision": "new"
    }
   },
   "sub_check": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Mensal, no 7º dia útil; índice sênior dispensado até 31/01/2027",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Periodicidade de apuração não localizada",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 145,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "ntos e sessenta e cinco) dias antes da Data de Resgate definida no Apêndice em questão; “Data(s) de Verificação”: Significa cada data de verificação dos Índices de Monitoramento, qual seja, o 7º (sétimo) Dia Útil de cada mês vigente; Página 160 de 202 JUR_SP - 58767692v4 - 1040068.579751 “Data de Vencimento Final Significa a data de vencimento final de cada Direito Creditório dos Direitos Creditórios Elegível, na qual o respectivo Devedor deverá resgatar Elegíveis”: integralmente o Direito Creditório mediante o pagamento do valor nominal do respectivo Direito Creditório; “Derivativos”: Significam as operações com derivativos que podem vir a ser celebradas pela Classe Única exclusivamente para proteção das posições detidas à vista, até o limite dessas, nos termos da Política de Investimento em Derivativos;"
+    },
+    {
+     "doc": "id1420917",
+     "document_id": "1420917",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "22/12/2026",
+     "page": 2,
+     "clause": "cl. 4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1420917",
+     "excerpt": "mbleia deliberaram e aprovaram, por unanimidade e sem ressalvas, nos termos do Regulamento, o quanto segue: (i) a autorização prévia e temporária (\"waiver\"), válida até 31 de janeiro de 2027, para o descumprimento, pela Classe, do Índice de Subordinação Sênior previsto no subitem (d) do item 12.1 do Anexo Descritivo da Classe Única, sem que referido descumprimento caracterize um Evento de Avaliação durante esse período; (ii) a autorização prévia e temporária (\"waiver\"), válida até 31 de janeiro de 2027, para o descumprimento, pela Classe, do Critério de Elegibilidade de Subordinação (“Global”), previsto no subitem (ix) do item 7.1 do Anexo Descritivo da Classe Única;"
+    }
+   ],
    "legacy": {
     "value": "Relação sênior / PL≤75%; índice de subordinação sênior abaixo 25% gera monitoramento",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 10/11/2026, p. 145"
    }
   },
   "reserve": {
@@ -408,21 +472,21 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 134,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 150,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "VI do Anexo I a este Regulamento, para cobrir as Despesas do Fundo. Para efeito de recomposição do Fundo de Despesa, o valor mínimo será de R$ 300.000,00 (trezentos mil reais); “Fundos21”: É o Fundos21 – Módulo de Fundos, ambiente de negociação secundária de cotas de fundos de investimento, administrado e operacionalizado pela B3; “Gestora”: A OPEA GESTORA DE RECURSOS LTDA., com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Hungria, nº 1.240, 6º andar, conjunto 62, Jardim Europa, CEP 01455-000, inscrita no CNPJ/MF sob o nº 36.196.900/0001-01, autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 19.365, de 7 de dezembro de 2021, na qualidade de gestora da Carteira; “Grandes Grupos Significam determinados Grupos Econômicos de Devedores Econômicos de da Cedente, conforme Anexo IV ao Contrato de Gestão;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "Capítulo XVI do Anexo I a este Regulamento, para cobrir as Despesas do Fundo. Para efeito de recomposição do Fundo de Despesas, o valor mínimo será de R$ 300.000,00 (trezentos mil reais); “Fundos21”: É o Fundos21 – Módulo de Fundos, ambiente de negociação secundária de cotas de fundos de investimento, administrado e operacionalizado pela B3; “Gestora”: A OPEA GESTORA DE RECURSOS LTDA., com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Girassol, nº 555, Conjunto C, Vila Madalena, CEP 05433-001, inscrita no CNPJ/MF sob o nº 36.196.900/0001-01, autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 19.365, de 7 de dezembro de 2021, na qualidade de gestora da Carteira; “Grandes Grupos Significam determinados Grupos Econômicos de Devedores da Econômicos de Cedente, conforme Anexo IV ao Contrato de Gestão; Devedores"
     }
    ],
    "legacy": {
     "value": "Fundo de despesas: recompor a R$ 300 mil quando saldo<R$ 200 mil",
     "decision": "revised",
-    "why": "Texto integral prevalece: Ata 07/11/2025, p. 134"
+    "why": "Texto integral prevalece: Regulamento 10/11/2026, p. 150"
    }
   },
   "pdd": {
@@ -432,15 +496,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 60,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 65,
      "clause": "cl. 9.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "estabelecidos no manual #9347864v6 de provisão para perdas por redução no valor de recuperação ou provisão para perdas com devedores duvidosos, disponível em https://www.vortx.com.br/static/assets/manuais/PRO0016_Manual_de_PDD.pdf. 9.3. As demonstrações contábeis anuais do Fundo serão elaboradas conforme definido na Instrução CVM 489 e os valores de cada Direito Creditório Adquirido e Ativo Financeiro, serão calculados de acordo com os parâmetros estabelecidos neste Capítulo. CAPÍTULO X – ORDEM DE ALOCAÇÃO DE RECURSOS 10.1."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "no manual de provisão para perdas por redução no valor de recuperação ou provisão para perdas com devedores duvidosos, disponível em https://www.vortx.com.br/static/assets/manuais/PRO0016_Manual_de_PDD.pdf. 9.3. As demonstrações contábeis anuais do Fundo serão elaboradas conforme definido na Instrução CVM 489 e os valores de cada Direito Creditório Adquirido e Ativo Financeiro serão calculados de acordo com os parâmetros estabelecidos neste Capítulo. CAPÍTULO X – ORDEM DE ALOCAÇÃO DE RECURSOS 10.1. A"
     }
    ],
    "legacy": {
@@ -449,21 +513,32 @@
    }
   },
   "eval_triggers": {
-   "display": "Violação de declarações da cedente, entre outros",
+   "display": "Subordinação < 20%; recompra ≥ 25%; renegociação > 10%; menos de 100 devedores",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 76,
-     "clause": "cl. 18.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "TOS DE LIQUIDAÇÃO ANTECIPADA E PROCEDIMENTOS DE LIQUIDAÇÃO DA CLASSE ÚNICA 18.1. Eventos de Avaliação. Qualquer dos seguintes eventos será considerado um Evento de Avaliação: a) violação das declarações, obrigações e garantias da Cedente no âmbito do Contrato de Cessão ou demais documentos integrantes do Fundo e que não sejam sanadas pelo Cedente em até 5 (cinco) Dias Úteis a contar do recebimento, pela Cedente, conforme o caso, de notificação enviada pela Administradora nesse sentido; b) (i) decretação de falência, pedido de falência formulado por terceiros e não elidido no prazo legal (inclusive mediante depósito elisivo nos termos do parágrafo único do art. 98 da Lei nº 11.101, de 9 de fevereiro de 2005, conforme alterada) ou pedido de autofalência, independentemente de sua concessão pelo juiz competente, formulado pelo ou em face da Cedente; (I) ocorrência de evento que, para os fins da legislação aplicável à época na qual ocorrer o evento, torne a Cedente insolvente;"
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 75,
+     "clause": "cl. 12.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "abaixo somente acarretarão a ocorrência de Evento de Avaliação enquanto houver Cotas Seniores em circulação: a) em qualquer mês, com base no último Dia Útil de cada mês, o Índice de Resolução/Diluição/Recompra for superior ou igual a 25% (vinte e cinco por cento) do Patrimônio Líquido da Classe Única para os 6 (seis) meses anteriores, conforme apurado na respectiva Data de Verificação; b) em qualquer mês, com base no último Dia Útil de cada mês, o Índice de Renegociação for superior a 10% (dez por cento) para o respectivo mês, conforme apurado na respectiva Data de Verificação; c) em qualquer mês, com base no último Dia Útil de cada mês, o Índice de Pagamentos Incorretos for superior ou igual a 20% (vinte por cento) do Patrimônio Líquido da Classe Única para os 6 (seis) meses anteriores, conforme apurado na respectiva Data de Verificação; d) com base no último Dia Útil do mês de dezembro, a Quantidade Mínima de Devedores for inferior a 100 (cem) Devedores, conforme apurado na respectiva Data de Verificação;"
+    },
+    {
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 75,
+     "clause": "cl. 12.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "Única para os 6 (seis) meses anteriores, conforme apurado na respectiva Data de Verificação; d) com base no último Dia Útil do mês de dezembro, a Quantidade Mínima de Devedores for inferior a 100 (cem) Devedores, conforme apurado na respectiva Data de Verificação; e e) em qualquer mês, com base no último Dia Útil de cada mês, a partir de dezembro de 2022 (inclusive), o Índice de Subordinação Sênior for menor que 20% (vinte por cento). CAPÍTULO XIII – CLASSIFICAÇÃO DE RISCO DAS COTAS DA CLASSE ÚNICA 13.1. As Cotas não serão objeto de classificação de risco por Agência de Classificação de Risco. CAPÍTULO XIV - PATRIMÔNIO LÍQUIDO NEGATIVO E DECLARAÇÃO JUDICIAL DE INSOLVÊNCIA 14.1. Caso verifique que o Patrimônio Líquido da Classe Única está negativo a Administradora deve: a) imediatamente: (i) fechar para resgates e não realizar amortização das Cotas; (ii) não realizar novas subscrições de Cotas; (iii) comunicar a existência do Patrimônio Líquido negativo à Gestora; (iv) divulgar fato relevante, nos termos do Capítulo VI da Parte Geral do Regulamento;"
     }
    ],
    "legacy": {
@@ -478,15 +553,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 80,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 88,
      "clause": "cl. 18.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "siderados eventos de liquidação, além daqueles previstos na regulamentação aplicável (“Eventos de Liquidação”): a) se quaisquer Eventos de Avaliação forem considerados Eventos de Liquidação Antecipada; b) não pagamento de Remuneração às Cotas Seniores na respectiva Data de Pagamento, e desde que tal inadimplemento não seja sanado em até 2 (dois) Dias Úteis da Data de Pagamento, exceto para a respectiva Data de Resgate, período que não estará sujeito a prazo de cura; c) caso este Regulamento, o Contrato de Cessão e/ou qualquer documento acessório previsto nestes contratos, sejam considerados nulos, inválidos ou ineficazes, no todo ou em parte, ou venham a ser contestados judicial, extrajudicialmente ou administrativamente pela Cedente ou qualquer autoridade governamental, e, desde que referida ocorrência não seja sanada em até 10 (dez) Dias Úteis a partir da data do seu acontecimento; d) caso o Contrato de Cessão seja resolvido, resilido e/ou encerrado, de acordo com seus próprios termos e condições;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "São considerados eventos de liquidação, além daqueles previstos na regulamentação aplicável (“Eventos de Liquidação”): a) se quaisquer Eventos de Avaliação forem considerados Eventos de Liquidação Antecipada; b) não pagamento de Remuneração às Cotas Seniores na respectiva Data de Pagamento, e desde que tal inadimplemento não seja sanado em até 2 (dois) Dias Úteis da Data de Pagamento, exceto para a respectiva Data de Resgate, período que não estará sujeito a prazo de cura; c) caso este Regulamento, o Contrato de Cessão e/ou qualquer documento acessório previsto nestes contratos, sejam considerados nulos, inválidos ou ineficazes, no todo ou em parte, ou venham a ser contestados judicial, extrajudicialmente ou administrativamente pela Cedente ou qualquer autoridade governamental, e, desde que referida ocorrência não seja sanada em até 10 (dez) Dias Úteis a partir da data do seu acontecimento; d) caso o Contrato de Cessão seja resolvido, resilido e/ou encerrado, de acordo com seus próprios termos e condições; e"
     }
    ],
    "legacy": {
@@ -495,23 +570,51 @@
    }
   },
   "revolving": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Compras até o fim da carência das séries seniores; evento de avaliação suspende",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Regra de revolvência não localizada em trecho contínuo",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 156,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "uisição de Direitos Creditórios Elegíveis pela Classe Única; “Período de Significa o período que se iniciará na primeira Data de Emissão e Investimento”: que se estenderá até o fim do Período de Carência das séries de Cotas Seniores (conforme definido no respectivo Apêndice), durante o qual a Classe Única estará apta a adquirir Direitos Creditórios Elegíveis, observados, no entanto, os Eventos de Avaliação e/ou Liquidação Antecipada do Fundo (que suspenderão a faculdade de aquisição de novos Direitos Creditórios), sendo certo que na hipótese de emissões adicionais de Cotas, o Período de Investimento vigorará até a data mais longa entre a respectiva Data de Resgate Esperada (conforme definido no respectivo Apêndice) das referidas novas Cotas e as Datas de Resgate Esperadas existentes;"
+    }
+   ],
    "legacy": {
     "value": "Aquisições durante período de investimento; eventos suspendem novas compras",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "kept",
+    "why": ""
    }
   },
   "amortization": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "6ª série sênior: mensal, de 10/05/2027 a 30/11/2027",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Cronograma definido no apêndice de cada série",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1387437",
+     "document_id": "1387437",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "10/11/2026",
+     "page": 10,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387437",
+     "excerpt": "imeiro Pagamento, inclusive, até a Data de Resgate: 10/05/2027 (“Primeiro Pagamento”) 10/06/2027 Datas de Pagamento: 10/07/2027 10/08/2027 10/09/2027 10/10/2027 10/11/2027 30/11/2027 (“Data de Resgate”) Fator de Ponderação de 80% (oitenta por cento). Direitos Creditórios: As Cotas Seniores da 6ª (sexta) Série serão depositadas para (i) distribuição primária por meio do MDA, operacionalizado e administrado pela B3, sendo a distribuição liquidada e as Cotas Registro e Negociação das Seniores depositadas eletronicamente na B3; e (ii) negociação Cotas Seniores da 6ª (sexta) secundária por meio do FUNDOS21, sendo a distribuição e as Série: negociações liquidadas e as Cotas Seniores depositadas eletronicamente pela B3."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "admin_fee": {
    "display": "0,15% a.a. do PL, mínimo R$ 5 mil, e implantação de R$ 25 mil",
@@ -520,64 +623,99 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 72,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 79,
      "clause": "cl. 15.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "#9347864v6 a) pelo serviço de administração do Fundo e da Classe Única, será pago à Administradora o valor correspondente a 0,15% (quinze centésimos por cento) ao ano aplicado sobre o Patrimônio Líquido, observado o valor mínimo de R$ 5.000,00 (cinco mil reais) (“Taxa de Administração Específica”); b) parcela única de R$ 25.000,00 (Vinte e cinco mil reais) será devida à Administradora na Data da Primeira Integralização, pelos serviços de implantação do Fundo;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "de Administração”). a) pelo serviço de administração do Fundo e da Classe Única, será pago à Administradora o valor correspondente a 0,15% (quinze centésimos por cento) ao ano aplicado sobre o Patrimônio Líquido, observado o valor mínimo de R$ 5.000,00 (cinco mil reais) (“Taxa de Administração Específica”); b) parcela única de R$ 25.000,00 (Vinte e cinco mil reais) será devida à Administradora na Data da Primeira Integralização, pelos serviços de implantação do Fundo; c"
     }
    ],
    "legacy": {
     "value": "0,15% a.a. PL, mínimo R$ 5 mil; implantação R$ 25 mil; escrituração R$ 2 mil/mês +cotista",
     "decision": "revised",
-    "why": "Texto integral prevalece: Ata 07/11/2025, cl. 15.1"
+    "why": "Texto integral prevalece: Regulamento 10/11/2026, cl. 15.1"
    }
   },
   "mgmt_fee": {
-   "display": "Flat de 0,50% do integralizado, mais parcela anual sobre o PL",
+   "display": "Flat de 0,50% do integralizado, mais 0,15% a.a. do PL; mín. R$ 10 mil",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 72,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 80,
      "clause": "cl. 15.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "ais itens deste Capítulo (“Taxa de Gestão”). a) pela prestação dos serviços de gestão da carteira do Fundo, a Gestora fará jus à remuneração (i) flat de 0,50% (cinquenta centésimos por cento) centésimos por cento) aplicado sobre valor total integralizado líquidos de impostos (“Flat Fee de Gestão”); e (ii) anual equivalente a 0,15% (quinze centésimos por cento), pagos mensalmente até o 3º (terceiro) Dia Útil, aplicado sobre o Patrimônio Líquido e líquidos de impostos, observado o valor mínimo de R$ 10.000,00 (dez mil reais) contados da 1ª Data de Integralização de Cotas; b) pela prestação dos serviços de custódia e controladoria dos ativos integrantes da carteira do Fundo será devido pelo Fundo ao Agente de Controladoria o equivalente a 0,10% (dez centésimos por cento) ao ano, #9347864v6 incidentes sobre o Patrimônio Líquido do Fundo."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "nos demais itens deste Capítulo (“Taxa de Gestão”). a) pela prestação dos serviços de gestão da carteira do Fundo, a Gestora fará jus à remuneração (i) flat de 0,50% (cinquenta centésimos por cento) aplicado sobre valor total integralizado líquidos de impostos (“Flat Fee de Gestão”); e (ii) anual equivalente a 0,15% (quinze centésimos por cento), pagos mensalmente até o 3º (terceiro) Dia Útil, aplicado sobre o Patrimônio Líquido e líquidos de impostos, observado o valor mínimo de R$ 10.000,00 (dez mil reais) contados da 1ª Data de Integralização de Cotas; b) pela prestação dos serviços de custódia e controladoria dos ativos integrantes da carteira do Fundo será devido pelo Fundo ao Agente de Controladoria o equivalente a 0,10% (dez centésimos por cento) ao ano, incidentes sobre o Patrimônio Líquido do Fundo. A"
     }
    ],
    "legacy": {
     "value": "Flat 0,50% do integralizado líquido de impostos +0,15% a.a. PL, mínimo R$ 10 mil/mês",
-    "decision": "revised",
-    "why": "Texto integral prevalece: Ata 07/11/2025, cl. 15.2"
+    "decision": "kept",
+    "why": ""
    }
   },
   "perf_fee": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Não prevista",
+   "status": "absent",
    "unit": "text",
-   "reason": "Regulamento não fixa taxa de performance",
-   "sources": []
+   "reason": "Regulamento veda taxa de performance",
+   "sources": [
+    {
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 81,
+     "clause": "cl. 15.5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "imediatamente subsequente da prestação dos serviços, a partir do mês em que ocorrer a primeira integralização de Cotas, sendo vedada qualquer participação nos resultados auferidos pelo Fundo, inclusive, sem limitação, cobrança de qualquer taxa de performance. 15.6. Os valores expressos em reais dispostos nos itens 15.1 e 15.2 acima serão atualizados a cada período de 12 (doze) meses, contado da data de início das atividades do Fundo ou na menor periodicidade admitida em lei, pela variação positiva do Índice Nacional de Preços ao Consumidor Amplo – IPCA divulgado pelo Instituto Brasileiro de Geografia e Estatística – IBGE ou, na sua falta, pelo índice que vier a substituí-lo. 15.7. Serão acrescidos mensalmente às remunerações previstas nos itens acima os tributos incidentes (ISS, PIS, COFINS, CSLL e IRRF e outros que porventura venham a incidir) nas alíquotas vigentes nas respectivas datas de pagamento. 15.8."
+    }
+   ]
   },
   "target_senior": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "DI + 1,15% a.a. (6ª série sênior)",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Meta definida no suplemento de cada série",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1387437",
+     "document_id": "1387437",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "10/11/2026",
+     "page": 10,
+     "clause": "Apêndice, cl. 7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387437",
+     "excerpt": "ª Série. Data de Resgate: 30 de novembro de 2027 Data de Resgate Esperado: 10 de maio de 2027 Sobretaxa Sênior: 1,15% (um inteiro e quinze centésimos por cento) As Cotas Seniores serão valoradas diariamente, a partir do Dia Útil seguinte à 1ª Data de Integralização de Cotas até a Data de Resgate das Cotas Seniores, nos termos descritos no respectivo Apêndice. A Meta de Remuneração: Meta de Remuneração será determinada por meio da apropriação diária, sob forma de capitalização composta, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, da Taxa DI, acrescida de Sobretaxa Sênior. Com relação a cada Data de Pagamento: (a) durante o Período de Carência: 0% do Valor Unitário de Emissão Meta de Amortização de da Emissão de Cotas Seniores da 6ª Série;"
+    },
+    {
+     "doc": "id1387437",
+     "document_id": "1387437",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "10/11/2026",
+     "page": 10,
+     "clause": "Apêndice, cl. 7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387437",
+     "excerpt": "posta, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, da Taxa DI, acrescida de Sobretaxa Sênior. Com relação a cada Data de Pagamento: (a) durante o Período de Carência: 0% do Valor Unitário de Emissão Meta de Amortização de da Emissão de Cotas Seniores da 6ª Série; e Principal: (b) após o término do Período de Carência: o Valor Principal de Referência Anterior. O período entre a 1ª Data de Integralização de Cotas Seniores da 6ª Período de Carência: Série e o Dia Útil imediatamente anterior ao Primeiro Pagamento (conforme abaixo definido). Amortização sequencial das Cotas Seniores, em toda Data de Aniversário, a contar do Primeiro Pagamento, inclusive, até a Data de Resgate: 10/05/2027 (“Primeiro Pagamento”) 10/06/2027 Datas de Pagamento:"
+    }
+   ],
    "legacy": {
     "value": "Remuneração por apêndice; spread final das séries 4/5 não reconciliado nesta revisão",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Ata 10/11/2026, Apêndice, cl. 7"
    }
   },
   "target_mezz": {
@@ -599,15 +737,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 1,
-     "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "DE NOVEMBRO de 2025 DATA, HORA E LOCAL: Realizada em 06 de novembro de 2025, às 10:00 horas, de forma não presencial, pela VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição com sede na Rua Gilberto Sabino, nº 215, 4º andar, Pinheiros, Cidade de São Paulo, Estado de São Paulo, inscrita no CNPJ sob o n.º 22.610.500/0001-88, autorizada a administrar carteiras de valores mobiliários pelo Ato Declaratório da Comissão de Valores Mobiliários (“CVM”) n.º 14.820, de 8 de janeiro de 2016 (“Administradora”), na qualidade de instituição administradora da Classe. 1. CONVOCAÇÃO E PRESENÇA: Dispensada a convocação em virtude da presença do Cotista Exclusivo, nesta data, representando a totalidade das cotas de emissão Classe (“Cotista”), em conformidade com o disposto no artigo 71, §2° da Resolução CVM nº 175, de 23 de dezembro de 2022 (“Resolução CVM 175”), conforme lista de presença arquivada na sede da Administradora. 2. COMPOSIÇÃO DA MESA: Maria Carolina de Oliveira Prates (“Presidente”); Mathilde Máximo Ribeiro (“Secretária”). 3."
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 135,
+     "clause": "cl. 7.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "fica a data da primeira integralização de Cotas de de Cotas”: determinada emissão ou série de Cotas; “Administradora”: A VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição financeira, com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Gilberto Sabino, nº 215, conjunto 41, sala 2, Pinheiros, CEP 05425-020, inscrita no CNPJ/MF sob o nº 22.610.500/0001-88, devidamente credenciada pela CVM para o exercício da atividade de administração de carteiras de títulos e valores mobiliários, nos termos do Ato Declaratório nº 14.820, de 08 de janeiro de 2016, ou sua sucessora a qualquer título; “Agência de Classificação A agência de classificação de risco contratada pelo Fundo para a de Risco”: classificação de risco das Cotas Seniores, caso aplicável;"
     }
    ],
    "legacy": {
@@ -622,15 +760,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 134,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 150,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "e fundos de investimento, administrado e operacionalizado pela B3; “Gestora”: A OPEA GESTORA DE RECURSOS LTDA., com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Hungria, nº 1.240, 6º andar, conjunto 62, Jardim Europa, CEP 01455-000, inscrita no CNPJ/MF sob o nº 36.196.900/0001-01, autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 19.365, de 7 de dezembro de 2021, na qualidade de gestora da Carteira; “Grandes Grupos Significam determinados Grupos Econômicos de Devedores Econômicos de da Cedente, conforme Anexo IV ao Contrato de Gestão;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "cotas de fundos de investimento, administrado e operacionalizado pela B3; “Gestora”: A OPEA GESTORA DE RECURSOS LTDA., com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Girassol, nº 555, Conjunto C, Vila Madalena, CEP 05433-001, inscrita no CNPJ/MF sob o nº 36.196.900/0001-01, autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 19.365, de 7 de dezembro de 2021, na qualidade de gestora da Carteira; “Grandes Grupos Significam determinados Grupos Econômicos de Devedores da Econômicos de Cedente, conforme Anexo IV ao Contrato de Gestão; Devedores"
     }
    ],
    "legacy": {
@@ -645,15 +783,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 129,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 144,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "a de Aquisição, descritos no Capítulo VII do Anexo I ao Regulamento; “Custodiante”: A VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., acima qualificada, ou sua sucessora a qualquer título, na qualidade de custodiante dos ativos integrantes da Carteira, responsável pela custódia qualificada dos ativos integrantes da Carteira, escrituração das Cotas, registro da titularidade das Cotas e guarda dos Documentos Comprobatórios; “CVM”: A Comissão de Valores Mobiliários; “D”: Significa o valor expresso na forma percentual ao ano, base 252 (duzentos e cinquenta e dois) Dias Úteis, calculado a partir da fração abaixo, observado, em todo o caso, o mínimo de 1% (um por cento) ao ano: 𝐷𝐺 + 2.5𝐷𝐴 𝐷= 𝑃𝑎𝑡𝑟𝑖𝑚ô𝑛𝑖𝑜 𝐿í𝑞𝑢𝑖𝑑𝑜 “Data da 1ª Significa a data da primeira integralização das Cotas, em que Integralização”: os recursos são efetivamente colocados à disposição da Classe Única pelos Cotistas;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "cada Data de Aquisição, descritos no Capítulo VII do Anexo I ao Regulamento; “Custodiante”: A VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., acima qualificada, ou sua sucessora a qualquer título, na qualidade de custodiante dos ativos integrantes da Carteira, responsável pela custódia qualificada dos ativos integrantes da Carteira, escrituração das Cotas, registro da titularidade das Cotas e guarda dos Documentos Comprobatórios; “CVM”: A Comissão de Valores Mobiliários; “D”: Significa o valor expresso na forma percentual ao ano, base 252 (duzentos e cinquenta e dois) Dias Úteis, calculado a partir da fração abaixo, observado, em todo o caso, o mínimo de 1% (um por cento) ao ano: 𝐷𝐺 + 2.5𝐷𝐴 𝐷= 𝑃𝑎𝑡𝑟𝑖𝑚ô𝑛𝑖𝑜 𝐿í𝑞𝑢𝑖𝑑𝑜 “Data da 1ª Significa a data da primeira integralização das Cotas, em que os Integralização”: recursos são efetivamente colocados à disposição da Classe Única pelos Cotistas; “Data"
     }
    ],
    "legacy": {
@@ -662,11 +800,38 @@
    }
   },
   "servicer": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Opea Assessoria de Crédito (extrajudicial); Luchesi Advogados (judicial)",
+   "status": "confirmed",
    "unit": "entity",
-   "reason": "Agentes de cobrança não nomeados em trecho contínuo",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 135,
+     "clause": "cl. 7.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "o contratada pelo Fundo para a de Risco”: classificação de risco das Cotas Seniores, caso aplicável; “Agente de Cobrança A OPEA ASSESSORIA DE CRÉDITO LTDA., sociedade limitada, com Extrajudicial”: sede na Cidade de São Paulo, Estado de São Paulo, Rua Girassol, nº 555, Conjunto C, Vila Madalena, CEP 05433-001, inscrita no CNPJ/MF sob nº 09.204.136/0001-98, ou sua sucessora a qualquer título, contratada pelo Fundo para realizar a cobrança extrajudicial dos Direitos Creditórios Inadimplidos;"
+    },
+    {
+     "doc": "id1387438",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 135,
+     "clause": "cl. 7.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "pelo Fundo para realizar a cobrança extrajudicial dos Direitos Creditórios Inadimplidos; “Agente de Cobrança A LUCHESI ADVOGADOS, sociedade de advogados, com sede na Judicial”: Cidade de São Paulo, Estado de São Paulo, na Avenida Francisco Matarazzo, nº 1.500, 16º andar, conjuntos 161 e 162, Torre Nova York, Água Branca, CEP 05001-100, inscrita no CNPJ/MF sob o nº 03.873.308/0001-30, ou sua sucessora a qualquer título, contratada pelo Fundo para realizar a cobrança judicial dos Página 150 de 202 JUR_SP - 58767692v4 - 1040068.579751 Direitos Creditórios Inadimplidos; “Agente de A VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS Controladoria”: LTDA., acima qualificada, ou sua sucessora a qualquer título;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "investors": {
    "display": "Investidores profissionais e qualificados",
@@ -675,15 +840,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 40,
-     "clause": "cl. 1.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "disposto acima, a Classe Única será liquidada quando do Resgate de todas as suas Cotas. 1.3. Público-Alvo. A Classe Única será destinada à Investidores Profissionais e à Investidores Qualificados, observado o disposto neste Regulamento. CAPÍTULO II – REGIME DE RESPONSABILIDADE E REGIME DE INSOLVÊNCIA 2.1. Responsabilidade Limitada. A responsabilidade dos Cotistas da Classe Única é limitada ao valor das Cotas por eles subscritas, sem qualquer solidariedade entre si, nos termos do artigo 18, caput, da Parte Geral da Resolução CVM 175. 2.2. Patrimônio Líquido Negativo. Tendo em vista a responsabilidade limitada, os Cotistas não responderão por eventual Patrimônio Líquido negativo da Classe Única, salvo deliberação em contrário dos Cotistas em Assembleia Geral. 2.2.1."
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 41,
+     "clause": "cl. 1.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "o disposto acima, a Classe Única será liquidada quando do Resgate de todas as suas Cotas. 1.3. Público-Alvo. A Classe Única será destinada a Investidores Profissionais e a Investidores Qualificados, observado o disposto neste Regulamento. CAPÍTULO II – REGIME DE RESPONSABILIDADE E REGIME DE INSOLVÊNCIA 2.1. Responsabilidade Limitada. A responsabilidade dos Cotistas da Classe Única é limitada ao valor das Cotas por eles subscritas, sem qualquer solidariedade entre si, nos termos do artigo 18, caput, da Parte Geral da Resolução CVM 175. 2.2. Patrimônio Líquido Negativo. Tendo em vista a responsabilidade limitada, os Cotistas não responderão por eventual Patrimônio Líquido negativo da Classe Única, salvo deliberação em contrário dos Cotistas em Assembleia Geral. Na hipótese"
     }
    ],
    "legacy": {
@@ -698,15 +863,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 40,
-     "clause": "cl. 1.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "do artigo 5º, parágrafo 7º, inciso II da Parte Geral da Resolução CVM 175, 1.2. Prazo de Duração da Classe Única. A Classe Única terá prazo de duração indeterminado, exceto se de outra forma vier a ser deliberado pelos Cotistas reunidos em Assembleia Geral, nos termos previstos neste Regulamento, observado que as Cotas de cada emissão ou série (i) terão prazo de duração determinado e (ii) serão resgatadas conforme as datas de Resgate definidas nos respectivos Apêndices ou em virtude da liquidação do Fundo. 1.2.1. Não obstante o disposto acima, a Classe Única será liquidada quando do Resgate de todas as suas Cotas. 1.3. Público-Alvo. A Classe Única será destinada à Investidores Profissionais e à Investidores Qualificados, observado o disposto neste Regulamento. CAPÍTULO II – REGIME DE RESPONSABILIDADE E REGIME DE INSOLVÊNCIA 2.1. Responsabilidade Limitada. A responsabilidade dos Cotistas da Classe Única é limitada ao valor das Cotas por eles subscritas, sem qualquer solidariedade entre si, nos termos do artigo 18, caput, da Parte Geral da Resolução CVM 175. 2.2. Patrimônio Líquido Negativo."
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 41,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "termos do artigo 5º, parágrafo 7º, inciso II da Parte Geral da Resolução CVM 175. 1.2. Prazo de Duração da Classe Única. A Classe Única terá prazo de duração indeterminado, exceto se de outra forma vier a ser deliberado pelos Cotistas reunidos em Assembleia Geral, nos termos previstos neste Regulamento, observado que as Cotas de cada emissão ou série (i) terão prazo de duração determinado e (ii) serão resgatadas conforme as datas de Resgate definidas nos respectivos Apêndices ou em virtude da liquidação do Fundo. 1.2.1. Não obstante o disposto acima, a Classe Única será liquidada quando do Resgate de todas as suas Cotas. 1.3. Público-Alvo. A Classe Única será destinada a Investidores Profissionais e a Investidores Qualificados, observado o disposto neste Regulamento. CAPÍTULO II – REGIME DE RESPONSABILIDADE E REGIME DE INSOLVÊNCIA 2.1. Responsabilidade Limitada. A responsabilidade dos Cotistas da Classe Única é limitada ao valor das Cotas por eles subscritas, sem qualquer solidariedade entre si, nos termos do artigo 18, caput, da Parte Geral da Resolução CVM 175. 2.2. Patrimônio Líquido Negativo. Tendo"
     }
    ],
    "legacy": {
@@ -721,15 +886,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "id1038524",
-     "document_id": "1038524",
-     "kind": "Ata",
-     "title": "AGE",
-     "date": "07/11/2025",
-     "page": 131,
+     "doc": "D1",
+     "document_id": "1387438",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "10/11/2026",
+     "page": 146,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1038524",
-     "excerpt": "er dia que não seja sábado, domingo ou feriado declarado nacional; “Direitos Creditórios”: Significam os direitos creditórios do agronegócio performados, vincendos, existentes, livres e desimpedidos de quaisquer ônus ou gravame, de titularidade da Cedente, originados no âmbito de Operações de Compra a Prazo de Insumos representados por Notas Fiscais, que sejam cedidos pela Cedente nos termos do Contrato de Cessão e do respectivo Termo de Cessão, podendo ser denominados em moeda corrente nacional ou, observada a legislação aplicável às respectivas operações, conter cláusula de indexação cambial a moedas estrangeiras, permanecendo a liquidação perante o Fundo sempre em moeda corrente nacional, na Conta Autorizada; “Direitos Creditórios Significam os Direitos Creditórios Elegíveis adquiridos pela Adquiridos”: Classe Única;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1387438",
+     "excerpt": "Útil qualquer dia que não seja sábado, domingo ou feriado declarado nacional; Página 161 de 202 JUR_SP - 58767692v4 - 1040068.579751 “Direitos Creditórios”: Significam os direitos creditórios do agronegócio performados, vincendos, existentes, livres e desimpedidos de quaisquer ônus ou gravame, de titularidade da Cedente, originados no âmbito de Operações de Compra a Prazo de Insumos representados por Notas Fiscais, que sejam cedidos pela Cedente nos termos do Contrato de Cessão e do respectivo Termo de Cessão, podendo ser denominados em moeda corrente nacional ou, observada a legislação aplicável às respectivas operações, conter cláusula de indexação cambial a moedas estrangeiras, permanecendo a liquidação perante o Fundo sempre em moeda corrente nacional, na Conta Autorizada; “Direitos Creditórios Significam os Direitos Creditórios Elegíveis adquiridos pela Classe Adquiridos"
     }
    ],
    "legacy": {
@@ -746,7 +911,7 @@
    "sources": []
   }
  },
- "leitura": "Insumos da BASF sem coobrigação; subordinação de 25% e devedor ≤ 20% do PL.",
+ "leitura": "Insumos da BASF sem coobrigação; subordinação de 20% (júnior ≥ 1%), dispensada até 31/01/2027; grupo devedor ≤ 3% do PL.",
  "lookthrough": [],
  "validation": {
   "approved": true,

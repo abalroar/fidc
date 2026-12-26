@@ -121,11 +121,28 @@ class BuildUpdateTests(unittest.TestCase):
         self.assertIn("Ato curto, leia inteiro", report)
         self.assertIn("22", json.loads((work / f"{CNPJ}.json").read_text())["labels"])
 
+    def test_minutes_that_carry_the_whole_regulation_are_replaced(self):
+        for pages, kept in ((167, False), (3, True)):
+            with self.subTest(pages=pages):
+                corpus = _Corpus(self, (10, "assembleia", "07/11/2025", pages, f"{CLAUSE}."),
+                                 (21, "regulamento", "17/11/2026", 187, f"{CLAUSE.replace('0,11%', '0,15%')}."))
+                source = {"document_id": "10", "kind": "Ata", "date": "07/11/2025", "page": 1, "excerpt": CLAUSE}
+                corpus.publish({"admin_fee": {"display": "0,11% a.a. do PL", "status": "confirmed", "sources": [source]}},
+                               {"D1": {"document_id": "10", "kind": "Ata", "title": "AGE"}})
+                work = corpus.root / "work"
+                work.mkdir()
+                lines = tool.build_update(CNPJ, work)[1].splitlines()
+                self.assertEqual(any(line.startswith("admin_fee: 0,11%") for line in lines), kept)
+
 
 class NumberTests(unittest.TestCase):
     def test_space_left_by_the_pdf_inside_a_decimal(self):
         self.assertEqual(unsupported_numbers("0,05% a.a.", "taxa de 0, 05 % ao ano"), [])
         self.assertTrue(unsupported_numbers("0,06% a.a.", "taxa de 0, 05 % ao ano"))
+
+    def test_number_glued_to_the_comma_before_it(self):
+        self.assertEqual(unsupported_numbers("1% do PL", "a, no mínimo,1% (um por cento)"), [])
+        self.assertTrue(unsupported_numbers("5% do PL", "taxa de 0,5% ao ano"))
 
 
 if __name__ == "__main__":
