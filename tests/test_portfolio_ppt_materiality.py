@@ -14,6 +14,16 @@ from services.portfolio_ppt_materiality import (
 from services.portfolio_ppt_style import DEFAULT_STYLE
 
 
+def test_coverage_summary_prints_actual_range_and_distinguishes_empty_books():
+    from services.portfolio_ppt_content import _coverage_breakdown
+
+    frame = pd.DataFrame({"_coverage": ["", "", "N/A", "N/A"], "carteira_ex360": [10, 20, 0, 100],
+                          "pdd_npl_over90_ex360_pct": [20., 45., None, None]})
+    result = _coverage_breakdown(frame).frame.set_index("NPL > 90d")
+    assert result.at["Material", "PDD / NPL"] == "20,0% a 45,0%"
+    assert result.at["Sem carteira", "Meses"] == result.at["Zero", "Meses"] == 1
+
+
 @pytest.mark.parametrize(("den", "pct", "status"), [
     (None, None, ""), (0, 0, "N/A"), (.09, .01, "N/R"), (3., .004, "N/R"),
     (500., .005, ""), (None, .0049, "N/R"), (-2., -.01, "N/D"),

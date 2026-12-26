@@ -24,8 +24,25 @@ def _check_chart(chart) -> int:
         raise ValueError("gráfico sem planilha incorporada")
     workbook = load_workbook(BytesIO(part.blob), read_only=True)
     points = 0
+    nonzero = False
+    categories = {}
     try:
         for series in chart.series:
+            # A correct value under the wrong month is still a wrong chart.
+            for ref in series._ser.xpath("./c:cat/c:strRef"):
+                address = ref.find("{*}f").text
+                if address not in categories:
+                    tab, (col, first, last_col, last) = range_to_tuple(address)
+                    if col != last_col:
+                        raise ValueError(f"categorias inválidas em {address}")
+                    categories[address] = tuple(
+                        "" if v is None else str(v) for (v,) in workbook[tab].iter_rows(
+                            min_col=col, max_col=col, min_row=first, max_row=last, values_only=True))
+                cached = {int(p.get("idx")): p.findtext("{*}v", "") for p in ref.findall("{*}strCache/{*}pt")}
+                labels = categories[address]
+                if (len(labels) != len(series.values) or any(i < 0 or i >= len(labels) for i in cached)
+                        or any(cached.get(i, "") != label for i, label in enumerate(labels))):
+                    raise ValueError(f"categorias do gráfico divergem da planilha em {address}")
             formula, = series._ser.xpath("./c:val/c:numRef/c:f")
             sheet, (left, start, right, end) = range_to_tuple(formula.text)
             values = series.values
@@ -39,10 +56,13 @@ def _check_chart(chart) -> int:
                         or not math.isclose(expected, actual, rel_tol=1e-10, abs_tol=1e-12)):
                     raise ValueError(f"{series.name}, linha {row}, gráfico {expected}, planilha {actual}")
                 points += 1
+                nonzero |= actual != 0
     finally:
         workbook.close()
     if not points:
         raise ValueError("gráfico sem valores")
+    if not nonzero:
+        raise ValueError("gráfico inteiramente zerado")
     return points
 
 

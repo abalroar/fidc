@@ -102,6 +102,43 @@ def test_coverage_without_overdue_balance_is_not_applicable():
     assert _snapshot_of([0.0, 0.0, 0.0], [None, None, None], [0.0, 0.0, 0.0])["Cobertura PDD / NPL > 90d ex-360"] == "N/A · NPL zero"
 
 
+def test_zero_receivables_do_not_imply_a_zero_default_rate_or_a_stale_ratio():
+    base = pd.DataFrame({"competencia": ["10/2026", "11/2026"], "carteira_ex360": [100, 0], "pl_total": [150, 120],
+                         "npl_over90_ex360": [5., 0.], "npl_over90_ex360_pct": [5., None],
+                         "pdd_npl_over90_ex360_pct": [12., None]})
+    table = _snapshot([("1", "Fundo", base, base, pd.DataFrame())], None).frame.set_index("Indicador")
+    for field in ("NPL > 90d ex-360", "Cobertura PDD / NPL > 90d ex-360"):
+        assert table.at[field, "Valor"] == "N/A · sem carteira"
+        assert table.at[field, "Var. mensal"] == "N/D"
+
+
+def test_qualified_compound_returns_follow_the_actual_series_window():
+    from services.portfolio_ppt_content import RETURN_SERIES_COLUMN, _flag_returns
+
+    name = "Sênior (até out/26)"
+    frame = pd.DataFrame({RETURN_SERIES_COLUMN: [name], "Acum. 12m (%)": [.0002], "No ano (%)": [3.]})
+    block = TableBlock("Acumulado", frame, {"Acum. 12m (%)": "percent:2"})
+    used = {(name, "trailing_12m"): {"dez/25", "out/26"}, (name, "ytd"): {"out/26"}}
+    marked, any_mark = _flag_returns(block, {(name,): {"dez/25"}}, observations=used, through=(26, 11))
+    assert any_mark and marked.frame.iloc[0].tolist() == [name, "<0,01%*", 3.]
+    assert not _flag_returns(block, {(name,): {"nov/26"}}, observations=used, through=(26, 11))[1]
+    assert not _flag_returns(block, {(name,): {"nov/25"}}, through=(26, 11))[1]
+
+
+def test_headline_uses_only_the_current_position_with_a_visible_change():
+    from services.portfolio_ppt_content import SlideSpec
+    from services.portfolio_ppt_export import _snapshot_headline
+
+    frame = pd.DataFrame({"Indicador": ["NPL > 90d ex-360"], "Valor": ["3,7%"], "Var. mensal": ["-0,7 p.p."]})
+    spec = SlideSpec("Snapshot", "A", (TableBlock("A", frame, snapshot=True),))
+    assert _snapshot_headline(spec) == "NPL > 90d ex-360 caiu 0,7 p.p. no mês, para 3,7%"
+    frame.at[0, "Var. mensal"] = "-0,0 p.p."
+    assert not _snapshot_headline(spec)
+    frame.at[0, "Var. mensal"] = "1,0 p.p."
+    frame.at[0, "Indicador"] += " (out/26)"
+    assert not _snapshot_headline(spec)
+
+
 @pytest.mark.parametrize(("raw", "shown"), [
     ("S/M 11/06/2027–11/11/2027; júniorcondicionada", "S/M 11/06/2027–11/11/2027; júnior condicionada"),
     ("Sênior; oferta encerrada2025", "Sênior; oferta encerrada em 2025"),
@@ -272,3 +309,30 @@ def test_securities_are_shown_when_the_report_has_no_receivables():
     assert _securities_instead(base, assets) == {"jan/26": 80., "fev/26": 90., "mar/26": 99.}
     assert _securities_instead(base.assign(carteira_bruta=[0., 0., 5.]), assets) == {}
     assert _securities_instead(base.assign(pl_total=[90., 95., 500.]), assets) == {}
+
+
+@pytest.mark.parametrize(("texts", "pages"), [
+    (["zero nos meses informados."], 1),
+    (["Vencidos: 0,00% a 0,01% nos meses informados.", "Até 30d: 100% em jul/26 (1 observação).",
+      "Taxa zero em 12 safras, exceto <0,1% em M1 na safra jun/26."], 2)])
+def test_a_full_snapshot_takes_the_credit_history_only_in_one_line(texts, pages):
+    from services.portfolio_ppt_content import SlideSpec, TextBlock, THEME_TITLES
+    from services.portfolio_ppt_export import _items, _pack, _place_credit_summary
+    from services.portfolio_ppt_style import DEFAULT_STYLE as style
+
+    def panel(name, rows=15):
+        return TableBlock(name, pd.DataFrame({"Campo": [f"Campo {i}" for i in range(rows)], "Valor": ["1"] * rows}))
+
+    head = SlideSpec("Snapshot", "Fundo", (panel("Fundo"), panel("Ficha")), layout="panels", reading=("Base ex-360.",))
+    credit = SlideSpec("Atraso e provisão", "Fundo", tuple(TextBlock(f"Indicador {i}", text) for i, text in enumerate(texts)))
+    groups = [{"title": page.title, "label": label, "pages": [page], "items": list(_items(page, style))}
+              for page, label in ((head, "Snapshot"), (credit, THEME_TITLES["atraso"]))]
+    placed = _place_credit_summary(groups, style)
+    assert len(placed) == pages and len(_pack(placed[0]["items"], style)) == 1
+    top = placed[0]["items"][0].page.reading
+    if pages == 1:
+        assert top == ("Base ex-360. Indicador 0 · zero nos meses informados.",)
+    else:
+        assert top == ("Base ex-360.",)
+        table, = placed[1]["items"]
+        assert table.block.frame["Histórico no período"].tolist() == texts

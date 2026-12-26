@@ -3,8 +3,8 @@
  "cnpj": "49920525000134",
  "name": "IS GREEN SOLFÁCIL III FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA",
  "fund_type": "Energia solar",
- "reviewed_at": "2026-10-14T08:13:31Z",
- "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "reviewed_at": "2026-12-26T06:49:51Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão dos gatilhos por Codex",
  "documents": {
   "D1": {
    "document_id": "1076645",
@@ -419,7 +419,7 @@
    }
   },
   "eval_triggers": {
-   "display": "Atraso do estoque acima de 12%; relatório não enviado, entre outros",
+   "display": "Relatório de monitoramento em falta após 15 dias úteis ou direitos abaixo de 80% do PL",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -430,10 +430,10 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "30/12/2025",
-     "page": 14,
-     "clause": "",
+     "page": 108,
+     "clause": "cl. 22.1 (i)",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1076645",
-     "excerpt": "superior a 12% (doze por cento): Somatório do Saldo Contábil das CCBs(*) com atraso superior à 90 (noventa)dias na Data de Verificação “Índice de Atraso de Somatório do Saldo Contábil das CCBs nas respectivas datas de endosso Estoque” (*) o somatório do saldo contábil das CCBs utilizado será o do 1º (primeiro) mês em que a CCB atingir 90 (noventa) dias de atraso, sendo certo que serão consi"
+     "excerpt": "uncionamento do Fundo na CVM, nos termos do artigo 125 da Resolução CVM 175. 22. EVENTOS DE AVALIAÇÃO 22.1 São Eventos de Avaliação: (i) não divulgação, pela Administradora, do Relatório de Monitoramento, desde que no prazo de 15 (quinze) Dias Úteis contados da respectiva Data de Envio do Relatório de Monitoramento o envio do referido relatório não seja sanado pela Administradora; (ii) a Agência Classificadora de Risco não divulgar a atualização trimestral da classificação de risco referente às Cotas Seniores e Cotas Subordinadas Mezanino por prazo igual ou superior a 90 (noventa) dias, sem a substituição da Agência Classificadora de Risco; (iii) amortização de Cotas Subordinadas em montantes agregados superiores aos definidos no presente Anexo Descritivo, desde que os valores pagos em excesso em tal amortização não sejam devolvidos à Classe; (iv) caso a Classe deixe de atender a qualquer dos Índices de Subordinação, desde que os Cotistas titulares de Cotas Subordinadas Júnior não adotem as providências de recomposição indicadas na Cláusula 15.7.4 acima, no prazo ali previsto;"
     },
     {
      "doc": "D1",
@@ -441,10 +441,10 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "30/12/2025",
-     "page": 108,
-     "clause": "cl. 22",
+     "page": 110,
+     "clause": "cl. 22.1 (xx)",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1076645",
-     "excerpt": "uncionamento do Fundo na CVM, nos termos do artigo 125 da Resolução CVM 175. 22. EVENTOS DE AVALIAÇÃO 22.1 São Eventos de Avaliação: (i) não divulgação, pela Administradora, do Relatório de Monitoramento, desde que no prazo de 15 (quinze) Dias Úteis contados da respectiva Data de Envio do Relatório de Monitoramento o envio do referido relatório não seja sanado pela Administradora; (ii) a Agência Classificadora de Risco não divulgar a atualização trimestral da classificação de risco referente às Cotas Seniores e Cotas Subordinadas Mezanino por prazo igual ou superior a 90 (noventa) dias, sem a substituição da Agência Classificadora de Risco; (iii) amortização de Cotas Subordinadas em montantes agregados superiores aos definidos no presente Anexo Descritivo, desde que os valores pagos em excesso em tal amortização não sejam devolvidos à Classe; (iv) caso a Classe deixe de atender a qualquer dos Índices de Subordinação, desde que os Cotistas titulares de Cotas Subordinadas Júnior não adotem as providências de recomposição indicadas na Cláusula 15.7.4 acima, no prazo ali previsto;"
+     "excerpt": "(xx) caso a Classe deixe de atender ao percentual mínimo de 80% (oitenta por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios."
     }
    ],
    "legacy": {
@@ -478,7 +478,7 @@
    }
   },
   "amortization": {
-   "display": "Pro rata; sequencial após desalavancagem",
+   "display": "Pro rata. Passa a sequencial se o atraso (estoque > 12%, p.ex.) não se regulariza em 10 DU",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -503,7 +503,18 @@
      "page": 105,
      "clause": "cl. 19.1",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1076645",
-     "excerpt": "de Desalavancagem, o regime de amortização aplicável será a Amortização Sequencial. Tal regime permanecerá em curso até (i) a ocorrência de um Evento de Realavancagem, ou (ii) que todas as Cotas Seniores e Cotas Subordinadas Mezanino sejam resgatadas."
+     "excerpt": "(c) A partir da 1ª Data de Integralização de Cotas Seniores, o regime de amortização será a Amortização Pro Rata. Tal regime permanecerá em curso exceto se ocorrer um Evento de Desalavancagem. (d) Caso ocorra um Evento de Desalavancagem, o regime de amortização aplicável será a Amortização Sequencial. Tal regime permanecerá em curso até (i) a ocorrência de um Evento de Realavancagem, ou (ii) que todas as Cotas Seniores e Cotas Subordinadas Mezanino sejam resgatadas. (e) Configura um Evento de Desalavancagem, a ser verificado pela Administradora em cada Data de Verificação, caso existam Cotas Seniores ou Cotas Subordinadas, na hipótese em que os Índices de Atraso estejam desenquadrados e não forem regularizados em até 10 (dez) Dias Úteis."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1076645",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "30/12/2025",
+     "page": 14,
+     "clause": "Índice de Atraso de Estoque",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1076645",
+     "excerpt": "superior a 12% (doze por cento): Somatório do Saldo Contábil das CCBs(*) com atraso superior à 90 (noventa)dias na Data de Verificação “Índice de Atraso de Somatório do Saldo Contábil das CCBs nas respectivas datas de endosso Estoque” (*) o somatório do saldo contábil das CCBs utilizado será o do 1º (primeiro) mês em que a CCB atingir 90 (noventa) dias de atraso, sendo certo que serão consi"
     }
    ],
    "legacy": {

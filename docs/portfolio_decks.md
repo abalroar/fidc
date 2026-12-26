@@ -21,6 +21,14 @@ python scripts/check_portfolio_decks.py outputs/lote --portfolios portfolios.jso
 - A conferência local reabre cada arquivo, verifica a proporção e os limites dos objetos e compara os pontos e as lacunas dos gráficos à planilha do próprio gráfico. Com `--portfolios`, exige todos os IDs do cadastro uma única vez. A revisão visual, a verificação da fonte financeira e a leitura das cláusulas são controles separados.
 - As apresentações têm notas e planilhas incorporadas. Mantenha os arquivos de trabalho, o cadastro local e os caches fora do Git e confira o perímetro antes de compartilhar.
 
+### Apresentação e conferência
+
+O padrão usa Calibri para manter a mesma família em computadores sem as fontes licenciadas. Com Itau Display Pro, XBold e Light instaladas nas máquinas de apresentação, defina `FIDC_PPT_ITAU=1` antes de iniciar o Streamlit ou o lote. O PPTX referencia as fontes e não inclui os arquivos tipográficos.
+
+O validador compara a ordem das categorias com a planilha incorporada e sinaliza gráficos inteiramente zerados. Uma série observada em zero pode acompanhar outras séries no mesmo gráfico. Uma página com histórico textual curto agrupa os indicadores em tabela quando os quadros do Snapshot já estão ocupados.
+
+O destaque mensal usa a posição atual e a variação na precisão da tabela. Com carteira ex-360 zerada, o resumo informa que a taxa de atraso não se aplica. O asterisco nos acumulados usa as competências de cada série e de cada janela. As notas identificam a origem dos valores excluídos. A ficha individual indica quando o regulamento consultado é posterior ao mês do informe.
+
 ### Reutilizar uma carga
 
 ```bash
@@ -55,6 +63,7 @@ Se a consulta falhar ou vier incompleta, as datas faltantes usam a cópia local 
 | Referências | Não há slide de referências. A ressalva aparece junto do número, e o registro completo fecha as notas do último slide. |
 | Cestas com mais de 12 fundos | O anexo por fundo traz o mínimo da sênior ao lado da subordinação. Os demais termos ficam nas notas. |
 | Safras acima de 100% | O slide informa a base da safra e a mediana das demais. Com mais de três safras nessa condição, informa a contagem. |
+| Texto do Snapshot | O histórico curto de atraso e safras entra no texto acima da tabela só quando tudo cabe em uma linha. Caso contrário, vira tabela na página Atraso e provisão. |
 | Vencidos numa só faixa | Quando mais da metade dos meses tem todo o saldo vencido numa só faixa, os gráficos mostram o total de vencidos e a PDD sobre a carteira bruta. |
 | Informe sem direitos creditórios | Se a carteira é zero no último mês e na maioria do período, e os valores mobiliários passam de metade do PL, o Snapshot e a Estrutura mostram os valores mobiliários. |
 | Apêndice | Linhas com zero em todos os meses saem das tabelas e são listadas na primeira página ou nas notas. |

@@ -3,8 +3,8 @@
  "cnpj": "29226654000110",
  "name": "INVESTCRED FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
  "fund_type": "Crédito pessoal",
- "reviewed_at": "2026-12-26T04:29:01Z",
- "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "reviewed_at": "2026-12-26T06:49:51Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão dos gatilhos por Codex",
  "documents": {
   "D1": {
    "document_id": "1023849",
@@ -506,7 +506,7 @@
    }
   },
   "eval_triggers": {
-   "display": "NPL 90 ≥ 62,5% da carteira; concentração fora por 3 meses",
+   "display": "NPL 90 ≥ 62,5% sem cura no mês seguinte ou repetido em 12m. Concentração fora por >3m",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -531,7 +531,18 @@
      "page": 71,
      "clause": "Anexo, cl. 12.1",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
-     "excerpt": "e/ou Ativos Financeiros adquiridos pela Classe em um mesmo Devedor, ou de coobrigação de uma mesma Pessoa, previsto no Artigo 3.6.1 deste Anexo, por mais de 3 (três) meses consecutivos; (xvii) o aumento, por mais de 3 (três) meses consecutivos do Índice de Inadimplência Classe 150+ para uma porcentagem superior a 53% (cinquenta e três por cento) do total da carteira de Direitos Creditórios da Classe Única; (xviii) redução do Índice Regional de Estoque, referente ao sul, sudeste e centro-oeste, por mais de 3 (três) meses consecutivos, para uma porcentagem inferior a 67% (sessenta e sete por cento) do total de Direitos Creditórios pertencentes à Classe Única;"
+     "excerpt": "descumprimento do limite de concentração dos Direitos Creditórios Elegíveis e/ou Ativos Financeiros adquiridos pela Classe em um mesmo Devedor, ou de coobrigação de uma mesma Pessoa, previsto no Artigo 3.6.1 deste Anexo, por mais de 3 (três) meses consecutivos;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 15,
+     "clause": "Definição de NPL 90",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "NPL 90 é o índice correspondente à representatividade dos títulos pertencentes à carteira da Classe Única que possuem um atraso maior do que 90 (noventa) dias em seu pagamento, frente à totalidade de Direitos Creditórios da carteira da Classe Única."
     }
    ],
    "legacy": {
@@ -865,7 +876,7 @@
    }
   }
  },
- "leitura": "Refinanciamento de faturas da Credsystem com gatilho de NPL 90 em 62,5% e performance de 1,75% sobre a subordinada.",
+ "leitura": "O NPL 90 das faturas refinanciadas da Credsystem usa todos os direitos creditórios. A taxa de performance da subordinada é de 1,75%.",
  "lookthrough": [],
  "validation": {
   "approved": true,

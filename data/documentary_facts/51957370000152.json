@@ -3,8 +3,8 @@
  "cnpj": "51957370000152",
  "name": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS ANGÁ FGTS I - RESPONSABILIDADE LIMITADA",
  "fund_type": "FGTS",
- "reviewed_at": "2026-12-25T21:30:32Z",
- "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "reviewed_at": "2026-12-26T06:49:51Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão dos gatilhos por Codex",
  "documents": {
   "D1": {
    "document_id": "1353245",
@@ -424,7 +424,7 @@
    }
   },
   "eval_triggers": {
-   "display": "Arrecadação abaixo de 93% ou atraso acima de 10%, entre outros",
+   "display": "Arrecadação < 93% em 2 verificações nos últimos 12 meses ou atraso > 10% em uma data",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
