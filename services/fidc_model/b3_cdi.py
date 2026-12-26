@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
+from calendar import monthrange
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from tempfile import NamedTemporaryFile
 from typing import Callable, Iterable
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -36,12 +40,14 @@ class B3CdiDailyRate:
     source_url: str
     retrieved_at: datetime
     daily_factor: float | None = None
+    cached_bdi: bool = False
 
     @property
     def fator_diario(self) -> float:
         if self.daily_factor is not None:
             return self.daily_factor - 1.0
-        return (1.0 + self.taxa_aa) ** (1.0 / 252.0) - 1.0
+        # B3 rounds the daily DI factor to eight decimals before compounding.
+        return round((1.0 + self.taxa_aa) ** (1.0 / 252.0), 8) - 1.0
 
 
 @dataclass(frozen=True)
@@ -90,10 +96,27 @@ def b3_bdi_di_over_url(
 
 
 def parse_media_cdi_text(text: str) -> float:
-    cleaned = "".join(char for char in str(text or "") if char.isdigit())
-    if not cleaned:
-        raise B3CdiError("Arquivo MediaCDI sem campo numérico.")
+    cleaned = str(text or "").strip()
+    if not cleaned.isascii() or not cleaned.isdecimal() or len(cleaned) > 9:
+        raise B3CdiError("Campo numérico inválido no arquivo MediaCDI.")
     return int(cleaned) / 10_000.0
+
+
+def _write_cache(path: Path, text: str) -> None:
+    """Concurrent export processes may share a directory, including a read-only one."""
+    temp = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile("w", dir=path.parent, delete=False, encoding="utf-8") as stream:
+            temp = Path(stream.name)
+            stream.write(text)
+        os.replace(temp, path)
+    except OSError:
+        if temp is not None:
+            try:
+                temp.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def fetch_media_cdi_daily_rate(
@@ -105,9 +128,9 @@ def fetch_media_cdi_daily_rate(
 ) -> B3CdiDailyRate:
     cache_path = Path(cache_dir) / f"{item_date:%Y%m%d}.txt"
     url = media_cdi_url(item_date)
-    if cache_path.exists():
-        text = cache_path.read_text(encoding="latin-1")
-    else:
+    try:
+        annual = parse_media_cdi_text(cache_path.read_text(encoding="latin-1"))
+    except (OSError, B3CdiError):
         open_func = opener or urlopen
         try:
             with open_func(url, timeout=timeout) as response:  # type: ignore[misc]
@@ -121,11 +144,11 @@ def fetch_media_cdi_daily_rate(
         if not payload:
             raise B3CdiError(f"B3 retornou arquivo CDI vazio para {item_date:%d/%m/%Y}.")
         text = payload.decode("latin-1", errors="replace")
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
-        cache_path.write_text(text, encoding="latin-1")
+        annual = parse_media_cdi_text(text)
+        _write_cache(cache_path, text)
     return B3CdiDailyRate(
         data=item_date,
-        taxa_aa=parse_media_cdi_text(text),
+        taxa_aa=annual,
         source_url=url,
         retrieved_at=datetime.now(timezone.utc),
     )
@@ -193,7 +216,7 @@ def fetch_b3_bdi_cdi_daily_rates(
             for index, column in enumerate(columns)
             if isinstance(column, dict) and column.get("name")
         }
-        if "RptDt" not in column_index or not ({"DailyFactor", "Average"} & set(column_index)):
+        if "RptDt" not in column_index or "DailyFactor" not in column_index:
             raise B3CdiError("B3 BDI alterou o layout esperado da tabela DIover.")
 
         for raw_row in values:
@@ -215,6 +238,62 @@ def fetch_b3_bdi_cdi_daily_rates(
     return tuple(rates_by_date[item_date] for item_date in sorted(rates_by_date))
 
 
+def _read_bdi_month(path: Path, days: tuple[date, ...]) -> tuple[dict[str, float], datetime] | None:
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        factors = saved["factors"]
+        if not isinstance(factors, dict) or set(factors) != {day.isoformat() for day in days}:
+            return None
+        if hashlib.sha256(json.dumps(factors, sort_keys=True).encode()).hexdigest() != saved["sha256"]:
+            return None
+        if any(
+            type(v) not in (float, int) or not math.isfinite(v) or v <= 0 or not math.isfinite(v**252)
+            for v in factors.values()
+        ):
+            return None
+        return factors, datetime.fromisoformat(saved["asof"])
+    except (OSError, OverflowError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _reuse_closed_bdi_months(
+    directory: Path,
+    expected: tuple[date, ...],
+    rates: dict[date, B3CdiDailyRate],
+) -> None:
+    """Cache only complete BDI months. Live factors always take precedence."""
+    months: dict[date, list[date]] = {}
+    for day in expected:
+        months.setdefault(day.replace(day=1), []).append(day)
+    for first, requested in months.items():
+        last = first.replace(day=monthrange(first.year, first.month)[1])
+        if last >= date.today():
+            continue
+        days = _expected_cdi_business_dates(first, last)
+        path = directory / f"{first:%Y-%m}.json"
+        saved = _read_bdi_month(path, days)
+        if days and all(d in rates and rates[d].daily_factor is not None for d in days):
+            values = {d.isoformat(): rates[d].daily_factor for d in days}
+            if saved is None or saved[0] != values:
+                checksum = hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
+                payload = {"factors": values, "sha256": checksum, "asof": rates[days[0]].retrieved_at.isoformat()}
+                _write_cache(path, json.dumps(payload, allow_nan=False))
+        elif saved is not None:
+            factors, asof = saved
+            # A revised date invalidates the rest of the previous month.
+            if any(d in rates and rates[d].daily_factor != factors[d.isoformat()] for d in requested):
+                # Retain no obsolete month for the next offline request.
+                _write_cache(path, '{"invalidated": "revision"}')
+                continue
+            for day in requested:
+                if day not in rates:
+                    factor = factors[day.isoformat()]
+                    rates[day] = B3CdiDailyRate(
+                        day, factor**252 - 1, b3_bdi_di_over_url(first, last), asof,
+                        daily_factor=factor, cached_bdi=True,
+                    )
+
+
 def fetch_b3_cdi_monthly_rates(
     start_date: date,
     end_date: date,
@@ -223,6 +302,7 @@ def fetch_b3_cdi_monthly_rates(
     fetcher: Callable[..., B3CdiDailyRate] = fetch_media_cdi_daily_rate,
     bdi_fetcher: Callable[..., Iterable[B3CdiDailyRate]] | None = fetch_b3_bdi_cdi_daily_rates,
     max_workers: int = 12,
+    cache_bdi: bool = False,
 ) -> tuple[B3CdiMonthlyRate, ...]:
     if end_date < start_date:
         return ()
@@ -241,6 +321,9 @@ def fetch_b3_cdi_monthly_rates(
                     rates_by_date[rate.data] = rate
         except B3CdiError as exc:
             errors.append(str(exc))
+
+        if cache_bdi:
+            _reuse_closed_bdi_months(Path(cache_dir) / "bdi", expected_dates, rates_by_date)
 
     missing_primary_dates = [item_date for item_date in expected_dates if item_date not in rates_by_date]
     workers = max(1, int(max_workers or 1))
@@ -315,26 +398,14 @@ def _parse_b3_bdi_daily_row(
     except (IndexError, KeyError, TypeError, ValueError):
         return None
 
-    daily_factor: float | None = None
-    if "DailyFactor" in column_index:
-        try:
-            candidate = float(raw_row[column_index["DailyFactor"]])
-        except (IndexError, TypeError, ValueError):
-            candidate = float("nan")
-        if math.isfinite(candidate) and candidate > 0.0:
-            daily_factor = candidate
-
-    taxa_aa: float | None = None
-    if daily_factor is not None:
+    # Average can differ from the annual DI behind the published factor.
+    # Leave missing factors for the official file or the MediaCDI fallback.
+    try:
+        daily_factor = float(raw_row[column_index["DailyFactor"]])
         taxa_aa = daily_factor**252.0 - 1.0
-    elif "Average" in column_index:
-        try:
-            candidate = float(raw_row[column_index["Average"]]) / 100.0
-        except (IndexError, TypeError, ValueError):
-            candidate = float("nan")
-        if math.isfinite(candidate) and candidate > -1.0:
-            taxa_aa = candidate
-    if taxa_aa is None:
+    except (IndexError, KeyError, TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(taxa_aa) or daily_factor <= 0:
         return None
     return B3CdiDailyRate(
         data=item_date,
@@ -346,13 +417,14 @@ def _parse_b3_bdi_daily_row(
 
 
 def _monthly_cdi_source(rates: Iterable[B3CdiDailyRate]) -> str:
+    bdi = B3_BDI_SOURCE + (" · inclui fatores salvos" if any(rate.cached_bdi for rate in rates) else "")
     source_urls = {str(rate.source_url) for rate in rates}
     uses_bdi = any("arquivos.b3.com.br/bdi/" in url for url in source_urls)
     uses_ftp = any(url.startswith("ftp://ftp.cetip.com.br/") for url in source_urls)
     if uses_bdi and uses_ftp:
-        return f"{B3_BDI_SOURCE}; contingência parcial {B3_MEDIA_CDI_SOURCE}"
+        return f"{bdi}; contingência parcial {B3_MEDIA_CDI_SOURCE}"
     if uses_bdi:
-        return B3_BDI_SOURCE
+        return bdi
     if uses_ftp:
         return B3_MEDIA_CDI_SOURCE
     return "CDI diário realizado composto por mês"

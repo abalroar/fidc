@@ -118,6 +118,13 @@ A listagem do Fundos.NET indica o documento ativo com a maior data de referênci
 
 A matriz detalhada continua em `data/documentary_facts/<cnpj>.json`. Quando o regulamento muda, o comparativo anterior fica identificado como histórico. A ficha deixa de aproveitar os pisos dessa versão. A leitura dirigida de `data/regulation_highlights.json` complementa o material com parâmetros do documento novo, sem revalidar as cláusulas do anterior. Cada leitura tem data, CNPJ, ID, data de referência, entrega e SHA-256 do PDF. Cada condição aponta a página física, contada a partir da capa, e um ou mais trechos curtos de apoio. A ficha exibe até duas condições. O restante segue no quadro de regulamentos. Em carteiras com vários fundos, o quadro identifica as condições por fundo e as notas guardam as referências.
 
+### Documentos fora da listagem da classe
+
+- **Fundo com várias classes.** Se a parte geral inclui o anexo aplicável, registre o CNPJ do fundo em `source_cnpj` na leitura da classe. Confirme o vínculo pelo mesmo `ID_Registro_Fundo` nos arquivos de [cadastro da CVM](https://dados.cvm.gov.br/dataset/fi-cad) e identifique o anexo no texto. No MT Global, o registro 16118 liga a classe Consignado Privado (63.953.620/0001-65) ao fundo (63.953.619/0001-30). O [regulamento de 11/11/2026](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1386955) contém o Anexo I da classe a partir da página 15. O programa confere as duas listagens. Um anexo avulso posterior interrompe a leitura até nova revisão.
+- **Texto consolidado em instrumento de alteração.** Marque `instrument` como verdadeiro apenas se o ato incorporar o texto consolidado. Informe a seção em `section` e delimite o alcance em `scope_note`. O [instrumento de 22/05/2024](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=667195) do Estratégia Vinculada II identifica a consolidação no Anexo A, página 3. A [assembleia de 21/06/2024](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=686119) alterou os suplementos. A ficha utiliza as cláusulas históricas conferidas e conserva a matriz anterior com suas datas. Outro instrumento exige revisão do anexo e de seu alcance.
+
+### Comparação entre fundos
+
 Em carteiras com dois ou três fundos, a aba Documentos compara lado a lado as condições que tenham exatamente o mesmo conjunto de campos revisados em todos os regulamentos. O PowerPoint usa essa comparação quando não há uma matriz conjunta mais detalhada. Cada coluna conserva o número, a data, a página da fonte e a definição de cada índice. Essa leitura por cláusula pode complementar uma matriz individual já aprovada.
 
 Para conferir ou atualizar, siga esta ordem.

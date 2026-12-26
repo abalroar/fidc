@@ -154,3 +154,51 @@ def test_side_by_side_comparison_uses_the_same_clauses_and_preserves_prior_appro
     assert not versions.comparable_terms((replace(approved, latest_id=201), peer), {})
     assert not versions.comparable_terms((approved, replace(peer, highlights=peer.highlights[1:])), {})
     assert not versions.comparable_terms((approved, approved), {})
+
+
+def _document(number, category="Regulamento", date="2026-08-07", kind="", active=True):
+    return SimpleNamespace(id=number, categoria=category, tipo=kind, is_active=active,
+                           data_referencia_dt=date, data_entrega_dt=date)
+
+
+def test_fund_filing_requires_explicit_class_link_and_no_later_class_annex():
+    from scripts.check_regulation_versions import lookup_regulation
+
+    cnpj, parent = "12345678000190", "12345678000100"
+    files = {cnpj: [_document(102, "Anexo ao Regulamento", "2026-05-01")], parent: [_document(200)]}
+    client = SimpleNamespace(listar_documentos=lambda key, **kwargs: files[key])
+    briefs = _highlights()
+    entry = briefs["funds"][cnpj]
+    entry.update(source_cnpj=parent, section="Anexo I", scope_note="Classe A")
+    versions = _listed(200)
+    assert not regulation_status(cnpj, facts=None, versions=versions, highlights=briefs).current
+    listed = lookup_regulation(client, cnpj, entry)
+    assert listed["id"] == 200 and listed["source_cnpj"] == parent
+    versions["funds"][cnpj] = listed
+    status = regulation_status(cnpj, facts=None, versions=versions, highlights=briefs)
+    assert status.current and "Anexo I" in status.document and status.sentence() == "Classe A"
+    files[cnpj].append(_document(300, "Anexo ao Regulamento", "2026-09-01"))
+    assert lookup_regulation(client, cnpj, entry) is None
+    files[cnpj].append(_document(301, date="2026-10-01"))
+    assert lookup_regulation(client, cnpj, entry)["id"] == 301
+    with pytest.raises(ValueError):
+        lookup_regulation(client, cnpj, {"source_cnpj": cnpj})
+
+
+def test_only_the_reviewed_consolidation_is_eligible_not_all_supplements_or_later_amendments():
+    from scripts.check_regulation_versions import lookup_regulation
+
+    key = "12345678000190"
+    kind = "Instrumento Particular de Alteração do Regulamento"
+    documents = [_document(200, "Atos", kind=kind), _document(209, "Atos", kind=kind, active=False)]
+    client = SimpleNamespace(listar_documentos=lambda *args, **kwargs: documents)
+    briefs = _highlights()
+    entry = briefs["funds"][key]
+    entry.update(instrument=True, section="Anexo A", scope_note="Histórico")
+    listed = lookup_regulation(client, key, entry)
+    matrix = {"documents": {"D1": {"document_id": "200", "kind": kind, "date": "07/08/2026"}}}
+    status = regulation_status(key, facts=matrix, versions={"funds": {key: listed}}, highlights=briefs)
+    assert status.highlights and not status.matched and status.historical
+    assert "Anexo A" in status.document
+    documents.append(_document(220, "Atos", "2026-09-01", kind))
+    assert lookup_regulation(client, key, entry) is None
