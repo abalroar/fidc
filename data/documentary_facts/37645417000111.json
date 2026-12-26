@@ -58,7 +58,7 @@
    "sources": []
   },
   "receivables": {
-   "display": "Recebíveis de venda de insumos agrícolas da Uby Agroquímica",
+   "display": "Vendas performadas da Uby Agroquímica ligadas ao agronegócio",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -69,10 +69,21 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "13/07/2026",
+     "page": 80,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
+     "excerpt": "ii) os Direitos Creditórios devem ser oriundos de operações de compra e venda mercantil válidas e exequíveis, vinculadas, direta ou indiretamente, a atividades integrantes da cadeia produtiva agrícola, cuja contraprestação que condiciona o seu pagamento já tenha sido cumprida pelas Cedentes, isto é, performadas;"
+    },
+    {
+     "doc": "D2",
+     "document_id": "1266403",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "13/07/2026",
      "page": 16,
      "clause": "Anexo I, cl. 25",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "lgada diariamente pela B3, no informativo diário disponível em sua página na Internet (http://www.cetip.com.br); 26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17; 27. Classe: as classes de Cotas que vierem a ser emitidas pelo Fundo, cujas características estarão descritas nos respectivos Anexos Descritivos; 28. Código Civil: a Lei nº 10.406, de 10 de janeiro de 2002, conforme alterada; 29. Código de Processo Civil: a Lei nº 13.105, de 16 de março de 2015, conforme alterada; 30. Condições de Cessão: as condições de cessão de Direitos Creditórios ao Fundo, nos termos previstos em cada Anexo Descritivo; 31. Conta da Classe: a conta bancária mantida por cada uma das Classes que vierem a ser emitidas pelo Fundo, por meio dos seus Anexos Descritivos, mantida junto a uma Instituição Autorizada, que será utilizada para acolher depósitos a serem feitos pelos Devedores e para as demais movimentações de recursos pela Classe, inclusive para pagamento das obrigações da Classe; 32."
+     "excerpt": "26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17;"
     }
    ],
    "legacy": {
@@ -139,7 +150,7 @@
    }
   },
   "debtor": {
-   "display": "Produtores e revendas clientes da Uby",
+   "display": "Compradores da Uby no agronegócio",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -150,10 +161,21 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "13/07/2026",
+     "page": 133,
+     "clause": "Anexo I, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
+     "excerpt": "Os Direitos Creditórios serão originados de operações de compra e venda de produtos e de prestação de serviços realizadas entre o Cedente e os Devedores no setor do agronegócio."
+    },
+    {
+     "doc": "D2",
+     "document_id": "1266403",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "13/07/2026",
      "page": 16,
      "clause": "Anexo I, cl. 25",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "lgada diariamente pela B3, no informativo diário disponível em sua página na Internet (http://www.cetip.com.br); 26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17; 27. Classe: as classes de Cotas que vierem a ser emitidas pelo Fundo, cujas características estarão descritas nos respectivos Anexos Descritivos; 28. Código Civil: a Lei nº 10.406, de 10 de janeiro de 2002, conforme alterada; 29. Código de Processo Civil: a Lei nº 13.105, de 16 de março de 2015, conforme alterada; 30. Condições de Cessão: as condições de cessão de Direitos Creditórios ao Fundo, nos termos previstos em cada Anexo Descritivo; 31. Conta da Classe: a conta bancária mantida por cada uma das Classes que vierem a ser emitidas pelo Fundo, por meio dos seus Anexos Descritivos, mantida junto a uma Instituição Autorizada, que será utilizada para acolher depósitos a serem feitos pelos Devedores e para as demais movimentações de recursos pela Classe, inclusive para pagamento das obrigações da Classe; 32."
+     "excerpt": "26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17;"
     }
    ],
    "legacy": {
@@ -678,7 +700,7 @@
    }
   },
   "agro_backing": {
-   "display": "Vendas a prazo de defensivos e fertilizantes da Uby Agroquímica",
+   "display": "Vendas mercantis performadas da Uby, ligadas à produção agrícola",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -689,10 +711,21 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "13/07/2026",
+     "page": 80,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
+     "excerpt": "ii) os Direitos Creditórios devem ser oriundos de operações de compra e venda mercantil válidas e exequíveis, vinculadas, direta ou indiretamente, a atividades integrantes da cadeia produtiva agrícola, cuja contraprestação que condiciona o seu pagamento já tenha sido cumprida pelas Cedentes, isto é, performadas;"
+    },
+    {
+     "doc": "D2",
+     "document_id": "1266403",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "13/07/2026",
      "page": 16,
      "clause": "Anexo I, cl. 25",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "lgada diariamente pela B3, no informativo diário disponível em sua página na Internet (http://www.cetip.com.br); 26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17; 27. Classe: as classes de Cotas que vierem a ser emitidas pelo Fundo, cujas características estarão descritas nos respectivos Anexos Descritivos; 28. Código Civil: a Lei nº 10.406, de 10 de janeiro de 2002, conforme alterada; 29. Código de Processo Civil: a Lei nº 13.105, de 16 de março de 2015, conforme alterada; 30. Condições de Cessão: as condições de cessão de Direitos Creditórios ao Fundo, nos termos previstos em cada Anexo Descritivo; 31. Conta da Classe: a conta bancária mantida por cada uma das Classes que vierem a ser emitidas pelo Fundo, por meio dos seus Anexos Descritivos, mantida junto a uma Instituição Autorizada, que será utilizada para acolher depósitos a serem feitos pelos Devedores e para as demais movimentações de recursos pela Classe, inclusive para pagamento das obrigações da Classe; 32."
+     "excerpt": "26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17;"
     }
    ],
    "legacy": {
@@ -709,7 +742,7 @@
    "sources": []
   }
  },
- "leitura": "Recebíveis de insumos da Uby Agroquímica sem coobrigação; subordinação de 25% (júnior ≥ 5%) e prazo até 360 dias.",
+ "leitura": "Recebíveis da Uby Agroquímica no agronegócio, sem coobrigação; subordinação de 25% (júnior ≥ 5%) e prazo até 360 dias.",
  "lookthrough": [],
  "validation": {
   "approved": true,
