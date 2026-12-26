@@ -787,8 +787,8 @@ def _execute_portfolio_load_for_funds(
 
     progress_bar.empty()
     status_box.empty()
-    stored_portfolio = _sync_portfolio_fund_names_from_results(selected_portfolio=selected_portfolio, results=results)
-    selected_portfolio = stored_portfolio or selected_portfolio
+    resolved = _sync_portfolio_fund_names_from_results(selected_portfolio=selected_portfolio, results=results)
+    selected_portfolio = resolved or selected_portfolio
     runtime_state = _get_portfolio_runtime_state(selected_portfolio=selected_portfolio, period=period)
     runtime_state["results"] = results
     runtime_state["loaded_at"] = _utc_now_iso()
@@ -1846,6 +1846,9 @@ def _sync_portfolio_fund_names_from_results(
     selected_portfolio: PortfolioRecord,
     results: dict[str, dict[str, Any]],
 ) -> PortfolioRecord | None:
+    """Resolve names for this consultation only. Period-specific IME names
+    can differ from the CVM catalogue. Only the editor writes a saved basket.
+    """
     updated_funds: list[PortfolioFund] = []
     changed = False
     for fund in selected_portfolio.funds:
@@ -1861,7 +1864,7 @@ def _sync_portfolio_fund_names_from_results(
         name=updated_funds[0].display_name if _is_temporary_portfolio(selected_portfolio) else selected_portfolio.name,
         funds=tuple(updated_funds),
         created_at=selected_portfolio.created_at,
-        updated_at=_utc_now_iso(),
+        updated_at=selected_portfolio.updated_at,
         notes=selected_portfolio.notes,
     )
     if _is_temporary_portfolio(selected_portfolio):
@@ -1871,13 +1874,7 @@ def _sync_portfolio_fund_names_from_results(
                 **context,
                 "display_name": updated_funds[0].display_name,
             }
-        return updated_portfolio
-    try:
-        return save_portfolio_record(updated_portfolio)
-    except ValueError as exc:
-        if "seleção idêntica" in str(exc).lower() or "selecao identica" in str(exc).lower():
-            return None
-        raise
+    return updated_portfolio
 
 
 def _utc_now_iso() -> str:

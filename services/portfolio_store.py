@@ -10,9 +10,12 @@ from typing import Any, Iterable
 from urllib import error, request
 import uuid
 
+from services.json_storage import write_json_atomic
+
 
 PORTFOLIO_SCHEMA_VERSION = 1
 MAX_PORTFOLIO_FUNDS = 150
+_CHANGED_MESSAGE = "A carteira mudou durante a edição. Reabra a carteira e confira os dados."
 
 
 def _utc_now_iso() -> str:
@@ -115,6 +118,9 @@ class PortfolioCollection:
     schema_version: int
     portfolios: tuple[PortfolioRecord, ...]
 
+    def by_id(self, portfolio_id: str) -> PortfolioRecord | None:
+        return next((item for item in self.portfolios if item.id == portfolio_id), None)
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "schema_version": self.schema_version,
@@ -175,13 +181,10 @@ class LocalPortfolioStore(PortfolioStore):
 
     def save_portfolio(self, portfolio: PortfolioRecord) -> PortfolioRecord:
         collection = self.load_collection()
-        saved = _upsert_collection(collection, portfolio)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(
-            json.dumps(saved[0].to_dict(), ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-        return saved[1]
+        updated, stored = _upsert_collection(collection, portfolio)
+        if updated is not collection:
+            write_json_atomic(self.path.resolve(), updated.to_dict())
+        return stored
 
     def delete_portfolio(self, portfolio_id: str) -> None:
         collection = self.load_collection()
@@ -189,11 +192,8 @@ class LocalPortfolioStore(PortfolioStore):
             schema_version=collection.schema_version,
             portfolios=tuple(portfolio for portfolio in collection.portfolios if portfolio.id != portfolio_id),
         )
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(
-            json.dumps(updated.to_dict(), ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        if len(updated.portfolios) != len(collection.portfolios):
+            write_json_atomic(self.path.resolve(), updated.to_dict())
 
 
 class GitHubPortfolioStore(PortfolioStore):
@@ -219,24 +219,25 @@ class GitHubPortfolioStore(PortfolioStore):
     def save_portfolio(self, portfolio: PortfolioRecord) -> PortfolioRecord:
         payload, sha = self._fetch_file()
         collection = PortfolioCollection.from_dict(payload)
-        updated_collection, stored_portfolio = _upsert_collection(collection, portfolio)
+        updated, stored = _upsert_collection(collection, portfolio)
+        if updated is collection:
+            return stored
+        message = f"Update portfolio {stored.name}"
         try:
-            self._write_file(
-                updated_collection.to_dict(),
-                sha=sha,
-                message=f"Update portfolio {stored_portfolio.name}",
-            )
+            self._write_file(updated.to_dict(), sha=sha, message=message)
         except error.HTTPError as exc:
             if exc.code != 409:
                 raise
             payload, sha = self._fetch_file()
-            updated_collection, stored_portfolio = _upsert_collection(PortfolioCollection.from_dict(payload), portfolio)
-            self._write_file(
-                updated_collection.to_dict(),
-                sha=sha,
-                message=f"Update portfolio {stored_portfolio.name}",
-            )
-        return stored_portfolio
+            latest = PortfolioCollection.from_dict(payload)
+            updated, stored = _upsert_collection(latest, portfolio)
+            if updated is latest:
+                return stored
+            # Rebase an edit only if the conflicting write was to another basket.
+            if latest.by_id(portfolio.id) != collection.by_id(portfolio.id):
+                raise ValueError(_CHANGED_MESSAGE) from exc
+            self._write_file(updated.to_dict(), sha=sha, message=message)
+        return stored
 
     def delete_portfolio(self, portfolio_id: str) -> None:
         payload, sha = self._fetch_file()
@@ -306,6 +307,14 @@ def _upsert_collection(
     collection: PortfolioCollection,
     portfolio: PortfolioRecord,
 ) -> tuple[PortfolioCollection, PortfolioRecord]:
+    """Return the original collection when none of the editable fields changed."""
+    existing = collection.by_id(portfolio.id)
+    if existing is not None and (existing.name, existing.funds, existing.notes) == (
+        portfolio.name, portfolio.funds, portfolio.notes
+    ):
+        return collection, existing
+    if existing is not None and existing.updated_at != portfolio.updated_at:
+        raise ValueError(_CHANGED_MESSAGE)
     now = _utc_now_iso()
     duplicate = next(
         (
@@ -321,7 +330,6 @@ def _upsert_collection(
         raise ValueError(
             f"Já existe uma seleção idêntica salva com este nome e a mesma cesta de fundos ({duplicate.id[:8]})."
         )
-    existing = next((item for item in collection.portfolios if item.id == portfolio.id), None)
     stored = PortfolioRecord(
         id=portfolio.id or uuid.uuid4().hex,
         name=portfolio.name,
