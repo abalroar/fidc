@@ -14,7 +14,7 @@ from services.fund_name_display import short_fund_name
 from services.identifier_utils import format_cnpj
 from services.ime_period import shift_month
 from services.portfolio_ppt_content import (
-    SECTION_DOCUMENTS, ChartBlock, ChartSeries, DeckSpec, SlideSpec, TableBlock, _is_trivial, _month,
+    SECTION_DOCUMENTS, ChartBlock, ChartSeries, DeckSpec, SlideSpec, TableBlock, _ESSENTIAL_TERMS, _is_trivial, _month,
 )
 from services.portfolio_ppt_export import format_cell, render_portfolio_deck
 from services.portfolio_supplements import (
@@ -23,7 +23,8 @@ from services.portfolio_supplements import (
 from services.regulation_versions import portfolio_regulation_status
 
 _SOURCE = "CVM · Informe mensal de FIAGRO · classe"
-_BASE = "Os percentuais usam o total de ativos por prazo de vencimento do informe de FIAGRO."
+_BASE = ("Os percentuais usam o total de ativos por prazo de vencimento do informe de FIAGRO. "
+         "O saldo acima de 90 dias inclui o vencido há mais de 360 dias.")
 _MIXED = "As posições de FIAGRO ficam fora do consolidado de FIDC. Cada regime conserva suas próprias competências."
 _AGE_LABELS = ("Até 30d", "31–60d", "61–90d", "91–120d", "121–180d", "181–360d", "361–720d", "721–1.080d", "Acima de 1.080d")
 _BALANCES = {
@@ -202,29 +203,20 @@ def _fiagro_slides(portfolio, period, history, *, mixed=False):
     slides.append(SlideSpec("Apêndice · saldos e faixas de atraso", context, (balances, age), source, notes,
                             kind="appendix", caveat=(checks,) if checks else (), reading=(_BASE,)))
     if conditions is not None and not status.highlights and not mixed:
-        # Split the regulatory table into two balanced halves on the same
-        # page when a single, long column would leave a very short tail.
         table = conditions.frame
-        middle = (len(table) + 1) // 2
-        pair = (replace(conditions, frame=table.iloc[:middle]),
-                replace(conditions, title="Demais condições", frame=table.iloc[middle:]))
-        slides.append(SlideSpec("Parâmetros regulamentares", context, pair if len(table) > 10 else (conditions,),
-                                f"Fundos.NET · {status.document} · consulta em {status.checked_label}",
-                                kind="appendix", layout="panels" if len(table) > 10 else "flow",
+        short = table[table["Parâmetro"].isin(_ESSENTIAL_TERMS)]
+        short = (short if len(short) else table).reset_index(drop=True)
+        slides.append(SlideSpec("Parâmetros regulamentares", context, (replace(conditions, frame=short),),
+                                f"Fundos.NET · {status.document} · consulta em {status.checked_label}", kind="appendix",
+                                notes=tuple(f"{key}: {text} · {ref}" for key, text, ref in table.itertuples(index=False, name=None)),
                                 reading=("Cada referência identifica a página do regulamento consultado.",)))
     if not mixed:
-        details = [
-            ("Período solicitado", period.label),
-            ("Informes de FIAGRO", f"{len(history)} competências em {_range(history)}. Versões e entregas nas notas."),
-            ("Base dos percentuais", _BASE + " O saldo acima de 90 dias soma as faixas a partir de 91 dias, inclusive acima de 360 dias."),
-            ("Escopo", "Os indicadores de FIDC ex-360, migração e retorno por série de cotas não são apurados com este informe."),
-            ("Limites do regulamento", "A apuração dos índices contratuais requer as bases e os critérios previstos no regulamento."),
-            ("Leitura documental", status.sentence() or "Sem regulamento identificado na consulta."),
-        ]
+        details = ["Os indicadores de FIDC ex-360, migração e retorno por série de cotas não são apurados com o informe de FIAGRO.",
+                   "A apuração dos índices contratuais requer as bases e os critérios previstos no regulamento.",
+                   status.sentence() or "Sem regulamento identificado na consulta."]
         if last["month"] < period.end_month:
-            details.append(("Último mês disponível", f"A série termina em {month}. As competências posteriores não entraram na análise."))
-        slides.append(SlideSpec("Referências e cobertura", context, (_pairs("Fontes e critérios", details),),
-                                source + " · Fundos.NET", (*notes, status.url, CVM_REGISTER), kind="appendix"))
+            slides[0] = replace(slides[0], caveat=(f"A série termina em {month}. As competências posteriores não entraram na análise.",))
+        slides[-1] = replace(slides[-1], notes=tuple(dict.fromkeys((*slides[-1].notes, *details, *notes, status.url, CVM_REGISTER))))
     return tuple(slides)
 
 
@@ -281,8 +273,14 @@ def supplement_pages(portfolio, period) -> tuple[SlideSpec, ...]:
                                kind="appendix", section=SECTION_DOCUMENTS if len(rows) <= 4 else "", reading=(_MIXED, _BASE)))
     if statuses:
         frame = pd.DataFrame(statuses)
+        # One consultation date for every line is said once.
+        dates = set(frame["Situação na CVM"].str.extract(r"( · cadastro CVM de .+)$")[0])
+        when = "A situação cadastral é a da consulta."
+        if len(dates) == 1 and isinstance(date_text := next(iter(dates)), str):
+            frame["Situação na CVM"] = frame["Situação na CVM"].str.removesuffix(date_text)
+            when = f"Situação no cadastro CVM de {date_text.rsplit(' ', 1)[-1]}."
         table = TableBlock("Situação por CNPJ", frame, notes=(CVM_REGISTER,), compact=True)
         pages.append(SlideSpec("Cadastro · liquidações e cancelamentos", portfolio.name, (table,),
                                "CVM · registro de fundos e classes", kind="appendix", section=SECTION_DOCUMENTS if len(frame) <= 4 else "",
-                               reading=("A situação cadastral é a da consulta. Os informes anteriores permanecem no histórico.",)))
+                               reading=(f"{when} Os informes anteriores permanecem no histórico.",)))
     return tuple(pages)

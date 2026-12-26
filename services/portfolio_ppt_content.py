@@ -483,6 +483,119 @@ def _fold_peers(frame: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+#: What a credit reading of the regulation needs on the slide, in this order.
+#: Providers, fees, target investors and the other clauses stay in the notes
+#: and in the documents page of the app.
+_ESSENTIAL_TERMS = ("Recebível", "Classe investida", "Alocação na investida", "Cedente / endossante", "Devedor final", "Coobrigação e recompra",
+                    "Garantia real e LTV", "Limite por devedor", "Limite por sacado", "Alocação mínima em DC",
+                    "Subordinação mínima da sênior", "Subordinação mínima da mezanino", "Reserva de caixa", "Gatilhos de avaliação",
+                    "Revolvência", "Amortização das cotas", "Remuneração-alvo sênior", "Remuneração-alvo mezanino")
+#: Side by side, the funds of a basket are compared by their limits.
+_BASKET_TERMS = tuple(term for term in _ESSENTIAL_TERMS if term not in {
+    "Cedente / endossante", "Devedor final", "Coobrigação e recompra", "Reserva de caixa", "Gatilhos de avaliação", "Amortização das cotas"})
+#: One line per fund.
+_TRANSPOSED_TERMS = ("Fundo", "Subordinação mínima da sênior", "Folga subord.", "Alocação mínima em DC", "Limite por devedor", "Remuneração-alvo sênior")
+TERMS_TITLE = "Condições do regulamento"
+ABSENT_TERM = "—: não localizado nos documentos lidos."
+_ISSUANCE_ROWS = 8
+
+
+def _essential_terms(frame: pd.DataFrame, terms: tuple[str, ...]) -> pd.DataFrame:
+    """The minimum, the observed value and the margin are one reading, so
+    they share a cell; the other rows of the matrix stay in the notes."""
+    rows: dict[str, list[str]] = {}
+    current = ""
+    for record in frame.itertuples(index=False):
+        label, values = str(record[0]), ["—" if _is_missing(value) or value in {"Não localizado", "Não nomeado"} else re.sub(r" · pares: .*$", "", str(value))
+                                         for value in record[1:]]
+        if not label.startswith("↳"):
+            current = label if label in terms else ""
+            if current:
+                rows[current] = values
+            continue
+        if not current:
+            continue
+        for index, value in enumerate(values):
+            if value == "—" or rows[current][index] == "—":
+                continue
+            if not label.startswith("↳ Observado"):
+                rows[current][index] += f" (folga {value})"
+            elif any(char.isdigit() for char in value):
+                rows[current][index] += f" · observado {value}"
+            else:
+                rows[current][index] += f" · {value.removesuffix(' no informe')} no informe"
+    if rows.get("Limite por sacado") == rows.get("Limite por devedor"):
+        rows.pop("Limite por sacado", None)
+    # A term found for a minority of the funds compares nothing.
+    kept = [[term, *rows[term]] for term in terms if term in rows
+            and sum(value != "—" for value in rows[term]) >= (1 if term.startswith("Subordinação") else len(rows[term]) / 2)]
+    return pd.DataFrame(kept, columns=frame.columns).astype(object)
+
+
+def _terms_blocks(blocks: list[Any], *, single_fund: bool) -> list[Any]:
+    """One short table per group of funds. A matrix written by hand, with
+    other field names, is kept as it is."""
+    groups: dict[tuple[str, ...], list[Any]] = {}
+    out: list[Any] = []
+    for block in blocks:
+        if isinstance(block, TableBlock) and str(block.frame.columns[0]) == "Critério":
+            groups.setdefault(tuple(map(str, block.frame.columns)), []).append(block)
+        elif isinstance(block, TableBlock) and str(block.frame.columns[0]) == "Fundo":
+            columns = [c for c in _TRANSPOSED_TERMS if c in block.frame and not block.frame[c].map(lambda v: _is_missing(v) or v == "Não localizado").all()]
+            frame = block.frame[columns].map(lambda value: "—" if value == "Não localizado" else value) if len(columns) > 1 else block.frame
+            previous = out[-1] if out else None
+            if isinstance(previous, TableBlock) and list(previous.frame.columns) == list(frame.columns):
+                out[-1] = replace(previous, frame=pd.concat([previous.frame, frame], ignore_index=True), notes=(*previous.notes, *block.notes))
+            else:
+                out.append(replace(block, title=TERMS_TITLE, frame=frame))
+        else:
+            out.append(block)
+    short = {columns: _essential_terms(pd.concat([block.frame for block in members], ignore_index=True),
+                                       _ESSENTIAL_TERMS if single_fund else _BASKET_TERMS) for columns, members in groups.items()}
+    if groups and all(frame.empty for frame in short.values()):
+        return [*out, *(block for members in groups.values() for block in _with_sections(members))]
+    return [*out, *(replace(groups[columns][0], title=TERMS_TITLE, frame=frame, compact=True,
+                            notes=tuple(dict.fromkeys(note for block in groups[columns] for note in block.notes)))
+                    for columns, frame in short.items() if not frame.empty)]
+
+
+def _short_issuances(frame: pd.DataFrame) -> pd.DataFrame:
+    """The citation is in the notes, and the type of quota only adds to a
+    series that does not say it."""
+    frame = frame.drop(columns=["Fonte"], errors="ignore")
+    if {"Tipo de cota", "Série / classe"} <= set(frame):
+        frame = frame.copy()
+        frame["Série / classe"] = [series if _is_missing(kind) or _is_missing(series) or str(kind)[:5].casefold() in str(series).casefold()
+                                   else f"{series} · {kind}" for kind, series in zip(frame["Tipo de cota"], frame["Série / classe"], strict=True)]
+        frame = frame.drop(columns="Tipo de cota")
+    return frame
+
+
+def _position_in_name(block: TableBlock) -> TableBlock:
+    """A column that says the same month in almost every line becomes a mark
+    on the funds that stopped before."""
+    frame = block.frame
+    if "Posição" not in frame:
+        return block
+    month = frame["Posição"].mode().iat[0]
+    names = [name if position == month else f"{name} ({position})" for name, position in zip(frame["Fundo"], frame["Posição"], strict=True)]
+    return replace(block, title=f"Comparação entre fundos · {month}", frame=frame.assign(Fundo=names).drop(columns="Posição"))
+
+
+def _minimum_share(text: str | None) -> str:
+    """The senior minimum as one number for a line per fund. A minimum with
+    conditions is not cut: the line sends to the notes."""
+    if not text:
+        return "N/D"
+    if text.startswith("sem percentual"):
+        return "Sem percentual"
+    first = text.split("; Mezanino:")[0]
+    if not first.startswith("Sênior: "):
+        return "—"
+    short = first.removeprefix("Sênior: ").split(" · ")[0].split(" (")[0].strip()
+    return short if len(short) <= 24 else "Ver notas"
+
+
 def _with_sections(blocks: list[Any]) -> list[Any]:
     """Documentary matrices with the same columns become one table: each
     theme is a sub-header row instead of a title, a header and a gap."""
@@ -619,6 +732,57 @@ def _empty_book(row: Mapping) -> bool:
 
 def _no_coverage(row: Mapping) -> str:
     return "N/A · sem carteira" if _empty_book(row) else "N/A · NPL zero"
+
+
+def _securities_instead(monthly: pd.DataFrame, dashboard: Any) -> dict[str, float]:
+    """Securities by month when the report has no receivables in most months
+    and the assets are filed as securities (commercial notes, for example)."""
+    assets, base = _frame(getattr(dashboard, "asset_history_df", None)), _ordered(monthly)
+    if base.empty or not {"competencia", "valores_mobiliarios"} <= set(assets) or not {"carteira_bruta", "pl_total"} <= set(base):
+        return {}
+    books = [_number(value) for value in base["carteira_bruta"]]
+    if any(value is None for value in books) or books[-1] or sum(not value for value in books) <= len(books) / 2:
+        return {}
+    filed = {_month(row["competencia"]): _number(row["valores_mobiliarios"]) for _, row in assets.iterrows()}
+    months = {_row_month(row): filed.get(_row_month(row)) for _, row in base.iterrows()}
+    last, worth = months.get(_row_month(base.iloc[-1])), _number(base.iloc[-1]["pl_total"])
+    return months if last and worth and last > worth / 2 else {}
+
+
+def _with_securities(block: TableBlock, months: dict[str, float]) -> TableBlock:
+    """The balance of securities follows the empty receivables line."""
+    place = next((i + 1 for i, label in enumerate(block.frame["Indicador"]) if str(label).startswith("Carteira bruta")), None)
+    if not months or place is None:
+        return block
+    values = list(months.values())
+    row = {"Indicador": "Valores mobiliários", "Valor": _format_brl_compact(values[-1])}
+    for heading, step in (("Var. mensal", 1), ("Var. anual", 12)):
+        before = values[-1 - step] if len(values) > step else None
+        row[heading] = _br((values[-1] / before - 1) * 100, 1) + "%" if before else "N/D"
+    frame = pd.concat([block.frame.iloc[:place], pd.DataFrame([{c: row[c] for c in block.frame}]), block.frame.iloc[place:]], ignore_index=True)
+    colors = {(index + (index >= place), column): color for (index, column), color in block.cell_colors.items()}
+    return replace(block, frame=frame, cell_colors=colors)
+
+
+def _total_arrears(monthly: pd.DataFrame, issues: Iterable[DataIssue]) -> list[ChartBlock]:
+    """When the report puts all the arrears in one age bucket, their total
+    is still reported: it replaces two isolated months by age."""
+    base = _ordered(monthly)
+    hidden = [issue for issue in issues if issue.kind == "faixas"]
+    if (base.empty or not {"carteira_bruta", "prazo_vencidos", "pdd_total"} <= set(base) or not all(issue.subject for issue in hidden)
+            or len({issue.month for issue in hidden}) <= len(base) / 2):
+        return []
+    charts = []
+    for column, ident, title in (("prazo_vencidos", "over_1_pct", "Vencidos / carteira bruta"), ("pdd_total", "pdd_carteira_bruta_pct", "PDD / carteira bruta")):
+        values = []
+        for _, row in base.iterrows():
+            part, book = _number(row[column]), _number(row["carteira_bruta"])
+            values.append(part / book * 100 if part is not None and book else None)
+        if any(values):
+            charts.append(ChartBlock(f"{title} · %", tuple(_row_month(row) for _, row in base.iterrows()),
+                                     (ChartSeries(ident, title.split(" / ")[0], tuple(values), "%", 1),), "%",
+                                     ("Total de créditos vencidos, inclusive há mais de 360 dias.",), kind="column"))
+    return charts
 
 
 def _snapshot(scopes: list[tuple[str, str, pd.DataFrame, pd.DataFrame, pd.DataFrame]], dashboard: Any,
@@ -1434,6 +1598,38 @@ def _credit_panels(rows, credit, dashboard, key):
     return _pairs(pieces)
 
 
+def _high_cohorts(source: pd.DataFrame) -> str:
+    """Why a vintage passes 100%: the arrears are compared with the balance
+    due within 30 days, which can be small in one month."""
+    if source.empty or not {"cohort_dt", "mes_ciclo", "valor_pct", "numerador", "denominador"} <= set(source):
+        return ""
+    rows = [(row, float(rate)) for row in source.to_dict("records") if (rate := _number(row["valor_pct"])) is not None]
+    bases = {_month(row["cohort_dt"]): float(row["denominador"]) for row, _ in rows}
+    high: dict[str, list[tuple[Any, float]]] = {}
+    for row, rate in rows:
+        if rate > 100:
+            high.setdefault(_month(row["cohort_dt"]), []).append((row, rate))
+    if not high:
+        return ""
+    if len(high) > 3:
+        return (f"Taxas acima de 100% em {len(high)} de {len(bases)} safras: o saldo em atraso no mês seguinte supera o saldo a vencer "
+                "em até 30 dias na origem, que é a base da taxa.")
+    def money(value: float) -> str:
+        return f"R$ {_br(value / 1_000, 0 if value >= 10_000 else 1)} mil" if 1_000 <= value < 1_000_000 else _format_brl_compact(value)
+
+    said = []
+    for month, cells in high.items():
+        others = [value for label, value in bases.items() if label != month]
+        base, usual = bases[month], float(pd.Series(others).median()) if others else 0.0
+        if usual and base < usual / 2:
+            said.append(f"{month}, com base de {money(base)} ante mediana de {money(usual)} nas demais")
+        else:
+            row = cells[0][0]
+            said.append(f"{month}, com atraso de {money(float(row['numerador']))} em {row['mes_ciclo']} sobre base de {money(base)}")
+    return ("Taxas acima de 100% na safra " if len(said) == 1 else "Taxas acima de 100% nas safras ") + "; ".join(said) + \
+        ". A base é o saldo a vencer em até 30 dias na origem."
+
+
 def _short_cohorts(block: TableBlock) -> TableBlock | ChartBlock | TextBlock:
     """Arrears that end in M1 do not need five columns of zeros, and one or
     two rates do not need a table."""
@@ -2135,6 +2331,15 @@ _STANDING_REFERENCES = {"Leitura documental", "Janela solicitada e consulta", "P
                         "Ativos no informe mensal", "Metodologia"}
 #: In the sheet beside the snapshot of a single fund.
 _SINGLE_FUND_REFERENCES = {"Fundos", "Regulamento"}
+#: Said nowhere else in the deck.
+_VISIBLE_REFERENCES = {"Alcance da comparação", "Parte indisponível", "Sem informe mensal"}
+NOT_REPRESENTATIVE = "N/R: sem representatividade (base residual)."
+
+
+def _with_legend(page: SlideSpec) -> SlideSpec:
+    """The code is explained on the page that uses it."""
+    coded = any(isinstance(block, TableBlock) and block.frame.isin(["N/R"]).any().any() for block in page.blocks)
+    return replace(page, caveat=(*page.caveat, NOT_REPRESENTATIVE)) if coded else page
 
 
 def _undocumented_series(frame: pd.DataFrame) -> tuple[pd.DataFrame, str]:
@@ -2165,22 +2370,6 @@ def _undocumented_series(frame: pd.DataFrame) -> tuple[pd.DataFrame, str]:
     text = "; ".join([*parts, *other]) + "." + (" Vencimento entre parênteses." if maturity[bare].map(bool).any() else "")
     rest = frame.loc[~bare]
     return rest.drop(columns=[c for c in rest if rest[c].map(_is_missing).all()]), text
-
-
-def _large_basket_sheet(frame: pd.DataFrame) -> pd.DataFrame:
-    """Beside the one-line-per-fund annex, the sheet of a large basket only
-    adds the contractual minimum: balances are not printed a second time."""
-    observed = [c for c in ("Mezanino e subordinadas / PL", "Cotas subordinadas / PL") if c in frame]
-    if "Subordinação mínima" not in frame or not observed:
-        return frame
-    month = frame["Posição"].mode().iat[0] if "Posição" in frame else ""
-    values = []
-    for _, row in frame.iterrows():
-        value = next((row[c] for c in observed if row[c] != "N/D"), "N/D")
-        dated = "Posição" in frame and row["Posição"] not in {month, "N/D"} and value != "N/D"
-        values.append(f"{value} ({row['Posição']})" if dated else value)
-    return pd.DataFrame({"Fundo": frame["Fundo"], "Mezanino e subordinadas / PL": values, "Subordinação mínima": frame["Subordinação mínima"],
-                         **({"Folga subord.": frame["Folga subord."]} if "Folga subord." in frame else {})})
 
 
 def _fund_sheets_frame(position_rows, subordination_summary) -> pd.DataFrame:
@@ -2506,14 +2695,27 @@ def build_portfolio_deck_spec(
     visual_scopes = [(cnpj, name, presentation_frame(monthly), presentation_frame(monitor), cohorts)
                      for cnpj, name, monthly, monitor, cohorts in scopes]
     snapshot = _snapshot(visual_scopes, dashboard, dashboard_summary_competencia)
+    securities = _securities_instead(main_monthly, dashboard) if single_fund else {}
+    snapshot = _with_securities(snapshot, securities)
+    empty_months = sum(not _number(v) for v in _ordered(main_monthly)["carteira_bruta"]) if securities else 0
+    securities_note = (f"O informe não traz direitos creditórios em {empty_months} de {len(securities)} meses. "
+                       "O ativo está em valores mobiliários.") if securities else ""
     comparison = _fund_comparison(visual_scopes)
     if comparison is not None and not comparison.numeric_columns:
         comparison = None  # no fund has any value: the coverage slide says why
     annex_mode = fund_annex if fund_annex != "auto" else ("metrics" if len(funds) <= FUND_ANNEX_MAX_FUNDS else "summary")
     annex_comparison = None
+    comparison_shown = comparison is not None
     if comparison is not None and annex_mode == "summary":
         # A long fund list is the annex itself, not part of the snapshot.
         annex_comparison, comparison = comparison, None
+        minimums = {name: _minimum_share(subordination_minimums.get(_digits(cnpj))) for cnpj, name, *_ in visual_scopes if cnpj != "consolidado"}
+        if any(value != "N/D" for value in minimums.values()):
+            frame = annex_comparison.frame.copy()
+            place = next((i + 1 for i, c in enumerate(frame.columns) if str(c).startswith("Subordinação")), len(frame.columns))
+            frame.insert(place, "Mínimo da sênior", [minimums.get(name, "N/D") for name in frame["Fundo"]])
+            annex_comparison = replace(annex_comparison, frame=frame, numeric_columns=(*annex_comparison.numeric_columns, "Mínimo da sênior"))
+        annex_comparison = _position_in_name(replace(annex_comparison, compact=True))
     if comparison is not None:
         # Consolidated position and one row per fund read together: the small
         # type lets both share the first slide.
@@ -2540,7 +2742,7 @@ def build_portfolio_deck_spec(
             newer_terms = f"O regulamento de {_reading_date(status.latest)} é posterior à posição de {_month(position)}."
     head: list[SlideSpec | None] = [slide(
         "Snapshot", deck_entity, tuple(b for b in (snapshot, comparison) if b is not None and not b.frame.empty),
-        caveat=(perimeter, registration_notice, older, leverage, no_book, newer_terms),
+        caveat=(perimeter, registration_notice, older, leverage, securities_note or no_book, newer_terms),
         reading=(EX360_READING, PROVISION_READING if floored else ""), notes=perimeter_counts)]
 
     if annex_comparison is not None and head[0] is not None:
@@ -2617,6 +2819,10 @@ def build_portfolio_deck_spec(
     book_chart = _chart_from_rows("Carteira bruta ex-360 · R$ milhões",
                                   [s for s in (series("carteira_ex360", "Carteira ex-360"),) if s],
                                   "R$ mm", kind="column", notes=("Último mês em laranja.",))
+    if securities:
+        book_chart = ChartBlock("Valores mobiliários · R$ milhões", tuple(securities), (ChartSeries(
+            f"{key}:valores_mobiliarios", "Valores mobiliários", tuple(v / 1_000_000 if v is not None else None for v in securities.values()), "R$ mm", 1),),
+            "R$ mm", ("Saldo informado à CVM.",), kind="column")
     reconciled = _sparse_capital(pl_by_class, pl_share, sub_chart) if gaps else None
     if reconciled is not None:
         theme_pairs["estrutura"].append((reconciled, book_chart))
@@ -2624,6 +2830,8 @@ def build_portfolio_deck_spec(
         theme_pairs["estrutura"].extend(((pl_by_class, pl_share), (sub_chart, book_chart)))
     # Distinct bases, even when two measures happen to have the same value.
     theme_pairs["atraso"] = _credit_panels(rows_main, credit, main_dashboard, key)
+    if single_fund and (totals := _total_arrears(main_monthly, recent)):
+        theme_pairs["atraso"] = _pairs(totals)
     roll_chart = _roll_panel(rows_main, key)
     complete_cohorts = _cohort_matrix(main_cohorts, recent=False, monitor=main_monitor) if not main_cohorts.empty else pd.DataFrame()
     cohort_panel = None
@@ -2652,6 +2860,7 @@ def build_portfolio_deck_spec(
         elif cohorts_in_panel:
             cohort_panel = _short_cohorts(cohort_panel)
     theme_pairs["migracao"] = _pairs(_short_migration(rows_main, cohort_panel, roll_chart))
+    high_cohorts = _high_cohorts(_migration_cells(main_cohorts, main_monitor, cohort=True)) if not complete_cohorts.empty else ""
     if not complete_cohorts.empty and not cohorts_in_panel:
         theme_tables["migracao"].append(TableBlock("Safras · %", complete_cohorts, {str(c): "percent:1" for c in complete_cohorts.columns[1:]},
                                                    (_raw_note(main_cohorts), "Safra proxy, numerador, denominador e estados originais preservados."),
@@ -2820,6 +3029,8 @@ def build_portfolio_deck_spec(
         # Do not compare the end points as if they described the same funds.
         # Balances carry the warning; the ratios point to the monthly count.
         readings["estrutura"] = (perimeter,)
+    if high_cohorts:
+        readings["migracao"] = (high_cohorts,)
     shifts = [i for i in recent if i.kind == SERIES_BREAK]
     break_note = ""
     if shifts:
@@ -3123,7 +3334,7 @@ def build_portfolio_deck_spec(
                 issuance_notes.append(f"{name} · emissões, como na curadoria: " + _raw_note(pd.DataFrame(issuances)))
             if not frame.empty:
                 frame = frame.map(lambda value: None if _is_missing(value) else value)
-                frame = _shorten_long_cells(frame, name, clauses, target=clause_target)
+                frame = _shorten_long_cells(_short_issuances(frame), name, clauses, target=clause_target)
                 issuance_tables.append(TableBlock("Emissões documentadas", frame,
                                                   {"Volume (R$ mm)": "number:1"},
                                                   notes=(*(str(v) for v in pd.DataFrame(issuances).get("Fonte", ())),
@@ -3162,7 +3373,6 @@ def build_portfolio_deck_spec(
             if limits and set(frame["Fundo"]) <= {name for name, *_ in position_rows}:
                 for _, row in frame.iterrows():
                     contractual[row["Fundo"]] = {column: row[column] for column in limits}
-                frame = frame.drop(columns=limits)
         if single_fund:
             # The matrix header names the fund as curated; the deck uses one name.
             short_legal = {short_fund_name(legal) for legal in legal_names.values()}
@@ -3229,6 +3439,7 @@ def build_portfolio_deck_spec(
     comparison = (comparable_terms(regulation_status, canonical)
                   if not documentary_pages and len(funds) == len(regulation_status) else [])
     highlights = [s for s in regulation_status if s.highlights]
+    outdated = [status for status in regulation_status if status.historical]
     # A brief reading is scoped to named provisions. Do not carry the
     # contractual minimum of a superseded regulation into the snapshot.
     if single_fund and not position_rows and regulation_status:
@@ -3298,11 +3509,9 @@ def build_portfolio_deck_spec(
             margins = [contractual.get(name, {}).get("Folga subord.", "—") for name in frame["Fundo"]]
             if any(margin != "—" for margin in margins):
                 frame["Folga subord."] = margins
-        sheet_raw = ()
-        if summarized and "Subordinação mínima" in frame:
-            sheet_raw, frame = ("Ficha completa dos fundos: " + _raw_note(frame),), _large_basket_sheet(frame)
-        frame = _shorten_long_cells(frame, "", clauses, target=clause_target)
-        sheet_blocks.append(TableBlock("Ficha dos fundos", frame, notes=(*(v for _, _, vs in position_rows for v in vs), *sheet_raw)))
+        if not summarized:
+            frame = _shorten_long_cells(frame, "", clauses, target=clause_target)
+        sheet_blocks.append(TableBlock("Ficha dos fundos", frame, notes=tuple(v for _, _, vs in position_rows for v in vs)))
     if len(issuance_tables) > 1:
         combined = pd.concat([block.frame for block in issuance_tables], ignore_index=True, sort=False)
         combined = combined.drop(columns=[c for c in combined.columns[1:] if combined[c].map(_is_missing).all()])
@@ -3311,11 +3520,47 @@ def build_portfolio_deck_spec(
                                    numeric_columns=tuple(c for c in ("Volume (R$ mm)",) if c in combined))]
     sheet_notes: list[str] = [*market_notes, *issuance_notes, "Cada posição documental conserva seu corte próprio.",
         "A participação sênior usa o saldo da classe no informe. O complemento de subordinadas do perfil documental é uma aproximação."]
-    if summarized and issuance_tables:
+    if undocumented_series:
+        sheet_notes.extend(f"{block.title}: {block.text}" for block in undocumented_series)
+    remarks: list[tuple[str, str]] = []
+    if issuance_tables and single_fund and len(issuance_tables[0].frame) <= _ISSUANCE_ROWS:
         frame = issuance_tables[0].frame
+        if len(frame.columns) == 1 or len(frame) == 1:
+            # Names alone, or one issue, do not need a table.
+            sheet_notes.append("Emissões documentadas: " + _raw_note(frame))
+            sheet_notes.extend(issuance_tables[0].notes)
+            if len(frame.columns) > 1:
+                remarks.append(("Emissão documentada", " · ".join(
+                    f"R$ {_br(value, 1)} MM" if column == "Volume (R$ mm)" else str(value)
+                    for column, value in frame.iloc[0].items() if not _is_missing(value))))
+            issuance_tables = []
+    elif issuance_tables:
+        frame = issuance_tables[0].frame
+        sheet_notes.extend(issuance_tables[0].notes)
         funds_with = frame["Fundo"].nunique() if "Fundo" in frame else 1
+        volume = pd.to_numeric(frame["Volume (R$ mm)"], errors="coerce") if "Volume (R$ mm)" in frame else pd.Series(dtype=float)
         sheet_notes.append("Emissões documentadas: " + _raw_note(frame))
-        issuance_tables = [TextBlock("Emissões documentadas", f"{len(frame)} emissões de {funds_with} fundos; tabela completa nas notas deste slide.")]
+        said = f"{len(frame)} {'emissão' if len(frame) == 1 else 'emissões'}" + (f" de {funds_with} fundos" if funds_with > 1 else "")
+        if volume.notna().any():
+            said += f"; {_format_brl_compact(float(volume.sum()) * 1_000_000)} nas {int(volume.notna().sum())} com volume localizado"
+        remarks.append(("Emissões documentadas", said + "; tabela nas notas"))
+        issuance_tables = []
+    if summarized:
+        # The line per fund of the annex already has the minimum; the other
+        # terms of dozens of funds are looked up, not read on slides.
+        sheet_notes.extend(note for block in sheet_blocks for note in (*block.notes, _raw_note(block.frame)))
+        sheet_notes.extend(matrix_notes)
+        sheet_blocks, matrix_blocks = [], []
+    terms = _terms_blocks(matrix_blocks, single_fund=single_fund)
+    above_worth = [(row["Fundo"], ratio) for _, row in sheet_blocks[0].frame.iterrows()
+                   if (ratio := _number(str(row[NET_RECEIVABLES]).rstrip("%").replace(".", "").replace(",", "."))) and ratio > 100 * _ASSETS_LIMIT] \
+        if not single_fund and sheet_blocks and NET_RECEIVABLES in sheet_blocks[0].frame else []
+    described = sum(len(b.frame) if str(b.frame.columns[0]) == "Fundo" else len(b.frame.columns) - 1 for b in terms if isinstance(b, TableBlock))
+    if not single_fund and described >= len(position_rows) and terms and comparison_shown and not highlights and not outdated:
+        # The snapshot has one line per fund and the terms have the minimum:
+        # the sheet would print both again.
+        sheet_notes.extend(note for block in sheet_blocks for note in (*block.notes, "Ficha dos fundos: " + _raw_note(block.frame)))
+        sheet_blocks = []
     if clauses:
         if single_fund:
             # One fund: the field name alone; the fund is in the slide context.
@@ -3336,7 +3581,6 @@ def build_portfolio_deck_spec(
                                  (" · ANBIMA Data" if any(e.get("focus") for e in market.values()) else ""),
                           notes=(*head[0].notes, *sheet_notes, *clause_notes))
     # Sheet, emissions and matrices form one documentary flow.
-    outdated = [status for status in regulation_status if status.historical]
     regulation_reading = ""
     if outdated:
         if single_fund:
@@ -3379,18 +3623,16 @@ def build_portfolio_deck_spec(
         documentary_slides.append(slide(label, deck_entity, panels,
             section=SECTION_DOCUMENTS if not single_fund and len(brief_rows) <= 4 else label, source=source,
             notes=("Os critérios são contratuais. A posição do informe mensal usa as bases indicadas em cada gráfico.",)))
-    if not single_fund and sheet_blocks and NET_RECEIVABLES in sheet_blocks[0].frame:
-        above = [(row["Fundo"], ratio) for _, row in sheet_blocks[0].frame.iterrows()
-                 if (ratio := _number(str(row[NET_RECEIVABLES]).rstrip("%").replace(".", "").replace(",", "."))) and ratio > 100 * _ASSETS_LIMIT]
-        if above:
-            regulation_reading = " ".join(filter(None, (regulation_reading, "Direitos creditórios acima do PL em " + ", ".join(
-                f"{name} ({_br(ratio / 100, 1)}x)" for name, ratio in above) + ": o ativo inclui a parcela coberta por passivos do fundo.")))
-    documentary_slides.append(slide("Ficha documental", deck_entity, (*(() if sheet_beside_snapshot else sheet_blocks), *issuance_tables, *(() if summarized else undocumented_series)),
+    if above_worth:
+        regulation_reading = " ".join(filter(None, (regulation_reading, "Direitos creditórios acima do PL em " + ", ".join(
+            f"{name} ({_br(ratio / 100, 1)}x)" for name, ratio in above_worth) + ": o ativo inclui a parcela coberta por passivos do fundo.")))
+    documentary_slides.append(slide("Ficha documental", deck_entity, (*(() if sheet_beside_snapshot else sheet_blocks), *issuance_tables),
                                     reading=(regulation_reading,),
                                     source="CVM / Fundos.NET · posição documental · Fundos.NET/B3 · emissões",
                                     section=SECTION_DOCUMENTS, notes=(*sheet_notes, *clause_notes)))
-    documentary_slides.append(slide("Documentos completos", deck_entity, _with_sections(matrix_blocks), source=regulation_source,
-                                    reading=(regulation_reading,),
+    absent = any(isinstance(b, TableBlock) and b.frame.eq("—").any().any() for b in terms)
+    documentary_slides.append(slide("Documentos completos", deck_entity, terms, source=regulation_source,
+                                    reading=(regulation_reading, ABSENT_TERM if absent else ""),
                                     section=SECTION_DOCUMENTS, notes=tuple(dict.fromkeys((*matrix_notes, *clause_notes)))))
 
     # ---- References and coverage: one table, compacted by subject. Detail
@@ -3631,10 +3873,35 @@ def build_portfolio_deck_spec(
         unavailable = reference_frame["Conteúdo"].map(lambda value: str(value).strip() == "N/D")
         all_document_sources.extend(f"{field} · N/D" for field in reference_frame.loc[unavailable, "Referência"])
         reference_frame = reference_frame[~unavailable]
-    coverage_blocks: list[Any] = [TableBlock("Fontes, cortes e cobertura", reference_frame, compact=True,
-                                             notes=(*fund_list, *(f"{r['Referência']}: {r['Conteúdo']}" for r in references),
-                                                    *dict.fromkeys(all_document_sources), *quality_notes))]
-    coverage = [slide(SECTION_COVERAGE, deck_entity, coverage_blocks, source="CVM / Fundos.NET / B3", appendix=True, section=SECTION_COVERAGE)]
+    labels = set(reference_frame["Referência"]) if "Referência" in reference_frame else set()
+    # What a reader must see is beside the number it qualifies. The query,
+    # the sources and the record of the checks close the notes of the deck.
+    if offers:
+        value = _format_brl_compact(sum(Decimal(r["amount"]) for r in offers))
+        remarks.append(("Ofertas públicas (CVM)", f"{len(offers)} {'encerrada' if len(offers) == 1 else 'encerradas'}, {value} de valor registrado, não captado"))
+    remarks.extend((row["Referência"], row["Conteúdo"]) for _, row in reference_frame.iterrows() if row["Referência"] in _VISIBLE_REFERENCES
+                   and not (row["Referência"] == "Parte indisponível" and "Sem informe mensal" in labels))
+    if any(isinstance(b, TableBlock) and b.title.startswith("Ofertas") for page in documentary_slides if page for b in page.blocks):
+        remarks = [item for item in remarks if item[0] != "Ofertas públicas (CVM)"]
+    reference_notes = (SECTION_COVERAGE + ":", *(f"{row['Referência']}: {row['Conteúdo']}" for _, row in reference_frame.iterrows()),
+                       *fund_list, *(f"{r['Referência']}: {r['Conteúdo']}" for r in references),
+                       *dict.fromkeys(all_document_sources), *quality_notes)
+    if remarks:
+        home = next((i for i, page in enumerate(documentary_slides) if single_fund and page is not None and any(
+            isinstance(b, TableBlock) and b.title == TERMS_TITLE and len(b.frame.columns) == 2 for b in page.blocks)), None)
+        if home is not None:
+            page = documentary_slides[home]
+            documentary_slides[home] = replace(page, blocks=tuple(
+                replace(b, frame=pd.concat([b.frame, pd.DataFrame(remarks, columns=b.frame.columns)], ignore_index=True).astype(object))
+                if isinstance(b, TableBlock) and b.title == TERMS_TITLE else b for b in page.blocks))
+        elif (home := next((i for i, page in enumerate(documentary_slides) if page is not None and any(
+                isinstance(b, TableBlock) and b.title == TERMS_TITLE for b in page.blocks)), None)) is not None:
+            page = documentary_slides[home]
+            said = " ".join(f"{label}: {text.rstrip('.')}." for label, text in remarks)
+            documentary_slides[home] = replace(page, reading=(*page.reading, said))
+        else:
+            documentary_slides.append(slide("Observações", deck_entity, (TableBlock("Observações", pd.DataFrame(remarks, columns=["Tema", "Conteúdo"]), compact=True),),
+                                            source="CVM / Fundos.NET", section=SECTION_DOCUMENTS))
 
     if include_conclusions:
         from services.somatorio_fidcs_ppt_export import _build_synthesis_sections
@@ -3660,12 +3927,17 @@ def build_portfolio_deck_spec(
 
     # Analysis first (themes, then fund by fund); the material read on demand
     # (series, documents, references) closes the deck, in that order.
-    ordered = [*head, *analysis, *fund_annex, *appendix_tables, *supplementary, *documentary_slides, *coverage]
+    ordered = [_with_legend(page) for page in (*head, *analysis, *fund_annex, *appendix_tables, *supplementary, *documentary_slides) if page is not None]
+    if ordered:
+        # A sheet or a matrix left out of the slides keeps its record here.
+        carried = {note for page in ordered for note in page.notes}
+        reference_notes = (*reference_notes, *(note for note in (*sheet_notes, *clause_notes, *matrix_notes) if note not in carried))
+        ordered[-1] = replace(ordered[-1], notes=tuple(dict.fromkeys((*ordered[-1].notes, *reference_notes))))
     metadata = (f"{len(funds)} fundo{'s' if len(funds) != 1 else ''} · {period}",
                 f"Período solicitado: {requested_period_label or period}",
                 "Consulta: " + now.astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y %H:%M"))
     subject = f"{len(funds)} fundos" if len(funds) > 1 else "Análise da carteira"
-    return DeckSpec(portfolio_name, f"{subject} · {period}", metadata, tuple(page for page in ordered if page is not None))
+    return DeckSpec(portfolio_name, f"{subject} · {period}", metadata, tuple(ordered))
 
 
 __all__ = ["TableBlock", "ChartSeries", "ChartBlock", "TextBlock", "SlideSpec", "DeckSpec", "THEMES",

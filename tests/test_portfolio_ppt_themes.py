@@ -40,7 +40,7 @@ def test_deck_reads_snapshot_themes_appendix_documents_then_coverage():
     kwargs["dashboard"] = _dashboard()
     titles = [title for title in _titles(_build(kwargs)) if title]
     order = ["Snapshot", "Estrutura", "Atraso e provisão", "Migração e safras", "Rentabilidade",
-             "Apêndice", "Documental", "Referências e cobertura"]
+             "Apêndice", "Documental"]
     positions = [_first(titles, name) for name in order]
     assert positions == sorted(positions)
     # A theme is contiguous: its charts and reading table never split apart.
@@ -173,7 +173,9 @@ def test_multi_fund_keeps_fund_detail_in_a_per_fund_annex():
     sections = [page.section for page in spec.slides]
     assert "Anexo por fundo" in sections
     first_annex = sections.index("Anexo por fundo")
-    assert sections.index("Referências e cobertura") > first_annex
+    # No references slide: the record closes the notes of the last page.
+    assert "Referências e cobertura" not in sections and len(sections) > first_annex
+    assert "Referências e cobertura:" in spec.slides[-1].notes
     assert all(page.context.startswith("Consolidado") for page in spec.slides
                if page.title in {"Estrutura", "Atraso e provisão"})
 
@@ -233,10 +235,10 @@ def test_base_warnings_are_one_line_per_warning_with_canonical_names():
         "competencia": ["07/2025", "08/2025", "07/2025"],
         "warning": ["denominador zero/ausente", "denominador zero/ausente", "consolidado parcial na competência"]})
     cells = [cell.text for table in _tables(_build(kwargs)) for row in table.rows for cell in row.cells]
-    assert "scope_name" not in cells and "warning" not in cells
-    row = cells.index("Aviso da base · denominador zero/ausente")
-    # Canonical fund name (not the legal one), months compressed in one cell.
-    assert cells[row + 1].endswith(": jul/25, ago/25.") and "LEGAL" not in cells[row + 1]
+    assert not any("scope_name" in cell or "Aviso da base" in cell for cell in cells)
+    said = next(note for note in _spec(kwargs).slides[-1].notes if note.startswith("Aviso da base · denominador zero/ausente"))
+    # Canonical fund name (not the legal one), months compressed in one line.
+    assert said.endswith(": jul/25, ago/25.") and "LEGAL" not in said
 
 
 def test_large_basket_summarizes_the_annex_in_one_row_per_fund():
@@ -280,9 +282,8 @@ def test_fund_without_monthly_data_leaves_comparisons_and_is_named_in_coverage()
     assert len(comparison.frame) == 2
     annex = [page for page in spec.slides if page.section == "Anexo por fundo"]
     assert annex and all(len(page.blocks) == 2 for page in annex)
-    coverage = next(block for page in spec.slides for block in page.blocks
-                    if getattr(block, "title", "") == "Fontes, cortes e cobertura").frame
-    row = coverage[coverage["Referência"] == "Sem informe mensal"]
+    remarks = next(block for page in spec.slides for block in page.blocks if getattr(block, "title", "") == "Observações").frame
+    row = remarks[remarks["Tema"] == "Sem informe mensal"]
     assert len(row) == 1 and "2 de 3 fundos" in row["Conteúdo"].iloc[0]
 
 
@@ -365,11 +366,10 @@ def test_quality_states_read_as_month_ranges_in_the_reference_table():
 
 def test_single_fund_references_have_no_peer_row_and_no_cover_repeats():
     spec = _spec(_inputs(months=13))
-    frame = next(block for page in spec.slides for block in page.blocks
-                 if getattr(block, "title", "") == "Fontes, cortes e cobertura").frame
-    labels = set(frame["Referência"])
-    assert not any("pares" in label.casefold() for label in labels)
-    assert not labels & {"Consulta solicitada", "Período solicitado", "Histórico selecionado", "Consulta", "Fonte mensal"}
+    notes = spec.slides[-1].notes
+    assert not any("pares" in note.casefold() for note in notes)
+    # Nothing to say about this fund: no page is added for it.
+    assert not any(getattr(block, "title", "") == "Observações" for page in spec.slides for block in page.blocks)
 
 
 def test_axis_cap_note_keeps_the_decimals_a_small_cap_needs():

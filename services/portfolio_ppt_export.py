@@ -61,7 +61,7 @@ def build_portfolio_pptx_bytes(*, style: PortfolioPptStyle = DEFAULT_STYLE,
         if dates:
             spec = replace(spec, metadata=(*spec.metadata, ". ".join(dates) + "."))
     if export_warnings:
-        spec = replace(spec, metadata=(*spec.metadata, "Cobertura parcial. Partes indisponíveis identificadas em Referências e cobertura."))
+        spec = replace(spec, metadata=(*spec.metadata, "Cobertura parcial. Partes indisponíveis identificadas no fim do deck."))
     return render_portfolio_deck(spec, style=style, section_dividers=section_dividers)
 
 
@@ -1604,7 +1604,7 @@ def _document_subject(placed) -> str:
         "Ficha dos fundos": "Perfil dos fundos",
         "Regulamentos por fundo": "Regulamentos", "Condições dos regulamentos": "Regulamentos",
         "Documentos e pares": "Comparação com pares", "Comparativo da cesta": "Comparação entre fundos",
-        "Documentos": "Condições contratuais",
+        "Documentos": "Condições contratuais", "Condições do regulamento": "Regulamento", "Observações": "",
     }
     topics = []
     for item in placed:
@@ -1821,8 +1821,9 @@ def _place_credit_summary(groups, style):
             return [({**g, "items": items} if g is selected[0] else g) for g in groups
                     if g["label"] not in credit or g is selected[0]]
 
-        # Both panels are in use. Attach short observations to the reading
-        # line only when that line can show *all* of them, including caveats.
+        # Both panels are in use. The reading takes the observations when one
+        # line shows all of them; otherwise the credit page groups them.
+        # Only without room for either are the last ones left to the notes.
         first = head["items"][0].page
         if any(i.page is not first for i in head["items"]):
             return grouped_history()
@@ -1833,9 +1834,15 @@ def _place_credit_summary(groups, style):
             lines.append(text if text.startswith(label) else f"{title} · {text}")
         reading = (*first.reading, *lines)
         caveats = tuple(dict.fromkeys((*first.caveat, *caveats)))
-        words = " ".join(" ".join((*caveats, *reading)).split())
-        if _measured_lines(words, style.content_width * .985, style.reading_size) > READING_LINES:
-            return grouped_history()
+        def lines_of(texts):
+            return _measured_lines(" ".join(" ".join((*caveats, *texts)).split()), style.content_width * .985, style.reading_size)
+        limit = max(1, lines_of(first.reading))
+        if lines_of(reading) > limit and (grouped := grouped_history()) is not groups:
+            return grouped
+        while len(reading) > len(first.reading) and lines_of(reading) > limit:
+            reading = reading[:-1]
+        if lines_of(reading) > READING_LINES:
+            return groups
         updated = replace(first, notes=(*first.notes, *notes), reading=(" ".join(" ".join(reading).split()),), caveat=caveats)
         candidate = [replace(i, page=updated) for i in head["items"]]
         # Across several snapshot pages, print the summary only on the first.
