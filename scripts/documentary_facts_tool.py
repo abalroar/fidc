@@ -2,6 +2,8 @@
 
   dossier <cnpj> [--work DIR]   print a compact reading dossier (legacy answers + candidate passages)
   template <cnpj> [--work DIR]   print a facts file to fill in: one line per question, with its passages
+  update <cnpj> [--out FILE]     compare the published reading with a newer regulation: what is unchanged is
+                                 carried over, what changed is listed and left blank in the facts file
   compile <cnpj> <facts.txt> [--work DIR] [--reader NAME]   validate a reader's facts file and write data/documentary_facts/<cnpj>.json
 
 The dossier only locates passages. Every answer is written by the reader in the
@@ -23,8 +25,9 @@ sys.path.insert(0, str(ROOT))
 
 from services.documentary_facts_catalog import MODULE_TYPES, ROW_BY_ID, ROWS, FUND_TYPES, row_applies  # noqa: E402
 from services.documentary_facts_sources import (  # noqa: E402
-    Document, clause_at, current_documents, digits, documents, fold, legacy_answers, parse_legacy_source,
+    NOTICE_PAGES, Document, clause_at, current_documents, digits, documents, fold, legacy_answers, parse_legacy_source,
 )
+from services.documentary_facts_update import Tokens, new_runs, relocate  # noqa: E402
 from services.documentary_facts_validation import check_answer, numbers_in  # noqa: E402
 
 FACTS_DIR = ROOT / "data" / "documentary_facts"
@@ -74,6 +77,30 @@ def _window(doc: Document, start: int, end: int, size: int) -> tuple[int, int]:
     return left, right
 
 
+# "Reserva prevista no Capítulo 13 e detalhada no Anexo": points to the clause, does not state it.
+_POINTER = re.compile(r"(previst|detalhad|definid|descrit|dispost|indicad)[oa]s?\s+(n[oa]s?|d[oa]s?)\s+(respectiv[oa]s?\s+)?(capitulo|clausula|anexo|artigo|item|suplemento|apendice)")
+# What tells the operative clause of a question from a mere mention of its subject.
+OPERATIVE = {
+    "eval_triggers": r"(sao|serao|constitu(em|ira|irao|i)|configur(am|ara|arao|a)|considerad[oa]s?|seguintes)\s+(considerad[oa]s?\s+)?(como\s+|um\s+)?(os\s+)?(seguintes\s+)?(“)?eventos?\s+de\s+avaliacao",
+    "liquidation": r"(sao|serao|constitu(em|ira|irao|i)|configur(am|ara|arao|a)|considerad[oa]s?|seguintes)\s+(considerad[oa]s?\s+)?(como\s+|um\s+)?(os\s+)?(seguintes\s+)?(“)?eventos?\s+de\s+liquidacao",
+    "eligibility": r"(seguintes|atendam|atender)[^.]{0,80}(criterios\s+de\s+elegibilidade|condicoes\s+de\s+cessao)",
+    "reserve": r"reserva[^.]{0,260}(equivalente|correspondente|suficiente|montante|valor|estimad)",
+    "receivables": r"(representad|oriund|decorrent|lastread|emitid)[oa]s?\s+(por|de|em|das?|dos?)\b",
+    "debtor_limit": r"(maximo|ate|exceder|superior|limite)[^.]{0,60}\d\s*%",
+    "assignor_limit": r"(maximo|ate|exceder|superior|limite)[^.]{0,60}\d\s*%",
+    "term_max": r"(vencimento|prazo)[^.]{0,80}\(?[^.]{0,30}(dias|meses|anos)",
+    "admin_fee": r"\d\s*%[^.]{0,80}(a\.\s*a|ao\s+ano)|r\$\s*\d",
+    "mgmt_fee": r"\d\s*%[^.]{0,80}(a\.\s*a|ao\s+ano)|r\$\s*\d",
+    "perf_fee": r"\d\s*%|nao\s+(sera|serao|ha|havera|possui|cobra)",
+    "administrator": r"cnpj", "manager": r"cnpj", "custodian": r"cnpj", "servicer": r"cnpj",
+    "investors": r"(destinad|exclusivamente|publico.alvo)[^.]{0,80}investidores",
+}
+
+EVENT_LISTS = {
+    row: rf"(hipoteses|eventos|situacoes|ocorrencias)[^.:]{{0,120}}(constitu|configur|considerad)[^.:]{{0,40}}eventos?\s+de\s+{word}|eventos?\s+de\s+{word}[^.:]{{0,60}}:\s*\(?(i|a)\)"
+    for row, word in (("eval_triggers", "avaliacao"), ("liquidation", "liquidacao"))
+}
+
 GOVERNANCE_ROWS = {"administrator", "manager", "custodian", "investors", "duration", "quota_structure"}
 
 
@@ -88,6 +115,18 @@ def _score(row, index: int, doc_rank: int, doc: Document, start: int, window: st
         score -= 8
     if len(re.findall(r"\brisco", fold(window))) >= 2:
         score -= 3
+    folded = fold(window)
+    if _POINTER.search(folded) and not re.search(r"\d\s*%|r\$\s*\d|cnpj", folded):
+        score -= 5
+    operative = OPERATIVE.get(row.id)
+    if operative and re.search(operative, folded):
+        score += 5
+    # "As seguintes hipóteses constituem Evento de Avaliação: (i)...": the list itself.
+    if row.id in EVENT_LISTS and re.search(EVENT_LISTS[row.id], folded):
+        score += 5
+    # A party definition carries the company number close to the term.
+    if row.unit == "entity" and re.search(r"cnpj|cadastro nacional", folded) and ("“" in before or '"' in before):
+        score += 4
     if row.id not in GOVERNANCE_ROWS and doc.page_at(start) <= 3:
         score -= 3
     if re.search(r"\(i{1,3}v?\)[^()]{0,60}\(v?i{1,3}\)[^()]{0,60}\(i?x\)", fold(window)) and "elegib" not in row.id:
@@ -290,7 +329,7 @@ def build_template(cnpj: str, work: Path) -> str:
 
 # Compile ----------------------------------------------------------------------
 
-_EVIDENCE = re.compile(r"^(?:[co]\d+|q\d+)(?:\s*,\s*(?:[co]\d+|q\d+))*$")
+_EVIDENCE = re.compile(r"^[coqu]\d+(?:\s*,\s*[coqu]\d+)*$")
 STATUS_BY_DISPLAY = {"—": "not_applicable", "-": "not_applicable", "n/d": "nd"}
 
 
@@ -383,6 +422,7 @@ def compile_facts(cnpj: str, facts_path: Path, work: Path, reader: str = "") -> 
         quotes[key] = _source(doc, left, right, position, label)
     legacy = legacy_answers(cnpj)
     facts: dict[str, dict] = {}
+    kept: dict[str, dict] = {}  # published documents that are not on this machine
     for row in ROWS:
         if row.id == "fund_type":
             facts[row.id] = {"display": fund_type, "status": "confirmed", "unit": "enum", "reason": "Classificação pelo lastro e pela estrutura", "sources": []}
@@ -406,6 +446,10 @@ def compile_facts(cnpj: str, facts_path: Path, work: Path, reader: str = "") -> 
             cand = cache["candidates"].get(ref)
             if not cand:
                 issues.append(f"{row.id}: evidência {ref} inexistente")
+                continue
+            if cand.get("source"):
+                sources.append(cand["source"])
+                kept[cand["source"]["doc"]] = {key: cand["source"][key] for key in ("document_id", "kind", "title", "date", "url")}
                 continue
             doc = every.get(cand.get("document_id", ""))
             if not doc:
@@ -467,13 +511,143 @@ def compile_facts(cnpj: str, facts_path: Path, work: Path, reader: str = "") -> 
         "reader": reader.strip() or DEFAULT_READER,
         "documents": {label: {"document_id": doc_id, "kind": every[doc_id].kind, "title": every[doc_id].title,
                               "date": every[doc_id].display_date, "url": every[doc_id].url}
-                      for label, doc_id in labels.items() if doc_id in every},
+                      for label, doc_id in labels.items() if doc_id in every} | kept,
         "facts": facts, "leitura": leitura, "lookthrough": parsed["lookthrough"],
         "validation": {"approved": not issues, "issues": issues},
     }
     for doc in every.values():
         doc.release()
     return payload
+
+
+# Update -----------------------------------------------------------------------
+
+def _answer_line(row_id: str, fact: dict, refs: list[str]) -> str:
+    parts = [fact["display"]]
+    if refs:
+        parts.append(", ".join(refs))
+    if fact.get("basis"):
+        parts.append(f"basis={fact['basis']}")
+    if "value" not in fact and numbers_in(fact["display"]) and fact.get("status") == "confirmed" and (ROW_BY_ID[row_id].numeric or ROW_BY_ID[row_id].ime):
+        parts.append("value=none")
+    elif "value" in fact and numbers_in(fact["display"])[:1] != [fact["value"]]:
+        parts.append(f"value={fact['value']:g}")
+    if fact.get("status") == "nd" and (fact.get("legacy") or {}).get("why"):
+        parts.append(f"why={fact['legacy']['why']}")
+    if fact.get("reason"):
+        parts.append(fact["reason"])
+    return f"{row_id}: " + " | ".join(parts)
+
+
+def _brief(text: str, size: int = 160) -> str:
+    return text if len(text) <= size else text[:size // 2] + " … " + text[-size // 2:]
+
+
+def build_update(cnpj: str, work: Path) -> tuple[str, str]:
+    """(report, facts file) for a fund whose regulation has a newer version."""
+    cnpj = digits(cnpj)
+    published = json.loads((FACTS_DIR / f"{cnpj}.json").read_text())
+    build_dossier(cnpj, work)
+    cache = json.loads((work / f"{cnpj}.json").read_text())
+    regs, issuance = current_documents(cnpj)
+    every = {d.id: d for d in documents(cnpj)}
+    cited = {doc["document_id"] for doc in published["documents"].values()}
+    last_read = max((int(doc["document_id"]) for doc in published["documents"].values()
+                     if "regulamento" in f"{doc.get('kind', '')} {doc.get('title', '')}".casefold() and digits(doc["document_id"])), default=0)
+    fresh = [d for d in regs if d.id not in cited and int(digits(d.id) or 0) > last_read]
+    report = [f"# {cnpj} · {published['name']}"]
+    if not fresh:
+        return report[0] + "\nA leitura publicada já usa os documentos mais recentes.", ""
+    full = [d for d in fresh if (d.pages or 99) > NOTICE_PAGES]
+    notices = [d for d in fresh if d not in full]
+    # The new text replaces the regulations cited, not an issuance document that is only missing from this machine.
+    issued = {doc["document_id"] for doc in published["documents"].values() if "emiss" in str(doc.get("kind", "")).casefold()}
+    replaced = {doc_id for doc_id in cited - issued if doc_id not in every or every[doc_id].classification in {"regulamento", "anexo"}} if full else set()
+    labels = cache["labels"]
+    for doc in fresh:
+        labels.setdefault(doc.id, f"D{len(labels) + 1}")  # citable even when no published passage is in it
+        report.append(f"Novo: {labels[doc.id]} · {doc.kind} {doc.display_date} · id {doc.id} · {doc.pages or '?'} p.")
+    for doc in notices:
+        report.append(f"\n## Ato curto, leia inteiro ({labels[doc.id]}, id {doc.id})\n{_clean(doc.text)[:6000]}")
+
+    older = [every[doc_id] for doc_id in cited if doc_id in every and every[doc_id].classification in {"regulamento", "anexo"}]
+    base = Tokens.of("\n".join(doc.folded for doc in older)) if older else None
+    candidates_cache = cache["candidates"]
+    tokens: dict[str, Tokens] = {}
+
+    def tokens_of(doc: Document) -> Tokens:
+        if doc.id not in tokens:
+            tokens[doc.id] = Tokens.of(doc.folded)
+        return tokens[doc.id]
+
+    counter, same, reworded, review, lines = 0, [], [], [], []
+    for row in ROWS:
+        fact = published["facts"].get(row.id)
+        if row.id == "fund_type" or not fact:
+            continue
+        refs, notes, wording = [], [], True
+        for source in fact["sources"]:
+            targets = full if source["document_id"] in replaced else [every[source["document_id"]]] if source["document_id"] in every else []
+            if source["document_id"] not in every and source["document_id"] not in replaced:
+                # Still in force, only not on this machine: the published passage stands.
+                counter += 1
+                label = labels.setdefault(source["document_id"], f"D{len(labels) + 1}")
+                candidates_cache[f"u{counter}"] = {"row": row.id, "document_id": source["document_id"], "source": {**source, "doc": label}}
+                refs.append(f"u{counter}")
+                continue
+            found = [(doc, hit) for doc in targets if (hit := relocate(fold(source["excerpt"]), int(source.get("page") or 0), tokens_of(doc), doc.page_at, base))]
+            if not found:
+                wording = False
+                notes.append(f"   trecho não encontrado na versão nova (era {source['kind']} {source['date']}, p. {source.get('page')}): {_brief(source['excerpt'], 300)}")
+                continue
+            doc, hit = min(found, key=lambda item: len(item[1].changes))
+            counter += 1
+            key = f"u{counter}"
+            labels.setdefault(doc.id, f"D{len(labels) + 1}")
+            candidates_cache[key] = {"row": row.id, "document_id": doc.id, "left": hit.left, "right": hit.right, "start": hit.left}
+            refs.append(key)
+            wording = wording and hit.wording_only(fold(fact["display"]))
+            for before, now in hit.changes:
+                notes.append(f"   {key} [{labels[doc.id]} p{doc.page_at(hit.left)}] antes «{_brief(before)}» agora «{_brief(now)}»")
+        answer = _answer_line(row.id, fact, refs)
+        if notes and wording:
+            reworded.append((row.id, fact["display"], notes))
+            lines += ["# Mudou só a redação do trecho; confira no relatório.", answer]
+        elif notes:
+            review.append((row.id, fact["display"], notes))
+            lines += ["", "# Mudou o trecho. Se a resposta continua valendo, apague o # da linha abaixo.", f"# {answer}", f"{row.id}:"]
+        else:
+            same.append(row.id)
+            lines.append(answer)
+    report.append(f"\nTrecho igual: {len(same)} respostas. Só redação: {len(reworded)}. A responder: {len(review)}.")
+    for title, group in (("A responder", review), ("Só redação", reworded)):
+        for row_id, display, notes in group:
+            report += [f"\n## {title} · {row_id}: {display}", *notes]
+    if full and base:
+        runs = {doc.id: new_runs(base, tokens_of(doc), doc.page_at) for doc in full}
+        # A question left open before may be answered by the new text.
+        for row in ROWS:
+            fact = published["facts"].get(row.id)
+            if not fact or fact["sources"] or fact.get("status") == "not_applicable":
+                continue
+            for item in candidates(row, full, limit=1):
+                doc = item["doc"]
+                if any(min(right, item["right"]) - max(left, item["left"]) > 25 for left, right in runs[doc.id]):
+                    report.append(f"\n## Em aberto, com texto novo · {row.id}: {fact['display']}\n   p{doc.page_at(item['start'])} {clause_at(doc, item['start'])}: {_brief(item['text'], 700)}")
+        for doc in full:
+            spans = runs[doc.id]
+            report.append(f"\n## Texto novo em id {doc.id}: {len(spans)} pontos")
+            report += [f"  p{doc.page_at(left)} {clause_at(doc, left)}: …{_clean(doc.text[max(0, left - 60):left])} «{_brief(_clean(doc.text[left:right]), 420)}» {_clean(doc.text[right:right + 40])}…"
+                       for left, right in spans]
+    elif full:
+        report.append("\nA versão lida não está nesta máquina: só os trechos citados foram comparados.")
+    facts_file = [f"# {cnpj} · {published['name']} · atualização", f"type: {published['fund_type']}", f"leitura: {published['leitura']}",
+                  *("lookthrough: " + " | ".join([item["cnpj"], item.get("subclass", ""), item.get("share", "")]) for item in published.get("lookthrough", [])),
+                  *lines]
+    for doc in every.values():
+        doc.release()
+    (work / f"{cnpj}.json").write_text(json.dumps(cache, ensure_ascii=False))
+    return "\n".join(report), "\n".join(facts_file) + "\n"
 
 
 def search(cnpj: str, pattern: str, work: Path, *, every_doc: bool = False, limit: int = 8, width: int = 380) -> str:
@@ -496,11 +670,12 @@ def search(cnpj: str, pattern: str, work: Path, *, every_doc: bool = False, limi
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["dossier", "template", "compile", "search"])
+    parser.add_argument("command", choices=["dossier", "template", "update", "compile", "search"])
     parser.add_argument("cnpj")
     parser.add_argument("facts", nargs="?")
     parser.add_argument("--work", default=str(DEFAULT_WORK))
     parser.add_argument("--force", action="store_true", help="grava mesmo com pendências de validação")
+    parser.add_argument("--out", default="", help="update: arquivo de respostas a gravar")
     parser.add_argument("--reader", default="", help="compile: quem leu os documentos (fica gravado no arquivo)")
     parser.add_argument("--all", action="store_true", help="search: todos os documentos do fundo")
     parser.add_argument("--limit", type=int, default=8)
@@ -512,6 +687,14 @@ def main() -> None:
         warning = missing_documents(args.cnpj)
         if warning:
             print("\n" + warning, file=sys.stderr)
+        return
+    if args.command == "update":
+        report, facts_file = build_update(args.cnpj, work)
+        print(report)
+        if facts_file:
+            out = Path(args.out or f"respostas_{digits(args.cnpj)}.txt")
+            out.write_text(facts_file, encoding="utf-8")
+            print(f"\nRespostas para completar: {out}")
         return
     if args.command == "search":
         print(search(args.cnpj, args.facts, work, every_doc=args.all, limit=args.limit, width=args.width))

@@ -3,22 +3,22 @@
  "cnpj": "58288437000152",
  "name": "ALTOMAX FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS SEGMENTO RECEBÍVEIS COMERCIAIS DE RESP LTDA",
  "fund_type": "Duplicatas/multicedente",
- "reviewed_at": "2026-10-14T01:14:03Z",
+ "reviewed_at": "2026-12-25T21:43:46Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
+   "document_id": "1374796",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "26/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796"
+  },
+  "D2": {
    "document_id": "1240668",
    "kind": "Regulamento",
    "title": "Regulamento",
    "date": "24/02/2026",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668"
-  },
-  "D2": {
-   "document_id": "1240826",
-   "kind": "Instrumento de emissão",
-   "title": "Instrumento Particular de Emissão de Cotas",
-   "date": "06/07/2026",
-   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240826"
   },
   "D3": {
    "document_id": "982590",
@@ -26,20 +26,6 @@
    "title": "Anúncio de Encerramento",
    "date": "02/09/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=982590"
-  },
-  "D4": {
-   "document_id": "978340",
-   "kind": "Instrumento de emissão",
-   "title": "Instrumento Particular de Emissão de Cotas",
-   "date": "26/08/2025",
-   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=978340"
-  },
-  "D5": {
-   "document_id": "954709",
-   "kind": "Instrumento de emissão",
-   "title": "Anúncio de Início",
-   "date": "28/07/2025",
-   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=954709"
   }
  },
  "facts": {
@@ -58,25 +44,25 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 5,
-     "clause": "Apêndice, cl. 3.1.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "diversificação e composição da carteira, a política de investimento do Fundo, os Critérios de Elegibilidade, as Condições de Cessão e a ordem de alocação de recursos definida no Capítulo 12 abaixo, mediante solicitação dos cotistas titulares das Cotas Subordinadas Júnior, observado que tal aquisição independe de aprovação de quaisquer dos Cotistas Seniores ou dos Cotistas Subordinados Mezanino. 3.2."
+     "date": "26/10/2026",
+     "page": 29,
+     "clause": "Anexo, cl. 5.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "de diversificação e composição da carteira, a política de investimento do Fundo, os Critérios de Elegibilidade, as Condições de Cessão e a ordem de alocação de recursos definida no Capítulo 14 deste Anexo Descritivo, mediante solicitação dos cotistas titulares das Cotas Subordinadas Júnior, observado que tal aquisição independe de aprovação de quaisquer dos Cotistas Seniores ou dos Cotistas Subordinados Mezanino. 5.8. Os"
     },
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 8,
-     "clause": "Apêndice, cl. 3.15.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "o Fundo poderá adquirir total ou parcialmente os recebíveis dos Direitos Creditórios, oriundos de cada operação de compra e venda mercantil contratada entre os Cedentes e um Devedor, desde que (i) os Direitos Creditórios adquiridos pelo Fundo correspondam às parcelas inteiras e específicas do saldo a pagar, sendo certo que cada termo de cessão vinculado ao Contrato de Cessão deverá especificar as parcelas cedidas ao Fundo; e (ii) as parcelas dos Direitos Creditórios a vencer sejam cedidas ao Fundo de forma que nenhum outro cessionário tenha direito de receber parcelas a vencer de tais Direitos Creditórios com vencimento anterior àquelas devidas ao Fundo;"
+     "date": "26/10/2026",
+     "page": 32,
+     "clause": "Anexo, cl. 6.1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "e) o Fundo poderá adquirir total ou parcialmente os recebíveis dos Direitos Creditórios, oriundos de cada operação de compra e venda mercantil contratada entre os Cedentes e um Devedor, desde que (i) os Direitos Creditórios adquiridos pelo Fundo correspondam às parcelas inteiras e específicas do saldo a pagar, sendo certo que cada termo de cessão vinculado ao Contrato de Cessão deverá especificar as parcelas cedidas ao Fundo; e (ii) as parcelas dos Direitos Creditórios a vencer sejam cedidas ao Fundo de forma que nenhum outro cessionário tenha direito de receber parcelas a vencer de tais Direitos Creditórios com vencimento anterior àquelas devidas ao Fundo; (f"
     }
    ],
    "legacy": {
@@ -86,21 +72,32 @@
    }
   },
   "originator": {
-   "display": "Altomax Comércio de Meias e Cobertores e demais cedentes de duplicatas",
+   "display": "Altomax, Hoahi, Amezin e Guarany; FIDC Araguaia nos créditos adicionais",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 83,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "82 / 108 Docusign Envelope ID: 8542C63A-D2F9-489A-BCB3-2F927728BA20 “Cedente Altomax” significa a ALTOMAX COMÉRCIO DE MEIAS E COBERTORES, IMPORTAÇÃO E EXPORTAÇÃO LTDA, sociedade limitada, com sede na cidade de Foz do Iguaçu, estado do Paraná, na Av. Perimetral Leste, nº 8.119, Distrito Industrial de Foz do Iguaçu – Morumbi, CEP 85858- 760, inscrita no CNPJ/MF sob o nº 08.307.549/0001-35, bem como suas respectivas filiais. “Cedente Ameizin” significa a AMEIZIN COMÉRCIO, IMPORTADORA E EXPORTADORA LTDA., sociedade limitada, com sede na cidade de Foz do Igaçu, no estado do Paraná, na Av Perimetral Leste, nº 8.119, Distrito Industrial de Foz do Iguaçu – Morumbi, CEP 85858- 760, inscrita no CNPJ/MF 42.144.433/0001-60;"
+     "date": "26/10/2026",
+     "page": 3,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA, inscrito no CNPJ sob o nº 32.321.306/0001-36. “Cedentes Duplicatas”: significa, em conjunto: (i) a Cedente Altomax; (ii) a Hoahi Importação e Exportação Têxtil Ltda., inscrita no CNPJ sob o nº 20.097.745/0001- 28; (iii) a Cedente Amezin; e (iv) a Guarany Administradora de Bens Próprios Ltda., inscrito no CNPJ sob o nº 54.261.448/0001-98. “Cedentes Recebíveis Cartão”: significa, em conjunto: (i) a Cedente Altomax;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374796",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 3,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "is. “Cedentes”: significa, em conjunto, os Cedentes Duplicatas, os Cedentes Recebíveis Cartão e os Cedentes Adicionais. “Cedentes Adicionais”: significam os titulares dos Direitos Creditórios – Adicionais, conforme aplicável, os quais serão (i) pessoas físicas e jurídicas integrantes do Grupo Econômico da Cedente Altomax; e (ii) o ARAGUAIA FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA, inscrito no CNPJ sob o nº 32.321.306/0001-36. “Cedentes Duplicatas”: significa, em conjunto: (i) a Cedente Altomax; (ii) a Hoahi Importação e Exportação Têxtil Ltda., inscrita no CNPJ sob o nº 20.097.745/0001- 28; (iii) a Cedente Amezin; e (iv) a Guarany Administradora de Bens Próprios Ltda., inscrito no CNPJ sob o nº 54.261.448/0001-98. “Cedentes Recebíveis Cartão”: significa, em conjunto: (i) a Cedente Altomax;"
     }
    ],
    "legacy": {
@@ -109,32 +106,32 @@
    }
   },
   "assignor": {
-   "display": "Cedente Altomax e cedentes de duplicatas",
+   "display": "Altomax, Hoahi, Amezin, Guarany, grupo Altomax e FIDC Araguaia",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 83,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "82 / 108 Docusign Envelope ID: 8542C63A-D2F9-489A-BCB3-2F927728BA20 “Cedente Altomax” significa a ALTOMAX COMÉRCIO DE MEIAS E COBERTORES, IMPORTAÇÃO E EXPORTAÇÃO LTDA, sociedade limitada, com sede na cidade de Foz do Iguaçu, estado do Paraná, na Av. Perimetral Leste, nº 8.119, Distrito Industrial de Foz do Iguaçu – Morumbi, CEP 85858- 760, inscrita no CNPJ/MF sob o nº 08.307.549/0001-35, bem como suas respectivas filiais. “Cedente Ameizin” significa a AMEIZIN COMÉRCIO, IMPORTADORA E EXPORTADORA LTDA., sociedade limitada, com sede na cidade de Foz do Igaçu, no estado do Paraná, na Av Perimetral Leste, nº 8.119, Distrito Industrial de Foz do Iguaçu – Morumbi, CEP 85858- 760, inscrita no CNPJ/MF 42.144.433/0001-60;"
+     "date": "26/10/2026",
+     "page": 3,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA, inscrito no CNPJ sob o nº 32.321.306/0001-36. “Cedentes Duplicatas”: significa, em conjunto: (i) a Cedente Altomax; (ii) a Hoahi Importação e Exportação Têxtil Ltda., inscrita no CNPJ sob o nº 20.097.745/0001- 28; (iii) a Cedente Amezin; e (iv) a Guarany Administradora de Bens Próprios Ltda., inscrito no CNPJ sob o nº 54.261.448/0001-98. “Cedentes Recebíveis Cartão”: significa, em conjunto: (i) a Cedente Altomax;"
     },
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 8,
-     "clause": "Apêndice, cl. 3.15.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "o Fundo poderá adquirir total ou parcialmente os recebíveis dos Direitos Creditórios, oriundos de cada operação de compra e venda mercantil contratada entre os Cedentes e um Devedor, desde que (i) os Direitos Creditórios adquiridos pelo Fundo correspondam às parcelas inteiras e específicas do saldo a pagar, sendo certo que cada termo de cessão vinculado ao Contrato de Cessão deverá especificar as parcelas cedidas ao Fundo; e (ii) as parcelas dos Direitos Creditórios a vencer sejam cedidas ao Fundo de forma que nenhum outro cessionário tenha direito de receber parcelas a vencer de tais Direitos Creditórios com vencimento anterior àquelas devidas ao Fundo;"
+     "date": "26/10/2026",
+     "page": 3,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "is. “Cedentes”: significa, em conjunto, os Cedentes Duplicatas, os Cedentes Recebíveis Cartão e os Cedentes Adicionais. “Cedentes Adicionais”: significam os titulares dos Direitos Creditórios – Adicionais, conforme aplicável, os quais serão (i) pessoas físicas e jurídicas integrantes do Grupo Econômico da Cedente Altomax; e (ii) o ARAGUAIA FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA, inscrito no CNPJ sob o nº 32.321.306/0001-36. “Cedentes Duplicatas”: significa, em conjunto: (i) a Cedente Altomax; (ii) a Hoahi Importação e Exportação Têxtil Ltda., inscrita no CNPJ sob o nº 20.097.745/0001- 28; (iii) a Cedente Amezin; e (iv) a Guarany Administradora de Bens Próprios Ltda., inscrito no CNPJ sob o nº 54.261.448/0001-98. “Cedentes Recebíveis Cartão”: significa, em conjunto: (i) a Cedente Altomax;"
     }
    ],
    "legacy": {
@@ -150,14 +147,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 8,
-     "clause": "Apêndice, cl. 3.15.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "o Fundo poderá adquirir total ou parcialmente os recebíveis dos Direitos Creditórios, oriundos de cada operação de compra e venda mercantil contratada entre os Cedentes e um Devedor, desde que (i) os Direitos Creditórios adquiridos pelo Fundo correspondam às parcelas inteiras e específicas do saldo a pagar, sendo certo que cada termo de cessão vinculado ao Contrato de Cessão deverá especificar as parcelas cedidas ao Fundo; e (ii) as parcelas dos Direitos Creditórios a vencer sejam cedidas ao Fundo de forma que nenhum outro cessionário tenha direito de receber parcelas a vencer de tais Direitos Creditórios com vencimento anterior àquelas devidas ao Fundo;"
+     "date": "26/10/2026",
+     "page": 32,
+     "clause": "Anexo, cl. 6.1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "e) o Fundo poderá adquirir total ou parcialmente os recebíveis dos Direitos Creditórios, oriundos de cada operação de compra e venda mercantil contratada entre os Cedentes e um Devedor, desde que (i) os Direitos Creditórios adquiridos pelo Fundo correspondam às parcelas inteiras e específicas do saldo a pagar, sendo certo que cada termo de cessão vinculado ao Contrato de Cessão deverá especificar as parcelas cedidas ao Fundo; e (ii) as parcelas dos Direitos Creditórios a vencer sejam cedidas ao Fundo de forma que nenhum outro cessionário tenha direito de receber parcelas a vencer de tais Direitos Creditórios com vencimento anterior àquelas devidas ao Fundo; (f"
     }
    ],
    "legacy": {
@@ -166,21 +163,21 @@
    }
   },
   "recourse": {
-   "display": "Cedentes sem coobrigação; vícios e resolução pelo contrato",
+   "display": "Cedentes sem coobrigação, salvo má-fé, culpa ou dolo por sentença",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 12,
-     "clause": "Apêndice, cl. 3.17.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "Cedentes, conforme aplicável. Os Direitos Creditórios não contarão com a coobrigação dos Cedentes, sem prejuízo do disposto no Artigo 3.18 abaixo e das hipóteses de resolução de cessão previstas nos Contratos de Cessão. 3.17.2."
+     "date": "26/10/2026",
+     "page": 36,
+     "clause": "Anexo, cl. 6.2.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "o Direito Creditório perder qualquer Critério de Elegibilidade e/ou Condição de Cessão após sua cessão ao Fundo, não haverá coobrigação e nem direito de regresso por parte dos Cedentes, Administrador, Custodiante e/ou Gestor, salvo em caso de comprovada má-fé, culpa ou dolo, verificada por meio de sentença judicial condenatória transitada em julgado. 6.3. Forma de Aquisição e Documentos Comprobatórios. 6.3.1. Os Direitos Creditórios serão adquiridos pelo Fundo juntamente com todos os direitos, privilégios, preferências, prerrogativas e ações assegurados aos Cedentes, nos termos dos Contratos de Cessão firmados entre o Fundo, representado na forma deste Regulamento, e os Cedentes, conforme aplicável. Os Direitos Creditórios não contarão com a coobrigação dos Cedentes, sem prejuízo das hipóteses de resolução de cessão previstas nos Contratos de Cessão. 36 CONFIDENCIAL 6.3.2."
     }
    ],
    "legacy": {
@@ -197,25 +194,25 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 9,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "(a) a carteira do Fundo, em relação aos Direitos Creditórios, considerando pro forma a aquisição pretendida, deverá manter prazo médio máximo de 180 (cento e oitenta) dias, devendo tal cálculo levar em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável; (b) as parcelas não terão prazo de vencimento superior a 180 (cento e oitenta) dias, a contar da data da emissão das respectivas notas fiscais no caso dos Direitos Creditórios - Duplicatas; da data da cessão no caso dos Direitos Creditórios – Recebíveis Cartão ou da data da emissão em face do Fundo ou da cessão para o Fundo, conforme aplicável, dos Direitos Creditórios - Adicionais;"
+     "date": "26/10/2026",
+     "page": 34,
+     "clause": "Anexo, cl. 6.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "Fundo: (a) a carteira do Fundo, em relação aos Direitos Creditórios, considerando pro forma a aquisição pretendida, deverá manter prazo médio máximo de 180 (cento e oitenta) dias, devendo tal cálculo levar em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável; (b) as parcelas não terão prazo de vencimento superior a 180 (cento e oitenta) dias, a contar da data da emissão das respectivas notas fiscais no caso dos Direitos Creditórios – Duplicatas; da data da cessão no caso dos Direitos Creditórios – Recebíveis Cartão; ou da data da emissão em face do Fundo ou da cessão para o Fundo, conforme aplicável, dos Direitos Creditórios – Adicionais; (c"
     },
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 9,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "aquisição pretendida, deverá manter prazo médio máximo de 180 (cento e oitenta) dias, devendo tal cálculo levar em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável;"
+     "date": "26/10/2026",
+     "page": 34,
+     "clause": "Anexo, cl. 6.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "a aquisição pretendida, deverá manter prazo médio máximo de 180 (cento e oitenta) dias, devendo tal cálculo levar em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável; (b"
     }
    ],
    "legacy": {
@@ -232,14 +229,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 10,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "tos Creditórios - Adicionais, não haverá limitação de concentração por Devedor; (h) o Valor Presente dos Direitos Creditórios – Duplicatas devidos pelos 10 (dez) maiores Devedores, excetuados os Devedores Especiais, será limitado a 25% (vinte e cinco por cento) do patrimônio líquido do Fundo, a ser verificado considerando-se pro forma cada cessão de Direitos Creditórios – Duplicatas ao Fundo, conforme consulta de Devedores por grupo econômico mais recente realizada pela Gestora, sendo que, na hipótese de aporte nas Cotas Subordinadas Júnior, o limite de concentração pelos 10 (dez) maiores Devedores poderá ser aumentado no limite do Excesso de Subordinação. No caso dos Direitos Creditórios – Recebíveis de Cartão e dos Direitos Creditórios - Adicionais, não haverá limitação de concentração por Devedor; (i) os Direitos Creditórios – Duplicatas devem ser originados pelos Cedentes – Duplicatas;"
+     "date": "26/10/2026",
+     "page": 35,
+     "clause": "Anexo, cl. 6.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "dos Direitos Creditórios – Adicionais, não haverá limitação de concentração por Devedor; (h) o Valor Presente dos Direitos Creditórios – Duplicatas devidos pelos 10 (dez) maiores Devedores, excetuados os Devedores Especiais, será limitado a 25% (vinte e cinco por cento) do patrimônio líquido do Fundo, a ser verificado considerando-se pro forma cada cessão de Direitos Creditórios – Duplicatas ao Fundo, conforme consulta de Devedores por grupo econômico mais recente realizada pelo Gestor, sendo que, na hipótese de aporte nas Cotas Subordinadas Júnior, o limite de concentração pelos 10 (dez) maiores Devedores poderá ser aumentado no limite do Excesso de Subordinação. No caso dos Direitos Creditórios – Recebíveis Cartão e dos Direitos Creditórios – Adicionais, não haverá limitação de concentração por Devedor; (i) os Direitos Creditórios – Duplicatas devem ser originados pelos Cedentes – Duplicatas; (j"
     }
    ],
    "value": 10.0,
@@ -263,25 +260,25 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 9,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "(a) a carteira do Fundo, em relação aos Direitos Creditórios, considerando pro forma a aquisição pretendida, deverá manter prazo médio máximo de 180 (cento e oitenta) dias, devendo tal cálculo levar em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável; (b) as parcelas não terão prazo de vencimento superior a 180 (cento e oitenta) dias, a contar da data da emissão das respectivas notas fiscais no caso dos Direitos Creditórios - Duplicatas; da data da cessão no caso dos Direitos Creditórios – Recebíveis Cartão ou da data da emissão em face do Fundo ou da cessão para o Fundo, conforme aplicável, dos Direitos Creditórios - Adicionais;"
+     "date": "26/10/2026",
+     "page": 34,
+     "clause": "Anexo, cl. 6.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "Fundo: (a) a carteira do Fundo, em relação aos Direitos Creditórios, considerando pro forma a aquisição pretendida, deverá manter prazo médio máximo de 180 (cento e oitenta) dias, devendo tal cálculo levar em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável; (b) as parcelas não terão prazo de vencimento superior a 180 (cento e oitenta) dias, a contar da data da emissão das respectivas notas fiscais no caso dos Direitos Creditórios – Duplicatas; da data da cessão no caso dos Direitos Creditórios – Recebíveis Cartão; ou da data da emissão em face do Fundo ou da cessão para o Fundo, conforme aplicável, dos Direitos Creditórios – Adicionais; (c"
     },
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 9,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "aquisição pretendida, deverá manter prazo médio máximo de 180 (cento e oitenta) dias, devendo tal cálculo levar em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável;"
+     "date": "26/10/2026",
+     "page": 34,
+     "clause": "Anexo, cl. 6.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "a aquisição pretendida, deverá manter prazo médio máximo de 180 (cento e oitenta) dias, devendo tal cálculo levar em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável; (b"
     }
    ],
    "legacy": {
@@ -291,39 +288,28 @@
    }
   },
   "allocation": {
-   "display": "≥ 67% do PL após 180 dias, com alocação mínima adicional",
+   "display": "≥ 67% do PL após 180 dias",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 81,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "“Alocação Mínima” significa o percentual mínimo de 67% (sessenta e sete por cento) do patrimônio líquido a ser mantido em Direitos Creditórios após 180 (cento e oitenta) dias contados da 1ª Data de Integralização."
-    },
-    {
-     "doc": "D1",
-     "document_id": "1240668",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 5,
-     "clause": "Apêndice, cl. 3.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "de investimento financeiro e fundos de aplicação em cotas de fundos de investimento. 3.3. Após 180 (cento e oitenta) dias contados da 1ª Data de Integralização, a Classe do Fundo deverá observar a Alocação Mínima. 3.4. Caso a Classe do Fundo não disponha de ofertas de Direitos Creditórios elegíveis suficientes ou em condições aceitáveis para atingir a Alocação Mínima no prazo referido acima, a Gestora poderá solicitar à CVM autorização para prorrogar o prazo para enquadramento do patrimônio líquido do Fundo à Alocação Mínima, sem necessidade de autorização da Assembleia Geral. 3.5. Adicionalmente, decorridos 210 (duzentos e dez) dias a contar da 1ª Data de Integralização, o Fundo também deverá observar a Alocação Mínima Adicional. 3.6. À parte do quanto descrito neste Capítulo 3 e nos Capítulos 4 e 5 abaixo, o Fundo não tem critérios de composição e diversificação da carteira pré-definidos. 3.7."
+     "date": "26/10/2026",
+     "page": 2,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "a. A seleção de agências classificadoras de risco não nomeadas acima dependerá de aprovação prévia da Assembleia Geral. “Alocação Mínima” significa o percentual mínimo de 67% (sessenta e sete por cento) do patrimônio líquido a ser mantido em Direitos Creditórios após 180 (cento e oitenta) dias contados da 1ª Data de Integralização.“ANBIMA”: é a Associação Brasileira de Entidades dos Mercados Financeiro e de Capitais. “Apêndice” ou “Apêndices” significam, conforme o caso, o Apêndice da Subclasse Sênior, o Apêndice da Subclasse Subordinada Mezanino, caso aplicável, e o Apêndice da Subclasse Subordinada Júnior, os quais deverão estabelecer os termos e condições específicos das respectivas Subclasses, conforme modelos constantes do Complemento II, do Complemento III e do Complemento IV a este Regulamento, respectivamente. “Arquivo XML da NFe” Significam os arquivos em formato XML, certificados digitais das notas fiscais eletrônicas, representativas dos Direitos Creditórios – Duplicatas, que se encontram armazenados eletronicamente em sistema próprio da Secretária de Fazenda Estadual aplicável. “Anexo II da Resolução CVM nº 175/22”: é o Anexo II da Resolução nº 175, emitida pela CVM em 23 de dezembro de 2022, conforme alterada, que"
     }
    ],
    "value": 67.0,
    "legacy": {
     "value": "67%/PL após 180 dias; 85%/PL após 210 dias da primeira integralização.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 24/02/2026, Apêndice"
+    "why": "Texto integral prevalece: Regulamento 26/10/2026, cl. 1"
    }
   },
   "quota_structure": {
@@ -334,20 +320,20 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 95,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "“Índice de significa a razão, a ser verificada pela Gestora em todo Dia Útil, que Subordinação Sênior” será considerada como atendida se, enquanto houver Cotas Seniores em circulação, o valor total das Cotas Subordinadas em circulação, independentemente da Subclasse, corresponder a, no mínimo, 30% (trinta por cento) do valor total do patrimônio líquido do Fundo. “Índice Financeiro” tem o significado atribuído no item (xxii) do Artigo 18.1 deste Regulamento. “Índices de Atraso” significa, em conjunto, o Índice de Atraso até 30, o Índice de Atraso over 60 e o Índice de Atraso over 90. “Índices de significam os Índices de Atraso, o Índice de Resolução de Cessão e o Monitoramento” Índice de Repasse. “Índices de significam o Índice de Subordinação Mezanino, caso aplicável, e o Subordinação” Índice de Subordinação Sênior, quando referidos em conjunto e indistintamente. “Inconsistência significa qua"
+     "date": "26/10/2026",
+     "page": 2,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "os da 1ª Data de Integralização.“ANBIMA”: é a Associação Brasileira de Entidades dos Mercados Financeiro e de Capitais. “Apêndice” ou “Apêndices” significam, conforme o caso, o Apêndice da Subclasse Sênior, o Apêndice da Subclasse Subordinada Mezanino, caso aplicável, e o Apêndice da Subclasse Subordinada Júnior, os quais deverão estabelecer os termos e condições específicos das respectivas Subclasses, conforme modelos constantes do Complemento II, do Complemento III e do Complemento IV a este Regulamento, respectivamente. “Arquivo XML da NFe” Significam os arquivos em formato XML, certificados digitais das notas fiscais eletrônicas, representativas dos Direitos Creditórios – Duplicatas, que se encontram armazenados eletronicamente em sistema próprio da Secretária de Fazenda Estadual aplicável. “Anexo II da Resolução CVM nº 175/22”: é o Anexo II da Resolução nº 175, emitida pela CVM em 23 de dezembro de 2022, conforme alterada, que em complemento à parte geral da Resolução CVM nº 175/22 dispõe sobre a constituição e o funcionamento dos Fundos de Investimento."
     }
    ],
    "legacy": {
     "value": "Total subordinadas ≥30%/PL; júnior ≥20%/PL quando houver mezanino.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 24/02/2026, Apêndice"
+    "why": "Texto integral prevalece: Regulamento 26/10/2026, cl. 1"
    }
   },
   "sub_senior": {
@@ -358,14 +344,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 95,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "“Índice de significa a razão, a ser verificada pela Gestora em todo Dia Útil, que Subordinação Sênior” será considerada como atendida se, enquanto houver Cotas Seniores em circulação, o valor total das Cotas Subordinadas em circulação, independentemente da Subclasse, corresponder a, no mínimo, 30% (trinta por cento) do valor total do patrimônio líquido do Fundo. “Índice Financeiro” tem o significado atribuído no item (xxii) do Artigo 18.1 deste Regulamento. “Índices de Atraso” significa, em conjunto, o Índice de Atraso até 30, o Índice de Atraso over 60 e o Índice de Atraso over 90. “Índices de significam os Índices de Atraso, o Índice de Resolução de Cessão e o Monitoramento” Índice de Repasse. “Índices de significam o Índice de Subordinação Mezanino, caso aplicável, e o Subordinação” Índice de Subordinação Sênior, quando referidos em conjunto e indistintamente. “Inconsistência significa qua"
+     "date": "26/10/2026",
+     "page": 10,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "entemente da Subclasse, corresponder a, no mínimo, 20% (vinte por cento) do valor total do patrimônio líquido do Fundo. “Índice de Subordinação Sênior”: significa a razão, a ser verificada pela Gestora em todo Dia Útil, que será considerada como atendida se, enquanto houver Cotas Seniores em circulação, o valor total das Cotas Subordinadas Mezanino, caso aplicável, e das Cotas Subordinadas Júnior em circulação corresponder a, no mínimo, 30% (trinta por cento) do valor total do patrimônio líquido do Fundo. “Instrução CVM nº 489/11”: é a Instrução nº 489, emitida pela CVM em 14 de janeiro de 2011, conforme alterada, que dispõe sobre a elaboração e divulgação das Demonstrações Financeiras dos Fundos de Investimento em Direitos Creditórios – FIDC e dos Fundos de Investimento em Cotas de Fundos de Investimento em Direitos Creditórios – FIC-FIDC, regidos pelo Anexo II da Resolução CVM nº 175/22, dentre outros. “Investidores Profissionais”: são aquelas pessoas definidas como tal nos termos da regulamentação aplicável. “Instrumentos de Pagamento”: significa todo(s) e qualquer(is) dispositivo(s) e/ou procedimento(s) aceito(s) em Transações de Pagamento nos Sistemas de Pagamento, incluindo, mas não se limitando, a cartões. “Instituições Autorizadas”: significa"
     }
    ],
    "basis": "mez+jr/PL",
@@ -373,7 +359,7 @@
    "legacy": {
     "value": "Total subordinadas ≥30%/PL; júnior ≥20%/PL quando houver mezanino.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 24/02/2026, Apêndice"
+    "why": "Texto integral prevalece: Regulamento 26/10/2026, p. 10"
    }
   },
   "sub_mezz": {
@@ -384,14 +370,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 94,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "corresponder a, no mínimo, 20% (vinte por cento) do valor total do patrimônio líquido do Fundo. 94 / 108 Docusign Envelope ID: 8542C63A-D2F9-489A-BCB3-2F927728BA20 “Índice de significa a razão, a ser verificada pela Gestora em todo Dia Útil, que Subordinação Sênior” será considerada como atendida se, enquanto houver Cotas Seniores em c"
+     "date": "26/10/2026",
+     "page": 10,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "Subclasse, corresponder a, no mínimo, 20% (vinte por cento) do valor total do patrimônio líquido do Fundo. “Índice de Subordinação Sênior”: significa a razão, a ser verificada pela Gestora em todo Dia Útil, que será considerada como atendida se, enquanto houver Cotas Seniores em circulação, o"
     }
    ],
    "basis": "jr/PL",
@@ -402,62 +388,62 @@
    }
   },
   "sub_check": {
-   "display": "Diária pela gestora; desenquadramento notificado aos subordinados",
+   "display": "Diária, pela gestora",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 95,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "“Índice de significa a razão, a ser verificada pela Gestora em todo Dia Útil, que Subordinação Sênior” será considerada como atendida se, enquanto houver Cotas Seniores em circulação, o valor total das Cotas Subordinadas em circulação, independentemente da Subclasse, corresponder a, no mínimo, 30% (trinta por cento) do valor total do patrimônio líquido do Fundo. “Índice Financeiro” tem o significado atribuído no item (xxii) do Artigo 18.1 deste Regulamento. “Índices de Atraso” significa, em conjunto, o Índice de Atraso até 30, o Índice de Atraso over 60 e o Índice de Atraso over 90. “Índices de significam os Índices de Atraso, o Índice de Resolução de Cessão e o Monitoramento” Índice de Repasse. “Índices de significam o Índice de Subordinação Mezanino, caso aplicável, e o Subordinação” Índice de Subordinação Sênior, quando referidos em conjunto e indistintamente. “Inconsistência significa qua"
-    },
-    {
-     "doc": "D1",
-     "document_id": "1240668",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 45,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "44 / 108 Docusign Envelope ID: 8542C63A-D2F9-489A-BCB3-2F927728BA20 (iii) os titulares de Cotas Subordinadas Júnior deverão responder a Notificação de Desenquadramento de Índice de Subordinação, impreterivelmente até o 3º (terceiro) Dia Útil subsequente à data do seu recebimento, informando, por escrito, qual procedimento será adotado, dentre aqueles indicados na Notificação de Desenquadramento de Índice de Subordinação, visando o reenquadramento do respectivo Índice de Subordinação (“Resposta dos Cotistas Subordinados Júnior”);"
+     "date": "26/10/2026",
+     "page": 10,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "entemente da Subclasse, corresponder a, no mínimo, 20% (vinte por cento) do valor total do patrimônio líquido do Fundo. “Índice de Subordinação Sênior”: significa a razão, a ser verificada pela Gestora em todo Dia Útil, que será considerada como atendida se, enquanto houver Cotas Seniores em circulação, o valor total das Cotas Subordinadas Mezanino, caso aplicável, e das Cotas Subordinadas Júnior em circulação corresponder a, no mínimo, 30% (trinta por cento) do valor total do patrimônio líquido do Fundo. “Instrução CVM nº 489/11”: é a Instrução nº 489, emitida pela CVM em 14 de janeiro de 2011, conforme alterada, que dispõe sobre a elaboração e divulgação das Demonstrações Financeiras dos Fundos de Investimento em Direitos Creditórios – FIDC e dos Fundos de Investimento em Cotas de Fundos de Investimento em Direitos Creditórios – FIC-FIDC, regidos pelo Anexo II da Resolução CVM nº 175/22, dentre outros. “Investidores Profissionais”: são aquelas pessoas definidas como tal nos termos da regulamentação aplicável. “Instrumentos de Pagamento”: significa todo(s) e qualquer(is) dispositivo(s) e/ou procedimento(s) aceito(s) em Transações de Pagamento nos Sistemas de Pagamento, incluindo, mas não se limitando, a cartões. “Instituições Autorizadas”: significa"
     }
    ],
    "legacy": {
     "value": "Total subordinadas ≥30%/PL; júnior ≥20%/PL quando houver mezanino.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 24/02/2026, Apêndice"
+    "why": "Texto integral prevalece: Regulamento 26/10/2026, p. 10"
    }
   },
   "reserve": {
-   "display": "Reserva de despesas de 6 meses; reserva de amortização pelo cronograma",
+   "display": "Reserva de 3 meses de despesas; reserva de amortização",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 97,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "incorridas pelo Fundo para o período de 6 (seis) meses, sendo regulada nos termos do Capítulo 15 deste Regulamento. “Resolução CMN nº significa a Resolução do CMN n° 2.907, de 29 de novembro de 2001, 2.907” conforme alterada, ou qualquer outra norma que vier a substitui-la."
+     "date": "26/10/2026",
+     "page": 11,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "orientação da Gestora, para amortização das Cotas Seniores, sendo regulada nos termos do Capítulo 9 deste Regulamento. “Reserva de Despesas” significa a reserva, a ser constituída conforme estimado pela Gestora, para cobrir as despesas ordinárias normalmente incorridas pelo Fundo para o período de 3 (três) meses, sendo regulada nos termos do Capítulo 9 deste Regulamento. “Resolução CVM nº 175/22”: é a Resolução nº 175, emitida pela CVM em 23 de dezembro de 2022, conforme alterada, que dispõe sobre a constituição e o funcionamento dos Fundos de Investimento. “SELIC”: é o Sistema Especial de Liquidação e Custódia. “Sistemas de Pagamento”: são o conjunto de pessoas, tecnologias e procedimentos disponibilizados pelo Devedor – Recebíveis Cartão, necessários à habilitação do estabelecimento, aceitação dos Instrumentos de Pagamento, captura, transmissão, processamento e liquidação das Transações de Pagamento. “Subclasses”: significam, em conjunto, a Subclasse Sênior, a Subclasse Subordinada Mezanino, caso aplicável, e a Subclasse Subordinada Júnior, integrantes da Classe única do Fundo. “Subclasse Sênior”: significa a subclasse de Cotas da Classe composta pelas Cotas Seniores. “Subclasse Subordinada Mezanino”: significa, caso aplicável,"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374796",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 11,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "nciais”: São o Administrador e o Gestor. “Regulamento”: é o presente regulamento do Fundo e seus eventuais aditamentos. “Reserva de Amortização” significa a reserva a ser constituída pela Administradora, conforme orientação da Gestora, composta pela Reserva de Amortização Sênior e pela Reserva de Amortização Mezanino, regulada nos termos do Capítulo 9 deste Regulamento. “Reserva de Amortização Mezanino”: significa a reserva a ser constituída pela Administradora, conforme orientação da Gestora, para amortização das Cotas Subordinadas Mezanino, caso aplicável, constituída conforme aplicável, sendo regulada nos termos do Capítulo 9 deste Regulamento. “Reserva de Amortização Sênior”: significa a reserva a ser constituída pela Administradora, conforme orientação da Gestora, para amortização das Cotas Seniores, sendo regulada nos termos do Capítulo 9 deste Regulamento. “Reserva de Despesas” significa a reserva, a ser constituída conforme estimado pela Gestora, para cobrir as despesas ordinárias normalmente incorridas pelo Fundo para o período de 3 (três) meses, sendo regulada nos termos do Capítulo 9 deste Regulamento. “Resolução CVM nº 175/22”: é a Resolução nº 175, emitida pela CVM em 23 de dezembro de 2022, conforme alterada, que dispõe"
     }
    ],
    "legacy": {
     "value": "Reserva de despesas: 6 meses; reserva de amortização conforme cronograma.",
-    "decision": "kept",
-    "why": ""
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 26/10/2026, p. 11"
    }
   },
   "pdd": {
@@ -468,14 +454,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 31,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "ndo, e a Gestora deverá então reverter a provisão ou os prejuízos, conforme o caso. 11.1.4. A provisão para Devedores duvidosos atingirá todos os Direitos Creditórios, vencidos e a vencer, devendo ser provisionado com base no risco dos Devedores, e sobre o saldo devedor dos Devedores, ocorrendo o chamado “efeito vagão”. 11.1.5. A Administradora, no mínimo, anualmente realizará a revisão da política de provisão para devedores duvidosos (PDD) do Fundo, incluindo, mas não limitadamente, à revisão da avaliação e, caso entenda necessário, adequação dos níveis de provisão. Independente do prazo mínimo acima estipulado, a Administradora poderá, a qualquer momento, se entender necessário, realizar a revisão da política de provisão para devedores duvidosos do Fundo, devendo comunicar a Gestora em até 10 (dez) Dias Úteis contados de tal alteração extraordinária. 11.1.6."
+     "date": "26/10/2026",
+     "page": 6,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "e criminalmente, pela supervisão e acompanhamento do Fundo, bem como pela prestação de informações relativas ao Fundo. “Direitos Creditórios Inadimplidos”: significam os Direitos Creditórios cedidos ao Fundo, vencidos e não pagos na respectiva data de vencimento, considerando-se, em tal classificação, o “efeito vagão”, ou seja, a provisão para Devedores duvidosos atingirá todos os Direitos Creditórios, vencidos e a vencer, devendo ser provisionado com base no risco dos Devedores, e sobre o saldo devedor dos Devedores. “Direito de Recompra”: tem o significado atribuído no Artigo 6.4 do Anexo I deste Regulamento. “Disponibilidades”: são as disponibilidades diárias havidas com o recebimento (i) do valor de integralização das Cotas;"
     }
    ],
    "legacy": {
@@ -484,62 +470,51 @@
    }
   },
   "eval_triggers": {
-   "display": "Índices de atraso acima dos limites; relatório não enviado em 15 DU",
+   "display": "Índices de atraso ou subordinação desenquadrados; relatório atrasado 15 DU",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 51,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "de até 30 (trinta) dias após a data da sua realização. 18. DOS EVENTOS DE AVALIAÇÃO 18.1. São considerados Eventos de Avaliação quaisquer dos seguintes eventos: (i) não divulgação, pela Gestora, do Relatório de Monitoramento, desde que no prazo de 15 (quinze) Dias Úteis contados da respectiva Data de Envio do Relatório de Monitoramento o envio do referido relatório não seja sanado pela Gestora;"
-    },
-    {
-     "doc": "D1",
-     "document_id": "1240668",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 51,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "a data da sua realização. 18. DOS EVENTOS DE AVALIAÇÃO 18.1. São considerados Eventos de Avaliação quaisquer dos seguintes eventos: (i) não divulgação, pela Gestora, do Relatório de Monitoramento, desde que no prazo de 15 (quinze) Dias Úteis contados da respectiva Data de Envio do Relatório de Monitoramento o envio do referido relatório não seja sanado pela Gestora; (ii) desenquadramento dos limites de concentração da carteira do Fundo indicados no Artigo 3.18, deste Regulamento, sem que haja a correspondente regularização no prazo de 10 (dez) Dias Úteis após o envio da comunicação da Gestora ao Cedente Altomax sobre o desenquadramento; (iii) desenquadramento dos Índices de Monitoramento em qualquer Data de Verificação, por 2 (duas) vezes seguidas ou 3 (três) vezes alternadas em um período de 2 (dois) anos, exceto pelo Índice de Repasse, conforme item (xii) abaixo; (iv) desenquadramento ou não constituição da Reserva de Despesas; (v) desenquadramento ou não constituição da Reserva de Amortização;"
+     "date": "26/10/2026",
+     "page": 55,
+     "clause": "Anexo, cl. 17",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "e responsabilidade pelas obrigações ou dívidas contraídas ao Fundo. 17. EVENTOS DE AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO 17.1. São considerados Eventos de Avaliação quaisquer dos seguintes eventos: (i) não divulgação, pelo Gestor, do relatório de monitoramento, desde que no prazo de 15 (quinze) Dias Úteis contados da respectiva data de envio do relatório de monitoramento o envio do referido relatório não seja sanado pelo Gestor; (ii) desenquadramento dos limites de concentração da carteira do Fundo indicados no item 6.4 deste Anexo Descritivo, sem que haja a correspondente regularização no prazo de 10 (dez) Dias Úteis após o envio da comunicação do Gestor ao Cedente Altomax sobre o desenquadramento; (iii) desenquadramento dos Índices de Monitoramento em qualquer Data de Verificação, por 2 (duas) vezes seguidas ou 3 (três) vezes alternadas em um período de 2 (dois) anos, exceto pelo Índice de Repasse, conforme item (xii) abaixo; (iv) desenquadramento ou não constituição da Reserva de Despesas; (v) desenquadramento ou não constituição da Reserva de Amortização;"
     }
    ],
    "legacy": {
     "value": "Atrasos até 30/over 60/over 90: limites 20%/10%/5%; avaliação em 2 ocorrências seguidas ou 3 alternadas/2 anos.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 24/02/2026, Apêndice"
+    "why": "Texto integral prevalece: Regulamento 26/10/2026, Anexo, cl. 17"
    }
   },
   "liquidation": {
-   "display": "Lista do item 19.1, além das hipóteses legais",
+   "display": "Assembleia; saída de prestador sem substituto; falência dos cedentes",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 55,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "o de Evento de Liquidação. 19. DA LIQUIDAÇÃO DO FUNDO 19.1. Sem prejuízo de outras hipóteses previstas na legislação aplicável, são considerados Eventos de Liquidação do Fundo: (i) caso os Cotistas venham a deliberar, nos termos do disposto no Artigo 18.1 acima, que um Evento de Avaliação constitui um Evento de Liquidação, observado ainda o disposto no Artigo 17.3 acima; (ii) interrupção, a qualquer tempo e por qualquer motivo, da prestação dos respectivos serviços previstos neste Regulamento, por parte da Administradora, do Custodiante ou da Gestora, sem que tenha havido sua devida substituição por outra instituição, de acordo com os procedimentos e prazos definidos no Capítulo 6 deste Regulamento; (iii) decretação de intervenção, liquidação ou qualquer regime de administração especial da Gestora, da Administradora ou do Custodiante, sem a sua efetiva substituição nos termos deste Regulamento;"
+     "date": "26/10/2026",
+     "page": 70,
+     "clause": "Anexo, cl. 23",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "ONFIRAM AOS SEUS TITULARES O DIREITO DE VOTO E PODE SER ENCONTRADA NO SITE (www.kanastra.com.br). 23. LIQUIDAÇÃO 23.1. Sem prejuízo de outras hipóteses previstas na legislação aplicável, são considerados Eventos de Liquidação do Fundo: (i) caso os Cotistas venham a deliberar, nos termos do disposto no Capítulo 17 do Anexo Descritivo (Eventos de Avaliação), que um Evento de Avaliação constitui um Evento de Liquidação, observado o quórum aplicável previsto neste Regulamento; (ii) interrupção, a qualquer tempo e por qualquer motivo, da prestação dos respectivos serviços previstos neste Regulamento, por parte do Administrador, do Custodiante ou do Gestor, sem que tenha havido sua devida substituição por outra instituição, de acordo com os procedimentos e prazos definidos neste Regulamento; 70 CONFIDENCIAL (iii) decretação de intervenção, liquidação ou qualquer regime de administração especial do Gestor, do Administrador ou do Custodiante, sem a sua efetiva substituição nos termos deste Regulamento;"
     }
    ],
    "legacy": {
     "value": "Atrasos até 30/over 60/over 90: limites 20%/10%/5%; avaliação em 2 ocorrências seguidas ou 3 alternadas/2 anos.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 24/02/2026, Apêndice"
+    "why": "Texto integral prevalece: Regulamento 26/10/2026, Anexo, cl. 23"
    }
   },
   "revolving": {
@@ -550,14 +525,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 33,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "uída, exceto nos casos em que tal rebaixamento decorrer de modificação da classificação de risco soberano, não será permitida a Revolvência e será observada a ordem de alocação dos recursos do Fundo descrita abaixo: (i) pagamento dos encargos, despesas e custos correntes do Fundo; (ii) pagamento, aos titulares das Cotas Seniores, do resgate integral das Cotas Seniores correspondente aos valores aportados ao Fundo, acrescidos dos rendimentos calculados de acordo 33 / 108 Docusign Envelope ID: 8542C63A-D2F9-489A-BCB3-2F927728BA20 com o respectivo Benchmark; (iii) após o resgate integral das Cotas Seniores, pagamento, aos titulares das Cotas Subordinadas Mezanino, do resgate integral das Cotas Subordinadas Mezanino, se aplicável, correspondente aos valores aportados ao Fundo, acrescidos dos rendimentos calculados de acordo com o respectivo Benchmark;"
+     "date": "26/10/2026",
+     "page": 51,
+     "clause": "Anexo, cl. 14.1.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "originalmente atribuída, exceto nos casos em que tal rebaixamento decorrer de modificação da classificação 51 CONFIDENCIAL de risco soberano, não será permitida a revolvência e será observada a ordem de alocação dos recursos do Fundo descrita abaixo: (i) pagamento dos encargos, despesas e custos correntes do Fundo; (ii) pagamento, aos titulares das Cotas Seniores, do resgate integral das Cotas Seniores correspondente aos valores aportados ao Fundo, acrescidos dos rendimentos calculados de acordo com o respectivo Benchmark; (iii) após o resgate integral das Cotas Seniores, pagamento, aos titulares das Cotas Subordinadas Mezanino, do resgate integral das Cotas Subordinadas Mezanino, se aplicável, correspondente aos valores aportados ao Fundo, acrescidos dos rendimentos calculados de acordo com o respectivo Benchmark; e"
     }
    ],
    "legacy": {
@@ -578,38 +553,27 @@
    }
   },
   "admin_fee": {
-   "display": "0,20% a.a. até R$ 250 mi, regressiva até 0,15%; mín. R$ 22 mil/mês",
+   "display": "0,11% a.a. até R$ 250 mi, regressiva até 0,0825%; mín. R$ 10 mil/mês",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 24,
-     "clause": "Apêndice, cl. 7.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "BCB3-2F927728BA20 PRESTADORES DE SERVIÇOS DO FUNDO 7.1. O Fundo pagará uma parcela da Taxa de Administração, Custódia e Agente de Controladoria do Fundo, à Administradora, o valor correspondente a 0,20% (vinte centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 250.000.000,00 (duzentos e cinquenta milhões de reais), acrescido de 0,175% (cento e setenta e cinco milésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo entre R$ 250.000.000,00 (duzentos e cinquenta milhões de reais) e R$ 500.000.000,00 (quinhentos milhões de reais), acrescido de 0,15% (quinze centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo que exceder R$ 500.000.000,00 (quinhentos milhões de reais, respeitado o valor mínimo mensal de R$ 22.000,00 (vinte e dois mil reais), a ser corrigido anualmente pela variação acumulada do IPCA, a partir da data de início do funcionamento do Fundo, e acrescido dos tributos incidentes sobre a remuneração (ISS, PIS, CSLL, IRRF e COFINS e outros que porventura venham a incidir), nas alíquotas vigentes nas respectivas datas de pagamento. 7.1.1."
-    },
-    {
-     "doc": "D1",
-     "document_id": "1240668",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 24,
-     "clause": "Apêndice, cl. 7.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "Controladoria do Fundo, à Administradora, o valor correspondente a 0,20% (vinte centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 250.000.000,00 (duzentos e cinquenta milhões de reais), acrescido de 0,175% (cento e setenta e cinco milésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo entre R$ 250.000.000,00 (duzentos e cinquenta milhões de reais) e R$ 500.000.000,00 (quinhentos milhões de reais), acrescido de 0,15% (quinze centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo que"
+     "date": "26/10/2026",
+     "page": 59,
+     "clause": "Anexo, cl. 18",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "malmente, podendo inclusive decidir pela caracterização de Evento de Liquidação. 18. REMUNERAÇÃO E ENCARGOS DO FUNDO 18.1. O Fundo pagará ao Administrador, pela prestação dos serviços de administração, o valor correspondente a 0,11% (onze centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 250.000.000,00 (duzentos e cinquenta milhões de reais),de 0,097% (noventa e sete milésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo entre R$ 250.000.000,00 (duzentos e cinquenta milhões de reais) e R$ 500.000.000,00 (quinhentos milhões de reais), de 0,0825% (oitocentos e vinte e cinco décimos de milésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo que exceder R$ 500.000.000,00 (quinhentos milhões de reais), respeitado o valor mínimo mensal de R$ 10.000,00 (dez mil reais), a ser corrigido anualmente pela variação acumulada do IPCA, a partir da data de início do funcionamento do Fundo, e acrescido dos tributos 59 CONFIDENCIAL incidentes sobre a remuneração (ISS, PIS, CSLL, IRRF e COFINS e outro"
     }
    ],
    "legacy": {
     "value": "Faixas marginais 0,20%/0,175%/0,15% a.a.; cortes R$ 250/500 mi; mínimo R$ 22 mil/mês; IPCA.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 24/02/2026, Apêndice, cl. 7.1"
+    "why": "Texto integral prevalece: Regulamento 26/10/2026, Anexo, cl. 18"
    }
   },
   "mgmt_fee": {
@@ -620,14 +584,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 25,
-     "clause": "Apêndice, cl. 7.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "Até R$ 200.000.000,00 (duzentos 0,12% a.a. (doze centésimos por R$ 11.300,00 (onze mil e milhões de reais) cento ao ano) trezentos reais) A partir de R$ 200.000.000,00 0,11% a.a. (onze centésimos por R$ 11.300,00 (onze mil e (duzentos milhões de reais) cento ao ano) trezentos reais) 7.3.1."
+     "date": "26/10/2026",
+     "page": 61,
+     "clause": "Anexo, cl. 18.11",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "Classe Até R$ 200.000.000,00 (duzentos 0,12% a.a. (doze centésimos por R$ 11.300,00 (onze mil e milhões de reais) cento ao ano) trezentos reais) A partir de R$ 200.000.000,00 0,11% a.a. (onze centésimos por R$ 11.300,00 (onze mil e (duzentos milhões de reais) cento ao ano) trezentos reais) 18.12. Taxa"
     }
    ],
    "legacy": {
@@ -644,14 +608,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 24,
-     "clause": "Apêndice, cl. 7.1.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "que o somatório dessas parcelas não exceda o montante total da Taxa de Administração. 7.1.3. A Administradora não fará jus a taxa de performance e não serão cobradas taxas de ingresso, de performance e/ou de saída. 7.1.4. A Taxa de Administração não inclui as despesas com publicações de editais e convocação de Assembleias Gerais de Cotistas, tampouco as despesas com a contratação de auditoria especializada, classificação de risco ou assessoria legal ao Fundo. 7.1.5. Adicionalmente, a título de revisão dos documentos do Fundo e implantação do Fundo perante os órgãos reguladores, será devido à Administradora o valor correspondente a R$ 35.000,00 (trinta e cinco mil reais), em parcela única, na data da primeira integralização de cotas do Fundo. 7.1.6."
+     "date": "26/10/2026",
+     "page": 60,
+     "clause": "Anexo, cl. 18.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "desde que o somatório dessas parcelas não exceda o montante total da Taxa de Administração. 18.4. O Administrador não fará jus a taxa de performance e não serão cobradas taxas de ingresso, de performance e/ou de saída. 18.5. A Taxa de Administração não inclui as despesas com publicações de editais e convocação de Assembleias Gerais de Cotistas, tampouco as despesas com a contratação de auditoria especializada, classificação de risco ou assessoria legal ao Fundo. 18.6. Adicionalmente, a título de revisão dos documentos do Fundo e implantação do Fundo perante os órgãos reguladores, será devido ao Administrador o valor correspondente a R$ 35.000,00 (trinta e cinco mil reais), em parcela única, na data da primeira integralização de cotas do Fundo. 18.7. Para"
     }
    ]
   },
@@ -670,21 +634,21 @@
    "sources": []
   },
   "administrator": {
-   "display": "Oliveira Trust DTVM",
+   "display": "Intrag DTVM",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 81,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "de significa a 1ª (primeira) data de integralização de Cotas do Fundo. Integralização” “Administradora” significa a OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., sociedade devidamente autorizada pela CVM a administrar carteiras de títulos e valores mobiliários, por meio do Ato Declaratório nº 6.696, de 21 de fevereiro de 2002, inscrita no CNPJ sob o n° 36.113.876/0001-91, com sede na cidade do Rio de Janeiro, estado do Rio de Janeiro, na Avenida das Américas, nº 3434, Bloco 07, Sala 201, CEP 22640-100, Barra da Tijuca. “Agência de significa a agência classificadora de risco devidamente habilitada para Classificação de tanto pela CVM, contratada pelo Fundo, caso aplicável, para classificar Risco” o risco das Cotas Seniores e das Cotas Subordinadas Mezanino, caso aplicável, que poderá ser escolhida pela Administradora dentre as seguintes empres"
+     "date": "26/10/2026",
+     "page": 2,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "AL 1. Definições “1ª Data de Integralização” significa a 1ª (primeira) data de integralização de Cotas do Fundo. “Administrador”: é a INTRAG DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA. “Agente de Cobrança” significa o Cedente Altomax, atuando como agente de cobrança dos Direitos Creditórios Inadimplidos. “Agência de Classificação de Risco” significa a agência classificadora de risco devidamente habilitada para tanto pela CVM, contratada pelo Fundo, caso aplicável, para classificar o risco das Cotas Seniores e das Cotas Subordinadas Mezanino, caso aplicável, que poderá ser escolhida pelo Administrador dentre as seguintes empresas: Standard & Poor’s Ratings do Brasil Ltda., Fitch Ratings Brasil Ltda."
     }
    ],
    "legacy": {
@@ -700,14 +664,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 92,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "ADE LIMITADA, inscrito no CNPJ sob o nº 58.288.437/0001-52. “Gestora” significa a KANASTRA ADMINISTRAÇÃO DE RECURSOS LTDA., instituição devidamente autorizada pela CVM para prestação dos serviços de administração de carteira de títulos e valores mobiliários através do Ato Declaratório nº 19.724, expedido em 7 de abril de 92 / 108 Docusign Envelope ID: 8542C63A-D2F9-489A-BCB3-2F927728BA20 2022, inscrita no CNPJ/MF sob o nº 44.870.662/0001-98, com sede na Cidade de Uberlândia, Estado de Minas Gerais, na Avenida dos Vinhedos, nº 71, sala 802, Bairro Jardim Sul, CEP 38411-848, ou sua sucessora a qualquer título. “Grupo Econômico” significa, para os fins deste Regulamento, as pessoas naturais controladoras, as entidades por estas controladas, direta ou"
+     "date": "26/10/2026",
+     "page": 8,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "é o ALTOMAX FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS SEGMENTO RECEBÍVEIS COMERCIAIS DE RESPONSABILIDADE LIMITADA. “Gestor”: é a Kanastra Administração de Recursos LTDA., sociedade limitada, com sede na cidade de Uberlândia, estado de Minas Gerais, na Avenida dos Vinhedos, nº 71, Torre Empresarial Sul, 8º andar, sala 802, Bairro Jardim Sul, CEP 38411-848, inscrita no CNPJ sob o nº 44.870.662/0001-98, autorizada pela CVM a prestar o serviço de gestão de carteira de valores mobiliários por meio do Ato Declaratório da CVM nº 19.724, de 07 de abril de 2022. “IGP-DI/FGV”: é o Índice Geral de Preços - Disponibilidade Interna, calculado e divulgado pela Fundação Getúlio Vargas. “IGP-M/FGV”: é o Índice Geral de Preços do Mercado, calculado e divulgado pela Fundação Getúlio Vargas. “Inconsistência Relevante”: significa qualquer situação em que sejam identificadas, pelo Gestor, inconsistências individuais que afetem a existência dos Direitos Creditórios, em pelo menos 5% (cinco por cento) dos itens verificados, considerando-se 95% (noventa e cinco por cento) de intervalo de confiança, caso seja aplicável a verificação por amostragem."
     }
    ],
    "legacy": {
@@ -716,32 +680,32 @@
    }
   },
   "custodian": {
-   "display": "Oliveira Trust DTVM (a administradora)",
+   "display": "Limine Trust DTVM (0,08% a.a.; mín. R$ 10 mil/mês)",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 87,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "86 / 108 Docusign Envelope ID: 8542C63A-D2F9-489A-BCB3-2F927728BA20 “Custodiante” significa a Administradora, atuando como custodiante do Fundo. “CVM” significa a Comissão de Valores Mobiliários. “Data da 1ª Significa a data em que os recursos decorrentes da 1ª (primeira) Integralização” integralização de determinada Série de Cotas Seniores, de determinada Série ou Subclasse de Cotas Subordinadas Mezanino, caso aplicável, ou da Subclasse de Cotas Subordinadas Júnior são colocados pelos investidores à disposição do Fundo, nos termos deste Regulamento, a qual deverá ser, necessariamente, um Dia Útil. “Data de Envio do significa todo 7º (sétimo) Dia Útil de cada mês. Relatório de Monitoramento” “Data de Pagamento” significa cada uma das datas em que serão realizadas as amortizações das Cotas, conforme previstas no Re"
+     "date": "26/10/2026",
+     "page": 5,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "os pelo Gestor para que os Direitos Creditórios possam ser adquiridos pelo Fundo, conforme definidos neste Regulamento. “Custodiante”: é a Limine Trust Distribuidora de Títulos e Valores Mobiliários S.A., com sede na cidade de São Paulo, Estado de São Paulo, Avenida Doutor Cardoso de Melo, nº 1184 – 9º andar, conjunto 91, inscrita no CNPJ sob o nº 24.361.690/0001-72, devidamente autorizada à prestação dos serviços de administração de carteira de títulos e valores mobiliários através do Ato Declaratório da CVM nº 16.206, de 08 de maio de 2018, responsável pelos serviços de custódia e controle dos valores mobiliários integrantes da carteira do Fundo, nos termos da Resolução CVM nº 32, de 19 de maio de 2021, não abrangendo os serviços previstos na Seção IV do Capítulo VIII do Anexo II da Resolução CVM 175/22. “Custodiante do Direito Creditório”: é a Kanastra Administração de Recursos Ltda., com sede na cidade de Uberlândia, Estado de Minas Gerais, Avenida dos Vinhedos, n."
     },
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 81,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "de significa a 1ª (primeira) data de integralização de Cotas do Fundo. Integralização” “Administradora” significa a OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., sociedade devidamente autorizada pela CVM a administrar carteiras de títulos e valores mobiliários, por meio do Ato Declaratório nº 6.696, de 21 de fevereiro de 2002, inscrita no CNPJ sob o n° 36.113.876/0001-91, com sede na cidade do Rio de Janeiro, estado do Rio de Janeiro, na Avenida das Américas, nº 3434, Bloco 07, Sala 201, CEP 22640-100, Barra da Tijuca. “Agência de significa a agência classificadora de risco devidamente habilitada para Classificação de tanto pela CVM, contratada pelo Fundo, caso aplicável, para classificar Risco” o risco das Cotas Seniores e das Cotas Subordinadas Mezanino, caso aplicável, que poderá ser escolhida pela Administradora dentre as seguintes empres"
+     "date": "26/10/2026",
+     "page": 62,
+     "clause": "Anexo, cl. 18.20",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "rteira do Fundo; e (ii) previstos nos termos da regulamentação aplicável, serão suportados pelo Administrador. 18.21. .O Fundo pagará ao Custodiante, pela prestação dos serviços de custódia, o valor correspondente a 0,08% (oito centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 250.000.000,00 (duzentos e cinquenta milhões de reais), de 0,068% (sessenta e oito milésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo entre R$ 250.000.000,00 (duzentos e cinquenta milhões de reais) e R$ 500.000.000,00 (quinhentos milhões de reais), de 0,0575% (quinhentos e setenta e cinco décimos de milésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo que exceder R$ 500.000.000,00 (quinhentos milhões de reais), respeitado o valor mínimo mensal de R$ 10.000,00 (dez mil reais), a ser corrigido anualmente pela variação acumulada do IPCA, a partir da data de início do funcionamento do Fundo, e acrescido dos tributos incidentes sobre a remuneração (ISS, PIS, CSLL, IRRF e COFINS e outros que porventura venham a incidir), nas alíquotas vigentes nas respectivas datas de pagamento. 18.22."
     }
    ],
    "legacy": {
@@ -750,11 +714,27 @@
    }
   },
   "servicer": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Cedente Altomax",
+   "status": "confirmed",
    "unit": "entity",
-   "reason": "Agente de cobrança não nomeado no trecho lido",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374796",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 2,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "a de integralização de Cotas do Fundo. “Administrador”: é a INTRAG DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA. “Agente de Cobrança” significa o Cedente Altomax, atuando como agente de cobrança dos Direitos Creditórios Inadimplidos. “Agência de Classificação de Risco” significa a agência classificadora de risco devidamente habilitada para tanto pela CVM, contratada pelo Fundo, caso aplicável, para classificar o risco das Cotas Seniores e das Cotas Subordinadas Mezanino, caso aplicável, que poderá ser escolhida pelo Administrador dentre as seguintes empresas: Standard & Poor’s Ratings do Brasil Ltda., Fitch Ratings Brasil Ltda."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "investors": {
    "display": "n/d",
@@ -764,21 +744,21 @@
    "sources": []
   },
   "duration": {
-   "display": "Indeterminado",
+   "display": "Indeterminado; classe fechada",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 3,
-     "clause": "Apêndice, cl. 1.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "de dezembro de 1976, conforme alterada, constituído sob a forma de condomínio fechado de natureza especial, com prazo de duração indeterminado, regido pelo presente Regulamento, pela Resolução CMN nº 2.907, conforme alterada, pela Resolução CVM nº 175, conforme alterada, pelos artigos 1.368-C a 1.368-F do Código Civil e pelas demais disposições legais e regulamentares aplicáveis. 1.2. Os termos e expressões utilizados neste Regulamento quando iniciados por letra maiúscula têm o significado a eles atribuídos no Complemento I ao presente Regulamento. Além disso, (a) sempre que exigido pelo contexto, as definições contidas neste Regulamento aplicar-se-ão tanto no singular, quanto no plural, e o gênero masculino incluirá o feminino e vice- versa; (b) referências a qualquer documento ou outros instrumentos incluem todas as suas alterações, substituições, consolidações e respectivas complementações, salvo se expressamente disposto de forma diferente; (c) referências a disposições legais e normativas serão interpretadas como referências às disposições conforme alteradas, estendidas, consolidadas ou reformuladas;"
+     "date": "26/10/2026",
+     "page": 27,
+     "clause": "Anexo, cl. 3.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "em regime fechado, de modo que as Cotas somente poderão ser resgatadas em caso de liquidação da respectiva Subclasse. 3.2. A Classe terá prazo de duração indeterminado, sendo que a sua eventual liquidação deverá ser objeto de prévia deliberação em Assembleia Geral de Cotistas. 4. CATEGORIA 4.1. O FUNDO é constituído sob a forma de um fundo de investimento em direitos creditórios, regido nos termos deste regulamento (“Regulamento”) e da regulamentação aplicável. 2 OBJETIVO DO FUNDO E POLÍTICA DE INVESTIMENTO, DE COMPOSIÇÃO E DE DIVERSIFICAÇÃO DA CARTEIRA 5.1."
     }
    ],
    "legacy": {
@@ -794,14 +774,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1240668",
+     "document_id": "1374796",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "24/02/2026",
-     "page": 10,
-     "clause": "Apêndice",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1240668",
-     "excerpt": "tos Creditórios - Adicionais, não haverá limitação de concentração por Devedor; (h) o Valor Presente dos Direitos Creditórios – Duplicatas devidos pelos 10 (dez) maiores Devedores, excetuados os Devedores Especiais, será limitado a 25% (vinte e cinco por cento) do patrimônio líquido do Fundo, a ser verificado considerando-se pro forma cada cessão de Direitos Creditórios – Duplicatas ao Fundo, conforme consulta de Devedores por grupo econômico mais recente realizada pela Gestora, sendo que, na hipótese de aporte nas Cotas Subordinadas Júnior, o limite de concentração pelos 10 (dez) maiores Devedores poderá ser aumentado no limite do Excesso de Subordinação. No caso dos Direitos Creditórios – Recebíveis de Cartão e dos Direitos Creditórios - Adicionais, não haverá limitação de concentração por Devedor; (i) os Direitos Creditórios – Duplicatas devem ser originados pelos Cedentes – Duplicatas;"
+     "date": "26/10/2026",
+     "page": 35,
+     "clause": "Anexo, cl. 6.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374796",
+     "excerpt": "dos Direitos Creditórios – Adicionais, não haverá limitação de concentração por Devedor; (h) o Valor Presente dos Direitos Creditórios – Duplicatas devidos pelos 10 (dez) maiores Devedores, excetuados os Devedores Especiais, será limitado a 25% (vinte e cinco por cento) do patrimônio líquido do Fundo, a ser verificado considerando-se pro forma cada cessão de Direitos Creditórios – Duplicatas ao Fundo, conforme consulta de Devedores por grupo econômico mais recente realizada pelo Gestor, sendo que, na hipótese de aporte nas Cotas Subordinadas Júnior, o limite de concentração pelos 10 (dez) maiores Devedores poderá ser aumentado no limite do Excesso de Subordinação. No caso dos Direitos Creditórios – Recebíveis Cartão e dos Direitos Creditórios – Adicionais, não haverá limitação de concentração por Devedor; (i) os Direitos Creditórios – Duplicatas devem ser originados pelos Cedentes – Duplicatas; (j"
     }
    ],
    "value": 10.0,

@@ -1,0 +1,777 @@
+{
+ "schema_version": 1,
+ "cnpj": "28671081000170",
+ "name": "HERCULES FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS MULTISSETORIAL",
+ "fund_type": "Duplicatas/multicedente",
+ "reviewed_at": "2026-12-25T21:20:35Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "1056036",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "08/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Duplicatas/multicedente",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "Duplicatas (≥ 50% do PL), cheques até 15% e contratos até 35%",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 63,
+     "clause": "Anexo IV, cl. 5.29",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "CRITÉRIOS DE ELEGIBILIDADE 5.30. A Classe somente poderá adquirir Direitos Creditórios que atendam, cumulativamente, na respectiva Data de Aquisição, sem prejuízo dos demais termos e condições previstos neste Anexo Descritivo, conforme aplicável, aos seguintes Critérios de Elegibilidade: a) tenham a taxa mínima de cessão correspondente a 150% da taxa CDI OVER, exceto no caso de renegociação de dívida; b) somente Direitos Creditórios que não estejam vencidos e pendentes de pagamento na data da cessão; c) até 15% (quinze por cento) do PL poderão ser representados por cheques; d) no mínimo, 50% (cinquenta por cento) do PL deverá ser representado por duplicatas; e) até 20% (vinte por cento) do PL poderão ser representados por Direitos Creditórios de uma mesma Cedente, observado o disposto no item ‘g’ abaixo; f) até 15% (quinze por cento) do PL poderão ser representados por Direitos Creditórios de um mesmo Devedor/Sacado;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 63,
+     "clause": "Anexo IV, cl. 5.30",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "um mesmo Devedor/Sacado; g) até 100% (cem por cento) do PL poderá ser representado por Direitos Creditórios de Cedentes que sejam instituições financeiras, ou a elas equiparadas, autorizadas pelo Banco Central do Brasil; e h) até 35% (trinta e cinco por cento) do PL poderá ser representado por Direitos Creditórios representados por contratos. 5.31. O Gestor será responsável por verificar e validar os Critérios de Elegibilidade até a Data de Aquisição, nos termos da regulamentação vigente, sendo que o terceiro por ele subcontratado o auxiliará nesta verificação."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Não nomeado",
+   "status": "not_named",
+   "unit": "entity",
+   "reason": "",
+   "sources": []
+  },
+  "assignor": {
+   "display": "Não nomeado",
+   "status": "not_named",
+   "unit": "entity",
+   "reason": "",
+   "sources": []
+  },
+  "debtor": {
+   "display": "Pessoas físicas ou jurídicas, sacados dos títulos",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 48,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Devedores” Significam pessoas físicas e/ou jurídicas que figurem na qualidade de devedores dos Direitos Creditórios."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 63,
+     "clause": "Anexo IV, cl. 5.29",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "CRITÉRIOS DE ELEGIBILIDADE 5.30. A Classe somente poderá adquirir Direitos Creditórios que atendam, cumulativamente, na respectiva Data de Aquisição, sem prejuízo dos demais termos e condições previstos neste Anexo Descritivo, conforme aplicável, aos seguintes Critérios de Elegibilidade: a) tenham a taxa mínima de cessão correspondente a 150% da taxa CDI OVER, exceto no caso de renegociação de dívida; b) somente Direitos Creditórios que não estejam vencidos e pendentes de pagamento na data da cessão; c) até 15% (quinze por cento) do PL poderão ser representados por cheques; d) no mínimo, 50% (cinquenta por cento) do PL deverá ser representado por duplicatas; e) até 20% (vinte por cento) do PL poderão ser representados por Direitos Creditórios de uma mesma Cedente, observado o disposto no item ‘g’ abaixo; f) até 15% (quinze por cento) do PL poderão ser representados por Direitos Creditórios de um mesmo Devedor/Sacado;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "Cessão com ou sem coobrigação, conforme o contrato",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 46,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Contrato de Cessão” Significa o instrumento particular celebrado entre o Cedente e o Fundo (em benefício da Classe), e, na qualidade de intervenientes anuentes, o Gestor e o Consultor Especializado, o qual estabelece os termos e condições para a cessão de Direitos Creditórios pelo Cedente à Classe Única, podendo ser sem ou com coobrigação."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eligibility": {
+   "display": "Crédito não vencido; taxa ≥ 150% do CDI; ≥ 50% do PL em duplicatas",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 63,
+     "clause": "Anexo IV, cl. 5.29",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "CRITÉRIOS DE ELEGIBILIDADE 5.30. A Classe somente poderá adquirir Direitos Creditórios que atendam, cumulativamente, na respectiva Data de Aquisição, sem prejuízo dos demais termos e condições previstos neste Anexo Descritivo, conforme aplicável, aos seguintes Critérios de Elegibilidade: a) tenham a taxa mínima de cessão correspondente a 150% da taxa CDI OVER, exceto no caso de renegociação de dívida; b) somente Direitos Creditórios que não estejam vencidos e pendentes de pagamento na data da cessão; c) até 15% (quinze por cento) do PL poderão ser representados por cheques; d) no mínimo, 50% (cinquenta por cento) do PL deverá ser representado por duplicatas; e) até 20% (vinte por cento) do PL poderão ser representados por Direitos Creditórios de uma mesma Cedente, observado o disposto no item ‘g’ abaixo; f) até 15% (quinze por cento) do PL poderão ser representados por Direitos Creditórios de um mesmo Devedor/Sacado;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "15% do PL por devedor ou grupo; 10 maiores até 50%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 63,
+     "clause": "Anexo IV, cl. 5.29",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "CRITÉRIOS DE ELEGIBILIDADE 5.30. A Classe somente poderá adquirir Direitos Creditórios que atendam, cumulativamente, na respectiva Data de Aquisição, sem prejuízo dos demais termos e condições previstos neste Anexo Descritivo, conforme aplicável, aos seguintes Critérios de Elegibilidade: a) tenham a taxa mínima de cessão correspondente a 150% da taxa CDI OVER, exceto no caso de renegociação de dívida; b) somente Direitos Creditórios que não estejam vencidos e pendentes de pagamento na data da cessão; c) até 15% (quinze por cento) do PL poderão ser representados por cheques; d) no mínimo, 50% (cinquenta por cento) do PL deverá ser representado por duplicatas; e) até 20% (vinte por cento) do PL poderão ser representados por Direitos Creditórios de uma mesma Cedente, observado o disposto no item ‘g’ abaixo; f) até 15% (quinze por cento) do PL poderão ser representados por Direitos Creditórios de um mesmo Devedor/Sacado;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 64,
+     "clause": "Anexo IV, cl. 5.31",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "Cedentes pertencentes ao mesmo Grupo Econômico; b) a soma dos 10 (dez) maiores Cedentes e Grupos Econômicos de Cedentes poderá atingir o percentual máximo de 70% (setenta por cento) do PL; c) até 15% (quinze por cento) do PL poderão ser representados por Direitos Creditórios de Devedores/Sacados pertencentes ao mesmo Grupo Econômico; d) a soma dos 10 (dez) maiores Devedores/Sacados e Grupos Econômicos de Devedores/Sacados poderá atingir o percentual máximo de 50% (cinquenta por cento) do PL;"
+    }
+   ],
+   "value": 15.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "20% do PL; instituição financeira até 100%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 63,
+     "clause": "Anexo IV, cl. 5.30",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "s por cheques; d) no mínimo, 50% (cinquenta por cento) do PL deverá ser representado por duplicatas; e) até 20% (vinte por cento) do PL poderão ser representados por Direitos Creditórios de uma mesma Cedente, observado o disposto no item ‘g’ abaixo; f) até 15% (quinze por cento) do PL poderão ser representados por Direitos Creditórios de um mesmo Devedor/Sacado; g) até 100% (cem por cento) do PL poderá ser representado por Direitos Creditórios de Cedentes que sejam instituições financeiras, ou a elas equiparadas, autorizadas pelo Banco Central do Brasil; e h) até 35% (trinta e cinco por cento) do PL poderá ser representado por Direitos Creditórios representados por contratos. 5.31. O Gestor será responsável por verificar e validar os Critérios de Elegibilidade até a Data de Aquisição, nos termos da regulamentação vigente, sendo que o terceiro por ele subcontratado o auxiliará nesta verificação. A verificação pelo Gestor será considerada definitiva. CONDIÇÕES DE CESSÃO 63 530b3cd1-3b3c-4ce5-8e4e-50ea71ad209f 5.32."
+    }
+   ],
+   "value": 20.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "term_max": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não fixa prazo máximo do crédito",
+   "sources": []
+  },
+  "allocation": {
+   "display": "≥ 50% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 42,
+     "clause": "Anexo IV, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Alocação Mínima de Significa a alocação de, pelo menos, 50% (cinquenta por Investimento” cento) do Patrimônio Líquido em Direitos Creditórios Elegíveis."
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Mezanino / Subordinada júnior",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 52,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Subclasses” Significam, em conjunto ou isoladamente, conforme o caso, a Subclasse Sênior, as Subclasses Subordinada Mezanino e/ou a Subclasse Subordinada Júnior."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "50% · subord./PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 86,
+     "clause": "Anexo IV, cl. 10.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "as Cotas Subordinadas Juniores em circulação, dividido pelo Patrimônio Líquido da Classe) 10.1. Desde a data da primeira Emissão de Cotas Seniores até a última Data de Resgate, o Índice de Subordinação Sênior deverá ser igual ou superior a 50% (cinquenta por cento) de seu Patrimônio Líquido (“Índice de Subordinação Mínimo Sênior”). 10.2. Desde a data da primeira Emissão de Cotas Subordinadas Mezaninos até a última Data de Resgate, o Índice de Subordinação Mezanino deverá ser igual ou superior a 30% (trinta por cento) de seu Patrimônio Líquido (“Índice de Subordinação Mínimo Mezanino”). 10.3. Caso o Índice de Subordinação seja inferior ao Índice de Subordinação Mínimo, a Administradora deverá comunicar aos titulares de Cotas Subordinadas para que decidam se realizarão aporte adicional de recursos para o reenquadramento da Classe ao Índice de Subordinação Mínimo, mediante a emissão, subscrição e integralização de novas Cotas Subordinadas. 10.3.1."
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "30% · júnior/PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 86,
+     "clause": "Anexo IV, cl. 10.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "Desde a data da primeira Emissão de Cotas Subordinadas Mezaninos até a última Data de Resgate, o Índice de Subordinação Mezanino deverá ser igual ou superior a 30% (trinta por cento) de seu Patrimônio Líquido (“Índice de Subordinação Mínimo Mezanino”). 10.3. Caso"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 86,
+     "clause": "Anexo IV, cl. 10",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "(v) “Índice de Subordinação Mezanino” significa, caso haja Cotas Subordinadas Mezaninos em circulação, o valor determinado conforme fórmula abaixo: (Patrimônio Líquido da Classe representado pela soma do valor das Cotas Subordinadas Juniores em circulação, dividido pelo Patrimônio Líquido da Classe) 10.1. Desde a data da primeira Emissão de Cotas Seniores até a última Data de Resgate, o Índice de Subordinação Sênior deverá ser igual ou superior a 50% (cinquenta por cento) de seu Patrimônio Líquido (“Índice de Subordinação Mínimo Sênior”). 10.2."
+    }
+   ],
+   "value": 30.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_check": {
+   "display": "Aporte dos subordinados ou amortização extraordinária; resposta em 15 dias",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 86,
+     "clause": "Anexo IV, cl. 10.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "realizarão aporte adicional de recursos para o reenquadramento da Classe ao Índice de Subordinação Mínimo, mediante a emissão, subscrição e integralização de novas Cotas Subordinadas. 10.3.1. Caso os titulares das Cotas Subordinadas decidam que não realizarão o aporte adicional de recursos indicado no caput deste Artigo, ou não enviem resposta à 86 530b3cd1-3b3c-4ce5-8e4e-50ea71ad209f Administradora em 15 (quinze) dias contados da comunicação da Administradora prevista no caput deste Artigo, o Gestor poderá proceder com a"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "50% da parcela 10 dias úteis antes do pagamento; 100% 5 dias úteis antes",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 84,
+     "clause": "Anexo IV, cl. 9.13",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "com o seguinte cronograma: (a) até 10 (dez) dias úteis antes de cada Data de Pagamento ou Data de Resgate, o saldo da reserva deverá ser equivalente a 50% (cinquenta por cento) do valor integral da amortização ou resgate atualizado até a data da constituição da reserva, e (b) até 5 (cinco) dias úteis antes de cada Data de Pagamento ou Data de Resgate, o saldo da reserva deverá ser equivalente a 100% (cem por cento) do valor integral da amortização ou resgate atualizado até a data da constituição da reserva. 9.14. Dação em Pagamento de Direitos Creditórios e Ativos Financeiros. Caso a Classe não detenha, no caso de liquidação antecipada do Classe e/ou do Fundo, recursos em moeda corrente nacional suficientes para efetuar o pagamento do Resgate devido com relação às Cotas, as Cotas poderão ser resgatadas por meio de dação em pagamento de Direitos Creditórios Adquiridos e Ativos Financeiros em espécie aos Cotistas com a entrega da totalidade dos Direitos Creditórios Adquiridos e dos Ativos Financeiros integrantes da Carteira. 9.15."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Por grupos de créditos semelhantes, com efeito vagão por devedor",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 109,
+     "clause": "Anexo IV, cl. 14.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "14.7. A provisão para Devedores duvidosos atingirá os demais créditos do mesmo Devedor, ou seja, ocorrerá o chamado “efeito vagão”. CAPÍTULO DÉCIMO QUINTO – DIVULGAÇÃO DE INFORMAÇÕES 15. Divulgação de Fatos Relevantes. O Administrador é obrigada a divulgar, ampla e imediatamente, qualquer ato ou fato relevante relativo à Classe, por meio de comunicado enviado aos Cotistas da Classe Única, de modo a garantir aos Cotistas acesso às informações que possam, direta ou indiretamente, influir em suas decisões de adquirir, alienar ou manter suas Cotas, se for o caso, observado que é responsabilidade dos demais prestadores de serviços, especialmente do Gestor, informar imediatamente ao Administrador sobre os fatos relevantes que venham a ter conhecime"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 108,
+     "clause": "Anexo IV, cl. 14.5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "regras abaixo de PDD adotadas pela Classe. O valor ajustado em razão do reconhecimento das referidas perdas e provisões passará a constituir a nova base de custo, admitindo-se a reversão de tais perdas e provisões, desde que por motivo justificado subsequente ao que levou ao seu reconhecimento, limitada aos seus respectivos valores, acrescidos dos rendimentos auferidos: 108 530b3cd1-3b3c-4ce5-8e4e-50ea71ad209f (a) serão formados grupos de Direitos Creditórios com características comuns. (b) a formação desses grupos estará embasada em três fatores: (i) a localização geográfica dos Devedores;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "Recompra no mês acima de 15% do PL; atraso de 30 a 60 dias acima de 10% do PL",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 87,
+     "clause": "Anexo IV, cl. 11",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "ores na respectiva Data de Pagamento, observado o prazo de cura de 2 (dois) Dias Úteis; (v) cessaçao pela Consultora Especializada, a qualquer tempo e por qualquer motivo, da prestaçao dos serviços para o Fundo; (vi) Caso as recompras realizadas no mes ultrapassem o limite de 15% (quinze por cento) do PL do Fundo; 87 530b3cd1-3b3c-4ce5-8e4e-50ea71ad209f (vii) Caso, por mais de 15 (quinze) dias corridos consecutivos, os Direitos Creditorios vencidos ha mais de 30 (trinta) dias e ate 60 (sessenta) dias, em seus valores nominais, representem mais de 10% (dez) por cento do PL do Fundo, desde que nao tenha alienaçao fiduciaria de imovel deste credito vencido; ou (viii) Caso os investidores das Cotas da Subclasse Subordinada Junior nao sejam,majoritariamente, socios ou partes relacionadas da Consultora Especializada do Fundo. 11.1. Qualquer parte poderá notificar por escrito o Administrador, o Gestor e o Custodiante sobre a ocorrência de qualquer dos Eventos de Avaliação indicados no item 11 acima, que lhe chegar ao conhecimento."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "PL até o valor da sênior; PL médio abaixo de R$ 1 mi por 90 dias, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 89,
+     "clause": "Anexo IV, cl. 11.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "falta de quórum, o Evento de Avaliação constituirá um Evento de Liquidação Antecipada, devendo, nesta hipótese, ser convocada Assembleia Especial para deliberar a respeito do Evento de Liquidação Antecipada, na forma das disposições abaixo deste Capítulo. 11.7. Eventos de Liquidação Antecipada. Além das hipóteses previstas na regulamentação, são considerados Eventos de Liquidação Antecipada da Classe qualquer das seguintes ocorrências: (i) se quaisquer Eventos de Avaliação forem considerados Eventos de Liquidação Antecipada; (ii) se o Patrimônio Líquido da Classe se tornar igual ou inferior à soma do valor de todas as Cotas Seniores; (iii) se, durante 90 (noventa) dias consecutivos (incluindo os primeiros 3 (três) meses de operação da Classe), o Patrimônio Líquido diário médio for inferior a R$ 1.000.000,00 (um milhão de reais);"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "Revolvência permitida, com novas compras após a liquidação dos créditos",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 58,
+     "clause": "Anexo IV, cl. 5.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "de revolvência dos Direitos Creditórios, de forma que, após a liquidação dos Direitos Creditórios Adquiridos, novos Direitos Creditórios serão adquiridos pela Classe. 5.4. A Classe deverá, para fins da Resolução CVM 175/22, ter atingido a Alocação Mínima de Investimento até o final do prazo de 180 (cento e oitenta) dias corridos contados da primeira Data de Emissão das Cotas. 5.5."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "amortization": {
+   "display": "Júnior só antes da sênior e da mezanino se mantida a subordinação",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 46,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "Mezaninos. Será admitida a Amortização das Cotas Subordinadas Juniores antes da Amortização e/ou Resgate das Cotas Seniores e das Cotas Subordinadas Mezaninos apenas quando tais eventos não desenquadrarem a Classe em relação ao Índice de Subordinação Mínimo Seniores e Índice de 46 530b3cd1-3b3c-4ce5-8e4e-50ea71ad209f Subordinação Mínimo Mezanino, bem como não estiver em curso um Evento de Avaliação e/ou Evento de Liquidação."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "admin_fee": {
+   "display": "0,30% a.a. do PL; mínimo de R$ 15 mil/mês do 2º ano em diante",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 56,
+     "clause": "Anexo IV, cl. 4.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "ais encargos, fica estipulado desde já o pagamento dos seguintes valores por esta Classe Única: (a) Taxa de Administração. Pelos serviços de administração, custódia e controladoria, o equivalente a 0,30% a.a. (trinta centésimos por cento ao ano) incidente sobre o Patrimônio Líquido do Fundo, assegurado o pagamento mínimo mensal de R$ 14.500,00 (quatorze mil e quinhentos reais) nos doze primeiros meses de operação e de R$ 15.000,00 (quinze mil reais) a partir do segundo ano de operação, corrigido anualmente pela variação positiva do IGP-M (“Taxa de Administração”); (b) Taxa de Gestão. Pelos serviços a serem desempenhados pelo Gestor, será devido pela Classe Única taxa de gestão equivalente a equivalente a 0,25% a.a. (vinte e cinco centésimos por cento ao ano) incidente sobre o Patrimônio Líquido do Fundo, assegurado o pagamento mínimo mensal de R$ 3.000,00 (três mil reais) nos doze primeiros meses de operação e de R$ 3.500,00 (três mil e quinhentos reais) a partir do segundo ano de operação, corrigido anualmente pela variação positiva IGP-M (“Taxa de Gestão”);"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "0,25% a.a. do PL; mínimo de R$ 3,5 mil/mês do 2º ano em diante",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 56,
+     "clause": "Anexo IV, cl. 4.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "va do IGP-M (“Taxa de Administração”); (b) Taxa de Gestão. Pelos serviços a serem desempenhados pelo Gestor, será devido pela Classe Única taxa de gestão equivalente a equivalente a 0,25% a.a. (vinte e cinco centésimos por cento ao ano) incidente sobre o Patrimônio Líquido do Fundo, assegurado o pagamento mínimo mensal de R$ 3.000,00 (três mil reais) nos doze primeiros meses de operação e de R$ 3.500,00 (três mil e quinhentos reais) a partir do segundo ano de operação, corrigido anualmente pela variação positiva IGP-M (“Taxa de Gestão”); (c) Remuneração da Consultora Especializada. Pelos serviços a serem desempenhados pelo Consultor Especializado, será devida pela Classe Única uma remuneração mensal equivalente a R$ 300.000,00 (Trezentos mil) reais, corrigida anualmente pela variação positiva do IGP-M; (d) Remuneração do Agente de Cobrança Extrajudicial."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não menciona taxa de performance",
+   "sources": []
+  },
+  "target_senior": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "administrator": {
+   "display": "Singulare CTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 5,
+     "clause": "Anexo IV, cl. 1.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Administrador” Significa a SINGULARE CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., inscrita no CNPJ sob o nº 62.285.390/0001-40, com sede na cidade de São Paulo, Estado de São Paulo, na Avenida Rebou"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Ouro Preto Gestão de Recursos",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 8,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Gestor” Significa a OURO PRETO GESTÃO DE RECURSOS S.A., inscrita no CNPJ sob o nº 11.916.849/0001-26, com sede na 8 530b3cd1-3b3c-4ce5-8e4e-50ea71ad209f"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "Singulare CTVM (o administrador)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 7,
+     "clause": "Anexo IV",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Custodiante” Significa a SINGULARE CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., inscrita no CNPJ sob o nº 62.285.390/0001-40, com sede na cidade de São Paulo, Estado de São Paulo, na Avenida Reb"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 5,
+     "clause": "Anexo IV, cl. 1.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Administrador” Significa a SINGULARE CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., inscrita no CNPJ sob o nº 62.285.390/0001-40, com sede na cidade de São Paulo, Estado de São Paulo, na Avenida Rebou"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Double Prestação de Serviços; escritórios de advocacia (judicial)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 42,
+     "clause": "Anexo IV, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Agente de Cobrança Significa a DOUBLE PRESTAÇÃO DE SERVIÇOS LTDA., com Extrajudicial” sede na Cidade de São Paulo, Estado de São Paulo, na Rua Correia de Melo, nº 192, Conj 56, Bom Retiro, CEP: 01123-020, inscrita no CNPJ sob o nº 28.185.073/0001-14, responsável pela cobrança extrajudicial dos Direitos Creditórios Inadimplidos."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 42,
+     "clause": "Anexo IV, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "“Agente de Cobrança Significa eventuais escritórios de advocacia contratados pelo Judicial” Fundo, em benefício da Classe, responsáveis pela cobrança judicial dos Direitos Creditórios Inadimplidos."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores qualificados",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 54,
+     "clause": "Anexo IV, cl. 2.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "2.3. Público-Alvo. O público-alvo da Classe Única é composto exclusivamente por Investidores Qualificados, definidos no presente Anexo como Investidores Autorizados, definidos como tal pela regulamentação editada pela CVM. 2.3.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado; classe fechada",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 12,
+     "clause": "Anexo IV, cl. 2.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": ".907, pelo Código Civil, e pelas demais disposições legais e normativas que lhe forem aplicáveis. 2.2. O Fundo terá prazo de duração indeterminado, sendo que cada Classe, Subclasse e série de Cotas possuirá prazo de duração próprio, conforme descrito no respectivo Anexo Descritivo, Apêndice e Suplemento, conforme o caso. Não obstante o disposto acima, o Fundo será liquidado quando da amortização integral de todas as suas Cotas, podendo ainda ser liquidado por deliberação da Assembleia Geral em conformidade com o disposto neste Regulamento. 2.3. O patrimônio do Fundo será formado inicialmente pela Classe Única, na forma do §3º do artigo 5º da parte geral da Resolução CVM 175/22. As características e os direitos, assim como as condições de emissão, subscrição, integralização, remuneração, amortização e resgate da Classe Única serão descritos no Anexo Descritivo da Classe Única e em seus respectivos Apêndices e Suplementos, os quais integram o presente Regulamento. 2.3.1."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 53,
+     "clause": "Anexo IV, cl. 2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "BLICO-ALVO DA CLASSE, COMPOSIÇÃO DO PATRIMÔNIO, e RESPONSABILIDADE 2. A presente Classe Única foi constituída sob a forma de condomínio fechado, classificada como Classe de investimento em Direitos Creditórios, de responsabilidade ilimitada, com prazo de duração indeterminado, integrante do Fundo e disciplinada pela Resolução CVM 175/22 e demais disposições legais e regulamentares aplicáveis, e será regida pelo presente Anexo Descritivo da Classe Única. 53 530b3cd1-3b3c-4ce5-8e4e-50ea71ad209f 2.1. Objeto. A Classe Única é uma comunhão de recursos destinados, preponderantemente, à aquisição de Direitos Creditórios Elegíveis e demais Ativos Financeiros, durante seu prazo de vigência, de acordo com a Política de Investimento descrita no Capítulo Quinto deste Anexo Descritivo, e conforme previsto na Resolução CVM 175/22, conforme aplicável. 2.2. Classificação ANBIMA. Nos termos das normas da ANBIMA que regem a classificação de fundos de investimento, a Classe é classificada no tipo FIDC Fomento Mercantil. 2.3. Público-Alvo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sacado_limit": {
+   "display": "15% do PL por devedor ou grupo; 10 maiores até 50%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 63,
+     "clause": "Anexo IV, cl. 5.29",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "CRITÉRIOS DE ELEGIBILIDADE 5.30. A Classe somente poderá adquirir Direitos Creditórios que atendam, cumulativamente, na respectiva Data de Aquisição, sem prejuízo dos demais termos e condições previstos neste Anexo Descritivo, conforme aplicável, aos seguintes Critérios de Elegibilidade: a) tenham a taxa mínima de cessão correspondente a 150% da taxa CDI OVER, exceto no caso de renegociação de dívida; b) somente Direitos Creditórios que não estejam vencidos e pendentes de pagamento na data da cessão; c) até 15% (quinze por cento) do PL poderão ser representados por cheques; d) no mínimo, 50% (cinquenta por cento) do PL deverá ser representado por duplicatas; e) até 20% (vinte por cento) do PL poderão ser representados por Direitos Creditórios de uma mesma Cedente, observado o disposto no item ‘g’ abaixo; f) até 15% (quinze por cento) do PL poderão ser representados por Direitos Creditórios de um mesmo Devedor/Sacado;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 64,
+     "clause": "Anexo IV, cl. 5.31",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "Cedentes pertencentes ao mesmo Grupo Econômico; b) a soma dos 10 (dez) maiores Cedentes e Grupos Econômicos de Cedentes poderá atingir o percentual máximo de 70% (setenta por cento) do PL; c) até 15% (quinze por cento) do PL poderão ser representados por Direitos Creditórios de Devedores/Sacados pertencentes ao mesmo Grupo Econômico; d) a soma dos 10 (dez) maiores Devedores/Sacados e Grupos Econômicos de Devedores/Sacados poderá atingir o percentual máximo de 50% (cinquenta por cento) do PL;"
+    }
+   ],
+   "value": 15.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Multicedente com ao menos 50% do PL em duplicatas; subordinação de 50%, júnior de 30% e devedor até 15%.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

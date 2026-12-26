@@ -1,0 +1,833 @@
+{
+ "schema_version": 1,
+ "cnpj": "23216398000101",
+ "name": "MULTIPLICA FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA",
+ "fund_type": "Duplicatas/multicedente",
+ "reviewed_at": "2026-12-25T21:22:51Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "1374074",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "26/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Duplicatas/multicedente",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "Duplicatas eletrônicas, cheques, CCBs, cartão e contratos",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 56,
+     "clause": "Anexo, cl. 11.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "I)no caso de Direitos Creditórios representados por duplicatas, as duplicatas deverão ser eletrônicas e endossadas por meio de assinatura digital pela Cedente ao Fundo; a verificação e a guarda das duplicatas eletrônicas serão realizadas, de forma individualizada, pelo Custodiante, na data da cessão dos Direitos Creditórios por elas representados. A Consultora, no prazo de até 10 (dez) dias após a cada cessão, enviará para a Certificadora o arquivo eletrônico com a chave da nota fiscal vinculada a cada duplicata e na hipótese de nota fiscal física, deverá ser feito upload da imagem da nota e encaminhada ao Custodiante."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 56,
+     "clause": "Anexo, cl. 11.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "II) No caso de Direitos Creditórios representados por cheques, a Consultora recomendará a aquisição dos Direitos Creditórios ao Fundo, observado, ainda, o atendimento aos Critérios de elegibilidade, conforme descrito no presente Regulamento, as Cedentes enviarão os cheques para o Banco Cobrador em até 3 (três) dias úteis contados a partir da data de cessão dos Direitos Creditórios; a verificação e a guarda dos cheques serão realizadas pelo Banco Cobrador;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 61,
+     "clause": "Anexo, cl. 12.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Dia Útil imediatamente anterior. 12. CONDIÇÕES DE CESSÃO E CRITÉRIOS DE ELEGIBILIDADE 12.1. Os Direitos Creditórios somente poderão ser adquiridos pela Classe, na respectiva Data de Aquisição e Pagamento, caso atendam, cumulativamente, aos seguintes Critérios e Elegibilidade: a) o Fundo deverá observar, em cada aquisição de Direitos Creditórios, uma taxa mínima de cessão correspondente a 120% (cento e vinte por cento) da Taxa CDI, cujo objetivo é possibilitar ao Fundo o pagamento de todas as suas despesas e da remuneração esperada para as Cotas Seniores e para as Cotas Subordinadas se houver remuneração alvo para essa Classe; b) o Fundo somente poderá adquirir Direitos Creditórios que não estejam vencidos e pendentes de pagamento da data da cessão; c) os Direitos Creditórios representados por cheques devem representar, no máximo, 3 % (três por cento) do total da carteira de Direitos Creditórios do Fundo; d) os Direitos Creditórios representados por CCBs devem representar, no máximo, 20 % (vinte por cento) do Patrimonio Líquido do Fundo e ter prazo máximo de 720 (setecentos e vinte) dias;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Não nomeado",
+   "status": "not_named",
+   "unit": "entity",
+   "reason": "",
+   "sources": []
+  },
+  "assignor": {
+   "display": "Não nomeado",
+   "status": "not_named",
+   "unit": "entity",
+   "reason": "",
+   "sources": []
+  },
+  "debtor": {
+   "display": "Pessoas físicas ou jurídicas que compram dos cedentes",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 7,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "“Devedores” Pessoa física ou jurídica que adquire produtos ou contrata serviços com o Cedente e é a devedora dos Direitos Creditórios."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "Limites por cedente consideram o cedente coobrigado",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 56,
+     "clause": "Anexo, cl. 11.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Limites de concentração por Cedente: 58 i. O valor correspondente ao somatório do valor presente dos Direitos Creditórios de titularidade do Fundo, cedidos por cada Cedente coobrigado, será limitado a 10% (dez por cento) do Patrimônio Líquido do Fundo; e ii. O valor correspondente ao somatório do valor presente dos Direitos Creditórios de titularidade do Fundo, cedidos pelos 6 (seis) maiores Cedentes coobrigados, será limitado a 35% (trinta e cinco por cento) do Patrimônio Líquido do Fundo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eligibility": {
+   "display": "Não vencido; taxa ≥ 120% do CDI; CCB e cartão até 20% do PL; cheque até 3%",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 61,
+     "clause": "Anexo, cl. 12.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Dia Útil imediatamente anterior. 12. CONDIÇÕES DE CESSÃO E CRITÉRIOS DE ELEGIBILIDADE 12.1. Os Direitos Creditórios somente poderão ser adquiridos pela Classe, na respectiva Data de Aquisição e Pagamento, caso atendam, cumulativamente, aos seguintes Critérios e Elegibilidade: a) o Fundo deverá observar, em cada aquisição de Direitos Creditórios, uma taxa mínima de cessão correspondente a 120% (cento e vinte por cento) da Taxa CDI, cujo objetivo é possibilitar ao Fundo o pagamento de todas as suas despesas e da remuneração esperada para as Cotas Seniores e para as Cotas Subordinadas se houver remuneração alvo para essa Classe; b) o Fundo somente poderá adquirir Direitos Creditórios que não estejam vencidos e pendentes de pagamento da data da cessão; c) os Direitos Creditórios representados por cheques devem representar, no máximo, 3 % (três por cento) do total da carteira de Direitos Creditórios do Fundo; d) os Direitos Creditórios representados por CCBs devem representar, no máximo, 20 % (vinte por cento) do Patrimonio Líquido do Fundo e ter prazo máximo de 720 (setecentos e vinte) dias;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "10% do PL por sacado; 6 maiores até 35%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 57,
+     "clause": "Anexo, cl. 11.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Limites de concentração por Sacado: i. O valor correspondente ao somatório do valor presente dos Direitos Creditórios de titularidade do Fundo, devidos por cada Sacado, será limitado a 10% (dez por cento) do Patrimônio Líquido do Dia Útil imediatamente anterior; e ii. O Fundo poderá alocar, no máximo, 35% (trinta e cinco por cento) do Patrimônio Líquido do Dia Útil imediatamente anterior em Direitos Creditórios devidos pelos 06 (seis) Sacados com maior concentração no Fundo."
+    }
+   ],
+   "value": 10.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "10% do PL por cedente; 6 maiores até 35%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 56,
+     "clause": "Anexo, cl. 11.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Limites de concentração por Cedente: 58 i. O valor correspondente ao somatório do valor presente dos Direitos Creditórios de titularidade do Fundo, cedidos por cada Cedente coobrigado, será limitado a 10% (dez por cento) do Patrimônio Líquido do Fundo; e ii. O valor correspondente ao somatório do valor presente dos Direitos Creditórios de titularidade do Fundo, cedidos pelos 6 (seis) maiores Cedentes coobrigados, será limitado a 35% (trinta e cinco por cento) do Patrimônio Líquido do Fundo."
+    }
+   ],
+   "value": 10.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "term_max": {
+   "display": "CCB 720 dias; cartão 365; exportação 240; prazo médio ≤ 90 dias úteis",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 61,
+     "clause": "Anexo, cl. 12.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Dia Útil imediatamente anterior. 12. CONDIÇÕES DE CESSÃO E CRITÉRIOS DE ELEGIBILIDADE 12.1. Os Direitos Creditórios somente poderão ser adquiridos pela Classe, na respectiva Data de Aquisição e Pagamento, caso atendam, cumulativamente, aos seguintes Critérios e Elegibilidade: a) o Fundo deverá observar, em cada aquisição de Direitos Creditórios, uma taxa mínima de cessão correspondente a 120% (cento e vinte por cento) da Taxa CDI, cujo objetivo é possibilitar ao Fundo o pagamento de todas as suas despesas e da remuneração esperada para as Cotas Seniores e para as Cotas Subordinadas se houver remuneração alvo para essa Classe; b) o Fundo somente poderá adquirir Direitos Creditórios que não estejam vencidos e pendentes de pagamento da data da cessão; c) os Direitos Creditórios representados por cheques devem representar, no máximo, 3 % (três por cento) do total da carteira de Direitos Creditórios do Fundo; d) os Direitos Creditórios representados por CCBs devem representar, no máximo, 20 % (vinte por cento) do Patrimonio Líquido do Fundo e ter prazo máximo de 720 (setecentos e vinte) dias;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 61,
+     "clause": "Anexo, cl. 12.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "ndo e ter prazo máximo de 720 (setecentos e vinte) dias; e) Os Direitos Creditórios representados por contratos de exportação podem representar até 100 % (cem por cento) da carteira de Direitos Creditórios do fundo e ter prazo máximo de 240 dias, desde que cada Direito Creditório tenha o domicílio de pagamento específico do Fundo; e f) Os direitos Creditórios oriundos de cartão, podem representar, no máximo, 20% (vinte por cento) do Patrimônio Líquido do Fundo e ter prazo máximo de 365 dias 63 Parágrafo Primeiro. As operações de aquisição dos Direitos Creditórios pelo Fundo deverão ser realizadas necessariamente com base na política de investimento estabelecida neste Regulamento e somente após a assinatura do Contrato de Cessão a ser celebrado pelo Fundo com a Cedente. A Consultora Especializada, antes da aquisição, será responsável pela verificação do atendimento dos Direitos Creditórios aos Critérios de Elegibilidade conforme definido neste Regulamento, independentemente da obrigação de validação pela Gestora ou terceiro subcontratado, dos Critérios de Elegibilidade. Parágrafo Segundo."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 62,
+     "clause": "Anexo, cl. 12.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "s e bastante para realizar as Cessões, ou possuir poderes outorgados pela Cedente para essa finalidade; c) o prazo médio ponderado dos Direitos Creditórios a vencer não poderá exceder 90 (noventa) dias úteis, calculado proforma antes da aquisição pretendida; d) os Direitos Creditórios deverão atender aos Limites de Concentração, nos termos do Capítulo 11. . 12.3. Observados os termos e as condições do presente Regulamento, a verificação do atendimento aos Critérios de Elegibilidade e as Condições de Cessão pela Gestora serão consideradas definitiva. 12.3.1. O desenquadramento de qualquer Direito Creditório a quaisquer Critérios de Elegibilidade, por qualquer motivo, após a sua cessão à Classe, não obrigará a sua alienação pela Classe, nem dará à Classe qualquer pretensão, recurso ou direito de regresso em face das Cedentes, da Administradora, da Gestora, de seus respectivos controladores, das sociedades 64 por elas direta ou indiretamente controladas, coligadas ou outras sociedades sob controle comum. 13. ORDEM DE ALOCAÇÃO DOS RECURSOS 13.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "allocation": {
+   "display": "> 50% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 56,
+     "clause": "Anexo, cl. 11.5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Em até 180 (cento e oitenta) dias do início de suas atividades, a Classe deve possuir parcela superior a 50% (cinquenta por cento) de seu Patrimônio Líquido representada por Direitos Creditórios (“Alocação Mínima”). 11.6. A composição da Carteira de"
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Mezanino / Subordinada júnior",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 51,
+     "clause": "Anexo, cl. 6.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "to deve configurar ou não um Evento de Liquidação. 6.3. As Cotas Subordinadas Mezanino e as Cotas Subordinadas Júnior somente poderão ser resgatadas totalmente após o resgate de todas as Cotas Seniores, sendo certo que as Cotas Subordinadas Júnior somente poderão ser resgatadas totalmente após o resgate integral das Cotas Subordinadas Mezanino, ressalvados os casos excepcionais previstos neste Regulamento. 6.4. As Cotas Subordinadas Mezanino poderão ser resgatadas parcialmente antes das Cotas Seniores, desde que seja respeitada A Razão de Garantia e/ou Índice de Subordinação. 53 6.5. É permitido o resgate parcial das Cotas Subordinadas Júnior no montante equivalente ao excesso de subordinação, ou seja, se as Cotas Subordinadas Júnior representarem mais de 15% (quinze por cento) do Patrimônio Líquido do Fundo, e se a somatória das Cotas Subordinadas (Mezanino e Junior) representarem mais de 45% (quarenta e cinco por cento) do Patrimônio Líquido do Fundo, podendo as Cotas Subordinadas serem resgatadas até estes limites. Parágrafo Primeiro."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 53,
+     "clause": "Anexo, cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "entual mínimo de 181,86% (cento e oitenta e um inteiros e oitenta e seis centésimos por cento) (a “Razão de Garantia”). Isso significa que, no mínimo, 45% (quarenta e cinco por cento) do Patrimônio Líquido do Fundo deve ser representado por Cotas Subordinadas Júnior e Cotas Mezanino, em conjunto (o “Indice de Subordinação”), sendo que, nono mínimo, 15% (quinze por cento) do Patrimônio Líquido deve ser representado por Cotas Subordinadas Junior. Parágrafo Primeiro. A Razão de Garantia e/ou Índice de Subordinação prevista no caput deste Artigo, deverá ser apurada diariamente, devendo o patrimônio líquido do Fundo ser composto minimamente por 15% (quinze por cento) de Cotas Subordinadas Júnior. 8.3. Na hipótese de desenquadramento do Índice de Subordinação, os respectivos Cotistas titulares das Cotas Subordinadas Júnior serão imediatamente informados pela Administradora, com cópia para a Gestora, para que decidam, a seu exclusivo critério, sobre a realização de aporte adicional de recursos destinado à recomposição do Índice de Subordinação Mínimo, mediante a emissão, subscrição e integralização de novas Cotas Subordinadas Júnior, observado o procedimento previsto na Cláusula 8.4 abaixo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "45% · subord./PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 53,
+     "clause": "Anexo, cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "entual mínimo de 181,86% (cento e oitenta e um inteiros e oitenta e seis centésimos por cento) (a “Razão de Garantia”). Isso significa que, no mínimo, 45% (quarenta e cinco por cento) do Patrimônio Líquido do Fundo deve ser representado por Cotas Subordinadas Júnior e Cotas Mezanino, em conjunto (o “Indice de Subordinação”), sendo que, nono mínimo, 15% (quinze por cento) do Patrimônio Líquido deve ser representado por Cotas Subordinadas Junior. Parágrafo Primeiro. A Razão de Garantia e/ou Índice de Subordinação prevista no caput deste Artigo, deverá ser apurada diariamente, devendo o patrimônio líquido do Fundo ser composto minimamente por 15% (quinze por cento) de Cotas Subordinadas Júnior. 8.3. Na hipótese de desenquadramento do Índice de Subordinação, os respectivos Cotistas titulares das Cotas Subordinadas Júnior serão imediatamente informados pela Administradora, com cópia para a Gestora, para que decidam, a seu exclusivo critério, sobre a realização de aporte adicional de recursos destinado à recomposição do Índice de Subordinação Mínimo, mediante a emissão, subscrição e integralização de novas Cotas Subordinadas Júnior, observado o procedimento previsto na Cláusula 8.4 abaixo."
+    }
+   ],
+   "value": 45.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "15% · júnior/PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 53,
+     "clause": "Anexo, cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "entual mínimo de 181,86% (cento e oitenta e um inteiros e oitenta e seis centésimos por cento) (a “Razão de Garantia”). Isso significa que, no mínimo, 45% (quarenta e cinco por cento) do Patrimônio Líquido do Fundo deve ser representado por Cotas Subordinadas Júnior e Cotas Mezanino, em conjunto (o “Indice de Subordinação”), sendo que, nono mínimo, 15% (quinze por cento) do Patrimônio Líquido deve ser representado por Cotas Subordinadas Junior. Parágrafo Primeiro. A Razão de Garantia e/ou Índice de Subordinação prevista no caput deste Artigo, deverá ser apurada diariamente, devendo o patrimônio líquido do Fundo ser composto minimamente por 15% (quinze por cento) de Cotas Subordinadas Júnior. 8.3. Na hipótese de desenquadramento do Índice de Subordinação, os respectivos Cotistas titulares das Cotas Subordinadas Júnior serão imediatamente informados pela Administradora, com cópia para a Gestora, para que decidam, a seu exclusivo critério, sobre a realização de aporte adicional de recursos destinado à recomposição do Índice de Subordinação Mínimo, mediante a emissão, subscrição e integralização de novas Cotas Subordinadas Júnior, observado o procedimento previsto na Cláusula 8.4 abaixo."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 53,
+     "clause": "Anexo, cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "“Indice de Subordinação”), sendo que, nono mínimo, 15% (quinze por cento) do Patrimônio Líquido deve ser representado por Cotas Subordinadas Junior. Parágrafo Primeiro. A Razão de Garantia e/ou Índice de Subordinação prevista no caput deste Artigo, deverá ser apurada diariamente, devendo o patrimônio líquido do Fundo ser composto minimamente por 15% (quinze por cento) de Cotas Subordinadas Júnior. 8.3."
+    }
+   ],
+   "value": 15.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_check": {
+   "display": "Diária; resposta dos cotistas em 15 dias e aporte facultativo em 30 dias",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 53,
+     "clause": "Anexo, cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "“Indice de Subordinação”), sendo que, nono mínimo, 15% (quinze por cento) do Patrimônio Líquido deve ser representado por Cotas Subordinadas Junior. Parágrafo Primeiro. A Razão de Garantia e/ou Índice de Subordinação prevista no caput deste Artigo, deverá ser apurada diariamente, devendo o patrimônio líquido do Fundo ser composto minimamente por 15% (quinze por cento) de Cotas Subordinadas Júnior. 8.3."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 53,
+     "clause": "Anexo, cl. 8.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "do o patrimônio líquido do Fundo ser composto minimamente por 15% (quinze por cento) de Cotas Subordinadas Júnior. 8.3. Na hipótese de desenquadramento do Índice de Subordinação, os respectivos Cotistas titulares das Cotas Subordinadas Júnior serão imediatamente informados pela Administradora, com cópia para a Gestora, para que decidam, a seu exclusivo critério, sobre a realização de aporte adicional de recursos destinado à recomposição do Índice de Subordinação Mínimo, mediante a emissão, subscrição e integralização de novas Cotas Subordinadas Júnior, observado o procedimento previsto na Cláusula 8.4 abaixo. O referido aporte adicional é facultativo, não se confunde com obrigação de cobertura de Patrimônio Líquido Negativo e não afasta a limitação de responsabilidade dos Cotistas prevista na Cláusula 16 deste Anexo. Caso o desenquadramento do Índice de Subordinação ocorra concomitantemente à verificação de Patrimônio Líquido Negativo, deverão ser observados, prioritariamente, os procedimentos previstos no Capítulo XIII da Parte Geral da Resolução CVM 175 e na Cláusula 16 deste Anexo, inclusive quanto à eventual emissão de novas Cotas, que ficará condicionada ao que vier a ser deliberado pela Assembleia de Cotistas no âmbito do plano de resolução do Patrimônio Líquido Negativo. 8.4."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 53,
+     "clause": "Anexo, cl. 8.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "eferida na Cláusula 8.3 acima, informando por escrito se desejam integralizar, ou não, novas Cotas Subordinadas Junior. Caso optem, a seu exclusivo critério, pela realização do aporte adicional, os titulares de Cotas Subordinadas Júnior deverão subscrever e integralizar, em moeda corrente nacional, novas Cotas Subordinadas Júnior em montante, no mínimo, suficiente para o reenquadramento do Índice de Subordinação Mínimo, em até 30 (trinta) dias contados do recebimento da comunicação referida na Cláusula 8.3 acima, observados os procedimentos de emissão, subscrição e integralização de Cotas previstos neste Anexo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "1% do PL",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 52,
+     "clause": "Anexo, cl. 7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "7. RESERVA DE CAIXA E ÍNDICE DE LIQUIDEZ 7.1. O Fundo deverá constituir e manter Reserva de Caixa composta de disponibilidades alocadas em moeda corrente nacional, operações compromissadas com lastro em títulos públicos federais e títulos públicos federais líquidos em soma equivalente a, no mínimo 1% (um por cento) de seu Patrimônio Líquido. A Reserva de Caixa destinar-se-á exclusivamente ao pagamento dos montantes referentes às despesas e encargos do Fundo, incluindo a Taxa de Administração. Parágrafo Único."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Régua do manual de provisão da administradora",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 24,
+     "clause": "cl. 12.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "período conforme definidos na Instrução CVM nº 489, e no manual de Provisão para Devedores Duvidosos da Administradora. 12.8. Os Direitos Creditórios cedidos vencidos e não pagos deverão ser provisionados de acordo com o disposto no Plano Contábil, sendo admitida a reversão da respectiva provisão, desde que por motivo justificado subsequente ao que levou a sua constituição, limitada ao seu respectivo valor, observado o previsto no item acima. 26 CONDIÇÕES GERAIS APLICÁVEIS AO MULTIPLICA FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS 12.9."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "Queda de rating; saída da consultora; reserva ou liquidez fora do limite, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 65,
+     "clause": "Anexo, cl. 17",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "17. LIQUIDAÇÃO DA CLASSE, EVENTOS DE AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO ANTECIPADA E PROCEDIMENTOS A SEREM OBSERVADOS NA LIQUIDAÇÃO DA CLASSE 17.1. A Classe poderá ser liquidada por deliberação da Assembleia Geral de Cotistas, convocada especialmente para esse fim, ou, caso não existam Cotas em circulação, por deliberação da Administradora. 17.2. A ocorrência de qualquer das seguintes hipóteses constituirá Evento de Avaliação: (i) rebaixamento da classificação de risco, se aplicável, das Cotas Seniores em circulação (a) a qualquer tempo, em 3 (três) níveis abaixo da classificação de risco originalmente atribuída, ou (2) após uma única revisão de classificação de risco ou após 2 (duas) revisões consecutivas, em 2 (dois) níveis abaixo da classificação de risco originalmente atribuída; (ii) o não atendimento da Razão de Garantia e/ou Índice de Subordinação sem que tenha havido subscrição adicional de Cotas Subordinadas para o reenquadramento do Fundo dentro do prazo estabelecido, nos termos do item 8.4 deste Anexo; (iii) cessação pela Consultora Especializada, a qualquer tempo e por qualquer motivo, da prestação dos serviços para o Fundo;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 65,
+     "clause": "Anexo, cl. 17.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "adas para o reenquadramento do Fundo dentro do prazo estabelecido, nos termos do item 8.4 deste Anexo; (iii) cessação pela Consultora Especializada, a qualquer tempo e por qualquer motivo, da prestação dos serviços para o Fundo; (iv) caso o Fundo deixe de atender a Reserva de Caixa e Índice de Liquidez, e não tenham sido iniciados os procedimentos de reenquadramento definidos no Regulamento, no prazo de 5 (cinco) dias úteis contados da data em que se verificar o desenquadramento; (v) caso haja a redução do nível de classificação de risco de qualquer das séries ou classes de Cotas em circulação em dois subníveis; 67 (vi) caso haja alteração dos procedimentos de cessão dos Direitos Creditórios adotados pela Consultora, sem prévia aprovação da Assembleia Geral; e (vii) caso o Índice de Recompra dos Direitos Creditórios Elegíveis Cedidos for superior a 10% (dez por cento) em 2 (dois) meses consecutivos ou 4 (quatro) meses alternados em um período de 12 (doze) meses."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "PL até o valor da sênior; PL médio abaixo de R$ 500 mil por 3 meses, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 67,
+     "clause": "Anexo, cl. 17.8",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "impossibilidade do Fundo adquirir Direitos Creditórios admitidos por sua política de investimento; (vi) se o Patrimônio Líquido do Fundo se tornar igual ou inferior à soma do valor de todas as Cotas Seniores; (vii) cessação ou renúncia pela Gestora, a qualquer tempo e por qualquer motivo, da prestação dos serviços de gestão do Fundo, previstos neste Regulamento, sem que tenha havido sua substituição por outra instituição, de acordo com os procedimentos estabelecidos neste Regulamento; (viii) cessação pelo Custodiante, a qualquer tempo e por qualquer motivo, da prestação dos serviços de Custódia, sem que tenha havido sua substituição por outra instituição, nos termos do referido contrato; e (ix) cessação pela Consultora Especializada, a qualquer tempo e por qualquer motivo, da prestação dos serviços objeto do Contrato de Prestação de Serviços de Consultora Especializada, sem que tenha havido sua substituição por outra instituição, nos termos do referido contrato. Parágrafo Primeiro."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 66,
+     "clause": "Anexo, cl. 17.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "considerado um Evento de Liquidação Antecipada, a Classe reiniciará o processo de resgate das Cotas, se houver, bem como de aquisição de Direitos Creditórios e de Ativos Financeiros, conforme o caso, sem prejuízo da implementação de eventuais ajustes aprovados pelos Cotistas na Assembleia Geral de Cotistas em questão. 17.8. A ocorrência de qualquer das seguintes hipóteses constituirá Evento de Liquidação Antecipada: (i) deliberação da Assembleia Geral de Cotistas pela liquidação da Classe; (ii) deliberação, em Assembleia Geral de Cotistas, de que um Evento de Avaliação constitui um Evento de Liquidação Antecipada; 68 (iii) renúncia da Administradora, sem que uma nova instituição assuma suas funções no prazo de até 60 (sessenta) dias; (iv) se o Fundo mantiver Patrimônio Líquido médio inferior a R$ 500.000,00 (quinhentos mil reais), pelo período de 3 (três) meses consecutivos e não for incorporado a outro fundo de investimento em Direitos Creditórios;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não fixa período de compra de créditos",
+   "sources": []
+  },
+  "amortization": {
+   "display": "Resgate a pedido; júnior só o que exceder 45% e 15% do PL",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 50,
+     "clause": "Anexo, cl. 6.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "solicitar o resgate de suas cotas a qualquer tempo, sem período de carência, por meio de solicitação encaminhada à Administradora, observadas às condições dos itens abaixo. Parágrafo Primeiro. Para o resgate das Cotas Subordinadas Júnior deverão ser observados os procedimentos estabelecidos neste Capítulo. Parágrafo Segundo. Não será admitido o resgate de Cotas desde a data do envio da convocação para a Assembleia Geral de Cotistas que tenha sido convocada para deliberar sobre Evento de Avaliação e/ou Evento de Liquidação do Fundo, até a ocorrência da respectiva Assembleia Geral de Cotistas que delibere definitivamente sobre o tema. 52 6.2. Os Cotistas poderão solicitar o resgate das Cotas de sua titularidade, por meio de correspondência encaminhada ao Administrador. Parágrafo Primeiro."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 52,
+     "clause": "Anexo, cl. 6.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Índice de Subordinação. 53 6.5. É permitido o resgate parcial das Cotas Subordinadas Júnior no montante equivalente ao excesso de subordinação, ou seja, se as Cotas Subordinadas Júnior representarem mais de 15% (quinze por cento) do Patrimônio Líquido do Fundo, e se a somatória das Cotas Subordinadas (Mezanino e Junior) representarem mais de 45% (quarenta e cinco por cento) do Patrimônio Líquido do Fundo, podendo as Cotas Subordinadas serem resgatadas até estes limites. Parágrafo Primeiro. Caso o excesso do nível de subordinação seja constatado pela Gestora e pela Administradora, os titulares das Cotas Subordinadas Júnior poderão realizar o resgate parcial de suas Cotas, desde que: (i) não tenha ocorrido e esteja em curso qualquer Evento de Avaliação ou Evento de Liquidação, e (ii) não gere desenquadramento da Razão de Garantia e/ou Índice de Subordinação, do Índice de Liquidez, da Reserva de Caixa, dos limites de concentração previstos neste Regulamento e qualquer Evento de Avaliação. 6.6. As Cotas Seniores não poderão ser resgatadas em Direitos Creditórios. 6.7."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "admin_fee": {
+   "display": "0,30% a.a. do PL, com custódia; mínimo de R$ 4 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "Regulamento traz valores divergentes em número e por extenso",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 54,
+     "clause": "Anexo, cl. 10.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "or decisão judicial, execução de garantia ou sucessão universal. 10. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇO 10.1. Pelos serviços de Administração, custódia e escrituração será devido o montante de 0,30% a.a. (vinte centésimos por cento ao ano) sobre o Patrimônio Líquido do Fundo assegurando um mínimo mensal de R$ 4.000,00 (quatro mil e reais) (“Taxa quinhentos[EB1] de Administração”); 10.1.1. A Taxa de Administração será calculada linearmente, provisionada à base de 1/252 (um duzentos e cinquenta e dois avos e paga mensalmente, até o 5º (quinto) Dia Útil do mês subsequente ao mês da prestação dos serviços, sendo calculada e provisionada em todo Dia Útil. 10.1.2. A Taxa de Administração será reajustada anualmente, com base no índice da variação positiva do IPCA, contados a partir da data de início do funcionamento do Fundo e/ou da Classe ou do início da prestação de serviço, conforme o caso. 10.2. Pelos serviços de Gestão será devido o montante de 1,50 % a.a. (um inteiro e cinquenta décimos percentuais ao ano) sobre o Patrimônio Líquido do Fundo, assegurando um mínimo mensal de R$ 4.000,00 (quatro mil e quinhentos reais) (“Taxa de Gestão”); 10.2.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "1,50% a.a. do PL; mínimo de R$ 4 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "Regulamento traz mínimo divergente em número e por extenso",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 54,
+     "clause": "Anexo, cl. 10.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "a data de início do funcionamento do Fundo e/ou da Classe ou do início da prestação de serviço, conforme o caso. 10.2. Pelos serviços de Gestão será devido o montante de 1,50 % a.a. (um inteiro e cinquenta décimos percentuais ao ano) sobre o Patrimônio Líquido do Fundo, assegurando um mínimo mensal de R$ 4.000,00 (quatro mil e quinhentos reais) (“Taxa de Gestão”); 10.2.1. A Taxa de Gestão será calculada linearmente, provisionada à base de 1/252 (um duzentos e cinquenta e dois avos e paga mensalmente, até o 5º (quinto) Dia Útil do mês subsequente ao mês da prestação dos serviços, sendo calculada e provisionada em todo Dia Útil. 10.2.2. A Taxa de Gestão será reajustada anualmente, com base no índice da variação positiva do IPCA, contados a partir da data de início do funcionamento do Fundo e/ou da Classe ou do início da prestação de serviço, conforme o caso. 10.3. Tendo em vista que não há distribuidores das Cotas que prestem serviços de forma contínua à Classe, o presente Regulamento não prevê uma taxa máxima de distribuição, nos termos do Ofício-Circular-Conjunto nº 1/2023/CVM/SIN/SSE. (“Taxa Máxima de Distribuição”). 10.4."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "text",
+   "reason": "Regulamento exclui taxa de performance",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 55,
+     "clause": "Anexo, cl. 10.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "10.7. Não serão cobradas dos Cotistas quaisquer outras taxas, tais como taxa de performance, taxa de ingresso ou taxa de saída. 11. OBJETIVO DO FUNDO, POLÍTICA DE INVESTIMENTO, ENQUADRAMENTO E CONCENTRAÇÃO 11.1. O objetivo do Fundo é a valorização de suas Cotas através da aplicação preponderante dos recursos na aquisição de Direitos Creditórios conforme política de investimento estabelecida neste Regulamento. 11.2."
+    }
+   ]
+  },
+  "target_senior": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento cita rentabilidade alvo sem informar o percentual",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento cita rentabilidade alvo sem informar o percentual",
+   "sources": []
+  },
+  "administrator": {
+   "display": "QI CTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 2,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "“Administradora” A QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Dec"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Multiplica Capital Asset Management",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 8,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "“Gestora” A MULTIPLICA CAPITAL ASSET MANAGEMENT LTDA, sociedade empresária limitada com sede na cidade de São Paulo, Estado de São Paulo, na Avenida Paulista, nº 283, conjunto 141, sala 2, inscrita no CNPJ/MF sob o nº"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "QI CTVM (a administradora)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 5,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "“Custodiante” A QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.49"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 2,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "“Administradora” A QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Dec"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Multicob Serviços Administrativos de Cobrança",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 2,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "“Agente de Cobrança” A MULTICOB SERVIÇOS ADMINISTRATIVOS DE COBRANÇA LTDA, sociedade empresária limitada com sede na Cidade de São Paulo, Estado de São Paulo, na Avenida Paulista, nº 283,14º andar, conjunto 141, inscrita no CNPJ/MF sob o nº 33.119.174/0001-27, instituição que será contratada pela Gestora, em nome do Fundo, para cobrança extraordinária"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores qualificados",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 45,
+     "clause": "Anexo, cl. 2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "2. DO PÚBLICO-ALVO 2.1. A Classe é exclusivamente destinada a Investidores Qualificados. 3. DO PRAZO DE DURAÇÃO DA CLASSE 3.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado; classe aberta",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 20,
+     "clause": "cl. 5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "5. DO PRAZO DE DURAÇÃO 5.1. O funcionamento do Fundo terá início na primeira Data de Subscrição Inicial. O Fundo terá prazo de duração indeterminado, podendo ser liquidado por deliberação da Assembleia de Cotistas em conformidade com o disposto neste Regulamento. 5.2. O prazo de duração da Classe deve ser compatível com o prazo de duração do Fundo. 6."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 4,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Direitos Creditórios à Classe e/ou ao Fundo. “Classe” Classe única de Cotas, constituída sob a forma de condomínio aberto, conforme regras específicas dispostas no respectivo Anexo da Classe Única. “CDI” A taxa média referencial dos DI – Depósitos Interfinanceiros de um dia, “over extra-grupo”, expressas na forma percentual ao ano, base 252 (duzentos e cinquenta e dois) dias úteis, calculadas e divulgadas diariamente pela B3 S.A."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sacado_limit": {
+   "display": "10% do PL por sacado; 6 maiores até 35%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1374074",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "26/10/2026",
+     "page": 57,
+     "clause": "Anexo, cl. 11.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1374074",
+     "excerpt": "Limites de concentração por Sacado: i. O valor correspondente ao somatório do valor presente dos Direitos Creditórios de titularidade do Fundo, devidos por cada Sacado, será limitado a 10% (dez por cento) do Patrimônio Líquido do Dia Útil imediatamente anterior; e ii. O Fundo poderá alocar, no máximo, 35% (trinta e cinco por cento) do Patrimônio Líquido do Dia Útil imediatamente anterior em Direitos Creditórios devidos pelos 06 (seis) Sacados com maior concentração no Fundo."
+    }
+   ],
+   "value": 10.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Multicedente aberto, com subordinação de 45%, júnior de 15% e limite de 10% do PL por cedente e por sacado.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

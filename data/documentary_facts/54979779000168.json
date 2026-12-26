@@ -1,0 +1,888 @@
+{
+ "schema_version": 1,
+ "cnpj": "54979779000168",
+ "name": "FIDC ACR BEM BANCOS EMISSORES DE CARTÃO DE CRÉDITO - RESPONSABILIDADE LIMITADA",
+ "fund_type": "Cartão/adquirência",
+ "reviewed_at": "2026-12-25T21:24:31Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "656484",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "09/05/2024",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484"
+  },
+  "D2": {
+   "document_id": "664301",
+   "kind": "Instrumento de emissão",
+   "title": "Anúncio de Encerramento",
+   "date": "15/05/2024",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=664301"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Cartão/adquirência",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "Transações de cartão de crédito Visa e Mastercard na Stone",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 28,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "2.1.1. Origem dos Direitos Creditórios. Os Direitos Creditórios são oriundos do pagamento devido pelos Devedores à Cedente, decorrentes de Transações de Pagamento realizadas por Usuários-Finais, operacionalizadas pelo Sistema Stone, conforme descrição a seguir: (i) os Estabelecimentos Credenciados, de tempos em tempos, realizam a prestação de serviços e venda de bens e produtos aos Usuários-Finais, os quais podem utilizar Instrumentos de Pagamento de qualquer Bandeira e Devedor, operacionalizados pelo Sistema Stone, gerando, assim"
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 31,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "reitos Creditórios que atendam, nas respectivas datas de aquisição, individualmente e de forma cumulativa, aos seguintes Critérios de Elegibilidade: 31 Corporativo | Interno ANEXO I - DESCRITIVO DA CLASSE DE COTAS DO FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS ACR BEM BANCOS EMISSORES DE CARTÃO DE CRÉDITO – RESPONSABILIDADE LIMITADA (i) os Direitos Creditórios deverão ser provenientes do pagamento devido pelos Devedores à Cedente, decorrente das Transações de Pagamento realizadas por Usuários-Finais utilizando-se de Instrumentos de Pagamento, exclusivamente da Bandeira Visa, ou da Bandeira MasterCard, na modalidade “crédito”, operacionalizados pelo Sistema Stone para a aquisição de bens, produtos e serviços ofertados pelos Estabelecimentos Credenciados, após o desconto das Taxas Aplicáveis; (ii) os Direitos Creditórios deverão ser exclusivamente expressos em moeda corrente nacional;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Stone",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 96,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Cedente” Significa a Stone que, de tempos em tempos, nos termos do Contrato de Cessão, cede a totalidade ou parte de seus Direitos Creditórios Elegíveis à Classe."
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 28,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "2.1.1. Origem dos Direitos Creditórios. Os Direitos Creditórios são oriundos do pagamento devido pelos Devedores à Cedente, decorrentes de Transações de Pagamento realizadas por Usuários-Finais, operacionalizadas pelo Sistema Stone, conforme descrição a seguir: (i) os Estabelecimentos Credenciados, de tempos em tempos, realizam a prestação de serviços e venda de bens e produtos aos Usuários-Finais, os quais podem utilizar Instrumentos de Pagamento de qualquer Bandeira e Devedor, operacionalizados pelo Sistema Stone, gerando, assim"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor": {
+   "display": "Stone",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 96,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Cedente” Significa a Stone que, de tempos em tempos, nos termos do Contrato de Cessão, cede a totalidade ou parte de seus Direitos Creditórios Elegíveis à Classe."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor": {
+   "display": "Itaú, Bradesco, Santander e Banco do Brasil",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 102,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Devedores” Significam os devedores que façam parte dos seguintes grupos econômicos (i) ITAÚ UNIBANCO S.A., instituição financeira, inscrita no CNPJ nº 60.701.190/0001-04, (ii) BANCO BRADESCO S.A., instituição financeira, inscrita no CNPJ/MF nº 60.746.948/0001-12, (iii) BANCO SANTANDER (BRASIL) S.A., institu"
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 102,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "instituição financeira, inscrita no CNPJ nº 00.360.305/0001-04, e (v) BANCO DO BRASIL S.A., instituição financeira, inscrita no CNPJ nº 00.000.000/0001-91, desde que, na Data de Cessão, tenham rating mínimo de classificação de risco (rating) igual ou superior a “AAA” em escala nacional emitida pela Agência Classificadora de Risco. “Direito de Preferência” Tem o significado atribuído no item 5.6 do Anexo I. “Direitos Creditórios” Significam os direitos creditórios de tempos em tempos detidos pela Cedente em face dos Devedores conforme as regras dos Arranjos de Pagamentos, decorrentes de Transações de Pagamento realizadas por Usuários-Finais com a utiliza"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "Sem regresso nem coobrigação da cedente",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 29,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "2.1.6. Inexistência de Direito de Regresso e Coobrigação. A Classe adquirirá Direitos Creditórios Elegíveis e todos e quaisquer direitos, prerrogativas, acessórios, ações e garantias pertinentes, em caráter definitivo e sem qualquer direito de regresso contra a Cedente e/ou coobrigação desta, observados, em qualquer caso: (i) os demais termos e condições deste Anexo; (ii) os termos, condições e procedimentos previstos no Contrato de Cessão e nos respectivos Termos de Cessão;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eligibility": {
+   "display": "Só crédito Visa ou Mastercard; devedor adimplente; prazo de 7 a 547 dias",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 31,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "reitos Creditórios que atendam, nas respectivas datas de aquisição, individualmente e de forma cumulativa, aos seguintes Critérios de Elegibilidade: 31 Corporativo | Interno ANEXO I - DESCRITIVO DA CLASSE DE COTAS DO FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS ACR BEM BANCOS EMISSORES DE CARTÃO DE CRÉDITO – RESPONSABILIDADE LIMITADA (i) os Direitos Creditórios deverão ser provenientes do pagamento devido pelos Devedores à Cedente, decorrente das Transações de Pagamento realizadas por Usuários-Finais utilizando-se de Instrumentos de Pagamento, exclusivamente da Bandeira Visa, ou da Bandeira MasterCard, na modalidade “crédito”, operacionalizados pelo Sistema Stone para a aquisição de bens, produtos e serviços ofertados pelos Estabelecimentos Credenciados, após o desconto das Taxas Aplicáveis; (ii) os Direitos Creditórios deverão ser exclusivamente expressos em moeda corrente nacional;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 32,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "reitos Creditórios não poderão ter vencimento superior ao vencimento das Cotas Seniores ou a 547 (quinhentos e quarenta e sete) dias a partir da Data de Oferta, o que for menor; (v) o prazo médio ponderado da Carteira em aberto da Classe (i.e. dos Direitos Creditórios Cedidos vincendos), considerado em conjunto com os prazos dos Direitos Creditórios ofertados pela Cedente à Classe, calculado na respectiva Data de Oferta, deverá ser de, no máximo, 180 (cento e oitenta) dias; e (vi) os Direitos Creditórios deverão ter vencimento de, no mínimo, 7 (sete) dias contados da respectiva Data de Oferta. 3.3. Verificação dos Critérios de Elegibilidade. O Gestor será a instituição responsável por verificar e validar o atendimento dos Direitos Creditórios, direta ou indiretamente, através de terceiro contrato pelo Gestor, conforme aplicável, aos Critérios de Elegibilidade nas operações de aquisição de Direitos Creditórios pela Classe. 3.4. Verificação Definitiva."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "Sem o limite de 20% do PL quando o devedor é banco",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 30,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "2.9. Limite de Concentração por Devedor. Exceto se previsto de forma diversa no Apêndice, a Classe poderá adquirir Direitos Creditórios Elegíveis e Ativos Financeiros dos Devedores, ou de coobrigação de uma mesma Pessoa, sem a observância do limite de 20% (vinte por cento) de seu Patrimônio Líquido caso os Devedores sejam instituições financeiras ou equiparadas, nos termos do §3º, I, (b), artigo 45 do Anexo Normativo II da Resolução CVM 175. 2.9.1."
+    }
+   ],
+   "value": 20.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "pct",
+   "reason": "Cedente única: Stone",
+   "sources": []
+  },
+  "term_max": {
+   "display": "547 dias; prazo médio ≤ 180 dias",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 32,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "reitos Creditórios não poderão ter vencimento superior ao vencimento das Cotas Seniores ou a 547 (quinhentos e quarenta e sete) dias a partir da Data de Oferta, o que for menor; (v) o prazo médio ponderado da Carteira em aberto da Classe (i.e. dos Direitos Creditórios Cedidos vincendos), considerado em conjunto com os prazos dos Direitos Creditórios ofertados pela Cedente à Classe, calculado na respectiva Data de Oferta, deverá ser de, no máximo, 180 (cento e oitenta) dias; e (vi) os Direitos Creditórios deverão ter vencimento de, no mínimo, 7 (sete) dias contados da respectiva Data de Oferta. 3.3. Verificação dos Critérios de Elegibilidade. O Gestor será a instituição responsável por verificar e validar o atendimento dos Direitos Creditórios, direta ou indiretamente, através de terceiro contrato pelo Gestor, conforme aplicável, aos Critérios de Elegibilidade nas operações de aquisição de Direitos Creditórios pela Classe. 3.4. Verificação Definitiva."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "allocation": {
+   "display": "≥ 50% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 29,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "2.2. Alocação Mínima. Decorridos 180 (cento e oitenta) dias do início das suas atividades, a Classe deverá ter alocado, no mínimo, 50% (cinquenta por cento) do seu Patrimônio Líquido em Direitos Creditórios Elegíveis. 2.3. Revolvência. Será permitida a aquisição de novos Direitos Creditórios com a utilização de recursos financeiros originados na carteira da Classe, nos termos do artigo 21, inciso VI, do Anexo Normativo II, observada a ordem de alocação de recursos prevista no Capítulo XV deste Anexo. 2.4."
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 92,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Alocação Mínima” Significa o percentual mínimo de 50% (cinquenta por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios."
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Subordinada",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 112,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Subclasse” Significam as subclasses de Cotas da Classe, as quais são divididas em Cotas Seniores e Cotas Subordinadas."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "1,5% · subord./PL (alvo de 3% na emissão)",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 107,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Índice de Subordinação Significa a proporção entre o valor das Cotas Mínimo” Subordinadas em circulação e o Patrimônio Líquido, que deverá ser de, no mínimo, 1,5% (um inteiro e cinco centésimos por cento), calculado diariamente nos termos deste Anexo I “Instrumentos de Significa todo(s) e qual(is)quer dispositivo(s), Pagamento” conjunto(s) de procedimentos (incluindo, mas não"
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 107,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Índice de Subordinação Significa a proporção entre o valor das Cotas Alvo” Subordinadas em circulação e o Patrimônio Líquido , que deverá ser, na 1ª (primeira) data de integralização das Cotas ou na data de eventuais integralizações adicionais de Cotas Seniores (nos termos dos itens 4.3.4, 5.10 e 5.10.1), equivalente a 3% (três por cento), nos termos"
+    }
+   ],
+   "value": 1.5,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "pct",
+   "reason": "Sem cota mezanino",
+   "sources": []
+  },
+  "sub_check": {
+   "display": "Diária; aporte em 7 dias úteis após aviso; 10 dias úteis fora leva à liquidação",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 107,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Índice de Subordinação Significa a proporção entre o valor das Cotas Mínimo” Subordinadas em circulação e o Patrimônio Líquido, que deverá ser de, no mínimo, 1,5% (um inteiro e cinco centésimos por cento), calculado diariamente nos termos deste Anexo I “Instrumentos de Significa todo(s) e qual(is)quer dispositivo(s), Pagamento” conjunto(s) de procedimentos (incluindo, mas não"
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 63,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "niores, conforme disposto nos respectivos Suplementos; (iv) caso a Classe deixe de atender ao Índice de Subordinação Mínimo, conforme disposto no item 5.12.3.1 acima, e o Cotista Subordinado, após ter sido notificado pela Administradora sobre tal fato (com cópia para a Cedente), opte por não integralizar novas Cotas Subordinadas, em montante suficiente para o atendimento do Índice de Subordinação Mínimo, no prazo de 7 (sete) Dias Úteis contados do recebimento da notificação e não haja a amortização extraordinária das Cotas Seniores na forma do item 6.6 acima; (v) descumprimento, pela Classe, da Reserva de Liquidez e da Reserva de Pagamento dos Derivativos, não regularizado no prazo de até 5 (cinco) Dias Úteis contado da data do referido descumprimento;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 66,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "CAPÍTULO XIX – DOS EVENTOS DE LIQUIDAÇÃO E DA LIQUIDAÇÃO ANTECIPADA DA CLASSE 19.1. Eventos de Liquidação. Serão considerados Eventos de Liquidação da Classe qualquer dos seguintes eventos: (i) vedação legal para aquisição de Direitos Creditórios que preencham os Critérios de Elegibilidade especificados no Regulamento; (ii) por deliberação de Assembleia Especial da Classe, inclusive, sem limitação, mediante conversão de um Evento de Avaliação em um Evento de Liquidação, nos termos dispostos no Capítulo XIX acima; (iii) caso o Índice de Subordinação Mínimo fique abaixo do percentual de 101,52% (cento e um inteiros e cinquenta e dois centésimos por cento) por 10 (dez) Dias Úteis consecutivos, após notificação da Administradora neste sentido conforme o subitem (iv) do item 18.1 acima;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "3 meses de despesas; reserva para pagar derivativos",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 111,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Reserva de Liquidez” Significa uma reserva de liquidez em montante equivalente à projeção estimada para fins de cobertura dos encargos e despesas ordinárias da Classe (inclusive as despesas de liquidação da Classe) para os 3 (três) meses subsequentes, a ser constituída e controlada pelo Gestor, observado o disposto neste Anexo I."
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 111,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Reserva de Pagamento dos Significa a parcela do Patrimônio Líquido da Classe Derivativos equivalente ao valor projetado para o pagamento de todos os valores a serem pagos em relação às operações de Derivativos contratadas, a ser acumulada com os recursos financeiros provenientes dos pagamentos dos Direitos Creditórios Cedidos com data de vencimento em até 2 (dois) Dias Úteis da próxima data de vencimento (vértice) prevista no instrument"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Régua do manual de provisão da administradora",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 59,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "contábeis pertinentes, levando em conta, ainda, o Manual de Provisão para Perdas em Ativos de Crédito da Administradora, disponível no website (https:// https://bemdtvm.bradesco/html/bemdtvm/index.shtm), observada, no entanto, a Resolução de Cessão relativa aos Direitos Creditórios Cedidos em razão de inexistência, conforme os termos e condições previstos no Contrato de Cessão. 16.2. Cálculo do Valor dos Ativos Financeiros."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "Pagamento não feito em 1 dia útil; subordinação ou reservas fora do limite",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 62,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "CAPÍTULO XVIII - DOS EVENTOS DE AVALIAÇÃO 18.1. Eventos de Avaliação. Serão considerados Eventos de Avaliação da Classe qualquer dos seguintes eventos: (i) caso a Classe deixe de efetuar o pagamento: (a) integral de qualquer das Amortizações Programadas das Cotas Seniores e das Amortizações Programadas das Cotas Subordinadas, na respectiva Data de Amortização Programada, caso aplicável (b) pagamento integral dos Resgates das Cotas Seniores, na respectiva Data de Resgate de Cotas Seniores, e/ou (c) do 62 Corporativo | Interno ANEXO I - DESCRITIVO DA CLASSE DE COTAS DO FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS ACR BEM BANCOS EMISSORES DE CARTÃO DE CRÉDITO – RESPONSABILIDADE LIMITADA Benchmark Sênior, nas respectivas Datas de Pagamento de Remuneração, e não regularizado no prazo de até 1 (um) Dia Útil;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 63,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "niores, conforme disposto nos respectivos Suplementos; (iv) caso a Classe deixe de atender ao Índice de Subordinação Mínimo, conforme disposto no item 5.12.3.1 acima, e o Cotista Subordinado, após ter sido notificado pela Administradora sobre tal fato (com cópia para a Cedente), opte por não integralizar novas Cotas Subordinadas, em montante suficiente para o atendimento do Índice de Subordinação Mínimo, no prazo de 7 (sete) Dias Úteis contados do recebimento da notificação e não haja a amortização extraordinária das Cotas Seniores na forma do item 6.6 acima; (v) descumprimento, pela Classe, da Reserva de Liquidez e da Reserva de Pagamento dos Derivativos, não regularizado no prazo de até 5 (cinco) Dias Úteis contado da data do referido descumprimento;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "Subordinação abaixo do mínimo por 10 dias úteis, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 66,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "CAPÍTULO XIX – DOS EVENTOS DE LIQUIDAÇÃO E DA LIQUIDAÇÃO ANTECIPADA DA CLASSE 19.1. Eventos de Liquidação. Serão considerados Eventos de Liquidação da Classe qualquer dos seguintes eventos: (i) vedação legal para aquisição de Direitos Creditórios que preencham os Critérios de Elegibilidade especificados no Regulamento; (ii) por deliberação de Assembleia Especial da Classe, inclusive, sem limitação, mediante conversão de um Evento de Avaliação em um Evento de Liquidação, nos termos dispostos no Capítulo XIX acima; (iii) caso o Índice de Subordinação Mínimo fique abaixo do percentual de 101,52% (cento e um inteiros e cinquenta e dois centésimos por cento) por 10 (dez) Dias Úteis consecutivos, após notificação da Administradora neste sentido conforme o subitem (iv) do item 18.1 acima;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "Compra de novos créditos com recursos da carteira",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 29,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "2.3. Revolvência. Será permitida a aquisição de novos Direitos Creditórios com a utilização de recursos financeiros originados na carteira da Classe, nos termos do artigo 21, inciso VI, do Anexo Normativo II, observada a ordem de alocação de recursos prevista no Capítulo XV deste Anexo. 2.4."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "amortization": {
+   "display": "Em datas programadas, conforme o apêndice de cada série",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 39,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "6.1. Amortização das Cotas. As Cotas da Classe deverão ser amortizadas em cada Data de Amortização Programada durante o Período de Amortização, em conformidade com o respectivo Apêndice, sendo pagas aos Cotistas na mesma data. As Cotas deverão ser resgatadas quando do pagamento da última parcela de amortização dentro do Período de Amortização, exceto pelas hipóteses de resgate antecipado previstas neste Regulamento. 6.1.1. Pagamentos durante o Período de Carência."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "admin_fee": {
+   "display": "R$ 40 mil por mês, com custódia",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 50,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "Taxa de Administração 10.1. Pelos serviços de administração fiduciária, controladoria, custódia e escrituração das Cotas, é devida pela Classe à Administradora o valor mensal de R$ 40.000,00 (quarenta mil reais), sendo este valor atualizado pela variação positiva do IGP-M/FGV a cada intervalo de 12 (doze) meses. 10.2. A remuneração do Custodiante está incluída dentro da Taxa de Administração. Taxa de Gestão 10.3."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "R$ 40 mil por mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 50,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "Taxa de Gestão 10.3. Pelos serviços de gestão da carteira de Direitos Creditórios e Ativos Financeiros, é devida pela Classe ao Gestor o valor mensal de R$ 40.000,00 (quarenta mil reais), sendo este valor atualizado pela variação positiva do IGP-M/FGV a cada intervalo de 12 (doze) meses. 10.4. Inexistência de Taxas Adicionais. Não serão cobradas da Classe ou dos Cotistas taxas de performance, de ingresso ou de saída. 10.5."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "text",
+   "reason": "Regulamento exclui taxa de performance",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 50,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "Taxa de Gestão 10.3. Pelos serviços de gestão da carteira de Direitos Creditórios e Ativos Financeiros, é devida pela Classe ao Gestor o valor mensal de R$ 40.000,00 (quarenta mil reais), sendo este valor atualizado pela variação positiva do IGP-M/FGV a cada intervalo de 12 (doze) meses. 10.4. Inexistência de Taxas Adicionais. Não serão cobradas da Classe ou dos Cotistas taxas de performance, de ingresso ou de saída. 10.5."
+    }
+   ]
+  },
+  "target_senior": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "text",
+   "reason": "Sem cota mezanino",
+   "sources": []
+  },
+  "administrator": {
+   "display": "BEM DTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 22,
+     "clause": "cl. 8.5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Administradora” Significa a BEM DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição devidamente autorizada pela CVM, por meio do Ato Declaratório nº 3.067, de 6 de setembro de"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Bradesco Asset Management",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 24,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "ES DE CARTÃO DE CRÉDITO – RESPONSABILIDADE LIMITADA. “Gestor” Significa a BRAM – BRADESCO ASSET MANAGEMENT S.A. – DTVM, instituição devidamente autorizada pela CVM para prestação dos serviços de gestão de carteira de títulos e valores mobiliários por meio do Ato Declaratório nº 2.669, expedido em 6 de dezembro de 1993 inscrita no CNPJ sob o nº 62.375.134/0001-44, com sede na cidade de São Paulo, Estado de São Paulo, na Avenida Presidente Juscelino Kubitschek, nº 1.309, 3º andar, CEP 04543-011, ou sua sucessora a qualquer título. “Parte Geral” Significa a parte geral do Regulamento, comum a todas as Classes do Fundo, conforme aplicável. “Patrimônio Líquido” Significa, em relação a Classe, a soma algébrica dos valores correspondentes aos Direitos Creditórios C"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "Banco Bradesco",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 23,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Custodiante” Significa o BANCO BRADESCO S.A., instituição financeira com sede social no Núcleo Cidade de Deus, s/nº, Vila Yara, CEP 06.029-900, na cidade de Osasco, Estado de São Paulo, inscrito no CNPJ"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Terceiro a contratar para créditos inadimplidos",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 57,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "O – RESPONSABILIDADE LIMITADA 14.2. Cobrança dos Direitos Creditórios Cedidos Inadimplidos. Na hipótese de não pagamento integral pelo respectivo Devedor dos Direitos Creditórios Cedidos, um terceiro será contratado para adotar os seguintes procedimentos abaixo, conforme aplicável: (i) exceto na hipótese de intervenção, liquidação, falência, administração especial ou outros eventos similares de quaisquer Devedores, quando o Custodiante poderá tomar as medidas indicadas no subitem (ii) abaixo imediatamente, não haverá, até 1 (um) Dia Útil (inclusive) após a respectiva data de vencimento do Direito Creditório Cedido outros esforços de cobrança administrativa e/ou judicial do Direito Creditório Cedido Inadimplido pelo Gestor;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores profissionais",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 107,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "em Transações de Pagamento no Sistema Stone. “Investidores Autorizados” Significam os investidores autorizados a adquirir as Cotas da Classe, os quais deverão se enquadrar no conceito de Investidores Profissionais. “Investidores Profissionais” Significam os investidores profissionais, conforme definidos no artigo 11 da Resolução CVM 30. “Lei das Sociedades Significa a Lei nº 6.404, de 15 de dezembro de Anônimas” 1976, conforme alterada, ou qualquer outra norma que venha a substituí-la. “Lei 12.865” Significa a Lei nº 12.865, de 9 de outubro de 2013, conforme alterada, ou qualquer outra norma que venha a substituí-la. “Lote” tem o significado que lhe é atribuído no item 13.2 deste Anexo I. “MDA” Sign"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "20 anos; classe fechada",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 4,
+     "clause": "cl. 1.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "Cotas. O Fundo terá prazo de duração de 20 (vinte) anos, sendo que cada Série de Cotas e Subclasse de Cotas terá o prazo de duração estipulado no respectivo Apêndice. 1.3. Todos os termos e expressões iniciados em letras maiúsculas utilizados na Parte Geral do Regulamento e em seu Complemento têm os significados que lhes são atribuídos no Complemento da Parte Geral deste Regulamento."
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 75,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "iquidez Risco de Maior Materialidade 20.4.1. Classe Fechada e Mercado Secundário – A Classe foi constituída sob a forma de condomínio fechado, sendo que as Cotas só poderão ser resgatadas ao término do prazo de duração de cada Série. Assim, caso o Cotista, por qualquer motivo, decida alienar suas Cotas, terá que fazê-lo no mercado secundário, exclusivamente com Investidores Profissionais, nos termos da regulamentação aplicável. O mercado secundário de Cotas de fundos de investimento pode apresentar baixa liquidez, o que pode dificultar a venda de Cotas ou ocasionar a obtenção de um preço de venda que cause perda de patrimônio ao Cotista."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "card_receivables": {
+   "display": "Crédito Visa e Mastercard capturado pela Stone, líquido de taxas",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 31,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "reitos Creditórios que atendam, nas respectivas datas de aquisição, individualmente e de forma cumulativa, aos seguintes Critérios de Elegibilidade: 31 Corporativo | Interno ANEXO I - DESCRITIVO DA CLASSE DE COTAS DO FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS ACR BEM BANCOS EMISSORES DE CARTÃO DE CRÉDITO – RESPONSABILIDADE LIMITADA (i) os Direitos Creditórios deverão ser provenientes do pagamento devido pelos Devedores à Cedente, decorrente das Transações de Pagamento realizadas por Usuários-Finais utilizando-se de Instrumentos de Pagamento, exclusivamente da Bandeira Visa, ou da Bandeira MasterCard, na modalidade “crédito”, operacionalizados pelo Sistema Stone para a aquisição de bens, produtos e serviços ofertados pelos Estabelecimentos Credenciados, após o desconto das Taxas Aplicáveis; (ii) os Direitos Creditórios deverão ser exclusivamente expressos em moeda corrente nacional;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "card_lock": {
+   "display": "Depósito na conta centralizadora da Stone, com repasse à classe",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 54,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "será realizado na respectiva Conta Centralizadora da Cedente, sendo que tal depósito compreenderá Direitos Creditórios de titularidade da Cedente, Direitos Creditórios de demais cessionários que tenham adquirido Direitos Creditórios da Cedente, caso aplicável, e Direitos Creditórios Cedidos, ou seja, de titularidade da Classe;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "dilution": {
+   "display": "Chargeback resolve a cessão do crédito contestado",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 56,
+     "clause": "Anexo I",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "ocorrência de Chargeback relativamente a um ou mais Direitos Creditórios Cedidos que já não tenham sido cobertos por recursos existentes na Conta Centralizadora da Cedente; (ii) verificação, pelo Custodiante após a aquisição de Direitos Creditórios pela Classe que um ou mais Direitos Creditórios Cedidos não cumpriam os Critérios de Elegibilidade anteriormente à sua aquisição pela Classe; (iii) aquisição, pela Classe, de Direito Creditório que venha a ser reclamado por terceiro comprovadamente proprietário do Direito Creditório ou titular de ônus, gravame ou en"
+    },
+    {
+     "doc": "D1",
+     "document_id": "656484",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "09/05/2024",
+     "page": 97,
+     "clause": "Suplemento 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=656484",
+     "excerpt": "“Chargeback” Significa a contestação de estorno de Transação(ões) de Pagamento, seja no todo ou em parte, decorrente de (i) contestação de tais Transação(ões) de Pagamento por parte de Usuários-Finais, Estabelecimentos Credenciados, Bandeiras e/ou Devedores, e/ou (ii) cancelamento de tais Transação(ões) de Pagamento por parte"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Recebíveis de crédito da Stone devidos por grandes bancos; subordinação mínima de 1,5% e prazo de até 547 dias.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

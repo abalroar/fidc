@@ -1,0 +1,830 @@
+{
+ "schema_version": 1,
+ "cnpj": "53030845000196",
+ "name": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS COMERCIAIS SKYFALL DE RESPONSABILIDADE LIMITADA",
+ "fund_type": "Duplicatas/multicedente",
+ "reviewed_at": "2026-12-25T21:24:30Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "990970",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "11/09/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Duplicatas/multicedente",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "Recebíveis de vendas a prazo de produtos da Siri",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 48,
+     "clause": "Anexo, cl. 8.1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "8.1.1 Os Direitos Creditórios serão originados pelo Cedente, por meio de operações de venda de produtos a prazo aos Devedores. 8.1.2 Sem prejuízo do disposto neste Regulamento, observadas ainda as hipóteses de resolução da cessão dos Direitos Creditórios Cedidos e as condições de recompra compulsória ou substituição dos Direitos Creditórios pelo Cedente previstas no Contrato de Cessão, o Cedente responderá pela existência, certeza, boa formalização e exigibilidade dos Direitos Creditórios Cedidos ao Fundo."
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 7,
+     "clause": "Anexo, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Cedente” é a SIRI COMÉRCIO E SERVIÇOS LTDA., sociedade com sede na cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 12.901, conjunto 2101, Torre Oeste, Brooklin Paulista, CEP 04.578-910, inscrita no CNPJ/MF sob o nº 04.904.042/0001-08, incluindo suas filiais."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Siri Comércio e Serviços",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 48,
+     "clause": "Anexo, cl. 8.1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "8.1.1 Os Direitos Creditórios serão originados pelo Cedente, por meio de operações de venda de produtos a prazo aos Devedores. 8.1.2 Sem prejuízo do disposto neste Regulamento, observadas ainda as hipóteses de resolução da cessão dos Direitos Creditórios Cedidos e as condições de recompra compulsória ou substituição dos Direitos Creditórios pelo Cedente previstas no Contrato de Cessão, o Cedente responderá pela existência, certeza, boa formalização e exigibilidade dos Direitos Creditórios Cedidos ao Fundo."
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 7,
+     "clause": "Anexo, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Cedente” é a SIRI COMÉRCIO E SERVIÇOS LTDA., sociedade com sede na cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 12.901, conjunto 2101, Torre Oeste, Brooklin Paulista, CEP 04.578-910, inscrita no CNPJ/MF sob o nº 04.904.042/0001-08, incluindo suas filiais."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor": {
+   "display": "Siri Comércio e Serviços",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 7,
+     "clause": "Anexo, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Cedente” é a SIRI COMÉRCIO E SERVIÇOS LTDA., sociedade com sede na cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 12.901, conjunto 2101, Torre Oeste, Brooklin Paulista, CEP 04.578-910, inscrita no CNPJ/MF sob o nº 04.904.042/0001-08, incluindo suas filiais."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor": {
+   "display": "Empresas que compram produtos da Siri",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 10,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "orrerá no mês subsequente àquele em que ocorrer a Data da 1ª Integralização. “Devedor(es)” são as pessoas jurídicas que tenham realizado operações de compra e venda mercantil com o Cedente, nas quais os produtos adquiridos pelos Devedores tenham sido entregues pelo Cedente, e estejam obrigadas a realizar o pagamento a prazo dos Direitos Creditórios, bem como os eventuais codevedores dos Direitos Creditórios que sejam integrantes do mesmo grupo econômico da Devedora que adquiriram produtos junto ao Cedente. “Dias Úteis” é qualquer dia que não seja sábado, domingo ou feriado nacional ou, ainda, dias em que, por qualquer motivo, não houver expediente bancário ou não funcionar o mercado financeiro na praça da sede do Administrador ou do Custodiante. “Disponibilidades” são, em conjunto: (a) recursos em caixa; (b) depósitos bancários à vista;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 7,
+     "clause": "Anexo, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Cedente” é a SIRI COMÉRCIO E SERVIÇOS LTDA., sociedade com sede na cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 12.901, conjunto 2101, Torre Oeste, Brooklin Paulista, CEP 04.578-910, inscrita no CNPJ/MF sob o nº 04.904.042/0001-08, incluindo suas filiais."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "Sem coobrigação; recompra só nas hipóteses do contrato",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 54,
+     "clause": "Anexo, cl. 11.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "11.2.1 A Classe poderá adquirir os Direitos Creditórios sem coobrigação do Cedente ou de terceiros, sem prejuízo das hipóteses de recompra compulsória e facultativa, pelo Cedente, dos Direitos Creditórios Cedidos ao Fundo, conforme os termos e condições constantes do Contrato de Cessão. 11.2.2 A existência dos Direitos Creditórios Cedidos será de responsabilidade do Cedente, nos termos do artigo 295 do Código Civil. 11.3 Será permitida a revolvência da carteira da Classe durante todo o prazo de duração da Classe, respeitada a Ordem de Alocação."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eligibility": {
+   "display": "Vencimento em até 120 dias; prazo médio da carteira ≤ 90 dias",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 58,
+     "clause": "Anexo, cl. 12.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "Critérios de Elegibilidade 12.3 Os Direitos Creditórios a serem adquiridos pela Classe, na Data de Aquisição, deverão atender, cumulativamente, aos seguintes critérios de elegibilidade, a serem verificados pelo Gestor, na Data de Aquisição (“Critérios de Elegibilidade”): (a) as parcelas dos Direitos Creditórios não terão prazo de vencimento superior a 120 (cento e vinte) dias, a contar das respectivas Datas de Aquisição; (b) a carteira da Classe, considerando pro forma a aquisição dos Direitos Creditórios em questão, deverá manter prazo médio máximo de 90 (noventa) dias. O cálculo do prazo médio ponderado da carteira de Direitos Creditórios da Classe será realizado pelo Gestor, levando em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável; (c) os Direitos Creditórios não poderão estar vencidos e pendentes de pagamento quando da sua cessão;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "5% do PL por grupo econômico; 10 maiores até 25%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 59,
+     "clause": "Anexo, cl. 12.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "valor nominal total de Direitos Creditórios devidos pelo grupo composto por Devedores integrantes de um mesmo Grupo Econômico Designado não poderá ultrapassar o valor correspondente a 5% (cinco por cento) do Patrimônio Líquido da Classe; (f) os Direitos Creditórios devidos pelos 10 (dez) maiores Grupos Econômicos Designados (pelo critério do maior volume de Direitos Creditórios Cedidos) deverão representar, no máximo, 25% (vinte e cinco por cento) do Patrimônio Líquido da Classe;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 59,
+     "clause": "Anexo, cl. 12.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "ente a 5% (cinco por cento) do Patrimônio Líquido da Classe; (f) os Direitos Creditórios devidos pelos 10 (dez) maiores Grupos Econômicos Designados (pelo critério do maior volume de Direitos Creditórios Cedidos) deverão representar, no máximo, 25% (vinte e cinco por cento) do Patrimônio Líquido da Classe; (g) a taxa de desconto que será adotada para a cessão dos Direitos Creditórios e refletida no preço de aquisição dos Direitos Creditórios deverá respeitar a taxa mínima prevista no Contrato de Cessão;"
+    }
+   ],
+   "value": 5.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "pct",
+   "reason": "Cedente única: Siri",
+   "sources": []
+  },
+  "term_max": {
+   "display": "120 dias; prazo médio ≤ 90 dias",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 58,
+     "clause": "Anexo, cl. 12.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "Critérios de Elegibilidade 12.3 Os Direitos Creditórios a serem adquiridos pela Classe, na Data de Aquisição, deverão atender, cumulativamente, aos seguintes critérios de elegibilidade, a serem verificados pelo Gestor, na Data de Aquisição (“Critérios de Elegibilidade”): (a) as parcelas dos Direitos Creditórios não terão prazo de vencimento superior a 120 (cento e vinte) dias, a contar das respectivas Datas de Aquisição; (b) a carteira da Classe, considerando pro forma a aquisição dos Direitos Creditórios em questão, deverá manter prazo médio máximo de 90 (noventa) dias. O cálculo do prazo médio ponderado da carteira de Direitos Creditórios da Classe será realizado pelo Gestor, levando em consideração a quantidade de dias entre a data de cálculo aplicável e as datas de vencimentos, e os respectivos valores ponderados de cada parcela dos Direitos Creditórios, conforme aplicável; (c) os Direitos Creditórios não poderão estar vencidos e pendentes de pagamento quando da sua cessão;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "allocation": {
+   "display": "≥ 50% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 6,
+     "clause": "Anexo, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Alocação Mínima” significa o enquadramento do percentual mínimo de 50% (cinquenta por cento) do Patrimônio Líquido que deverá ser alocado em Direitos Creditórios Cedidos."
+    }
+   ],
+   "value": 50.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Mezanino / Subordinada júnior",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 39,
+     "clause": "Anexo, cl. 2.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "amortização das Cotas da Subclasse Sênior e, nas hipóteses previstas neste Anexo, das Cotas da Subclasse Mezanino e das Cotas da Subclasse Júnior. 2.4 A Classe conta com as seguintes Subclasses com características distintas, regidas por seus respectivos Apêndices: (a) as Cotas da Subclasse Sênior; (b) as Cotas da Subclasse Mezanino; e (c) as Cotas da Subclasse Júnior, na forma do Artigo 5º, § 3º, da Resolução CVM 175. #5069677v19 - 38 - 2.4.1 Caberá ao Gestor verificar, diariamente, o enquadramento do Índice de Subordinação Sênior, o qual deverá representar, no mínimo, 20% (vinte por cento), e do Índice de Subordinação Mezanino, o qual deverá representar, no mínimo 4% (quatro por cento)."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "20% · subord./PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 75,
+     "clause": "Anexo, cl. 15.4.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "Índice de Subordinação Sênior 15.5 O Índice de Subordinação Sênior será considerado enquadrado sempre que for, no mínimo, 20,00% (vinte por cento). Índice de Subordinação Mezanino 15.6 O Índice de Subordinação Mezanino será considerado enquadrado sempre que for, no mínimo, 5,00% (cinco por cento)."
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 40,
+     "clause": "Anexo, cl. 2.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "2.4.1 Caberá ao Gestor verificar, diariamente, o enquadramento do Índice de Subordinação Sênior, o qual deverá representar, no mínimo, 20% (vinte por cento), e do Índice de Subordinação Mezanino, o qual deverá representar, no mínimo 4% (quatro por cento). 2.5 A responsabilidade dos Cotistas é limitada ao valor subscrito, não estando os Cotistas obrigados, portanto, à realização de aportes adicionais caso seja constatado o Patrimônio Líquido negativo da Classe."
+    }
+   ],
+   "value": 20.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "5% · júnior/PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "Outra cláusula do regulamento (2.4.1) cita 4%",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 75,
+     "clause": "Anexo, cl. 15.5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "Índice de Subordinação Mezanino 15.6 O Índice de Subordinação Mezanino será considerado enquadrado sempre que for, no mínimo, 5,00% (cinco por cento). Emissão das Cotas 15.7 Após a 1ª (primeira) emissão de Cotas, independentemente da subclasse ou série, somente poderá ser emitida uma ou mais séries de Cotas da Subclasse Sênior e/ou de Cotas da Subclasse Mezanino, por meio de aprovação da Assembleia Especial, observados os quóruns previstos neste Anexo e desde que a nova emissão não implique o desenquadramento do Índice de Subordinação."
+    }
+   ],
+   "value": 5.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_check": {
+   "display": "Diária; fora por mais de 15 dias úteis é evento de avaliação",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 40,
+     "clause": "Anexo, cl. 2.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "2.4.1 Caberá ao Gestor verificar, diariamente, o enquadramento do Índice de Subordinação Sênior, o qual deverá representar, no mínimo, 20% (vinte por cento), e do Índice de Subordinação Mezanino, o qual deverá representar, no mínimo 4% (quatro por cento). 2.5 A responsabilidade dos Cotistas é limitada ao valor subscrito, não estando os Cotistas obrigados, portanto, à realização de aportes adicionais caso seja constatado o Patrimônio Líquido negativo da Classe."
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 88,
+     "clause": "Anexo, cl. 22",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "22. LIQUIDAÇÃO, EVENTOS DE AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO 22.1 A Classe poderá ser liquidada por deliberação da Assembleia. 22.2 São considerados eventos de avaliação do Fundo (“Evento(s) de Avaliação”) quaisquer das seguintes ocorrências: (a) desenquadramento da Alocação Mínima, sem que haja a correspondente regularização no prazo de 15 (quinze) Dias Úteis; (b) desenquadramento do Índice de Subordinação, sem que haja a correspondente regularização no prazo de 15 (quinze) Dias Úteis; (c) rebaixamento do rating das Cotas da Subclasse Sênior em 2 (dois) níveis abaixo da classificação de risco originalmente atribuída, se aplicável; (d) caso, em uma Data de Verificação, seja verificado que o Índice de Atrasos está desenquadrado; (e) desenquadramento da Reserva de Encargos em qualquer Data de Verificação sem que haja recomposição dentro de 5 (cinco) Dias Úteis; (f) não constituição da Reserva de Amortização em até 10 (dez) Dias Úteis antes da próxima Data de Pagamento ou caso o valor estabelecido para a Reserva de Amortização não seja atendido em qualquer Data de Pagamento; (g) amortização de Cotas em desacordo com o disposto neste Regulamento;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "3 meses de despesas; valor do próximo pagamento da sênior",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 83,
+     "clause": "Anexo, cl. 18.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "RESERVAS 18.1 Observada a Ordem de Alocação, a Classe deverá estabelecer uma reserva de despesa, cujo valor mínimo será equivalente a, no mínimo, o necessário para operacionalização da Classe por um período de 3 (três) meses, conforme estimativa do Administrador, com o auxílio do Gestor (“Reserva de Encargos”). A Reserva de Encargos será constituí"
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 83,
+     "clause": "Anexo, cl. 18.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "sse, observada a Ordem de Alocação. 18.2 Observada a Ordem de Alocação, o Administrador, com o auxílio do Gestor, deverá manter uma reserva de amortização, cujo valor mínimo será equivalente a, no mínimo, à estimativa do valor necessário para o pagamento da remuneração, amortização ou o resgate das Cotas da Subclasse Sênior na Data de Pagamento imediatamente subsequente, conforme estimativa do Administrador (“Reserva de Amortização”), por conta e ordem da respectiva Clas"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Régua do manual de provisão do administrador",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 85,
+     "clause": "Anexo, cl. 20.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "manual de provisão para perdas do Administrador, também disponível na sua página na rede mundial de computadores. #5069677v19 - 84 - 20.4 O Patrimônio Líquido da Classe será equivalente à diferença entre (i) o valor agregado dos ativos do Fundo, correspondente à soma do Valor dos Direitos Creditórios e do valor das Disponibilidades, e (ii) as exigibilidades e provisões do Fundo. 20.5 O valor das Cotas deve ser calculado em todo Dia Útil, nos termos da Cláusula 16 deste Anexo. 21."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "Alocação ou subordinação fora por 15 dias úteis; atrasos acima do limite",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 88,
+     "clause": "Anexo, cl. 22",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "22. LIQUIDAÇÃO, EVENTOS DE AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO 22.1 A Classe poderá ser liquidada por deliberação da Assembleia. 22.2 São considerados eventos de avaliação do Fundo (“Evento(s) de Avaliação”) quaisquer das seguintes ocorrências: (a) desenquadramento da Alocação Mínima, sem que haja a correspondente regularização no prazo de 15 (quinze) Dias Úteis; (b) desenquadramento do Índice de Subordinação, sem que haja a correspondente regularização no prazo de 15 (quinze) Dias Úteis; (c) rebaixamento do rating das Cotas da Subclasse Sênior em 2 (dois) níveis abaixo da classificação de risco originalmente atribuída, se aplicável; (d) caso, em uma Data de Verificação, seja verificado que o Índice de Atrasos está desenquadrado; (e) desenquadramento da Reserva de Encargos em qualquer Data de Verificação sem que haja recomposição dentro de 5 (cinco) Dias Úteis; (f) não constituição da Reserva de Amortização em até 10 (dez) Dias Úteis antes da próxima Data de Pagamento ou caso o valor estabelecido para a Reserva de Amortização não seja atendido em qualquer Data de Pagamento; (g) amortização de Cotas em desacordo com o disposto neste Regulamento;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 88,
+     "clause": "Anexo, cl. 22.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "da Subclasse Sênior em 2 (dois) níveis abaixo da classificação de risco originalmente atribuída, se aplicável; (d) caso, em uma Data de Verificação, seja verificado que o Índice de Atrasos está desenquadrado; (e) desenquadramento da Reserva de Encargos em qualquer Data de Verificação sem que haja recomposição dentro de 5 (cinco) Dias Úteis; (f) não constituição da Reserva de Amortização em até 10 (dez) Dias Úteis antes da próxima Data de Pagamento ou caso o valor estabelecido para a Reserva de Amortização não seja atendido em qualquer Data de Pagamento; (g) amortização de Cotas em desacordo com o disposto neste Regulamento; (h) inobservância, por qualquer dos Prestadores de Serviços, de seus deveres e obrigações previstos no Regulamento e neste Anexo, desde que não sanado em até 5 (cinco) Dias Úteis contados do recebimento de comunicação nesse sentido pelo Prestador de Serviços inadimplente; #5069677v19 - 87 - (i) caso ocorra, por 4 (quatro) vezes consecutivas ou por 5 (cinco) vezes alternadas no período de 12 (doze) meses anterior a uma Data de Verificação, o descumprimento de qualquer um dos Índices de Monitoramento;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "Prestador essencial ou custodiante sem substituto, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 91,
+     "clause": "Anexo, cl. 22.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "22.3 As seguintes hipóteses são consideradas eventos de liquidação (“Eventos de Liquidação”): (a) caso seja deliberado na Assembleia que um Evento de Avaliação constitui um Evento de Liquidação; (b) por determinação da CVM, em caso de violação de normas legais ou regulamentares; (c) na hipótese de rescisão ou resilição do contrato de prestação de serviços firmado com o Custodiante, ou renúncia do Custodiante, sem que tenha havido sua substituição #5069677v19 - 90 - por outra instituição, de acordo com os prazos e procedimentos estabelecidos neste Regulamento; (d) renúncia dos Prestadores de Serviços Essenciais, sem que tenha havido sua substituição por outra instituição, de acordo com os prazos e procedimentos estabelecidos neste Regulamento; (e) sempre que assim decidido pela unanimidade dos Cotistas em Assembleia especialmente convocada para tal fim;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "Durante todo o prazo da classe",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 54,
+     "clause": "Anexo, cl. 11.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "11.3 Será permitida a revolvência da carteira da Classe durante todo o prazo de duração da Classe, respeitada a Ordem de Alocação. 11.4 A originação dos Direitos Creditórios, a Política de Crédito e os Critérios de #5069677v19 - 53 - Elegibilidade adotados pelo Gestor na análise e seleção dos Direitos Creditórios estão descritos neste Anexo. 11.5 Os Direitos Creditórios Cedidos inadimplidos serão cobrados pelo Agente de Cobrança de acordo com a Política de Cobrança."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "amortization": {
+   "display": "Júnior só se a subordinação ficar em 23% e a da mezanino em 5%",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 80,
+     "clause": "Anexo, cl. 17.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "(b) considerada pro forma a amortização das Cotas da Subclasse Júnior, o Índice de Subordinação Sênior se mantiver no patamar de 23% (vinte e três por cento); (c) considerada pro forma a amortização das Cotas da Subclasse Júnior, o Índice de Subordinação Mezanino se mantiver no patamar de 5% (cinco por cento); e (d) considerada pro forma a amortização das Cotas da Subclasse Júnior, se mantiverem enquadradas a Reserva de Encargos e a Reserva de Amortização. 17.2.1 Caso o Gestor tenha conhecimento da ocorrência de todas as circunstâncias descritas na Cláusula 17.2 acima, notificará os Cotistas titulares das Cotas da Subclasse Júnior, com cópia para o Administrador, por escrito, para que manifestem, em até 30 (trinta) dias contados do recebimento da notificação do Gestor, o desejo ou não de amortizar as Cotas da Subclasse Júnior."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "admin_fee": {
+   "display": "0,18% a.a. do PL; mínimo de R$ 16 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 43,
+     "clause": "Anexo, cl. 5.8",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "Fundo, cuja remuneração será descontada da Taxa de Gestão. 6. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇOS, ENCARGOS E DEMAIS DESPESAS DA CLASSE 6.1 A remuneração pela prestação dos serviços de administração fiduciária do Fundo (“Taxa de Administração”) deverá ser paga pela Classe ao Administrador, no valor correspondente a 0,18% (dezoito centésimos por cento) incidente sobre o Patrimônio Líquido, a ser calculado com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, sempre respeitado o valor mínimo mensal de R$ 16.000,00 (dezesseis mil reais), sendo certo que: (i) será acrescido à remuneração do Administrador, para a participação e impleme"
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 43,
+     "clause": "Anexo, cl. 6.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "Líquido, a ser calculado com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, sempre respeitado o valor mínimo mensal de R$ 16.000,00 (dezesseis mil reais), sendo certo que: (i) será acrescido à remuneração do Administrador, para a participação e implementação das decisões tomadas em Assembleia Geral de Cotistas, o valor equivalente a R$ 1.200,00 (mil e duzentos reais) por hora-homem de trabalho dedicada a tais atividades; e (ii) pelos serviços de escrituração, serão incorporados à Taxa de Administração o valor fixo de R$ 2.200,00 (dois mil e duzentos reais) por mês, e o valor adicional por Cotista calculado conforme a tabela abaixo: Quantidade de"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "0,15% a.a. até R$ 300 mi e 0,13% acima; mínimo de R$ 13 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 44,
+     "clause": "Anexo, cl. 6.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "Faixa de Patrimônio Líquido da Taxa de Gestão Valor Mínimo Mensal Classe Até R$ 300.000.000,00 (trezentos 0,15% a.a. R$ 13.000,00 (treze mil milhões de reais) reais) A partir de R$ 300.000.001,00 0,13% a.a."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não informa taxa de performance",
+   "sources": []
+  },
+  "target_senior": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no apêndice de cada série",
+   "sources": []
+  },
+  "administrator": {
+   "display": "Vórtx DTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 5,
+     "clause": "Anexo, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Administrador” é a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição com sede na cidade de São Paulo, Estado de São Paulo, na Rua Gilberto Sabino, nº 215, conjunto 41, Sala 2, CEP 05425-020, inscrita no"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Kanastra Administração de Recursos",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 12,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Gestor” é a KANASTRA ADMINISTRAÇÃO DE RECURSOS LTDA, sociedade com sede na cidade de Uberlândia, Estado de Minas Gerais, na Avenida dos Vinhedos, nº 71, sala 802, CEP 38411-848, inscrita no CNPJ/MF sob o nº 44.8"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "Vórtx DTVM (o administrador)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 9,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Custodiante” é a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição com sede na cidade de São Paulo, Estado de São Paulo, na Rua Gilberto Sabino, nº 215, conjunto 41, Sala 2, CEP 05425-020, inscrita no"
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 5,
+     "clause": "Anexo, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Administrador” é a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição com sede na cidade de São Paulo, Estado de São Paulo, na Rua Gilberto Sabino, nº 215, conjunto 41, Sala 2, CEP 05425-020, inscrita no"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Siri Comércio e Serviços",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 6,
+     "clause": "Anexo, cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "“Agente de Cobrança” SIRI COMÉRCIO E SERVIÇOS LTDA., sociedade com sede na cidade de São Paulo, Estado de São Paulo, na Avenida das Nações Unidas, nº 12.901, conjunto 2101, Torre Oeste, Brooklin Paulista, CEP 04.578-910, inscrita no CNPJ/MF sob o nº 04.904.042/0001-08."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores profissionais",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 40,
+     "clause": "Anexo, cl. 4.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "ada Subclasse ou série de Cotas será definido nos Apêndices respectivos. 4. PÚBLICO-ALVO DA CLASSE 4.1 As Cotas da Classe terão como destinação exclusiva os Investidores Profissionais. 5. DEMAIS PRESTADORES DE SERVIÇOS Auditor Independente 5.1 O Auditor Independente deverá ser contratado pelo Administrador, com a função de auditar as demonstrações contábeis da Classe. Entidade Registradora 5.2 Caso necessário, nos termos da regulamentação aplicável, a Entidade Registradora deverá ser contratada pelo Administrador, para fazer o registro dos Direitos Creditórios Cedidos à Classe em sistema eletrônico de registro autorizado pelo BACEN. #5069677v19 - 39 - 5.2.1 A Entidade Registradora não poderá ser Parte Relacionada ao Gestor ou, se houver, ao Consultor Especializado. 5.2.2 Nos termos do artigo 37, parágrafo único, do Anexo Normativo II à Resolução CVM 175, serão isentos do registro na Entidade Registradora os Direitos Creditórios Cedidos que estejam registrados em mercado de balcão autorizado pela CVM ou depositados em depositário central autorizado pela CVM ou pelo BACEN. Custodiante 5.3 O Custodiante será"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado; classe fechada",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 17,
+     "clause": "Anexo, cl. 2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "TIVO DO FUNDO 2.1 O FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS COMERCIAIS SKYFALL é uma comunhão de recursos constituída sob a forma de condomínio fechado de natureza especial, com prazo indeterminado de duração. 2.2 Para fins do disposto no “Código de Administração de Recursos de Terceiros” da ANBIMA, conforme em vigor, o Fundo é classificado como “Fundo de Investimento em Direitos Creditórios”, tipo “Recebíveis Comerciais”, conforme o inciso III, alínea “b” do artigo 3º das “Regras e Procedimentos para Classificação do FIDC nº 08”. 2.3 A estrutura do Fundo conta com classe única de Cotas e as Subclasses, conforme as informações específicas constantes no Anexo da Classe e nos Apêndices das Subclasses. 2.4 Este Regulamento prevê as informações gerais com relação ao Fundo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sacado_limit": {
+   "display": "5% do PL por grupo econômico; 10 maiores até 25%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 59,
+     "clause": "Anexo, cl. 12.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "valor nominal total de Direitos Creditórios devidos pelo grupo composto por Devedores integrantes de um mesmo Grupo Econômico Designado não poderá ultrapassar o valor correspondente a 5% (cinco por cento) do Patrimônio Líquido da Classe; (f) os Direitos Creditórios devidos pelos 10 (dez) maiores Grupos Econômicos Designados (pelo critério do maior volume de Direitos Creditórios Cedidos) deverão representar, no máximo, 25% (vinte e cinco por cento) do Patrimônio Líquido da Classe;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "990970",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "11/09/2025",
+     "page": 59,
+     "clause": "Anexo, cl. 12.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=990970",
+     "excerpt": "ente a 5% (cinco por cento) do Patrimônio Líquido da Classe; (f) os Direitos Creditórios devidos pelos 10 (dez) maiores Grupos Econômicos Designados (pelo critério do maior volume de Direitos Creditórios Cedidos) deverão representar, no máximo, 25% (vinte e cinco por cento) do Patrimônio Líquido da Classe; (g) a taxa de desconto que será adotada para a cessão dos Direitos Creditórios e refletida no preço de aquisição dos Direitos Creditórios deverá respeitar a taxa mínima prevista no Contrato de Cessão;"
+    }
+   ],
+   "value": 5.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Vendas a prazo da Siri (cedente única) a empresas, com subordinação de 20%, prazo de até 120 dias e 5% por grupo.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

@@ -1,0 +1,823 @@
+{
+ "schema_version": 1,
+ "cnpj": "55938045000101",
+ "name": "KASTEN FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
+ "fund_type": "Duplicatas/multicedente",
+ "reviewed_at": "2026-12-25T21:18:57Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "1405114",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "08/12/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Duplicatas/multicedente",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "Duplicatas das transações da Box Print; CCB e nota comercial até 40% do PL",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 55,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "observado que (i) os Direitos Creditórios representados por cédulas de crédito bancário ou notas comerciais deverão ser emitidas apenas pela B Print e/ou por outras sociedades integrantes do Grupo Box Print, e que tais Direitos Creditórios não poderão representar mais de 40% (quarenta por cento) do Patrimônio Líquido; e (ii) no mínimo 95% (noventa e cinco por cento) dos demais Direitos Creditórios integrantes da carteira da Classe deverão corresponder a Direitos Creditórios provenientes de transações realizadas entre o Grupo Box Print e seus fornecedores e/ou cliente"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 59,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "c) para Direitos Creditórios representados por duplicatas, inclusive aquelas emitidas com lastro em Conhecimento de Transporte Eletrônico (CT-e): (i) ter prazo de vencimento mínimo de 5 (cinco) dias; e (ii) ter prazo de vencimento máximo de 200 (duzentos) dias contados da respectiva Data de Aquisição e Pagamento;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Grupo Box Print, seus fornecedores e clientes",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 55,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "observado que (i) os Direitos Creditórios representados por cédulas de crédito bancário ou notas comerciais deverão ser emitidas apenas pela B Print e/ou por outras sociedades integrantes do Grupo Box Print, e que tais Direitos Creditórios não poderão representar mais de 40% (quarenta por cento) do Patrimônio Líquido; e (ii) no mínimo 95% (noventa e cinco por cento) dos demais Direitos Creditórios integrantes da carteira da Classe deverão corresponder a Direitos Creditórios provenientes de transações realizadas entre o Grupo Box Print e seus fornecedores e/ou cliente"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor": {
+   "display": "Não nomeado",
+   "status": "not_named",
+   "unit": "entity",
+   "reason": "",
+   "sources": []
+  },
+  "debtor": {
+   "display": "Pessoas jurídicas; limites próprios para Box Print, Natura e Botica",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 6,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "“Devedores” Devedores (sacados) dos Direitos Creditórios, que devem ser pessoas jurídicas. 6 Corporativo | Interno Docusign Envelope ID: FF892376-E59B-85A1-80D6-394AC2D23777 “Dia Útil” Qualquer dia que não seja (a) sábado, domingo ou feriado nacional; ou (b) dia em que, por qualquer"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 59,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "Pagamento, caso atendam, cumulativamente, aos seguintes Critérios de Elegibilidade: a) os Direitos Creditórios, considerada pro forma a aquisição pretendida, deverão atender aos limites de concentração: no máximo, 5% (cinco por cento) do Patrimônio Líquido em Direitos Creditórios de um mesmo Devedor e/ou de sociedades integrantes de seu Grupo Econômico, ressalvados os seguintes limites específicos: (i) até 60% (sessenta por cento) do Patrimônio Líquido em Direitos Creditórios devidos pelo Grupo Box Print; (ii) até 20% (vinte por cento) do Patrimônio Líquido em Direitos Creditórios devidos pela Indústria e Comércio de Cosméticos Natura Ltda., inscrita no CNPJ sob o nº 00.190.373/0001-72 e pelas sociedades de seu Grupo Econômico; e (iii) até 20% (vinte por cento) do Patrimônio Líquido em Direitos Creditórios devidos pela Botica Comercial Farmacêutica, inscrita no CNPJ sob o nº 77.388.007/0001-57 e pelas sociedades de seu Grupo Econômico;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "Cedente recompra os créditos contados nos índices de atraso",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 53,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "dos Direitos Creditórios devidos pelo mesmo Devedor, vencidos e vincendos, será computada no numerador do referido índice, pelo respectivo valor presente, independentemente de os demais Direitos Creditórios estarem individualmente adimplentes. 5.6.2. Os Direitos Creditórios computados no Índice de Atraso Over 30, no Índice de Atraso Over 60 e no Índice de Atraso Over 905.6 estarão sujeitos à obrigação de recompra pela respectiva Cedente, nos termos e condições previstos no respectivo Instrumento de Aquisição. 5.6.3."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eligibility": {
+   "display": "Devedor sem insolvência nem atraso com a cedente; CCB com aval, até 40% do PL",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 58,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "8. CONDIÇÕES DE CESSÃO E CRITÉRIOS DE ELEGIBILIDADE 8.1. Os Direitos Creditórios somente poderão ser adquiridos pela Classe, na respectiva Data de Aquisição e Pagamento, caso atendam, cumulativamente, às seguintes Condições de Cessão: 58 Corporativo | Interno Docusign Envelope ID: FF892376-E59B-85A1-80D6-394AC2D23777 (i) os Direitos Creditórios devem ser de legítima titularidade de cada Cedente, bem como devem estar livres e desembaraçados de quaisquer ônus, gravames ou restrições de qualquer natureza que impeçam a operação; (ii) deve ter havido aprovação documental e da Due Diligence da operação que origina o Direito Creditório pela Gestora; (iii) o Devedor não poderá estar submetido a qualquer Evento de Insolvência; (iv) o Devedor dos Direitos Creditórios não poderá estar inadimplente perante o respectivo Cedente; (v) os Direitos Creditórios não podem ser fruto de qualquer operação ilícita ou ilegal. 8.2."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 60,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "D: FF892376-E59B-85A1-80D6-394AC2D23777 (i) considerada pro forma a aquisição pretendida, ter como percentual máximo de aplicação o montante de 40% (quarenta por cento) do Patrimônio Líquido da Classe; (ii) ter prazo de vencimento mínimo de 30 (trinta) dias; (iii) ter prazo de vencimento máximo de 730 (setecentos e trinta) dias contados da respectiva Data de Aquisição e Pagamento; e (iv) contar com aval prestado pelos Fiadores; e) ter valor mínimo de R$ 50,00 (cinquenta reais); f) a taxa de cessão aplicável a cada Direito Creditório, utilizada para cálculo do respectivo preço de aquisição, deverá ser igual ou superior à Taxa Mínima de Cessão; g) ter valor máximo de R$ 5.000.000,00 (cinco milhões de reais). h) o Devedor não poderá estar inadimplente em relação a quaisquer obrigações pecuniárias perante a Classe e/ou perante o respectivo Cedente;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "5% do PL por grupo; Box Print até 60%; Natura e Botica até 20% cada",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 59,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "Pagamento, caso atendam, cumulativamente, aos seguintes Critérios de Elegibilidade: a) os Direitos Creditórios, considerada pro forma a aquisição pretendida, deverão atender aos limites de concentração: no máximo, 5% (cinco por cento) do Patrimônio Líquido em Direitos Creditórios de um mesmo Devedor e/ou de sociedades integrantes de seu Grupo Econômico, ressalvados os seguintes limites específicos: (i) até 60% (sessenta por cento) do Patrimônio Líquido em Direitos Creditórios devidos pelo Grupo Box Print; (ii) até 20% (vinte por cento) do Patrimônio Líquido em Direitos Creditórios devidos pela Indústria e Comércio de Cosméticos Natura Ltda., inscrita no CNPJ sob o nº 00.190.373/0001-72 e pelas sociedades de seu Grupo Econômico; e (iii) até 20% (vinte por cento) do Patrimônio Líquido em Direitos Creditórios devidos pela Botica Comercial Farmacêutica, inscrita no CNPJ sob o nº 77.388.007/0001-57 e pelas sociedades de seu Grupo Econômico;"
+    }
+   ],
+   "value": 5.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "pct",
+   "reason": "Regulamento não fixa limite por cedente",
+   "sources": []
+  },
+  "term_max": {
+   "display": "Duplicata até 200 dias; CCB e nota comercial até 730 dias",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 59,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "(i) ter prazo de vencimento mínimo de 5 (cinco) dias; e (ii) ter prazo de vencimento máximo de 200 (duzentos) dias contados da respectiva Data de Aquisição e Pagamento; d) para Direitos Creditórios representados por cédulas de crédito bancário e notas comerciais: 59 Corporativo | Interno Docusign Envelope ID: FF892376-E59B-85A1-80D6-394AC2D23777 (i) considerada pro forma a aquisição pret"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 60,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "sse; (ii) ter prazo de vencimento mínimo de 30 (trinta) dias; (iii) ter prazo de vencimento máximo de 730 (setecentos e trinta) dias contados da respectiva Data de Aquisição e Pagamento; e (iv) contar com aval prestado pelos Fiadores; e) ter valor mínimo de R$ 50,00 (cinquenta reais); f) a taxa de cessão aplicável a cada Direito Creditório, utilizada para cálculo do respectivo preço de aquisição, deverá ser igual ou superior à Taxa Mínima de Cessão; g) ter valor máximo de R$ 5.000.000,00 (cinco milhões de reais). h) o Devedor não poderá estar inadimplente em relação a quaisquer obrigações pecuniárias perante a Classe e/ou perante o respectivo Cedente; i) o respectivo Devedor não poderá estar submetido a qualquer Evento de Insolvência na Data de Aquisição e Pagamento;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "allocation": {
+   "display": "≥ 67% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 52,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "(e) Índice de Alocação Mínima: igual ou superior a 67% (sessenta e sete por cento) do Patrimônio Líquido, a partir do 120º (centésimo vigésimo) dia contado da Data de Subscrição Inicial. 52 Corporativo | Interno Docusign Envelope ID: FF892376-E59B-85A1-80D6-394AC2D23777 5.6.1."
+    }
+   ],
+   "value": 67.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Mezanino (se houver) / Subordinada júnior",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 5,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "“Cotas Seniores” Cota de emissão de Subclasse que não se subordina a qualquer outra Subclasse para fins de amortização e resgate."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 6,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "“Cotas Subordinadas Júnior” Cotas de emissão de Subclasse que se subordina a todas as demais Subclasses para fins de amortização e resgate."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 62,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "10. RESERVA DE PAGAMENTO DE AMORTIZAÇÃO OU RESGATE E RESERVA DE CAIXA 10.1. Observada a ordem de alocação de recursos prevista na Cláusula 9 acima, a Gestora deverá, na forma abaixo estabelecida, constituir Reserva de Pagamento de Amortização ou Resgate, que deverá corresponder, a partir do 30º (trigésimo) dia anterior a cada data de pagamento, a 100% (cem por cento) do valor da próxima parcela de amortização e/ou remuneração programada das Cotas Seniores, de modo a proporcionar liquidez para o pagamento das amortizações e/ou resgates das Cotas Seniores e das Cotas Subordinadas Mezanino, se houver. 10.2."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "60% · subord./PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 51,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "5. DO ÍNDICE DE SUBORDINAÇÃO, DOS DEMAIS ÍNDICES DE MONITORAMENTO E PROCEDIMENTOS APLICÁVEIS NA HIPÓTESE DE INOBSERVÂNCIA DOS ÍNDICES 5.1. O Índice de Subordinação será a relação mínima a ser observada entre o valor das Cotas Subordinadas e o Patrimônio Líquido da Classe, a qual deverá, diariamente, representar o percentual mínimo de 60% (sessenta por cento) do Patrimônio Líquido da Classe. 5.2."
+    }
+   ],
+   "value": 60.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "pct",
+   "reason": "Há um índice único, das subordinadas sobre o PL",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 51,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "5. DO ÍNDICE DE SUBORDINAÇÃO, DOS DEMAIS ÍNDICES DE MONITORAMENTO E PROCEDIMENTOS APLICÁVEIS NA HIPÓTESE DE INOBSERVÂNCIA DOS ÍNDICES 5.1. O Índice de Subordinação será a relação mínima a ser observada entre o valor das Cotas Subordinadas e o Patrimônio Líquido da Classe, a qual deverá, diariamente, representar o percentual mínimo de 60% (sessenta por cento) do Patrimônio Líquido da Classe. 5.2."
+    }
+   ]
+  },
+  "sub_check": {
+   "display": "Diária, em dia útil; aporte em até 30 dias da comunicação",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 51,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "5.2. O Índice de Subordinação deverá ser apurado todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.3 abaixo. 5.3."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 52,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "mínimo, o necessário para reenquadramento do respectivo Índice de Subordinação, em até 30 (trinta) dias do recebimento da comunicação referida na Cláusula 5.3 acima, integralizando-as em moeda corrente nacional e/ou mediante a dação em pagamento de Direitos Creditórios. 5.5."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "100% da próxima parcela da sênior, além de reserva para despesas",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 62,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "10. RESERVA DE PAGAMENTO DE AMORTIZAÇÃO OU RESGATE E RESERVA DE CAIXA 10.1. Observada a ordem de alocação de recursos prevista na Cláusula 9 acima, a Gestora deverá, na forma abaixo estabelecida, constituir Reserva de Pagamento de Amortização ou Resgate, que deverá corresponder, a partir do 30º (trigésimo) dia anterior a cada data de pagamento, a 100% (cem por cento) do valor da próxima parcela de amortização e/ou remuneração programada das Cotas Seniores, de modo a proporcionar liquidez para o pagamento das amortizações e/ou resgates das Cotas Seniores e das Cotas Subordinadas Mezanino, se houver. 10.2."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 62,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "desde a Data de Subscrição Inicial até a liquidação da Classe e/ou do Fundo, Reserva de Caixa, a qual será destinada exclusivamente ao pagamento dos montantes referentes às despesas e aos encargos de responsabilidade da Classe, incluindo-se a Taxa de Administração e a Taxa de Gestão. 10.3. O montante referente à Reserva de Caixa deverá ser mantido pela Administradora de forma devidamente segregada no patrimônio da Classe e/ou do Fundo, em moeda corrente nacional, ou em Ativos Financeiros de liquidez imediata. 10.4."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Perda pela queda do fluxo de caixa esperado do crédito",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 29,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "amortizado, deverá ser registrada uma provisão para perdas. A perda por redução no valor de recuperação será mensurada e registrada pela diferença entre o valor contábil do ativo antes da mudança de estimativa e o valor presente do novo fluxo de caixa esperado, calculado após a mudança de estimativa, desde que a mudança seja relacionada a uma deterioração da estimativa anterior de perdas de créditos esperadas. 12.8. Os Direitos Creditórios cedidos que venham a ser inadimplidos pelos respectivos Devedores permanecerão registrados em conta de compensação pelo prazo mínimo de 5 (cinco) anos e enquanto não esgotados os procedimentos de cobrança. 12.9."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "PL negativo; rating −2 ou −3 níveis; índice de atraso fora por 5 dias úteis",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 64,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "13. LIQUIDAÇÃO DA CLASSE, EVENTOS DE AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO ANTECIPADA E PROCEDIMENTOS A SEREM OBSERVADOS NA LIQUIDAÇÃO DA CLASSE 13.1. A Classe poderá ser liquidada por deliberação da Assembleia Geral de Cotistas, convocada especialmente para esse fim, ou, caso não existam Cotas em circulação, por deliberação da Administradora. 13.2. A ocorrência de qualquer das seguintes hipóteses constituirá Evento de Avaliação: (i) rebaixamento da classificação de risco das Cotas Seniores em circulação (a) a qualquer tempo, em 3 (três) níveis abaixo da classificação de risco originalmente atribuída, ou (b) após uma única revisão de classificação de risco ou após 2 (duas) revisões consecutivas, em 2 (dois) níveis abaixo da classificação de risco originalmente atribuída; (ii) verificação de Patrimônio Líquido Negativo; (iii) cessação pela consultoria especializada, se houver, a qualquer tempo e por qualquer motivo, da prestação dos serviços para o Fundo;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 53,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "Cedentes e aos Cotistas. Caso o desenquadramento não seja regularizado em até 5 (cinco) Dias Úteis contados do recebimento da notificação, restará configurado Evento de Avaliação, nos termos da alínea (vii) da Cláusula 13.2 abaixo. 6. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇO 6.1. A Taxa de Administração da Classe, referente aos serviços de administração, custódia, controladoria e escrituração corresponderá a: (i) 0,30% a.a."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "Sem crédito elegível por 90 dias; cobrança impossível por 60 dias, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 66,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "seja considerado um Evento de Liquidação Antecipada, a Classe reiniciará o processo de amortização ou resgate das Cotas, se houver, bem como de aquisição de Direitos Creditórios e de Ativos Financeiros, conforme o caso, sem prejuízo da implementação de eventuais ajustes aprovados pelos Cotistas na Assembleia Geral de Cotistas em questão. 13.6. A ocorrência de qualquer das seguintes hipóteses constituirá Evento de Liquidação Antecipada: (i) nos casos em que houver determinação da CVM, nos termos previstos na RCVM 175; 66 Corporativo | Interno Docusign Envelope ID: FF892376-E59B-85A1-80D6-394AC2D23777 (ii) impossibilidade de aquisição de Direitos Creditórios que atendam aos Critérios de Elegibilidade e às Condições de Cessão por período superior a 90 (noventa) dias consecutivos;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 67,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "(iii) caso a Reserva de Pagamento de Amortização ou Resgate não corresponda, a partir do 7º (sétimo) Dia Útil anterior a cada data de pagamento, a 100% (cem por cento) do valor da próxima parcela de amortização e/ou remuneração programada das Cotas Seniores; (iv) impossibilidade de cobrança dos Direitos Creditórios por período superior a 60 (sessenta) dias; (v) deliberação da Assembleia Geral de Cotistas pela liquidação da Classe; (vi) deliberação, em Assembleia Geral de Cotistas, de que um Evento de Avaliação constitui um Evento de Liquidação Antecipada;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Regulamento não fixa período de compra de créditos",
+   "sources": []
+  },
+  "amortization": {
+   "display": "Datas de resgate no suplemento de cada série ou subclasse",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 46,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS 1. DO REGIME DA CLASSE 1.1. A Classe é constituída sob o regime fechado, de modo que as Cotas somente serão resgatadas conforme datas de resgate definidas para cada série e/ou Subclasse, de acordo com os respectivos Suplementos, ou em virtude de liquidação da Classe, em conformidade com o disposto no Regulamento. 2. DO PÚBLICO-ALVO 2.1. A Classe é exclusivamente destinada a Investidores Profissionais. 3. DO PRAZO DE DURAÇÃO DA CLASSE 3.1. A Classe terá prazo de duração indeterminado, podendo ser liquidada por deliberação da Assembleia Especial em conformidade com o disposto no Regulamento e neste Anexo da Classe Única. 4. DAS SUBCLASSES, EMISSÃO, SUBSCRIÇÃO, INTEGRALIZAÇÃO, DISTRIBUIÇÃO DE RESULTADOS, AMORTIZAÇÃO, RESGATE E TRANSFERÊNCIA DAS COTAS 4.1. A Classe poderá ser dividida nas seguintes Subclasses: (i) Cotas Seniores;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "admin_fee": {
+   "display": "0,30% a.a. até R$ 100 mi de PL; 0,25% acima; mínimo de R$ 18 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 53,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "6.1. A Taxa de Administração da Classe, referente aos serviços de administração, custódia, controladoria e escrituração corresponderá a: (i) 0,30% a.a. (zero vírgula trinta por cento ao ano) enquanto o Patrimônio Líquido da Classe for até R$ 100.000.000,00 (cem milhões de reais), respeitado o mínimo mensal de R$ 18.000,00 (dezoito mil reais); (ii) 0,25% a.a."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "0,90% a.a. até R$ 50 mi de PL; faixas menores acima, até 0,20%",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 54,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "6.2. A Taxa de Gestão da Classe corresponderá a: (i) 0,90% a.a. (zero vírgula noventa por cento ao ano) enquanto o Patrimônio Líquido da Classe for até R$ 50.000.000,00 (cinquenta milhões de reais); (ii) 0,50% a.a. (zero vírgula cinquenta por cento ao ano) enquanto o Patrimônio Líquido da Classe for entre R$ 50.000.000,00 (cinquenta milhões de reais) e R$ 100.000.000,00 (cem milhões de reais); (iii) 0,25% a.a."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 54,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "50.000.000,00 (cinquenta milhões de reais); (ii) 0,50% a.a. (zero vírgula cinquenta por cento ao ano) enquanto o Patrimônio Líquido da Classe for entre R$ 50.000.000,00 (cinquenta milhões de reais) e R$ 100.000.000,00 (cem milhões de reais); (iii) 0,25% a.a. (zero vírgula vinte e cinco por cento ao ano) enquanto o Patrimônio Líquido da Classe for entre R$ 100.000.000,00 (cem milhões de reais) e R$ 250.000.000,00 (duzentos e cinquenta milhões de reais); e (iv) 0,20% a.a."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "text",
+   "reason": "Regulamento veda taxa de performance",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 54,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "6.4. Não serão cobradas dos Cotistas quaisquer outras taxas, tais como taxa de performance, taxa de ingresso ou taxa de saída. 7. POLÍTICA DE INVESTIMENTO, ENQUADRAMENTO E CONCENTRAÇÃO 7.1. A Classe tem como objetivo proporcionar rendimento de longo prazo aos seus Cotistas pela valorização de suas Cotas realizada por meio da aplicação preponderante 54 Corporativo | Interno Docusign Envelope ID: FF892376-E59B-85A1-80D6-394AC2D23777 de seu Patrimônio Líquido na aquisição de Direitos Creditórios de naturezas diversas,"
+    }
+   ]
+  },
+  "target_senior": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Índice de referência definido no suplemento da subclasse",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Índice de referência definido no suplemento da subclasse",
+   "sources": []
+  },
+  "administrator": {
+   "display": "QI CTVM",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 2,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "“Administradora” A QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "KP Gestão de Recursos",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 9,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "“Gestora” A KP GESTÃO DE RECURSOS LTDA., sociedade empresária limitada, inscrita no CNPJ sob o nº 25.098.663/0001-11, com sede na Rua Mostardeiro"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "QI CTVM (a administradora)",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 2,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "“Administradora” A QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 6,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "“Custodiante” A Administradora. “CVM” A Comissão de Valores Mobiliários. \"Data-base de Verificação\" Significa o último Dia Útil de cada mês."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Não nomeado; contratação pela gestora",
+   "status": "not_named",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 2,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "“Agente de Cobrança” Instituição que será contratada pela Gestora, em nome do Fundo, para cobrança extraordinária dos Direitos Creditórios cedidos que venham a ser inadimplidos, nos termos dispostos neste Regulamento."
+    }
+   ]
+  },
+  "investors": {
+   "display": "Investidores profissionais",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 46,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "2. DO PÚBLICO-ALVO 2.1. A Classe é exclusivamente destinada a Investidores Profissionais. 3. DO PRAZO DE DURAÇÃO DA CLASSE 3.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado; classe fechada",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 24,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "5. DO PRAZO DE DURAÇÃO 5.1. O funcionamento do Fundo terá início na primeira Data de Subscrição Inicial. O Fundo terá prazo de duração indeterminado, podendo ser liquidado por deliberação da Assembleia de Cotistas em conformidade com o disposto neste Regulamento, sem prejuízo do estabelecimento de prazos de du"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 46,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS 1. DO REGIME DA CLASSE 1.1. A Classe é constituída sob o regime fechado, de modo que as Cotas somente serão resgatadas conforme datas de resgate definidas para cada série e/ou Subclasse, de acordo com os respectivos Suplementos, ou em virtude de liquidação da Classe, em conformidade com o disposto no Regulamento. 2. DO PÚBLICO-ALVO 2.1. A Classe é exclusivamente destinada a Investidores Profissionais. 3. DO PRAZO DE DURAÇÃO DA CLASSE 3.1. A Classe terá prazo de duração indeterminado, podendo ser liquidada por deliberação da Assembleia Especial em conformidade com o disposto no Regulamento e neste Anexo da Classe Única. 4. DAS SUBCLASSES, EMISSÃO, SUBSCRIÇÃO, INTEGRALIZAÇÃO, DISTRIBUIÇÃO DE RESULTADOS, AMORTIZAÇÃO, RESGATE E TRANSFERÊNCIA DAS COTAS 4.1. A Classe poderá ser dividida nas seguintes Subclasses: (i) Cotas Seniores;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sacado_limit": {
+   "display": "5% do PL por grupo; Box Print até 60%; Natura e Botica até 20% cada",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1405114",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2026",
+     "page": 59,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1405114",
+     "excerpt": "Pagamento, caso atendam, cumulativamente, aos seguintes Critérios de Elegibilidade: a) os Direitos Creditórios, considerada pro forma a aquisição pretendida, deverão atender aos limites de concentração: no máximo, 5% (cinco por cento) do Patrimônio Líquido em Direitos Creditórios de um mesmo Devedor e/ou de sociedades integrantes de seu Grupo Econômico, ressalvados os seguintes limites específicos: (i) até 60% (sessenta por cento) do Patrimônio Líquido em Direitos Creditórios devidos pelo Grupo Box Print; (ii) até 20% (vinte por cento) do Patrimônio Líquido em Direitos Creditórios devidos pela Indústria e Comércio de Cosméticos Natura Ltda., inscrita no CNPJ sob o nº 00.190.373/0001-72 e pelas sociedades de seu Grupo Econômico; e (iii) até 20% (vinte por cento) do Patrimônio Líquido em Direitos Creditórios devidos pela Botica Comercial Farmacêutica, inscrita no CNPJ sob o nº 77.388.007/0001-57 e pelas sociedades de seu Grupo Econômico;"
+    }
+   ],
+   "value": 5.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Risco do grupo Box Print, que pode dever até 60% do PL; subordinação de 60% e duplicatas de até 200 dias.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

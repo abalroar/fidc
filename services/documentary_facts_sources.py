@@ -146,6 +146,9 @@ def documents(cnpj: str) -> list[Document]:
     return out
 
 
+NOTICE_PAGES = 6  # a shorter "regulation" is an act that amends it, not the full text
+
+
 def current_documents(cnpj: str) -> tuple[list[Document], list[Document]]:
     """Return (regulation set, issuance set), most recent first."""
     docs = documents(cnpj)
@@ -153,11 +156,13 @@ def current_documents(cnpj: str) -> tuple[list[Document], list[Document]]:
     selected = set()
     if fund_path.exists():
         selected = {str(i) for i in json.loads(fund_path.read_text()).get("document_selection", {}).get("current_document_ids", [])}
-    regs = sorted((d for d in docs if d.classification in {"regulamento", "anexo"}), key=lambda d: _date_key(d.delivery_date), reverse=True)
+    regs = sorted((d for d in docs if d.classification in {"regulamento", "anexo"}),
+                  key=lambda d: (_date_key(d.delivery_date), int(digits(d.id) or 0)), reverse=True)
     chosen = [d for d in regs if d.id in selected]
-    if regs and regs[0] not in chosen:
-        chosen.insert(0, regs[0])
-    # Keep at most the latest two regulation texts plus selected annexes.
+    # An amending act of a few pages is filed next to the full text, often on the same day: keep both.
+    complete = next((d for d in regs if (d.pages or NOTICE_PAGES + 1) > NOTICE_PAGES), None)
+    chosen = [d for d in (complete, *regs[:1]) if d and d not in chosen] + chosen
+    # Keep at most the latest regulation texts plus selected annexes.
     chosen = list(dict.fromkeys(chosen))[:4]
     issuance = sorted((d for d in docs if d.classification == "emissao"), key=lambda d: _date_key(d.delivery_date), reverse=True)[:4]
     return chosen, issuance

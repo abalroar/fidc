@@ -1,0 +1,747 @@
+{
+ "schema_version": 1,
+ "cnpj": "54008688000185",
+ "name": "MARAJÓ FIDC - SEGMENTO FINANCEIRO E COMERCIAL - RESPONSABILIDADE LIMITADA",
+ "fund_type": "Outros",
+ "reviewed_at": "2026-12-25T21:19:20Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "documents": {
+  "D1": {
+   "document_id": "1008905",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "02/10/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905"
+  }
+ },
+ "facts": {
+  "fund_type": {
+   "display": "Outros",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "Classificação pelo lastro e pela estrutura",
+   "sources": []
+  },
+  "receivables": {
+   "display": "Vendas de combustíveis, produtos e serviços; cartões private label Rede Frota",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 5,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Devedor” Pessoas físicas ou jurídicas que sejam devedoras dos Direitos Creditórios, em decorrência de operações de compra e venda de combustíveis e/ou aquisição de produtos e serviços, efetuadas com qualquer das Cedentes, ou realizadas por meio de instrumentos de pagamento ou cartões private label emitidos pela Rede Frota."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 43,
+     "clause": "cl. 8",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "8. CRITÉRIOS DE ELEGIBILIDADE 8.1 A Classe somente poderá adquirir Direitos Creditórios que atendam aos seguintes Critérios de Elegibilidade, a serem verificados pela Gestora: (i) os Direitos Creditórios devem ter sido gerados em decorrência de operações de compra e venda de combustíveis e/ou aquisição de produtos e serviços pelos Devedores, efetuadas com qualquer das Cedentes, ou realizadas por meio de instrumentos de pagamento ou cartões private label emitidos pela Rede Frota, representados pelos Documentos Comprobatórios e Documentos Complementares, 43 em moeda corrente nacional, realizadas no curso normal de suas atividades e aprovados de acordo com a Política de Crédito e Cobrança; (ii) os Direitos Creditórios devem estar performados, ou seja, os produtos devem ter sido entregues pelas Cedentes e aceitos pelos Devedores; (iii) os Devedores dos Direitos Creditórios a serem cedidos não podem estar, na Data de Aquisição, inadimplentes com o Fundo e/ou com as Cedentes há mais de 30 (trinta) dias, conforme declaração das Cedentes nos respectivos Termo de Cessão; (iv) os Direitos Creditórios serão cedidos à Classe com, no mínimo, 4 (quatro) dias de antecedência do respectivo vencimento, contados da Data de Aquisição;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "originator": {
+   "display": "Grupo Marajó e Rede Frota",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 3,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Cedentes” São as cedentes do Grupo Marajó e do Grupo Econômico da Rede Frota, identificadas no Adendo I ao presente Anexo Descritivo, conforme alterada periodicamente."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor": {
+   "display": "Empresas do Grupo Marajó e do grupo da Rede Frota",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 3,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Cedentes” São as cedentes do Grupo Marajó e do Grupo Econômico da Rede Frota, identificadas no Adendo I ao presente Anexo Descritivo, conforme alterada periodicamente."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor": {
+   "display": "Compradores de combustível, pessoas físicas ou jurídicas",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 5,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Devedor” Pessoas físicas ou jurídicas que sejam devedoras dos Direitos Creditórios, em decorrência de operações de compra e venda de combustíveis e/ou aquisição de produtos e serviços, efetuadas com qualquer das Cedentes, ou realizadas por meio de instrumentos de pagamento ou cartões private label emitidos pela Rede Frota."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "recourse": {
+   "display": "Sem coobrigação dos cedentes",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 47,
+     "clause": "cl. 10.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "10.6 Ausência de coobrigação dos Cedentes. Os Direitos Creditórios serão adquiridos pela Classe sem coobrigação dos respectivos Cedentes ou de terceiros. Assim, na hipótese de inadimplemento dos Direitos Creditórios Cedidos, os resultados e o patrimônio da Classe poderão ser impactados negativamente. 10.7 Cobrança extrajudicial ou judicial."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eligibility": {
+   "display": "Crédito performado, não vencido; devedor sem atraso acima de 30 dias",
+   "status": "confirmed",
+   "unit": "list",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 43,
+     "clause": "cl. 8",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "8. CRITÉRIOS DE ELEGIBILIDADE 8.1 A Classe somente poderá adquirir Direitos Creditórios que atendam aos seguintes Critérios de Elegibilidade, a serem verificados pela Gestora: (i) os Direitos Creditórios devem ter sido gerados em decorrência de operações de compra e venda de combustíveis e/ou aquisição de produtos e serviços pelos Devedores, efetuadas com qualquer das Cedentes, ou realizadas por meio de instrumentos de pagamento ou cartões private label emitidos pela Rede Frota, representados pelos Documentos Comprobatórios e Documentos Complementares, 43 em moeda corrente nacional, realizadas no curso normal de suas atividades e aprovados de acordo com a Política de Crédito e Cobrança; (ii) os Direitos Creditórios devem estar performados, ou seja, os produtos devem ter sido entregues pelas Cedentes e aceitos pelos Devedores; (iii) os Devedores dos Direitos Creditórios a serem cedidos não podem estar, na Data de Aquisição, inadimplentes com o Fundo e/ou com as Cedentes há mais de 30 (trinta) dias, conforme declaração das Cedentes nos respectivos Termo de Cessão; (iv) os Direitos Creditórios serão cedidos à Classe com, no mínimo, 4 (quatro) dias de antecedência do respectivo vencimento, contados da Data de Aquisição;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 44,
+     "clause": "cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "os pelos Devedores; (iii) os Devedores dos Direitos Creditórios a serem cedidos não podem estar, na Data de Aquisição, inadimplentes com o Fundo e/ou com as Cedentes há mais de 30 (trinta) dias, conforme declaração das Cedentes nos respectivos Termo de Cessão; (iv) os Direitos Creditórios serão cedidos à Classe com, no mínimo, 4 (quatro) dias de antecedência do respectivo vencimento, contados da Data de Aquisição; (v) a Classe não poderá adquirir Direitos Creditórios vencidos e não pagos; (vi) o prazo mínimo de vencimento dos Direitos Creditórios deverá ser de 5 (cinco) dias corridos contados da respectiva Data de Aquisição; (vii) considerada pro forma a aquisição dos Direitos Creditórios, o prazo médio de vencimento da carteira da Classe deverá ser igual ou inferior a 25 (vinte e cinco) dias; (viii) os Direitos Creditórios não poderão ter data de vencimento posterior à última data de resgate das Cotas Seniores em circulação; (ix) os Devedores não poderão (a) estar em processo de recuperação judicial ou extrajudicial, falência, intervenção, liquidação judicial ou extrajudicial ou regime similar; e/ou (b) ter outros Direitos Creditórios Cedidos em renegociação com o Fundo na respectiva Data de Aquisição;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "debtor_limit": {
+   "display": "4% do PL por grupo; 5 maiores até 15%; 20 maiores até 35%",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 44,
+     "clause": "cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "Econômico do maior Devedor, considerado individualmente, não poderá representar concentração superior a 4% (quatro por cento) do Patrimônio Líquido; (b) pelos Grupos Econômicos de cada um dos 5 (cinco) maiores Devedores, em conjunto, será de até 15% (quinze por cento) do Patrimônio Líquido; (c) pelos Grupos Econômicos dos 10 (dez) maiores Devedores, em conjunto, será de até 25% (vinte e cinco por cento); e (d) pelos Grupos Econômicos dos 20 (vinte) maiores Devedores, em conjunto, será de até 35% (trinta e cinco por cento); (xi) os Devedores não poderão integrar o mesmo Grupo Econômico da Rede Frota e/ou Grupo Marajó;"
+    }
+   ],
+   "value": 4.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "assignor_limit": {
+   "display": "Sem limite após 120 dias do início; antes, Rede Frota até 60% do PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 45,
+     "clause": "cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "enta por cento) do Patrimônio Líquido da Classe; 44 (b) entre 91 (noventa e um) e 120 (cento e vinte) dias após a primeira Data de Aquisição, considerada pro forma a aquisição, os Direitos Creditórios Cedidos pela Rede Frota poderão representar, no máximo, 60% (sessenta por cento) do Patrimônio Líquido da Classe; (c) após 120 (cento e vinte) dias da primeira Data de Aquisição, considerada pro forma a aquisição, os Direitos Creditórios Cedidos pela Rede Frota poderão representar até 100% (cem por cento) do Patrimônio Líquido da Classe. (xiii) em relação aos Direitos Creditórios Cedidos pelas Cedentes integrantes do Grupo Marajó, não haverá qualquer restrição percentual, podendo representar 100% (cem por cento) do Patrimônio Líquido da Classe a qualquer tempo. 8.1.1 Observados os termos e condições do presente Anexo, a verificação pela Gestora do enquadramento dos Direitos Creditórios aos Critérios de Elegibilidade será considerada como definitiva. 8.1.2."
+    }
+   ],
+   "value": 120.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "term_max": {
+   "display": "Prazo médio da carteira até 25 dias",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 9,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "ias) deverá ser menor ou igual a 7,80% (sete inteiros e oitenta centésimos por cento) “Índice de Prazo Médio” Significa o prazo médio de vencimento da carteira da Classe, que deverá ser igual ou inferior a 25 (vinte e cinco) dias. “Índice de Quantidade de Significa o número mínimo de Devedores que comporão a Devedores” carteira da Classe, que deverá ser igual ou superior a 200 (duzentos) Devedores. “Índice de Subordinação” Relação entre (a) o valor agregado de todas as Cotas Subordinadas em circulação;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "allocation": {
+   "display": "≥ 67% do PL em direitos creditórios",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 2,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Alocação Mínima” Percentual mínimo de 67% (sessenta e sete por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios Cedidos, conforme definido pelo Conselho Monetário Nacional e Comissão de Valores Mobiliários."
+    }
+   ],
+   "value": 67.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "quota_structure": {
+   "display": "Sênior / Subordinada",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 3,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Cotas Seniores” Cotas que não se subordinam às Cotas Subordinadas para efeitos de amortização e resgate."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 9,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Índice de Subordinação” Relação entre (a) o valor agregado de todas as Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_senior": {
+   "display": "30% · subord./PL",
+   "status": "confirmed",
+   "unit": "pct",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 55,
+     "clause": "cl. 11.3.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "Índice de Subordinação 11.4 O Índice de Subordinação será considerado enquadrado sempre que este for, no mínimo, 30% (trinta por cento). 11.5 Na hipótese de desenquadramento do Índice de Subordinação, os Cotistas titulares das Cotas Seniores e/ou das Cotas Subordinadas, conforme o caso, serão prontamente comunicados pela Gestora. 11.5.1 Os Cotistas deverão responder à comunicação da Gestora, até o 5º (quinto) Dia Útil subsequente à data do seu recebimento, informando, por escrito, se desejam ou não integralizar novas Cotas Subordinadas."
+    }
+   ],
+   "value": 30.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "sub_mezz": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "pct",
+   "reason": "Sem cota mezanino",
+   "sources": []
+  },
+  "sub_check": {
+   "display": "Resposta em 5 dias úteis; aporte em até 10 dias úteis da comunicação",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 55,
+     "clause": "cl. 11.3.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "Índice de Subordinação 11.4 O Índice de Subordinação será considerado enquadrado sempre que este for, no mínimo, 30% (trinta por cento). 11.5 Na hipótese de desenquadramento do Índice de Subordinação, os Cotistas titulares das Cotas Seniores e/ou das Cotas Subordinadas, conforme o caso, serão prontamente comunicados pela Gestora. 11.5.1 Os Cotistas deverão responder à comunicação da Gestora, até o 5º (quinto) Dia Útil subsequente à data do seu recebimento, informando, por escrito, se desejam ou não integralizar novas Cotas Subordinadas."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 55,
+     "clause": "cl. 11.5.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "reenquadramento do Índice de Subordinação, em até 10 (dez) Dias Úteis contados da data do recebimento da comunicação da Gestora, integralizando-as em moeda corrente nacional. 11.5.2 Caso os Cotistas não realizem o aporte adicional de recursos em valor suficiente para que o Índice de Subordinação seja reenquadrado, a Administradora deverá adotar os procedimentos previstos no item 17 deste Anexo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "reserve": {
+   "display": "3 meses de encargos; reserva para amortização ou resgate",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 60,
+     "clause": "cl. 14.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "Anexo, a Administradora deverá manter a Reserva de Encargos, por conta e ordem da Classe, desde a Data de Início do Fundo até a liquidação da Classe, equivalente à estimativa do valor necessário para o pagamento dos encargos do Fundo e da Classe por 3 (três) meses subsequentes. 14.2 Observada a ordem de alocação de recursos prevista no item 15 do presente Anexo, a Administradora deverá manter a Reserva de Amortização, por conta e ordem da Classe, desde a Data de Início do Fundo até a liquidação da Classe, de modo que, (i) a partir do 20º (vigésimo) dia anterior a cada amortização ou resgate, o Fundo mantenha em Disponibilidades montante equivalente a 50% (cinquenta por cento) da estimativa do valor necessário para a amortização ou o resgate das Cotas Seniores na Data de Pagamento imediatamente subsequente; e (ii) a partir do 10"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 11,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Reserva de Amortização” Reserva para pagamento da amortização ou do resgate das Cotas, nos termos do item 14.2 do Anexo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "pdd": {
+   "display": "Manual de provisão para perdas da administradora",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 22,
+     "clause": "cl. 8.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "regulamentação vigente e a metodologia descrita no manual de provisão para perdas da Administradora, também disponível na sua página na rede mundial de computadores. 8.4 O Patrimônio Líquido será equivalente ao valor das Disponibilidades, acrescido do valor dos Direitos Creditórios Cedidos, deduzidas as exigibilidades e as provisões do Fundo. 8.5 As Cotas terão o seu valor calculado, todo Dia Útil, nos termos do item 12 do Anexo. 22 9."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "eval_triggers": {
+   "display": "Subordinação fora por 10 dias úteis; sênior atrasada 2 dias úteis, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 62,
+     "clause": "cl. 17",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "17. LIQUIDAÇÃO, EVENTOS DE AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO 17.1 A Classe poderá ser liquidada por deliberação da Assembleia. 17.2 São considerados Eventos de Avaliação: (a) caso a Subordinação Mínima permaneça desenquadrada por mais de 10 (dez) Dias Úteis após o recebimento do respectivo aviso de desenquadramento pelos Cotistas Subordinados; (b) desenquadramento da Reserva de Encargos ou da Reserva de Amortização por mais de 15 (quinze) dias corridos; (c) atraso, por mais de 2 (dois) Dias Úteis, no pagamento da amortização ou do resgate das Cotas Seniores; (d) pagamento da amortização ou do resgate das Cotas Subordinadas em desacordo com o disposto no presente Anexo; (e) aquisição de Direitos Creditórios em desacordo com a política de investimento da Classe, incluindo os Critérios de Elegibilidade; (f) caso os Cedentes estejam em recuperação extrajudicial ou judicial, falência, intervenção, liquidação judicial ou extrajudicial ou regime similar; (g) caso, em 2 (duas) Datas de Verificação consecutivas ou 3 (três) alternadas dentro do período de 12 (doze) meses imediatamente anterior à respectiva Data de Verificação, qualquer dos Índices de Monitoramento for desenquadrado;"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "liquidation": {
+   "display": "Sem crédito elegível; prestador sem substituto; insolvência, entre outros",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 63,
+     "clause": "cl. 17.2.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "Evento de Avaliação não constitui um Evento de Liquidação, sem prejuízo da adoção de medidas adicionais que venham a ser aprovadas pela Assembleia, as medidas previstas nos itens 17.2.1(a) e (b) acima deverão ser cessadas. 17.3 São considerados Eventos de Liquidação: (a) impossibilidade de aquisição de Direitos Creditórios que atendam à política de investimento da Classe, incluindo os Critérios de Elegibilidade; 63 (b) caso seja deliberado na Assembleia que um Evento de Avaliação constitui um Evento de Liquidação; (c) caso seja declarada a insolvência do Fundo, nos termos do Código Civil; (d) por determinação da CVM, nos termos previstos na regulamentação vigente; e (e) cessação definitiva, por qualquer motivo, da prestação dos serviços pela Administradora, pelo Custodiante ou pela Gestora, sem que tenha havido a sua efetiva substituição por outro prestador de serviços, nos termos do presente Regulamento."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "revolving": {
+   "display": "Durante todo o prazo da classe",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 42,
+     "clause": "cl. 7.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "7.3 Será permitida a revolvência da carteira da Classe, ou seja, a aquisição de novos Direitos Creditórios pela Classe com a utilização de recursos decorrentes do pagamento dos Direitos Creditórios Cedidos, durante todo o prazo de duração da Classe, respeitada a ordem de alocação de recursos prevista no item 15 do presente Anexo. 7.4 O processo de originação dos Direitos Creditórios e a Política de Crédito e Cobrança, adotada pela Gestora na análise dos Direitos Creditórios e dos respectivos Cedentes e Devedores, encontram-se descritos no Suplemento A deste Anexo."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "amortization": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Cronograma definido no suplemento de cada série",
+   "sources": []
+  },
+  "admin_fee": {
+   "display": "0,12% a.a. até R$ 400 mi de PL, com mínimo de R$ 14,5 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 37,
+     "clause": "cl. 5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "5. TAXA DE ADMINISTRAÇÃO, TAXA DE GESTÃO E OUTRAS TAXAS 5.1 Pela prestação dos serviços de administração fiduciária do Fundo, a Classe pagará à Administradora a Taxa de Administração ao ano incidente sobre o Patrimônio Líquido, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, conforme abaixo: a) Até R$400.000.000,00 (quatrocentos milhões de reais) de Patrimônio Líquido: 0,12% (doze centésimos por cento) ao ano, observado o valor mínimo mensal de R$ 14.500,00 (quatorze mil e quinhentos reais);"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "mgmt_fee": {
+   "display": "0,15% a.a. até R$ 400 mi de PL; 0,14% acima; mínimo de R$ 14,5 mil/mês",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 38,
+     "clause": "cl. 5.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "5.2 Pela prestação dos serviços de gestão do Fundo, a Classe pagará à Gestora a Taxa de Gestão, ao ano incidente sobre o Patrimônio Líquido, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, conforme abaixo: a) Até R$400.000.000,00 (quatrocentos milhões de reais) de Patrimônio Líquido: 0,15% (quinze centésimos por cento) ao ano, observado o valor mínimo mensal de R$14.500,00 (quatorze mil e quinhentos reais); b) Acima de R$400.000.000,00 (quatrocentos milhões de reais) de Patrimônio Líquido: 0,14% (quatorze centésimos por cento) ao ano, observado o valor mínimo mensal de R$14.500,00 (quatorze mil e quinhentos reais). 5.2.1."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "perf_fee": {
+   "display": "Não prevista",
+   "status": "absent",
+   "unit": "text",
+   "reason": "Regulamento exclui taxa de performance",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 39,
+     "clause": "cl. 5.10",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "5.10 A Gestora não fará jus à Taxa de Performance. 5.11 Tendo em vista que não há distribuidores das Cotas que prestem serviços de forma contínua à Classe, o presente Anexo não prevê uma taxa máxima de distribuição, nos termos do Ofício-Circular- Conjunto nº 1/2023/CVM/SIN/SSE. A remuneração dos distribuidores que venham a ser contratados e remunerados pontualmente, a cada nova emissão de Cotas, será prevista nos documentos da respectiva oferta, conforme a Resolução CVM 160."
+    }
+   ]
+  },
+  "target_senior": {
+   "display": "n/d",
+   "status": "nd",
+   "unit": "text",
+   "reason": "Meta definida no suplemento de cada série",
+   "sources": []
+  },
+  "target_mezz": {
+   "display": "—",
+   "status": "not_applicable",
+   "unit": "text",
+   "reason": "Sem cota mezanino",
+   "sources": []
+  },
+  "administrator": {
+   "display": "Banco Daycoval",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 1,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Administradora” BANCO DAYCOVAL S.A., instituição financeira devidamente autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, na categoria de administrador fiduc"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "manager": {
+   "display": "Daycoval Asset Management",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 7,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Gestora” DAYCOVAL ASSET MANAGEMENT ADMINISTRAÇÃO DE RECURSOS LTDA., sociedade devidamente autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, na categoria de gestor de"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "custodian": {
+   "display": "Banco Daycoval",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 4,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "“Custodiante” BANCO DAYCOVAL S.A., instituição financeira devidamente autorizada pela CVM para a prestação de serviços de custódia de valores mobiliários, nos termos do Ato Declaratório CVM nº 1.085, de 30 de agosto de 1989"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "servicer": {
+   "display": "Rede Frota e Marajó",
+   "status": "confirmed",
+   "unit": "entity",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 1,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "er pessoa, entidade controladora, coligada, controlada ou sob controle comum. “Agentes de Cobrança” A Rede Frota e a Marajó, quando em conjunto. 1 “Alocação Mínima” Percentual mínimo de 67% (sessenta e sete por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios Cedidos, conforme definido pelo Conselho Monetário Nacional e Comissão de Valores Mobiliários. “ANBIMA” Associação Brasileira das Entidades dos Mercados Financeiro e de Capitais. “Anexo” Anexo descritivo da Classe, o qual será parte integrante do Regulamento. “Apêndice” Apêndice descritivo de cada subclasse ou série de Cotas, elaborado conforme um dos modelos constantes nos Suplementos C a D do Anexo. “Assembleia” Assembleia geral ou especial de Cotistas, ordinária ou extraordinária. “Ativos Financeiros de Ativos financeiros que poderão integrar"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "investors": {
+   "display": "Investidores profissionais",
+   "status": "confirmed",
+   "unit": "enum",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 34,
+     "clause": "cl. 3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "3. PÚBLICO-ALVO DA CLASSE 3.1 As Cotas serão destinadas exclusivamente aos Investidores Autorizados. 4. DEMAIS PRESTADORES DE SERVIÇOS Demais Prestadores de Serviços contratados pela Administradora, em nome do Fundo 4.1 A Administradora deverá contratar, em nome do Fundo, com terceiros d"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 9,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "ndice Global de Atraso (90 dias), o Índice de Subordinação e o Índice de Prazo Médio. “Investidores Autorizados” Investidores profissionais, conforme definidos no artigo 11 da Resolução CVM 30. 9 “IOF” Significa o Imposto sobre Operações Financeiras, instituído pela Lei nº 5.143, de 20 de outubro de 1966, conforme alterada, e regulamentado pelo Decreto nº 6.306, de 14 de dezembro de 2007, conforme alterado, e demais atos legais e infralegais que compõem a legislação tributária em vigor. “Legislação Anticorrupção” Significa, quando em conjunto, a Lei 12.846 (Lei de Prevenção de Atos Contra Administração Pública), do Foreign Corrupt Practices Act (FCPA) e do UK Bribery Act (UKBA). “Legislação de Proteção Significa toda a legislação que versa sobre a não utilização de Social” mão-de-obra infantil, análoga a de escravo, de incentivo à prostituição e de crime contra o meio ambiente."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  },
+  "duration": {
+   "display": "Indeterminado",
+   "status": "confirmed",
+   "unit": "text",
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1008905",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "02/10/2025",
+     "page": 12,
+     "clause": "cl. 3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1008905",
+     "excerpt": "3. PRAZO DE DURAÇÃO DO FUNDO 3.1 O funcionamento do Fundo terá início na Data de Início do Fundo. O Fundo terá prazo de duração indeterminado. 12 4."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
+  }
+ },
+ "leitura": "Vendas de combustível do Grupo Marajó e da Rede Frota, sem coobrigação; subordinação de 30% e prazo médio até 25 dias.",
+ "lookthrough": [],
+ "validation": {
+  "approved": true,
+  "issues": []
+ }
+}

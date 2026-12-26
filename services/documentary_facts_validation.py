@@ -40,7 +40,7 @@ def numbers_in(text: str) -> list[float]:
 
 
 def _evidence_numbers(text: str) -> set[float]:
-    folded = fold(text)
+    folded = fold(re.sub(r"(\d)\s?,\s(\d{1,3})(?=\s*%)", r"\1,\2", text))  # "0, 05 %": a space the PDF put in
     values: set[float] = set()
     for token, mult in _NUMBER.findall(folded):
         try:
