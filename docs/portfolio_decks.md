@@ -37,6 +37,8 @@ python scripts/check_portfolio_decks.py outputs/lote --portfolios portfolios.jso
 
 O destaque mensal usa a posição atual e a variação na precisão da tabela. Com carteira ex-360 zerada, o resumo informa que a taxa de atraso não se aplica. O asterisco nos acumulados usa as competências de cada série e de cada janela. As notas identificam a origem dos valores excluídos. A ficha individual indica quando o regulamento consultado é posterior ao mês do informe.
 
+A opção **Adicionar síntese** mostra os extremos dos indicadores com pelo menos dois meses válidos e data o último valor de cada série. A comparação entre fundos usa apenas a última competência da carteira. Em caso de empate na precisão exibida, a tabela informa quantos meses ou fundos atingiram o valor. Se todos os fundos com base válida tiverem NPL zero, o texto informa a quantidade de fundos. As duas séries de PL podem dividir o cabeçalho quando o usuário escolhe as tabelas após os gráficos e as unidades e os meses são compatíveis. As linhas do informe de cotas mantêm a identificação da fonte.
+
 ### Reutilizar uma carga
 
 ```bash

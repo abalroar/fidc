@@ -262,6 +262,48 @@ def test_aging_ends_when_there_are_still_arrears_and_dates_both_equal_shares():
     assert block.text == "181–360d: 100% em nov/25 e dez/25."
 
 
+def test_single_aging_band_counts_actual_months_and_gives_the_last_one():
+    from services.portfolio_ppt_content import _trivial_sentence
+
+    series = ChartSeries("aging:Até 30d", "Até 30d", (100., None, 100., 100., None))
+    block = ChartBlock("Aging · % dos vencidos · até jun/26", ("mar/26", "abr/26", "mai/26", "jun/26", "jul/26"),
+                       (series,), "%", kind="stacked")
+    result = _trivial_sentence(block)
+    assert result.title == "Vencidos por faixa"
+    assert result.text == "100% com até 30 dias de atraso nos 3 meses com dados, o último em jun/26."
+
+
+def test_two_nonzero_cohort_rates_identify_the_origin_and_step_separately():
+    from services.portfolio_ppt_content import _short_cohorts
+
+    frame = pd.DataFrame({"Safra": ["jan/26", "fev/26", "mar/26"], "M1": [0., 8., 0.], "M2": [0., 5.7, 0.]})
+    block = TableBlock("Safras", frame)
+    assert _short_cohorts(block).text == ("Nas 3 safras, houve atraso apenas em M1 da safra de fev/26 (8,0%) "
+                                          "e em M2 da safra de fev/26 (5,7%).")
+    frame.loc[0, "M1"] = -1.
+    frame.loc[1, "M1"] = 0.
+    assert _short_cohorts(block) is block
+
+
+def test_stacked_labels_need_vertical_room_in_points_even_after_the_share_filter():
+    def rendered(height):
+        from services.portfolio_ppt_charts import column_chart
+
+        first = ChartSeries("smaller", "Subordinada", (10.1, 25., 9.9))
+        other = ChartSeries("larger", "Sênior", (89.9, 75., 90.1))
+        block = ChartBlock("PL por classe", MONTHS[:3], (first, other), "%", kind="stacked")
+        ppt = Presentation()
+        slide = ppt.slides.add_slide(ppt.slide_layouts[6])
+        chart = column_chart(slide, block, [(s, s.values) for s in block.series], 0, 0, 420, height,
+                             colors=lambda _: "000512", font="Calibri", top=24)
+        assert _check_chart(chart) == 6
+        assert chart.series[0].values == first.values
+        return chart.series[0]._ser.xpath("./c:dLbls/c:dLbl/c:idx/@val")
+
+    assert rendered(146) == ["1"]
+    assert rendered(260) == ["0", "1", "2"]
+
+
 def test_last_label_before_a_gap_identifies_its_month_and_preserves_the_empty_tick():
     series = ChartSeries("coverage", "Cobertura", (*range(1, 13), None))
     block = ChartBlock("Cobertura · %", MONTHS, (series,), kind="column")
@@ -580,9 +622,10 @@ def test_fund_table_preserves_unavailable_residual_and_zero_balances_separately(
     pd.testing.assert_frame_equal(original, source)
 
 
-def test_long_monthly_appendix_balances_its_tail_without_reordering_series():
+@pytest.mark.parametrize("title", ["Rentabilidade · Retorno mensal por série · %", "PL por classe no informe de cotas · R$ milhões"])
+def test_long_monthly_table_balances_its_tail_without_reordering_series(title):
     frame = pd.DataFrame({"Série": [f"Sênior {i}" for i in range(23)], "nov/26": list(range(23))})
-    block = TableBlock("Rentabilidade · Retorno mensal por série · %", frame, {"nov/26": "percent:2"}, numeric_columns=("nov/26",))
+    block = TableBlock(title, frame, {"nov/26": "percent:2"}, numeric_columns=("nov/26",))
     limit = render._measure(TableBlock(block.title, frame.iloc[:20], block.formats), DEFAULT_STYLE.content_width, DEFAULT_STYLE)
     left, right = render._split_table(block, DEFAULT_STYLE, height=limit)
     assert [len(left.frame), len(right.frame)] == [12, 11]
@@ -931,6 +974,128 @@ def test_duration_uses_the_singular_for_one_month():
     df = pd.DataFrame([dict(competencia="2026-11-01", duration_months=1.)])
     snapshot = _snapshot([("x", "F", df, df, pd.DataFrame())], None)
     assert snapshot.frame.set_index("Indicador").at["Duration estimada", "Valor"] == "1,0 mês"
+
+
+def test_synthesis_uses_only_the_same_month_and_never_ranks_a_zero_tie():
+    from services.portfolio_ppt_content import _synthesis
+
+    def scope(name, values, book=100.):
+        months = ["10/2026", "11/2026"][:len(values)]
+        df = pd.DataFrame({"competencia": months, "npl_over90_ex360_pct": values, "carteira_ex360": book})
+        return name, name, df, df, pd.DataFrame()
+
+    main = scope("Consolidado", [.001, 0.])
+    funds = [scope("A", [9., 0.]), scope("B", [1., 0.]), scope("Antigo", [99.]),
+             scope("Ausente", [2., None]), scope("Sem carteira", [1., 0.], 0.),
+             scope("Negativo", [1., 1.], -1.)]
+    blocks, reading = _synthesis([main, *funds])
+    assert reading == "Em nov/26, o NPL > 90d ex-360 foi zero nos 2 fundos com base válida."
+    assert len(blocks) == 1
+    npl = blocks[0].frame.set_index("Indicador").loc["NPL > 90d ex-360"]
+    assert npl["Mínimo"] == "0,00% · nov/26" and npl["Máximo"] == "<0,01% · out/26"
+    blocks, reading = _synthesis([main, *funds, scope("C", [0., .001])])
+    assert not reading
+    assert blocks[1].frame.iloc[0].tolist() == ["NPL > 90d ex-360", "3", "0,00% · 2 fundos", "<0,01% · C"]
+
+
+def test_synthesis_keeps_the_month_of_valid_ratios_and_the_monitor_cut():
+    from services.portfolio_ppt_content import _synthesis
+    from services.portfolio_ppt_materiality import presentation_frame
+
+    data = pd.DataFrame(dict(competencia=["07/2026", "08/2026", "09/2026", "10/2026", "11/2026"],
+                             carteira_ex360=10_000_000., npl_over90_ex360=[1e6, 1e6, 15., 0., None],
+                             pdd_npl_over90_ex360_pct=[110., 107., 67000., None, None]))
+    credit = pd.DataFrame(dict(competencia=["10/2026", "11/2026"], carteira_ex360=[120., 134.]))
+    blocks, reading = _synthesis([("X", "X", presentation_frame(data), credit, pd.DataFrame())])
+    assert not reading and len(blocks) == 1
+    summary = blocks[0].frame.set_index("Indicador")
+    assert summary.at["Carteira bruta ex-360", "Último valor válido"] == "R$ 134,00 · nov/26"
+    assert summary.loc["Cobertura PDD / NPL > 90d ex-360"].tolist() == [
+        "2", "107,00% · ago/26", "110,00% · jul/26", "107,00% · ago/26"]
+
+
+def test_synthesis_reports_constant_zero_rates_once_and_excludes_missing_denominators():
+    from services.portfolio_ppt_content import _synthesis
+
+    data = pd.DataFrame(dict(competencia=["10/2026", "11/2026", "12/2026"],
+                             carteira_ex360=[120., 134., None], pl_total=120.))
+    credit = data[["competencia"]].assign(npl_over90_ex360_pct=0., npl_over1_ex360_pct=0.)
+    blocks, reading = _synthesis([("X", "X", data, credit, pd.DataFrame())])
+    assert "1 a 360 e de 91 a 360 dias foram zero nos 2 meses com base até nov/26" in reading
+    assert list(blocks[0].frame["Indicador"]) == ["PL total", "Carteira bruta ex-360"]
+    credit.at[1, "npl_over1_ex360_pct"] = .001
+    blocks, reading = _synthesis([("X", "X", data, credit, pd.DataFrame())])
+    assert reading.startswith("O NPL > 90d ex-360 foi zero") and len(blocks[0].frame) == 3
+
+
+def test_synthesis_does_not_split_extrema_and_their_dates_into_separate_tables():
+    from services.portfolio_ppt_content import _synthesis
+
+    def scope(name, months):
+        frame = pd.DataFrame(dict(competencia=["10/2026", "11/2026"], duration_months=months,
+                                  pl_total=[326_000_000., 618_000_000.], carteira_ex360=[180_000_000., 200_000_000.],
+                                  npl_over90_ex360_pct=months, npl_over1_ex360_pct=months,
+                                  pdd_npl_over90_ex360_pct=[100., months[-1] * 100],
+                                  subordinacao_total_ex360_pct=months))
+        return name, name, frame, frame, pd.DataFrame()
+
+    blocks, _ = _synthesis([scope("Consolidado", [15., 13.]), scope("A", [10., 11.]), scope("B", [20., 15.])])
+    page = SlideSpec("Síntese", "", tuple(blocks))
+    items = list(render._items(page, DEFAULT_STYLE))
+    assert [list(i.block.frame) for i in items] == [list(b.frame) for b in blocks]
+    assert len(render._pack(items, DEFAULT_STYLE)) == 1
+
+
+def test_inline_nav_only_combines_compatible_histories_and_keeps_notes_and_gaps():
+    from services.portfolio_ppt_content import _Row, _inline_capital, _rows_block
+
+    base = _rows_block("PL e carteira", "R$", [_Row("PL", {"out/26": 3e6, "nov/26": 2e6})], ["Base"])
+    quotas = _rows_block("PL por classe no informe de cotas", "R$", [_Row("Sênior", {"out/26": 2e6})], ["Cotas"])
+    merged, = _inline_capital([base, quotas])
+    assert merged.notes == ("Base", "Cotas")
+    assert merged.frame.at[1, "Indicador"] == "Sênior · informe de cotas"
+    assert merged.frame.at[1, "out/26"] == 2e6 and pd.isna(merged.frame.at[1, "nov/26"])
+    assert not quotas.frame.columns.isin(["nov/26"]).any() and len(base.frame) == 1
+    for month, value in (("out/26", 2e3), ("set/26", 2e6)):
+        incompatible = _rows_block("PL por classe no informe de cotas", "R$", [_Row("Sênior", {month: value})])
+        assert len(_inline_capital([base, incompatible])) == 2
+
+
+def test_inline_series_moves_the_complete_pair_of_charts_with_the_monthly_table():
+    chart = ChartBlock("Retorno mensal", MONTHS, (ChartSeries("s", "Sênior", tuple(range(13))),))
+    summary = TableBlock("Retorno acumulado por série", pd.DataFrame({"Série": ["A", "B"], "12m": [1., 2.]}))
+    details = TableBlock("Retorno mensal por série", pd.DataFrame({"Série": ["A", "B"], **{m: [1., 2.] for m in MONTHS}}))
+    top = SlideSpec("Rentabilidade", "", (chart, summary), layout="panels")
+    bottom = SlideSpec("Rentabilidade", "", (chart, chart), layout="panels")
+    table = SlideSpec("Rentabilidade", "", (details,), inline_tables=True)
+    items = [i for page in (top, bottom, table) for i in render._items(page, DEFAULT_STYLE)]
+    pages = render._pack(items, DEFAULT_STYLE)
+    assert len(pages) == 2 and pages[-1][0]["full"] is items[-1]
+    render._balance_last_tables(pages, DEFAULT_STYLE, items)
+    assert len(pages[-1]) == 2 and pages[-1][-1]["full"] is items[-1]
+    assert all(len(col) == 1 and col[0].page is bottom for col in pages[-1][0]["cols"])
+    assert all(len(col) == 1 and col[0].page is top for col in pages[0][0]["cols"])
+
+
+@pytest.mark.parametrize("count", [2, 3])
+def test_inline_migration_uses_a_header_only_if_both_notes_fit_on_the_arrears_slide(count):
+    from services.portfolio_ppt_content import DeckSpec, TextBlock
+
+    balances = TableBlock("NPL", pd.DataFrame({"Indicador": ["1–30", "31–60", "61–90"],
+                                               **{m: [1., 2., 3.] for m in MONTHS}}))
+    arrears = SlideSpec("Atraso e provisão", "Fundo", (balances,) * count, inline_tables=True)
+    notes = (TextBlock("Safras", "Taxa zero nas observações disponíveis de 1 safra."),
+             TextBlock("Roll 61–90 dias / carteira a vencer 3 meses antes · %", "zero nos meses com base de cálculo."))
+    migration = SlideSpec("Migração e safras", "Fundo", notes, notes=("Origem da safra",))
+    groups = render._groups(DeckSpec("", "", (), (arrears, migration)))
+    merged, = render._merge_small_themes(groups, DEFAULT_STYLE)
+    assert len(render._pack(merged["items"], DEFAULT_STYLE)) == 1
+    assert merged["items"][-1].page.notes == migration.notes
+    if count == 2:
+        table = merged["items"][-1].block
+        assert list(table.frame["Histórico no período"]) == [n.text for n in notes]
+    else:
+        assert tuple(i.block for i in merged["items"][-2:]) == notes
 
 
 def test_sporadic_arrears_report_actual_months_and_require_known_zeros():

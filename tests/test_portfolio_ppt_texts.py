@@ -235,7 +235,7 @@ def test_cohort_months_without_arrears_leave_the_matrix_and_are_named():
 
 def test_one_rate_among_zeros_is_a_sentence_and_an_absent_one_is_not_a_zero():
     rows = [["jan/26", 0., 0.], ["fev/26", 2.4, 0.], ["mar/26", 0., 0.]]
-    assert _short_cohorts(_cohorts(rows)).text == "Taxa zero em 3 safras, exceto 2,4% em M1 na safra fev/26."
+    assert _short_cohorts(_cohorts(rows)).text == "Nas 3 safras, houve atraso apenas em M1 da safra de fev/26 (2,4%)."
     rows[2][2] = None
     unread = _cohorts(rows)
     assert _short_cohorts(unread) is unread
@@ -314,7 +314,7 @@ def test_securities_are_shown_when_the_report_has_no_receivables():
 @pytest.mark.parametrize(("texts", "pages"), [
     (["zero nos meses informados."], 1),
     (["Vencidos: 0,00% a 0,01% nos meses informados.", "Até 30d: 100% em jul/26 (1 observação).",
-      "Taxa zero em 12 safras, exceto <0,1% em M1 na safra jun/26."], 2)])
+      "Nas 12 safras, houve atraso apenas em M1 da safra de jun/26 (<0,1%)."], 2)])
 def test_a_full_snapshot_takes_the_credit_history_only_in_one_line(texts, pages):
     from services.portfolio_ppt_content import SlideSpec, TextBlock, THEME_TITLES
     from services.portfolio_ppt_export import _items, _pack, _place_credit_summary

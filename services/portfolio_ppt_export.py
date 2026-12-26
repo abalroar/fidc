@@ -1352,7 +1352,8 @@ def _split_table(block, style, width=None, height=None):
                 end = _clean_break(selected.frame, start, end, sections)
                 # Give the last continuation of a long monthly series
                 # comparable space. Recheck the height after wrapping names.
-                if ("Retorno mensal por série" in selected.title and not sections
+                if (("Retorno mensal por série" in selected.title or selected.title.startswith("PL por classe no informe de cotas · "))
+                        and not sections
                         and 0 < len(selected.frame) - end <= 4 and end - start >= 12):
                     middle = (start + len(selected.frame) + 1) // 2
                     tail = replace(selected, frame=selected.frame.iloc[middle:])
@@ -1732,17 +1733,20 @@ def _redistribute_last_tables(slides, style, items):
     if not hasattr(first.block, "frame"):
         return
     # Short histories often leave a single small table on the last
-    # page. Repack only complete appendix tables, in their original order.
-    if items and first.group == "Apêndice · séries" and height(last) < .38 * limit:
+    # page. Repack whole tables and, in the inline mode, whole chart pairs.
+    inline = getattr(first.page, "inline_tables", False)
+    if items and (inline or first.group == "Apêndice · séries") and height(last) < .38 * limit:
         parts = [item for shelf in (*previous, *last)
                  for col in (shelf["cols"] or [[shelf["full"]]]) for item in col]
         ids = {id(item) for item in parts}
         original = [item for item in items if id(item) in ids]
-        if len(original) == len(parts) and all(item.group == first.group and hasattr(item.block, "frame")
+        if len(original) == len(parts) and all(item.group == first.group and (hasattr(item.block, "frame") or inline and item.chart)
                                                and not item.follows for item in original):
             best = min(height(previous), height(last))
             for split in range(1, len(original)):
                 if original[split].block.title.endswith("(cont.)"):
+                    continue
+                if inline and original[split].page.layout == "panels" and original[split - 1].page is original[split].page:
                     continue
                 left, right = _pack(original[:split], style), _pack(original[split:], style)
                 if len(left) == len(right) == 1:
@@ -1977,7 +1981,7 @@ def _slide_spec(title, items, fallback, read=None):
         caveat = [sentence for sentence in caveat if sentence != NOT_REPRESENTATIVE]
     if any(i.chart and _isolated_arrears_peak(i.block) for i in items):
         caveat.append("O total de 1 a 360 dias usa os valores de cada faixa antes do arredondamento.")
-    if title.startswith("Apêndice"):
+    if title.startswith("Apêndice") or any(i.page.inline_tables for i in items):
         for item in items:
             block = item.block
             if not hasattr(block, "frame"):
@@ -2084,7 +2088,8 @@ def _draw_items(prs, title, items, style, fallback, read=None):
     from services.portfolio_ppt_content import ChartBlock, TableBlock
 
     slide = _header(prs, _slide_spec(title, items, fallback, read), style)
-    aligned = _align_months(items, style) if title.startswith("Apêndice") else {}
+    series = title.startswith("Apêndice") or any(i.page.inline_tables for i in items)
+    aligned = _align_months(items, style) if series else {}
     for item in items:
         if isinstance(item.block, ChartBlock):
             _chart(slide, item.block, item.x, item.y, item.width, item.height, style, band=item.band)
@@ -2334,7 +2339,9 @@ def _fold_zero_credit(groups, style):
 def _merge_small_themes(groups, style):
     """Analysis themes keep a slide each, except when consecutive themes fit on
     one slide together (e.g. constant series that became sentences)."""
-    from services.portfolio_ppt_content import SECTION_APPENDIX, SECTION_COVERAGE, SECTION_DOCUMENTS, THEME_TITLES
+    from services.portfolio_ppt_content import (
+        SECTION_APPENDIX, SECTION_COVERAGE, SECTION_DOCUMENTS, THEME_TITLES, TableBlock, TextBlock,
+    )
 
     themes = set(THEME_TITLES.values())
     closing = {SECTION_APPENDIX, SECTION_DOCUMENTS}
@@ -2364,6 +2371,27 @@ def _merge_small_themes(groups, style):
         previous = merged[-1] if merged else None
         if _pair_fund_metrics(previous, group, style):
             continue
+        # A short vintage history can close the preceding page of arrears
+        # tables in the inline mode. Preserve the boundary and both titles.
+        if (previous and previous["label"] == THEME_TITLES["atraso"] and group["label"] == THEME_TITLES["migracao"]
+                and any(p.inline_tables for p in previous["pages"]) and not any(i.chart for i in group["items"])):
+            prefix = [*previous["items"], _Item(None, None, False, 0.0)]
+            count = len(_pack(previous["items"], style))
+            # Align short readings with the monthly tables only when the
+            # header fits. Otherwise keep the two notes side by side.
+            page = group["pages"][0]
+            if (len(group["pages"]) == 1 and len(page.blocks) > 1
+                    and all(isinstance(b, TextBlock) for b in page.blocks)):
+                rows = [(b.title.removesuffix(" · %"), b.text) for b in page.blocks]
+                table = TableBlock(page.title, pd.DataFrame(rows, columns=["Indicador", "Histórico no período"]))
+                tabular = replace(page, blocks=(table,))
+                candidate = [replace(i, group=group["title"]) for i in _items(tabular, style)]
+                if len(_pack([*prefix, *candidate], style)) == count:
+                    group.update(items=candidate, pages=[tabular])
+            combined = [*prefix, *group["items"]]
+            if len(_pack(combined, style)) == count > 1:
+                previous.update(items=combined, pages=[*previous["pages"], *group["pages"]])
+                continue
         if (previous is not None and group["label"] in themes and previous["themes"]
                 and group["label"] != THEME_TITLES["rentabilidade"] and previous["label"] != THEME_TITLES["rentabilidade"]
                 and len(_pack(previous["items"], style)) == 1 and len(_pack(group["items"], style)) == 1):

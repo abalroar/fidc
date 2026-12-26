@@ -1303,7 +1303,7 @@ def _render_unified_portfolio_download(
         include_conclusions = st.checkbox(
             "Adicionar síntese",
             value=False, key=f"portfolio_ppt_conclusions::{selected_portfolio.id}",
-            help="Acrescenta um slide com destaques e pontos de atenção calculados pelas regras do app.",
+            help="Mostra os extremos da série e compara os fundos com dados válidos no último mês da carteira.",
         )
         table_placement = st.radio(
             "Tabelas das séries",

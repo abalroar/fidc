@@ -637,6 +637,11 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
         axis.tick_labels.number_format_is_linked = False
         axis.format.line.fill.background()
     plot_layout(chart, width=width, height=height, top=top, left=32.0 if shares and stacked and dense else 6., right=8.0)
+    if stacked:
+        # The same share occupies fewer points in a panel with a long
+        # legend, a footnote or a total. Reserve space for decimal commas.
+        span = chart.value_axis.maximum_scale - chart.value_axis.minimum_scale
+        points_per_unit = max(0., height - top - 23.) / span if span > 0 else 0.
     slot = (width - 14) / max(1, len(block.categories)) * (1 if stacked else 1 / (len(variable) + .3))
     for index, (native, (spec, values)) in enumerate(zip(chart.series, variable)):
         color = colors(spec)
@@ -658,10 +663,16 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
             hidden = {i for i, v in enumerate(values) if v is None or (peak and abs(v) < SEGMENT_LABEL_SHARE * peak)
                       or (show_total and totals[i] is not None and
                           round(v, precision) == round(totals[i], total_digits))}
-            # The label must fit inside its own coloured segment.
+            # Check both dimensions of the segment. A point hidden here
+            # still appears in the native series and its workbook.
             bar_width = (width - (42 if shares and dense else 14)) / len(values) / (1 + plot.gap_width / 100)
-            hidden.update(i for i, value in enumerate(values) if value is not None and
-                          text_width(format_value(value, spec, precision), LAST_LABEL_SIZE, bold=True) + 2 > bar_width)
+            for i, value in enumerate(values):
+                if i in hidden:
+                    continue
+                font_size = LAST_LABEL_SIZE if i == last else size
+                if (abs(value) * points_per_unit < font_size + 3 or
+                        text_width(shown[i], LAST_LABEL_SIZE, bold=True) + 2 > bar_width):
+                    hidden.add(i)
             hidden = _hidden_labels(values, slot=slot, decimals=precision, unit=spec.unit, blocked=hidden)
             text = INK if _light(color) else WHITE
             label_series(native._element, len(values), fmt=fmt, position="ctr", color=text, font=font,
