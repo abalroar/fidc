@@ -9,6 +9,7 @@ import pandas as pd
 from pptx import Presentation
 from pptx.util import Pt
 
+from services.fidc_analytical_slide import Issuance
 from services.portfolio_ppt_style import DEFAULT_STYLE
 
 from tests.test_portfolio_ppt_export import _build, _inputs, _spec, _tables, _visible_text
@@ -307,6 +308,29 @@ def test_fund_outside_the_monthly_report_shows_the_reviewed_minimum():
               if str(getattr(block, "title", "")).startswith("Ficha dos fundos")]
     sheet = pd.concat(frames).set_index("Fundo")["Subordinação mínima"]
     assert [value for name, value in sheet.items() if "Beta" in str(name)] == ["Sênior: 50% · subord./PL"]
+
+
+def test_basket_emissions_and_offers_stay_on_the_documentary_page():
+    kwargs = _inputs(months=13, funds=2)
+    items = [_sheet_item(fund.cnpj) for fund in kwargs["funds"]]
+    items[0].issuances = (Issuance("01/2026", "Série 1", "Sênior", 100.0, "CDI + 2%", "", "ID 1", "R$ 100 milhões"),
+                          Issuance("02/2026", "Série 2", "Sênior", 50.0, "CDI + 3%", "", "ID 2", "R$ 50 milhões aprovados"))
+    kwargs["analytical_data"] = items
+    names = [fund.display_name for fund in kwargs["funds"]]
+    frame = pd.DataFrame({"Critério": ["Subordinação mínima", "Recebível"], names[0]: ["20% do PL", "CCB"], names[1]: ["30% do PL", "Duplicatas"]})
+    kwargs["documentary_pages"] = (SimpleNamespace(title="Proteções", frame=frame, notes=(), sources=()),)
+    kwargs["market"] = {kwargs["funds"][0].cnpj: {
+        "checked": "2026-12-24", "through": "2026-11", "url": "https://dados.cvm.gov.br", "sha256": "b" * 64, "focus": "", "conflicts": [],
+        "offers": [{"request": "10", "registered": "2026-02-10", "closed": "2026-03-05", "amount": "39900000.00"}]}}
+    slides = _spec(kwargs).slides
+    structure = next(page for page in slides if page.title == "Estrutura")
+    assert not re.search("emiss|oferta", " ".join((*structure.reading, structure.source)), re.I)
+    home = next(page for page in slides if any(getattr(block, "title", "") == "Condições do regulamento" for block in page.blocks))
+    reading = " ".join(home.reading).replace("mm", "MM")
+    assert "Emissões: 2 registros · " in reading and "R$ 100,0 MM" in reading and "Aprovado R$ 50,0 MM" in reading
+    assert "Ofertas públicas (CVM): 1 primária encerrada, R$ 39,9 MM registrados." in reading
+    assert "Emissões e ofertas" in home.source
+    assert "não mede a captação efetiva" in " ".join(note for page in slides for note in page.notes)
 
 
 def test_snapshot_has_no_sparklines_and_sits_beside_the_fund_sheet():

@@ -448,6 +448,29 @@ def test_only_consecutive_unavailable_returns_of_the_same_class_and_fund_share_o
     assert _group_unavailable_series(block) is block
 
 
+def test_series_without_returns_share_a_row_across_cutoffs_and_keep_the_dates_in_notes():
+    from services.portfolio_ppt_content import _group_unavailable_series
+
+    names = ["Série 1", "Série 2 (até out/26)", "Série 3 (até jun/26)", "Série 5 (até fev/26)", "Série 7 (até fev/26)", "Série 8 (até fev/26)"]
+    frame = pd.DataFrame([["A", f"Sênior · {name}", "N/D*", "N/D*"] for name in names], columns=["Fundo", "Série", "Acum. 12m (%)", "No ano (%)"])
+    out = _group_unavailable_series(TableBlock("Retorno acumulado por série · %", frame))
+    assert out.frame["Série"].tolist() == ["Sênior · Séries 1 a 3", "Sênior · Série 5 (até fev/26)", "Sênior · Séries 7 e 8 (até fev/26)"]
+    assert all(f"Sênior · {name}" in " ".join(out.notes) for name in names if "Série 5" not in name)
+
+
+def test_return_qualifications_are_one_sentence():
+    from services.portfolio_data_quality import FALL, SERIES_BREAK, UNRECONCILED
+    from services.portfolio_ppt_content import _return_line
+
+    def line(*kinds, mark=""):
+        return _return_line([SimpleNamespace(kind=kind) for kind in kinds], mark=mark)
+
+    assert line() == ""
+    assert line(UNRECONCILED, mark="* ") == "* Retorno sem conciliação com a cota. Detalhes nas notas."
+    assert line(FALL, SERIES_BREAK, UNRECONCILED) == (
+        "Retorno sem conciliação com a cota, possível troca de série ou queda de cota. Detalhes nas notas.")
+
+
 def test_provision_floor_is_visible_in_the_amounts_table():
     from services.portfolio_ppt_content import _annotate_ratios
 

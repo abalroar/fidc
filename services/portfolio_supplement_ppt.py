@@ -279,8 +279,8 @@ def supplement_pages(portfolio, period) -> tuple[SlideSpec, ...]:
         if len(dates) == 1 and isinstance(date_text := next(iter(dates)), str):
             frame["Situação na CVM"] = frame["Situação na CVM"].str.removesuffix(date_text)
             when = f"Situação no cadastro CVM de {date_text.rsplit(' ', 1)[-1]}."
-        table = TableBlock("Situação por CNPJ", frame, notes=(CVM_REGISTER,), compact=True)
+        table = TableBlock("Situação por CNPJ", frame, notes=(CVM_REGISTER, "Os informes anteriores permanecem no histórico."), compact=True)
         pages.append(SlideSpec("Cadastro · liquidações e cancelamentos", portfolio.name, (table,),
                                "CVM · registro de fundos e classes", kind="appendix", section=SECTION_DOCUMENTS if len(frame) <= 6 else "",
-                               reading=(f"{when} Os informes anteriores permanecem no histórico.",)))
+                               reading=(when,)))
     return tuple(pages)
