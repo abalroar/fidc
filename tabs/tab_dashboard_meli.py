@@ -671,6 +671,7 @@ def _fetch_fund_return_cdi_rates(
     return fetch_b3_cdi_monthly_rates(
         date.fromisoformat(start_date_iso),
         date.fromisoformat(end_date_iso),
+        cache_bdi=True,
     )
 
 

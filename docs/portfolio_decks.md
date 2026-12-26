@@ -31,6 +31,12 @@ O cálculo salva as cotas e amortizações necessárias para a conferência em u
 
 A opção `--cache` aceita um diretório local de confiança, separado da pasta de entrega, para uso exclusivo do operador. Contém objetos Python serializados. Não abra caches de terceiros. A chave considera o dia em São Paulo, a versão do Python, o ID, a composição e o período. Use `--refresh` para refazer a análise após alterações no cálculo ou nos dados do dia. As fontes mantêm seus próprios caches. A chave de análise não congela o CDI, os regulamentos ou os cadastros.
 
+### CDI em uma consulta sem conexão
+
+A carteira usa primeiro o fator diário publicado no Boletim Diário de Informações da B3 (campo `DailyFactor` do DI Over). O sistema salva apenas meses fechados completos em `.cache/b3-cdi/MediaCDI/bdi`. Uma nova consulta online atualiza meses retificados. A conferência contempla a integridade do arquivo e todas as datas úteis do mês. Se houver divergência em um dia da consulta, a aplicação descarta a cópia desse mês para evitar misturar versões.
+
+Se a consulta falhar ou vier incompleta, as datas faltantes usam a cópia local conferida e, na falta dela, os arquivos diários MediaCDI. Para converter a taxa anual do MediaCDI, o sistema usa 252 dias úteis e arredonda o fator diário a oito casas, conforme a [metodologia da B3](https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/di/metodologia-de-calculo-do-indice-di/). O campo `Average` do boletim pode divergir da taxa que originou o fator oficial. Sem todas as datas necessárias, a comparação com CDI fica indisponível. Para trabalhar offline, consulte os períodos antes de desconectar. Os informes do fundo e o cadastro também precisam estar disponíveis.
+
 ## Critérios de leitura
 
 | Situação | Tratamento no PowerPoint |
