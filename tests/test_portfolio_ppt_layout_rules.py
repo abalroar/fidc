@@ -279,3 +279,12 @@ def test_flat_reading_distinguishes_a_positive_residue_and_a_single_dated_balanc
     values = (None, None, -.1, None, None, None)
     spec = ChartSeries("pl", "PL", values, "R$ mm")
     assert export._flat_reading(spec, values, MONTHS) == "R$ -0,10 MM em mar/26 (1 observação)"
+
+
+def test_what_a_split_leaves_joins_the_next_part_of_the_same_table():
+    def part(title, first, count):
+        block = TableBlock(title, pd.DataFrame({"Fundo": [f"Fundo {i}" for i in range(first, first + count)], "Limite": ["5%"] * count}))
+        return export._Item(block, None, True, export._measure(block, STYLE.content_width, STYLE))
+    joined = export._rejoined([part("Comparativo (cont.)", 0, 3)], [part("Comparativo (cont.)", 3, 4), part("Outro", 7, 2)], STYLE)
+    assert [item.block.title for item in joined] == ["Comparativo (cont.)", "Outro"]
+    assert joined[0].block.frame["Fundo"].tolist() == [f"Fundo {i}" for i in range(7)]

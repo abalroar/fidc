@@ -218,8 +218,8 @@ def test_history_coverage_refers_to_the_selected_funds_not_the_cache():
     monthly = pd.DataFrame({"competencia": ["11/2026", "10/2026"], "funds_present_count": [76, 77],
                             "funds_expected_count": [100, 100]})
     caption, counts = _perimeter(monthly, requested=101)
-    assert "76 de 101 fundos em nov/26" in caption
-    assert "varia" in caption and "77 de 101" in counts[0]
+    assert caption == "Consolidado com 77 fundos em out/26 e 76 de 101 em nov/26."
+    assert "77 de 101" in counts[0]
     assert not _perimeter(monthly, requested=1)[0]
 
 

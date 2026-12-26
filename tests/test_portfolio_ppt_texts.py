@@ -6,7 +6,7 @@ import pytest
 
 from services.portfolio_ppt_content import (
     ChartBlock, ChartSeries, TableBlock, _classes_against_total, _deck_units, _documented_part, _months_counted, _prune_empty,
-    _Row, _short_citation, _snapshot, _with_partial_windows,
+    _fold_peers, _Row, _short_citation, _short_cohorts, _snapshot, _undocumented_series, _with_partial_windows, _without_unavailable,
 )
 
 FNET = "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id="
@@ -162,3 +162,53 @@ def test_dated_values_do_not_split_the_comparison_by_columns():
                          columns=["Fundo", "Posição", *numeric])
     chunks = _table_chunks(TableBlock("Comparação entre fundos", frame, {}, (), numeric), DEFAULT_STYLE)
     assert [list(chunk.frame.columns) for chunk in chunks] == [list(frame.columns)]
+
+
+def test_peers_follow_the_value_they_compare_with():
+    frame = pd.DataFrame({"Critério": ["Limite por devedor", "Prazo"], "Alfa": ["≤ 10% do PL", "360 dias"],
+                          "Pares: Consignado": ["mediana 5% (1%–20%), n=9", "—"]})
+    assert _fold_peers(frame)["Alfa"].tolist() == ["≤ 10% do PL · pares: mediana 5% (1%–20%), n=9", "360 dias"]
+    assert list(_fold_peers(frame)) == ["Critério", "Alfa"]
+
+
+def test_series_known_only_by_name_and_maturity_make_one_sentence():
+    frame = pd.DataFrame({"Série / classe": ["1ª sênior", "2ª sênior", "10ª sênior", "11ª sênior"], "Data": [None, None, None, "01/2026"],
+                          "Volume (R$ mm)": [None, None, None, "50"], "Remuneração": [None] * 3 + ["CDI + 3% a.a."],
+                          "Amortização": ["Vencimento indicado 09/2027", None, None, "Mensal"]})
+    rest, text = _undocumented_series(frame)
+    assert text == "Sênior: 1ª (set/27), 2ª, 10ª. Vencimento entre parênteses."
+    assert rest["Série / classe"].tolist() == ["11ª sênior"]
+    assert _undocumented_series(frame.iloc[1:])[1] == ""  # two series stay in the table
+
+
+def _cohorts(rows):
+    frame = pd.DataFrame(rows, columns=["Safra", *(f"M{i}" for i in range(1, len(rows[0])))])
+    return TableBlock("Safras", frame, {c: "percent:1" for c in frame.columns[1:]}, numeric_columns=tuple(frame.columns[1:]))
+
+
+def test_cohort_months_without_arrears_leave_the_matrix_and_are_named():
+    block = _short_cohorts(_cohorts([["jan/26", .3, 0., 0.], ["fev/26", 1.9, 0., 0.], ["mar/26", .4, 0., 0.]]))
+    assert "(M2 e M3: zero)" in block.title
+    assert isinstance(block, ChartBlock) and block.categories == ("jan/26", "fev/26", "mar/26") and block.series[0].values == (.3, 1.9, .4)
+    wider = _short_cohorts(_cohorts([["jan/26", .3, .1, 0., 0.], ["fev/26", 1.9, .2, 0., 0.], ["mar/26", .4, 0., 0., 0.]]))
+    assert list(wider.frame) == ["Safra", "M1", "M2"] and wider.numeric_columns == ("M1", "M2")
+
+
+def test_one_rate_among_zeros_is_a_sentence_and_an_absent_one_is_not_a_zero():
+    rows = [["jan/26", 0., 0.], ["fev/26", 2.4, 0.], ["mar/26", 0., 0.]]
+    assert _short_cohorts(_cohorts(rows)).text == "Taxa zero em 3 safras, exceto 2,4% em M1 na safra fev/26."
+    rows[2][2] = None
+    unread = _cohorts(rows)
+    assert _short_cohorts(unread) is unread
+
+
+def test_excluded_returns_are_counted_once_and_closed_series_are_not():
+    from services.fund_return_matrix import RETURN_SERIES_COLUMN
+    def block(values):
+        return TableBlock("Retorno acumulado por série · %", pd.DataFrame(
+            {RETURN_SERIES_COLUMN: [f"Sênior · Série {i}" for i in range(1, len(values) + 1)], "Acum. até 12m (%)": values, "No ano (%)": values}))
+    shown, said = _without_unavailable(block(["N/D*", "N/D*", "N/D*", None, 14.2]))
+    assert said == "3 de 4 séries sem retorno acumulado disponível (N/D), listadas nas notas."
+    assert 14.2 in shown.frame["No ano (%)"].tolist() and "N/D*" not in shown.frame["No ano (%)"].tolist()
+    assert "Sênior · Série 2" in shown.notes[-1]
+    assert _without_unavailable(block(["N/D*", "N/D*", 14.2]))[1] == ""

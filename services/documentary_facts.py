@@ -77,6 +77,14 @@ def minimum_subordination(cnpj: object) -> str:
     return "; ".join(parts)
 
 
+def without_minimum(cnpj: object) -> str:
+    """Said only when the approved reading of the current regulation found
+    that it sets no percentage; an unread clause is another thing."""
+    fact = (((load_facts(cnpj) or {}).get("facts") or {}).get("sub_senior") or {}) if fund_approved(cnpj) else {}
+    absent = fact.get("status") == "nd" and "sem percentual no regulamento" in str(fact.get("reason", ""))
+    return "sem percentual no regulamento vigente" if absent else ""
+
+
 def latest_review(cnpjs: Iterable[object]) -> str:
     """Timestamp of the most recent reading among these funds; "" without one."""
     return max((str((load_facts(cnpj) or {}).get("reviewed_at") or "") for cnpj in cnpjs), default="")
@@ -212,6 +220,8 @@ def observe(row_id: str, fact: Mapping, values: Mapping, fund_type: str) -> Obse
         if fund_type == "FIC":
             observed, basis = _ratio(values, "fidc_quotas"), "cotas de FIDC / PL"
         else:
+            if not values.get("credit_rights") and values.get("credit_rights") is not None:
+                return Observation(state="sem carteira no informe")
             observed, basis = _ratio(values, "credit_rights", subtract="pdd"), "DC líquidos de PDD / PL"
         upper = 110.0
     elif row_id == "sub_senior" and fact.get("basis") == "PL/sr":
@@ -235,7 +245,12 @@ def observe(row_id: str, fact: Mapping, values: Mapping, fund_type: str) -> Obse
         return Observation(note="campo do informe mensal ausente para " + basis)
     if observed < 0 or observed > upper:
         return Observation(note=f"valor do informe mensal incoerente para {basis}; não exibido")
-    return Observation(observed=observed, headroom=observed - float(limit), basis=basis)
+    headroom = observed - float(limit)
+    if headroom < 0 and "carência" in str(fact.get("display", "")):
+        # The stored limit is the one after the grace period, whose end is not
+        # in the reading: under it, nothing says which of the two applies.
+        return Observation(observed=observed, basis=basis, note="o mínimo é menor durante a carência, cujo fim não consta da leitura")
+    return Observation(observed=observed, headroom=headroom, basis=basis)
 
 
 def _pct(value: float | None, *, signed: bool = False) -> str:
@@ -493,7 +508,7 @@ def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | 
                     if any(o.headroom is not None for o in observations):
                         section.rows.append(("↳ Folga sobre o mínimo", headroom))
                 for column, observation in zip(columns, observations):
-                    if observation.observed is None and observation.note and not observation.state and column.facts.get(row.id, {}).get("status") == "confirmed":
+                    if observation.headroom is None and observation.note and not observation.state and column.facts.get(row.id, {}).get("status") == "confirmed":
                         view.pending.append({"fund": column.short, "row": f"Informe mensal · {row.label}", "reason": observation.note})
             for column in columns:
                 fact = column.facts.get(row.id) or {}

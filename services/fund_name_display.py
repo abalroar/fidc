@@ -59,12 +59,26 @@ _PREFIX_SHORT_NAMES = (
     ("FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS ANGÁ FGTS I", "Angá FGTS I"),
     ("ANGÁ FGTS III", "Angá FGTS III"),
     ("QUATÁ FDC FGTS", "Quatá FGTS"),
+    ("FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS FORNECEDORES MADEIRA MADEIRA I", "Madeira Madeira I"),
+    ("FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS AGROINDUSTRIAIS OPEA AGRO INSUMOS", "Opea Agro Insumos"),
 )
 
 _LEGAL_TERMS_RE = re.compile(
     r"\b(FUNDO|DE|INVESTIMENTO|EM|DIREITOS|CREDIT[ÓO]RIOS|FIDC|RESPONSABILIDADE|LIMITADA|RESP|LTDA|SEGMENTO)\b",
     flags=re.IGNORECASE,
 )
+
+
+#: What the legal name says after the name itself. It only leaves a name that
+#: would otherwise be cut in the middle of a word.
+_DESCRIPTION_RE = re.compile(
+    r"[\s\-–]+(?:NAS CADEIAS PRODUTIVAS|CLASSE [ÚU]NICA|RECEB[ÍI]VEIS COMERCIAIS|COMERCIAIS|MEIOS PAGAMENTO|"
+    r"CR[ÉE]DITOS FINANCEIROS|CR[ÉE]DITO PESSOAL SOCIAL|FINANCEIRO|MULTICARTEIRA|IND[ÚU]STRIA|DO AGRONEG[ÓO]CIO|"
+    r"BANCOS EMISSORES)\b.*$",
+    flags=re.IGNORECASE,
+)
+_LEADING_DESCRIPTION_RE = re.compile(r"^(?:NAS CADEIAS PRODUTIVAS AGROINDUSTRIAIS|CLASSE [ÚU]NICA DO)\s+", flags=re.IGNORECASE)
+_SHORT = 28
 
 
 def short_fund_name(value: object, *, max_length: int = 28) -> str:
@@ -81,6 +95,13 @@ def short_fund_name(value: object, *, max_length: int = 28) -> str:
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" -;")
     if not cleaned:
         cleaned = text
+    if len(cleaned) > _SHORT:
+        cleaned = _LEADING_DESCRIPTION_RE.sub("", cleaned)
+        cleaned = _DESCRIPTION_RE.sub("", cleaned).strip(" -–;") or cleaned
     if len(cleaned) <= max_length:
         return cleaned
+    whole = cleaned[: max_length + 1].rpartition(" ")[0]
+    # A series number never leaves the name unnoticed.
+    if whole and not re.search(r"\b[IVX]+\b|\d", cleaned[len(whole):]):
+        return whole.rstrip(" -–;")
     return cleaned[: max_length - 3].rstrip(" -;") + "..."
