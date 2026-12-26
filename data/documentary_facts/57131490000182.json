@@ -3,7 +3,7 @@
  "cnpj": "57131490000182",
  "name": "PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA",
  "fund_type": "Agro/FIAGRO",
- "reviewed_at": "2026-12-26T04:05:29Z",
+ "reviewed_at": "2026-12-26T04:49:06Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -61,6 +61,20 @@
    "title": "Regulamento",
    "date": "23/09/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=995970"
+  },
+  "D9": {
+   "document_id": "1408327",
+   "kind": "Fato relevante",
+   "title": "Fato Relevante",
+   "date": "11/12/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327"
+  },
+  "D10": {
+   "document_id": "1408324",
+   "kind": "Ata",
+   "title": "AGE",
+   "date": "16/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408324"
   }
  },
  "facts": {
@@ -577,13 +591,13 @@
    "sources": []
   },
   "admin_fee": {
-   "display": "0,17% a.a. até R$ 100 mi, 0,15% acima; mín. R$ 16,5 mil/mês (nova administradora)",
+   "display": "0,17% a.a. até R$ 100 mi, 0,15% acima; mín. R$ 16,5 mil/mês",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "id1408324",
+     "doc": "D10",
      "document_id": "1408324",
      "kind": "Ata",
      "title": "AGE",
@@ -591,7 +605,18 @@
      "page": 12,
      "clause": "",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408324",
-     "excerpt": "da data em que a Nova Administradora assumir efetivamente as funções de administradora do Fundo, e corresponderá a 0,17% (dezessete centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 100.000.000,00 (cem milhões de reais), acrescida de 0,15% (quinze centésimos por cento) ao ano sobre a parcela do Patrimônio Líquido do Fundo que exceder R$ 100.000.000,00 (cem milhões de reais), a ser provisionada diariamente, à razão de 1/252 (um duzentos e cinquenta e dois avos) por dia útil, e paga mensalmente. A primeira parcela será devida no último dia útil do mês em que ocorrer a transferência do Fundo, e as demais, no último dia útil dos meses subsequentes. A referida remuneração estará sujeita ao valor mínimo mensal de R$ 16.500,00 (dezesseis mil e quinhentos reais)."
+     "excerpt": "r aplicável a partir da data em que a Nova Administradora assumir efetivamente as funções de administradora do Fundo, e corresponderá a 0,17% (dezessete centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 100.000.000,00 (cem milhões de reais), acrescida de 0,15% (quinze centésimos por cento) ao ano sobre a parcela do Patrimônio Líquido do Fundo que exceder R$ 100.000.000,00 (cem milhões de reais), a ser provisionada diariamente, à razão de 1/252 (um duzentos e cinquenta e dois avos) por dia útil, e paga mensalmente. A primeira parcela será devida no último dia útil do mês em que ocorrer a transferência do Fundo, e as demais, no último dia útil dos meses subsequentes. A referida remuneração estará sujeita ao valor mínimo mensal de R$ 16.500,00 (dezesseis mil e quinhentos reais)."
+    },
+    {
+     "doc": "D10",
+     "document_id": "1408324",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "16/11/2026",
+     "page": 12,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408324",
+     "excerpt": "do Fundo, e as demais, no último dia útil dos meses subsequentes. A referida remuneração estará sujeita ao valor mínimo mensal de R$ 16.500,00 (dezesseis mil e quinhentos reais). Adicionalmente, pelos serviços relacionados à participação e à implementação das decisões tomadas em reuniões formais ou Assembleias Gerais Extraordinárias de Cotistas pela Nova Administradora, será devida remuneração equivalente a R$ 850,00 (oitocentos e cinquenta reais) por hora-homem de trabalho dedicada a tais atividades, a ser paga no prazo de 5 (cinco) dias após a comprovação da entrega, pela Nova Administradora, de relatório de horas aos Cotistas; Página 12 de 17 qitech.com.br Av."
     }
    ],
    "legacy": {
@@ -669,24 +694,13 @@
    "sources": []
   },
   "administrator": {
-   "display": "QI CTVM; Oliveira Trust DTVM a partir de 11/12/2026",
+   "display": "Oliveira Trust DTVM",
    "status": "confirmed",
    "unit": "entity",
-   "reason": "",
+   "reason": "Substitui a QI CTVM; troca prevista para 11/12/2026 e já registrada no cadastro da CVM de 25/12/2026",
    "sources": [
     {
-     "doc": "id1353035",
-     "document_id": "1353035",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "15/10/2026",
-     "page": 2,
-     "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
-     "excerpt": "ação” significa a data da 1ª (primeira) integralização de Cotas da Classe. “Administradora” significa a QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.498, de 28 de agosto de 1990, com sede na Cidade de São Paulo, Estado de São Paulo, Avenida Rebouças, nº 2.942 – 7º ao 12º andar – Parte I – Pinheiros – CEP: 05402-500, inscrita no CNPJ sob o nº 62.285.390/0001-40, ou sua sucessora a qualquer título. “Agência de Classificação de significa a agência de classificação de risco que Risco” poderá ser contratada pela Gestora, em nome do Fundo, para realizar a avaliação de risco das Cotas,"
-    },
-    {
-     "doc": "id1408327",
+     "doc": "D9",
      "document_id": "1408327",
      "kind": "Fato relevante",
      "title": "Fato Relevante",
@@ -694,10 +708,10 @@
      "page": 1,
      "clause": "",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327",
-     "excerpt": "SERVIÇOS ESSENCIAIS Nos termos da Assembleia Geral de Cotistas (“AGC”) do FUNDO, realizada em 16 de novembro de 2026, os cotistas aprovaram a substituição da Administradora, nos serviços de administração fiduciária, escrituração, controladoria, custódia e distribuição, pela OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 6.696, de 21 de fevereiro de 2002, com sede na cidade do Rio de Janeiro, Estado do Rio de Janeiro, Avenida das Américas, nº 3.434, Bloco 07, Sala 201, CEP 22640-102, inscrita no CNPJ sob o nº 36.113.876/0001-91 (“Nova Administradora”). A transferência, inicialmente prevista para a abertura do dia 01 de dezembro de 2026, foi prorrogada, de comum acordo entre a Administradora e a Nova Administradora, conforme autorizado pela AGC, por meio de Instrumento Particular de Alinhamento Operacional datado de 02 de dezembro de 2026, e deverá ocorrer a partir da abertura do dia 11 de dezembro de 2026 (“Data da Transferência”), observadas as condições precedentes aprovadas na AGC."
+     "excerpt": "ição da Administradora, nos serviços de administração fiduciária, escrituração, controladoria, custódia e distribuição, pela OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 6.696, de 21 de fevereiro de 2002, com sede na cidade do Rio de Janeiro, Estado do Rio de Janeiro, Avenida das Américas, nº 3.434, Bloco 07, Sala 201, CEP 22640-102, inscrita no CNPJ sob o nº 36.113.876/0001-91 (“Nova Administradora”). A transferência, inicialmente prevista para a abertura do dia 01 de dezembro de 2026, foi prorrogada, de comum acordo entre a Administradora e a Nova Administradora, conforme autorizado pela AGC, por meio de Instrumento Particular de Alinhamento Operacional datado de 02 de dezembro de 2026, e deverá ocorrer a partir da abertura do dia 11 de dezembro de 2026 (“Data da Transferência”), observadas as condições precedentes aprovadas na AGC."
     },
     {
-     "doc": "id1408327",
+     "doc": "D9",
      "document_id": "1408327",
      "kind": "Fato relevante",
      "title": "Fato Relevante",
@@ -714,24 +728,13 @@
    }
   },
   "manager": {
-   "display": "FAR – Fator; troca pela Verterra aprovada, ainda sob condição",
+   "display": "Verterra Capital",
    "status": "confirmed",
    "unit": "entity",
-   "reason": "",
+   "reason": "Substitui a FAR; troca aprovada sob condição e já registrada no cadastro da CVM de 25/12/2026",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1353035",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "15/10/2026",
-     "page": 8,
-     "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
-     "excerpt": "Fundo” significa o PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA. “Gestora” significa a FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA, sociedade limitada, com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Dr. Renato Paes de Barros, 1.017, 12º andar, Itaim Bibi, inscrito no CNPJ sob o nº 01.861.016/0001-51, autorizada à prestação dos serviços de administração de carteira de títulos e valores mobiliários de acordo com o Ato Declaratório nº 4.407, de 18 de julho de 1997. “Índices de Monitoramento” significam os índices de monitoramento a serem verificados nas Datas de Verificação pela Administradora e/ou pela Gestora, conforme o caso, nos termos do Capítulo 11 do Anexo Descritivo. “Índice de Referência” significa a meta de valorização de cada Subclasse, conforme"
-    },
-    {
-     "doc": "id1408327",
+     "doc": "D9",
      "document_id": "1408327",
      "kind": "Fato relevante",
      "title": "Fato Relevante",
@@ -739,7 +742,18 @@
      "page": 1,
      "clause": "",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327",
-     "excerpt": "ecedentes aprovadas na AGC. Os demais prazos previstos na ata da AGC serão contados a partir da Data da Transferência. A AGC aprovou, ainda, a substituição da gestora FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA., CNPJ nº 01.861.016/0001-51, pela VERTERRA CAPITAL LTDA., CNPJ nº 62.308.741/0001-91, habilitada pela CVM por meio do Ato Declaratório nº 25.315, de 1º de junho de 2026, sob condição suspensiva, ficando a eficácia dessa substituição condicionada à implementação da operação prevista em instrumento contratual celebrado entre as partes envolvidas. qitech.com.br Av. Rebouças, 2.942, 7º - 12º andar – Parte I Pinheiros - CEP 05402-500 São Paulo - SP O Regulamento consolidado, aprovado na AGC, vigorará a partir da Data da Transferência e é de responsabilidade da Nova Administradora."
+     "excerpt": "AGC aprovou, ainda, a substituição da gestora FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA., CNPJ nº 01.861.016/0001-51, pela VERTERRA CAPITAL LTDA., CNPJ nº 62.308.741/0001-91, habilitada pela CVM por meio do Ato Declaratório nº 25.315, de 1º de junho de 2026, sob condição suspensiva, ficando a eficácia dessa substituição condicionada à implementação da operação prevista em instrumento contratual celebrado entre as partes envolvidas. qitech.com.br Av. Rebouças, 2.942, 7º - 12º andar – Parte I Pinheiros - CEP 05402-500 São Paulo - SP O Regulamento consolidado, aprovado na AGC, vigorará a partir da Data da Transferência e é de responsabilidade da Nova Administradora. A Administradora permanece responsável, perante os cotistas e os órgãos reguladores e fiscalizadores, pelos atos praticados até a Data da Transferência, e a Nova Administradora assumirá a responsabilidade pelo FUNDO, inclusive perante a Receita Federal do Brasil e a CVM, a partir dessa data."
+    },
+    {
+     "doc": "D10",
+     "document_id": "1408324",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "16/11/2026",
+     "page": 12,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408324",
+     "excerpt": "atual Gestora substituída, sendo certo que a Administradora comunicará aos cotistas, por meio de comunicado ao mercado. A efetiva substituição ocorrerá na Data de Transferência; e) A alteração do Regulamento do Fundo, que passará a vigorar a partir da Data da Transferência, tendo sido alterados os pontos que foram objetivos de aprovação desta assembleia; f) e consolidação do Regulamento do Fundo, na forma do anexo à presente ata, que passará a vigorar a partir da Data de Transferência, sendo certo que a Administradora não tem qualquer responsabilidade sobre os termos e condições estabelecidos no referido Regulamento. II) ALTERAÇÃO DA TAXA DE ADMINISTRAÇÃO a) A alteração da Taxa de Administração (que inclui os serviços de administração, custódia, controladoria e escrituração), a qual passará a ser aplicável a partir da data em que a Nova Administradora assumir efetivamente as funções de administradora do Fundo, e corresponderá a 0,17% (dezessete centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 100.000.000,00 (cem milhões de reais), acrescida de 0,15% (quinze centésimos por cento) ao ano sobre a parcela do Patrimônio Líquido do Fundo que exceder R$ 100.000.000,00 (cem milhões de reais), a ser provisionada diariament"
     }
    ],
    "legacy": {
@@ -748,35 +762,13 @@
    }
   },
   "custodian": {
-   "display": "QI CTVM; Oliveira Trust DTVM a partir de 11/12/2026",
+   "display": "Oliveira Trust DTVM (a administradora)",
    "status": "confirmed",
    "unit": "entity",
-   "reason": "",
+   "reason": "Substitui a QI CTVM; troca prevista para 11/12/2026 e já registrada no cadastro da CVM de 25/12/2026",
    "sources": [
     {
-     "doc": "id1353035",
-     "document_id": "1353035",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "15/10/2026",
-     "page": 6,
-     "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
-     "excerpt": "o Fundo e/ou pela Classe. 5 “Custodiante” significa a Administradora. “CVM” significa a Comissão de Valores Mobiliários. “Data de Início da Amortização significa a data de início amortização extraordinária Extraordinária Obrigatória” obrigatória indicada no respectivo apêndice das Cotas Seniores, das Cotas Subordinadas Mezanino 1, das Cotas Subordinadas Mezanino 2 e das Cotas Subordinadas Júnior, a partir da qual será iniciada, mensalmente, no último Dia Útil de cada mês, a Amortização Extraordinária Obrigatória da respectiva Subclasse de Cotas. “Data de Aquisição e significa a data em que a Classe efetua o pagamento Pagamento” pela aquisição dos Direitos Creditórios, em moeda corrente nacional e/ou em outras contrapartidas definidas no respectivo Contrato de Transferência e/"
-    },
-    {
-     "doc": "id1353035",
-     "document_id": "1353035",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "15/10/2026",
-     "page": 2,
-     "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
-     "excerpt": "ação” significa a data da 1ª (primeira) integralização de Cotas da Classe. “Administradora” significa a QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.498, de 28 de agosto de 1990, com sede na Cidade de São Paulo, Estado de São Paulo, Avenida Rebouças, nº 2.942 – 7º ao 12º andar – Parte I – Pinheiros – CEP: 05402-500, inscrita no CNPJ sob o nº 62.285.390/0001-40, ou sua sucessora a qualquer título. “Agência de Classificação de significa a agência de classificação de risco que Risco” poderá ser contratada pela Gestora, em nome do Fundo, para realizar a avaliação de risco das Cotas,"
-    },
-    {
-     "doc": "id1408327",
+     "doc": "D9",
      "document_id": "1408327",
      "kind": "Fato relevante",
      "title": "Fato Relevante",
@@ -784,10 +776,10 @@
      "page": 1,
      "clause": "",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327",
-     "excerpt": "SERVIÇOS ESSENCIAIS Nos termos da Assembleia Geral de Cotistas (“AGC”) do FUNDO, realizada em 16 de novembro de 2026, os cotistas aprovaram a substituição da Administradora, nos serviços de administração fiduciária, escrituração, controladoria, custódia e distribuição, pela OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 6.696, de 21 de fevereiro de 2002, com sede na cidade do Rio de Janeiro, Estado do Rio de Janeiro, Avenida das Américas, nº 3.434, Bloco 07, Sala 201, CEP 22640-102, inscrita no CNPJ sob o nº 36.113.876/0001-91 (“Nova Administradora”). A transferência, inicialmente prevista para a abertura do dia 01 de dezembro de 2026, foi prorrogada, de comum acordo entre a Administradora e a Nova Administradora, conforme autorizado pela AGC, por meio de Instrumento Particular de Alinhamento Operacional datado de 02 de dezembro de 2026, e deverá ocorrer a partir da abertura do dia 11 de dezembro de 2026 (“Data da Transferência”), observadas as condições precedentes aprovadas na AGC."
+     "excerpt": "ição da Administradora, nos serviços de administração fiduciária, escrituração, controladoria, custódia e distribuição, pela OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 6.696, de 21 de fevereiro de 2002, com sede na cidade do Rio de Janeiro, Estado do Rio de Janeiro, Avenida das Américas, nº 3.434, Bloco 07, Sala 201, CEP 22640-102, inscrita no CNPJ sob o nº 36.113.876/0001-91 (“Nova Administradora”). A transferência, inicialmente prevista para a abertura do dia 01 de dezembro de 2026, foi prorrogada, de comum acordo entre a Administradora e a Nova Administradora, conforme autorizado pela AGC, por meio de Instrumento Particular de Alinhamento Operacional datado de 02 de dezembro de 2026, e deverá ocorrer a partir da abertura do dia 11 de dezembro de 2026 (“Data da Transferência”), observadas as condições precedentes aprovadas na AGC."
     },
     {
-     "doc": "id1408327",
+     "doc": "D9",
      "document_id": "1408327",
      "kind": "Fato relevante",
      "title": "Fato Relevante",
