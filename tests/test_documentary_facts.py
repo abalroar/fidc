@@ -157,11 +157,31 @@ class ViewTests(unittest.TestCase):
         observation = facts.observe("sub_senior", _fact("PL/sênior ≥ 101,52%", 101.52, basis="PL/sr"), base, "Cartão")
         self.assertAlmostEqual(observation.headroom, 1.78, places=2)
 
+    def test_no_mezzanine_balance_means_no_mezzanine_headroom(self):
+        base = {"net_asset_value": 100., "senior_quotas": 35., "subordinated_and_mezzanine_quotas": 65.,
+                "subordinated_quotas": 65.}
+        rule = _fact("20% se houver mezanino", 20, basis="jr/PL")
+        comparison = facts.observe("sub_mezz", rule, base, "Duplicatas")
+        self.assertEqual(comparison.state, "sem saldo de mezanino")
+        self.assertIsNone(comparison.headroom)
+        self.assertEqual(facts.observe("sub_senior", rule, base, "Duplicatas").headroom, 45.)
+
     def test_one_class_has_no_cushion(self):
         base = {"net_asset_value": 100.0, "senior_quotas": 100.0, "subordinated_and_mezzanine_quotas": 0.0, "subordinated_quotas": 0.0}
         observation = facts.observe("sub_senior", _fact("10%", 10, basis="jr/PL"), base, "Duplicatas")
         self.assertIsNone(observation.headroom)
         self.assertEqual(observation.state, "classe única")
+
+    def test_inconsistent_layers_never_imply_headroom_but_do_not_hide_allocation(self):
+        values = {"net_asset_value": 100., "senior_quotas": 84.5, "subordinated_and_mezzanine_quotas": 19.5,
+                  "subordinated_quotas": 10., "credit_rights": 94., "pdd": 1.}
+        for key in ("sub_senior", "sub_mezz"):
+            hit = facts.observe(key, _fact("15% do PL", 15), values, "Veículos")
+            self.assertIn("sem conciliação", hit.state)
+            self.assertIsNone(hit.observed)
+            self.assertIsNone(hit.headroom)
+        allocation = facts.observe("allocation", _fact("50% do PL", 50), values, "Veículos")
+        self.assertEqual(allocation.headroom, 43.)
 
     def test_coverage_protection_is_not_compared_with_the_ime(self):
         with _Store() as store:
@@ -210,12 +230,37 @@ class ViewTests(unittest.TestCase):
 
 
 class PublishedFactsTests(unittest.TestCase):
+    def test_conflicting_limits_keep_the_reported_position_without_implying_compliance(self):
+        values = {"net_asset_value": 100., "credit_rights": 95., "pdd": 5.,
+                  "senior_quotas": 80., "subordinated_and_mezzanine_quotas": 20.}
+        for cnpj, key, expected in (("39669950000149", "allocation", 90.),
+                                    ("52200741000110", "allocation", 90.),
+                                    ("60598366000136", "sub_senior", 20.),
+                                    ("57532556000146", "sub_senior", 20.)):
+            with self.subTest(cnpj=cnpj):
+                payload = facts.load_facts(cnpj)
+                fact = payload["facts"][key]
+                self.assertTrue(fact["limit_conflict"])
+                self.assertIsNone(fact.get("value"))
+                observed = facts.observe(key, fact, values, payload["fund_type"])
+                self.assertEqual(observed.observed, expected)
+                self.assertIsNone(observed.headroom)
+                self.assertIn("extenso", observed.note)
+        bach = facts.load_facts("39669950000149")["facts"]["allocation"]
+        self.assertEqual({s["page"] for s in bach["sources"]}, {38, 41, 106})
+        self.assertIn("Teto de 100%", bach["display"])
+        recarga = facts.load_facts("40919667000107")["facts"]["allocation"]
+        self.assertIn("180 dias", recarga["display"])
+        self.assertIn("67% a 100%", recarga["display"])
+
     def test_published_facts_are_approved_short_and_grounded(self):
         for path in facts.FACTS_DIR.glob("*.json"):
             payload = json.loads(path.read_text(encoding="utf-8"))
             self.assertTrue(payload["validation"]["approved"], path.name)
             for row_id, fact in payload["facts"].items():
                 self.assertLessEqual(len(fact["display"]), 90, (path.name, row_id))
+                if fact.get("limit_conflict"):
+                    self.assertIsNone(fact.get("value"), (path.name, row_id))
                 if fact["status"] == "confirmed" and row_id != "fund_type":
                     self.assertTrue(fact["sources"], (path.name, row_id))
                     evidence = " ".join(s["excerpt"] for s in fact["sources"])

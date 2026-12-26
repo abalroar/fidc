@@ -170,6 +170,48 @@ def _downloads(portfolio: Any, view, token: str) -> None:
                                     producer=lambda: facts_pptx_bytes(portfolio, view))
 
 
+def _ppt_references(frame, view):
+    """Identify the numeric reference of each comparison in the exported table.
+
+    A cell can describe both an initial minimum and a later contractual test.
+    The numeric reference is already in the reviewed record used by observe().
+    Never reconstruct it from rounded ratios or from the first number in prose.
+    """
+    from services.documentary_facts_catalog import ROWS
+
+    def referenced(delta, fact):
+        limit = fact.get("value")
+        if delta not in ("", "—") and fact.get("status") == "confirmed" and limit is not None:
+            ref = format(float(limit), ".12g").replace(".", ",")
+            return f"{delta} vs. {ref}%"
+        return delta
+
+    if "Critério" not in frame:
+        if "Fundo" not in frame or "Folga subord." not in frame:
+            return frame
+        # The large-basket view sorts by type, not by registration order.
+        # Match only unambiguous fund labels.
+        lookup = {}
+        for column in view.columns:
+            lookup[column.short] = None if column.short in lookup else column
+        for i, fund in frame["Fundo"].items():
+            column = lookup.get(fund)
+            if column is not None:
+                delta = frame.at[i, "Folga subord."]
+                frame.at[i, "Folga subord."] = referenced(delta, column.facts.get("sub_senior") or {})
+        return frame
+    by_label = {r.label: r.id for r in ROWS if r.ime}
+    key = None
+    for i, label in enumerate(frame["Critério"]):
+        if not label.startswith("↳"):
+            key = by_label.get(label)
+        elif key and label == "↳ Folga sobre o mínimo":
+            frame.iat[i, 0] = "↳ Diferença para a referência"
+            for j, column in enumerate(view.columns, 1):
+                frame.iat[i, j] = referenced(frame.iat[i, j], column.facts.get(key) or {})
+    return frame
+
+
 def facts_comparison_content(portfolio: Any, view=None):
     """(manifest, pages) for the PowerPoint export, mirroring the screen layout."""
     from services.deep_dive_store import DeepDiveManifest
@@ -184,7 +226,7 @@ def facts_comparison_content(portfolio: Any, view=None):
         "funds": funds}, package_dir=FACTS_DIR.parent.parent)
     pages = []
     if view.layout == "transposed":
-        frame = pd.DataFrame(view.transposed)
+        frame = _ppt_references(pd.DataFrame(view.transposed), view)
         # Even chunks avoid a one-fund tail for baskets of 21, 41, … funds.
         size = max(1, math.ceil(len(frame) / max(1, math.ceil(len(frame) / 20))))
         for start in range(0, len(frame), size):
@@ -197,6 +239,7 @@ def facts_comparison_content(portfolio: Any, view=None):
                                                 preserve_typed_statuses=True))
     else:
         for (title, frame, notes), section in zip(view_frames(view), view.sections):
+            frame = _ppt_references(frame, view)
             # Two instruments can have the same date and kind. Cite the actual
             # source of each field instead of reconstructing its ID from a date.
             sources = list(dict.fromkeys(

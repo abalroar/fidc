@@ -118,7 +118,7 @@ def _peer_index(signature: tuple) -> dict:
         fund_type = payload.get("fund_type", "")
         for row_id, fact in payload.get("facts", {}).items():
             value = fact.get("value")
-            if value is None or fact.get("status") != "confirmed":
+            if value is None or fact.get("status") != "confirmed" or fact.get("limit_conflict"):
                 continue
             index.setdefault((fund_type, row_id, _peer_unit(fact)), []).append((payload["cnpj"], float(value)))
     return index
@@ -200,6 +200,8 @@ def _missing_layer(row_id: str, values: Mapping) -> str:
         return ""
     if abs(below) < 1:
         return "classe única"
+    if row_id == "sub_mezz" and abs(senior) >= 1 and junior is not None and abs(below - junior) < 1:
+        return "sem saldo de mezanino"
     if abs(senior) >= 1 or junior is None:
         return ""
     if abs(junior) < 1 or abs(below - junior) < 1:
@@ -212,10 +214,17 @@ def observe(row_id: str, fact: Mapping, values: Mapping, fund_type: str) -> Obse
     if not values:
         return Observation(note="informe mensal da competência indisponível")
     limit = fact.get("value")
-    if fact.get("status") != "confirmed" or limit is None:
+    conflict = fact.get("limit_conflict")
+    if fact.get("status") != "confirmed" or (limit is None and not conflict):
         return Observation()
-    if row_id in {"sub_senior", "sub_mezz"} and (state := _missing_layer(row_id, values)):
-        return Observation(state=state)
+    if row_id in {"sub_senior", "sub_mezz"}:
+        from services.portfolio_ppt_materiality import class_totals_diverge
+
+        if class_totals_diverge(values.get("net_asset_value"), values.get("senior_quotas"),
+                                values.get("subordinated_and_mezzanine_quotas")):
+            return Observation(state="classes sem conciliação com o PL")
+        if state := _missing_layer(row_id, values):
+            return Observation(state=state)
     if row_id in {"allocation", "investee_share"}:
         if fund_type == "FIC":
             observed, basis = _ratio(values, "fidc_quotas"), "cotas de FIDC / PL"
@@ -245,6 +254,9 @@ def observe(row_id: str, fact: Mapping, values: Mapping, fund_type: str) -> Obse
         return Observation(note="campo do informe mensal ausente para " + basis)
     if observed < 0 or observed > upper:
         return Observation(note=f"valor do informe mensal incoerente para {basis}; não exibido")
+    if conflict:
+        return Observation(observed=observed, basis=basis,
+                           note="O percentual em algarismos diverge do valor por extenso no regulamento.")
     headroom = observed - float(limit)
     if headroom < 0 and "carência" in str(fact.get("display", "")):
         # The stored limit is the one after the grace period, whose end is not
@@ -461,7 +473,7 @@ def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | 
     def compare(c: Column, key: str) -> Observation:
         fact = c.facts.get(key) or {}
         status = versions.get(c.cnpj)
-        if status and competence and fact.get("value") is not None:
+        if status and competence and (fact.get("value") is not None or fact.get("limit_conflict")):
             if status.historical or (status.latest_id and not status.matched):
                 return Observation(note="A matriz usa outra versão ou a consulta não confirmou o documento.")
             if status.matched and status.read[:7].replace("-", "") > competence:

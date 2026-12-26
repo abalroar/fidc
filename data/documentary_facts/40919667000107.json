@@ -3,8 +3,8 @@
  "cnpj": "40919667000107",
  "name": "RECARGAPAY I FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
  "fund_type": "Cartão/adquirência",
- "reviewed_at": "2026-10-14T12:48:30Z",
- "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "reviewed_at": "2026-12-26T11:39:46Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão da alocação em direitos creditórios por Codex",
  "documents": {
   "D1": {
    "document_id": "1118056",
@@ -236,7 +236,7 @@
    }
   },
   "allocation": {
-   "display": "Até 100% do PL em direitos creditórios elegíveis; mínimo regulatório",
+   "display": "Após 180 dias de atividade, 67% a 100% do PL em direitos creditórios elegíveis",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
@@ -248,15 +248,15 @@
      "title": "Regulamento",
      "date": "12/02/2026",
      "page": 40,
-     "clause": "Anexo",
+     "clause": "Anexo descritivo, item 4.4",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1118056",
-     "excerpt": "ividades da Classe, esta deverá ter alocado, no mínimo, 67% (sessenta e sete por cento) (“Alocação Mínima”), e, no máximo, 100% (cem por cento) de seu Patrimônio Líquido em Direitos Creditórios Elegíveis, nos termos do artigo 44 da Resolução CVM 175/22 e do artigo 19 da Lei nº 14.754, de 12 de dezembro de 2023, observadas as demais disposições contidas no Regulamento e no Anexo Descritivo. 4.5. Ativos Financeiros. A parcela do Patrimônio Líquido que não estiver alocada em Direitos Creditórios Elegíveis poderá ser aplicada em Ativos Financeiros. 4.6. Proibição de Realização de Operações com Derivativos. A Classe não poderá realizar operações em mercados de derivativos, exceto quando destinados à proteção de posições detidas à vista, até o limite dessas. 4.7. Percentuais de Composição e Diversificação da Carteira. Os percentuais de composição e diversificação da carteira da Classe indicados neste Capítulo serão observados pela Gestora, diariamente, com base no Patrimônio Líquido do Dia Útil imediatamente anterior. 4.8. Inexistência de Percentuais Adicionais de Composição da Carteira."
+     "excerpt": "4.4. Alocação Mínima. Decorridos 180 (cento e oitenta) dias do início das atividades da Classe, esta deverá ter alocado, no mínimo, 67% (sessenta e sete por cento) (“Alocação Mínima”), e, no máximo, 100% (cem por cento) de seu Patrimônio Líquido em Direitos Creditórios Elegíveis"
     }
    ],
    "legacy": {
     "value": "Direitos elegíveis 67–100% do PL após 180 dias",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 12/02/2026, Anexo"
+    "why": "O item 4.4 especifica o mínimo, o máximo e o prazo a partir do início das atividades."
    }
   },
   "quota_structure": {

@@ -3,8 +3,8 @@
  "cnpj": "52200741000110",
  "name": "NORDE FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
  "fund_type": "Duplicatas/multicedente",
- "reviewed_at": "2026-12-26T06:49:51Z",
- "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão dos gatilhos por Codex",
+ "reviewed_at": "2026-12-26T11:39:46Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão dos gatilhos e da alocação em direitos creditórios por Codex",
  "documents": {
   "D1": {
    "document_id": "1078995",
@@ -235,7 +235,7 @@
    }
   },
   "allocation": {
-   "display": "67% do PL em direitos creditórios (extenso diverge)",
+   "display": "O regulamento indica 67% do PL e, por extenso, “cinquenta por cento”",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
@@ -246,18 +246,29 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "07/01/2026",
-     "page": 75,
-     "clause": "Anexo I, cl. 10.1",
+     "page": 41,
+     "clause": "Anexo descritivo, definição de Alocação Mínima de Investimento",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1078995",
-     "excerpt": "(iii) se, após 180 (cento e oitenta) dias após o início das operações da Classe, a Classe possuir parcela inferior a 67% (cinquenta por cento) de seu Patrimônio Líquido representada por Direitos Creditórios por 10 (dez) dias consecutivos; (iv) Descumprimento, pela Administradora, pela Gestora, pela Consultora, pelo Agente de Cobrança e/ou pelo Custodiante, de seus deveres e obrigações estabelecidos neste Regulamento e nos demais Documentos da Classe, desde que não sanado no prazo de 15 (quinze) Dias Úteis contado do recebimento da notificação. 79 Clicksign e8708ec3-e481-4674-825e-4962d7df1f80 10.2 Qualquer parte poderá notificar por escrito o Administrador, o Gestor e o Custodiante sobre a ocorrência de qualquer dos Eventos de Avaliação indicados no item 10.1 acima, que lhe chegar ao conhecimento."
+     "excerpt": "“Alocação Mínima de Investimento” Significa a alocação de, pelo menos, 67% (cinquenta por cento) do Patrimônio Líquido em Direitos Creditórios Elegíveis."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1078995",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "07/01/2026",
+     "page": 75,
+     "clause": "Anexo descritivo, item 10.1 (iii)",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1078995",
+     "excerpt": "(iii) se, após 180 (cento e oitenta) dias após o início das operações da Classe, a Classe possuir parcela inferior a 67% (cinquenta por cento) de seu Patrimônio Líquido representada por Direitos Creditórios por 10 (dez) dias consecutivos;"
     }
    ],
-   "value": 67.0,
    "legacy": {
     "value": "Divergência documental: 67% numérico e 50% por extenso",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 07/01/2026, Anexo I, cl. 10.1"
-   }
+    "why": "A definição e o item 10.1 (iii) divergem entre algarismos e extenso. A comparação numérica fica suspensa."
+   },
+   "limit_conflict": true
   },
   "quota_structure": {
    "display": "n/d",

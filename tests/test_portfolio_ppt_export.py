@@ -305,7 +305,8 @@ def test_cdi_benchmark_comparison_keeps_accumulated_spreads_and_bps_precision():
     expected=format_fund_return_matrix(build_fund_return_matrix(kwargs['outputs'],cnpj,months=12,
         monthly_cdi_rates=rates,benchmark_spreads=kwargs['benchmark_spreads_by_fund'][cnpj]))
     payload=_build(kwargs)
-    observed={cell.text for table in _tables(payload) for row in table.rows for cell in row.cells}
+    # Office keeps an annual unit on one line with a nonbreaking space.
+    observed={cell.text.replace("\xa0", " ") for table in _tables(payload) for row in table.rows for cell in row.cells}
     headings = {'CDI Ac. Últ. 12m (%)': 'CDI 12m (%)',
                 'Spread CDI Impl. Últ. 12m (% a.a.)': 'Spread sobre CDI (% a.a.)',
                 'CDI Acumulado YTD (%)': 'CDI no ano (%)',

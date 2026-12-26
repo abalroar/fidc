@@ -4,7 +4,7 @@ import pytest
 from pptx import Presentation
 
 from services import portfolio_ppt_export as export
-from services.portfolio_ppt_charts import _labels_below, legend_layout
+from services.portfolio_ppt_charts import _labels_below, legend_rows
 from services.portfolio_ppt_content import ChartBlock, ChartSeries, SlideSpec, TableBlock
 from services.portfolio_ppt_metrics import largest_size, text_width
 from services.portfolio_ppt_style import DEFAULT_STYLE as STYLE
@@ -39,7 +39,7 @@ def test_one_bar_far_beyond_the_others_is_cut_and_said():
     chart = ChartBlock("Retorno 12m por série · %", ("Sênior 1", "Sênior 2", "Subordinada"),
                        (ChartSeries("return_12m", "Retorno 12m", (20.9, 20.5, 851.5), "%", 1),), "%", kind="bar")
     _, lines, cap = export._chart_notes(chart)
-    assert cap == 30 and lines == ["Eixo limitado a 30% para legibilidade; pico de 851,5% em Subordinada."]
+    assert cap == 30 and lines == ["Eixo limitado a 30%. Subordinada (851,5%) supera esse limite."]
 
 
 def test_snapshot_is_never_cut_between_its_columns():
@@ -91,10 +91,12 @@ def test_share_of_the_whole_never_has_an_axis_above_one_hundred():
     assert chart.value_axis.maximum_scale == 100
 
 
-def test_legend_goes_under_a_title_that_leaves_no_room():
+def test_legend_always_gets_its_own_row_and_wraps_on_narrow_panels():
     names = ["Até 30d", "31–90d", "91–180d", "181–360d", "> 360d"]
-    assert legend_layout("Aging dos vencidos (IME) · % dos vencidos", names, 438)[1] == 1
-    assert legend_layout("PL por classe · R$ milhões", ["Sênior", "Subordinada"], 438)[1] == 0
+    assert legend_rows(names, 438) == 1
+    assert legend_rows(names, 215) >= 2
+    assert legend_rows(["Sênior", "Subordinada"], 438) == 1
+    assert legend_rows(["Sênior"], 438) == 0
 
 
 def test_text_width_grows_with_weight_and_size():

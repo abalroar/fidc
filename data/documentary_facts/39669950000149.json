@@ -3,8 +3,8 @@
  "cnpj": "39669950000149",
  "name": "Fundo de Investimento em Direitos Creditórios Somacred Bach - Responsabilidade Limitada",
  "fund_type": "Consignado público",
- "reviewed_at": "2026-10-14T07:45:53Z",
- "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "reviewed_at": "2026-12-26T11:39:46Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão da alocação em direitos creditórios por Codex",
  "documents": {
   "D1": {
    "document_id": "1325583",
@@ -304,7 +304,7 @@
    }
   },
   "allocation": {
-   "display": "Até 100% do PL em direitos creditórios",
+   "display": "Meta de 67% após 180 dias. Glossário com 67% e “cinquenta por cento”. Teto de 100%",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
@@ -315,17 +315,40 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "30/06/2026",
-     "page": 41,
-     "clause": "Anexo VIII",
+     "page": 38,
+     "clause": "Anexo descritivo, art. 5º, caput e § 1º",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1238679",
-     "excerpt": "s nos termos da Circular SUSEP e na legislação e regulamentação aplicável. Parágrafo Primeiro O Patrimônio Líquido da Classe poderá ser composto por até 100% (cem por cento) de Direitos Creditórios. Página 50 de 209 Docusign Envelope ID: 7EE4E9C1-3960-88C6-8231-49DBBECE7AFC Parágrafo Segundo As Cedentes mantêm Convênio com os Entes Públicos Conveniados para que os empréstimos consignados concedidos aos Devedores representativos dos Direitos Creditórios sejam objeto de Consignação. Parágrafo Terceiro A Classe poderá alocar até 100% (cem por cento) do seu Patrimônio Líquido, desde que observada a constituição da Reserva de Despesas e Encargos e Reserva de MtM, em Direitos Creditórios Elegíveis cedidos pelas Cedente, as quais também poderão prestar à Classe os serviços de cobrança dos Direitos Creditórios Inadimplidos. Parágrafo Quarto Os Direitos Creditórios serão sempre adquiridos pela Classe, nos termos do respectivo Contrato de Cessão, mediante a celebração, por via eletrônica, de Termo de Cessão e, se for o caso, Recibo de Cessão com as respectivas Cedentes, no"
+     "excerpt": "Artigo 5º No prazo de 180 (cento e oitenta) dias contados do início de suas atividades, a Classe deverá observar a Alocação Mínima. Parágrafo Primeiro Não obstante o disposto no caput, a Gestora envidará seus melhores esforços para que a Classe, após o período de 180 (cento e oitenta dias) contado da Data da 1ª Integralização de Cotas, mantenha carteira composta por, no mínimo, 67% (sessenta e sete por cento) de direitos creditórios, conforme definidos na Resolução CMN nº 5.111, de 21 de dezembro de 2023."
+    },
+    {
+     "doc": "D3",
+     "document_id": "1238679",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "30/06/2026",
+     "page": 106,
+     "clause": "Anexo I, glossário, Alocação Mínima",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1238679",
+     "excerpt": "“Alocação Mínima” Significa a alocação de, pelo menos, 67% (cinquenta por cento) do Patrimônio Líquido em Direitos Creditórios Elegíveis, nos termos dos artigos 18, 19 e 24 da Lei nº 14.754/23, para fins de enquadramento do Fundo e da Classe como Entidade de Investimento sujeita ao Regime Específico dos Fundos Não Sujeitos à Tributação Periódica."
+    },
+    {
+     "doc": "D3",
+     "document_id": "1238679",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "30/06/2026",
+     "page": 41,
+     "clause": "Anexo descritivo, art. 12, § 1º",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1238679",
+     "excerpt": "Parágrafo Primeiro O Patrimônio Líquido da Classe poderá ser composto por até 100% (cem por cento) de Direitos Creditórios."
     }
    ],
    "legacy": {
     "value": "Busca67% tributários após180 dias; glossário diverge67% numérico/50% extenso",
-    "decision": "kept",
-    "why": ""
-   }
+    "decision": "revised",
+    "why": "O art. 5º, § 1º, prevê melhores esforços. O glossário diverge entre algarismos e extenso. O art. 12, § 1º, fixa o teto."
+   },
+   "limit_conflict": true
   },
   "quota_structure": {
    "display": "Sênior / Mezanino A / B / C / Subordinada júnior",
