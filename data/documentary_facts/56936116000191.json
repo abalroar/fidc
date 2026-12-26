@@ -3,7 +3,7 @@
  "cnpj": "56936116000191",
  "name": "FATOR TARKEN FIAGRO",
  "fund_type": "Agro/FIAGRO",
- "reviewed_at": "2026-12-26T04:29:01Z",
+ "reviewed_at": "2026-12-26T04:44:21Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -47,6 +47,20 @@
    "title": "Regulamento",
    "date": "27/10/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023213"
+  },
+  "D7": {
+   "document_id": "1398865",
+   "kind": "Fato relevante",
+   "title": "Fato Relevante",
+   "date": "01/12/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398865"
+  },
+  "D8": {
+   "document_id": "1398862",
+   "kind": "Ata",
+   "title": "AGE",
+   "date": "11/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398862"
   }
  },
  "facts": {
@@ -246,7 +260,7 @@
    }
   },
   "assignor_limit": {
-   "display": "Cedente ≤ 25% do PL, com exceção para Albaugh até 2027",
+   "display": "25% do PL por cedente; Albaugh: 65% do PL até 31/10/2027",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
@@ -260,7 +274,18 @@
      "page": 50,
      "clause": "cl. 8.1",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
-     "excerpt": "(n) após 30 de abril de 2026, o Fundo não poderá deter mais que 25% (vinte e cinco por cento) do Patrimônio Líquido alocado em Direitos Creditórios cedidos por um mesmo Cedente, ressalvado que, até 31 de outubro de 2027, exclusivamente em relação ao Cedente ALBAUGH AGRO BRASIL LTDA., sociedade inscrita no CNPJ/MF sob o nº 01.789.121/0001- 27 (“Albaugh”), o limite máximo será de 65% (sessenta e cinco por cento) do Patrimônio Líquido do Fundo; (o) ser cedidos por Cedentes previamente aprovados pela Gestora e Consultoria Especializada; (p) os Cedentes não poderão estar em recuperação judicial, extrajudicial, falência ou insolvência civil, devendo esta última ser verificada pelas vias judiciais; e, (q) os Direitos Creditórios devidos pelos 10 (dez) maiores devedores da carteira do Fundo deverão contar com cobertura mínima de 90% (noventa por cento) por seguro de crédito emitido por Seguradoras Elegíveis. 8.2."
+     "excerpt": "s que 40% (quarenta por cento) do Patrimônio Líquido do Fundo; (n) após 30 de abril de 2026, o Fundo não poderá deter mais que 25% (vinte e cinco por cento) do Patrimônio Líquido alocado em Direitos Creditórios cedidos por um mesmo Cedente, ressalvado que, até 31 de outubro de 2027, exclusivamente em relação ao Cedente ALBAUGH AGRO BRASIL LTDA., sociedade inscrita no CNPJ/MF sob o nº 01.789.121/0001- 27 (“Albaugh”), o limite máximo será de 65% (sessenta e cinco por cento) do Patrimônio Líquido do Fundo; (o) ser cedidos por Cedentes previamente aprovados pela Gestora e Consultoria Especializada; (p) os Cedentes não poderão estar em recuperação judicial, extrajudicial, falência ou insolvência civil, devendo esta última ser verificada pelas vias judiciais; e, (q) os Direitos Creditórios devidos pelos 10 (dez) maiores devedores da carteira do Fundo deverão contar com cobertura mínima de 90% (noventa por cento) por seguro de crédito emitido por Seguradoras Elegíveis. 8.2."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 50,
+     "clause": "cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "ido alocado em Direitos Creditórios cedidos por um mesmo Cedente, ressalvado que, até 31 de outubro de 2027, exclusivamente em relação ao Cedente ALBAUGH AGRO BRASIL LTDA., sociedade inscrita no CNPJ/MF sob o nº 01.789.121/0001- 27 (“Albaugh”), o limite máximo será de 65% (sessenta e cinco por cento) do Patrimônio Líquido do Fundo; (o) ser cedidos por Cedentes previamente aprovados pela Gestora e Consultoria Especializada; (p) os Cedentes não poderão estar em recuperação judicial, extrajudicial, falência ou insolvência civil, devendo esta última ser verificada pelas vias judiciais; e, (q) os Direitos Creditórios devidos pelos 10 (dez) maiores devedores da carteira do Fundo deverão contar com cobertura mínima de 90% (noventa por cento) por seguro de crédito emitido por Seguradoras Elegíveis. 8.2."
     }
    ],
    "value": 25.0,
@@ -615,38 +640,60 @@
    }
   },
   "admin_fee": {
-   "display": "0,20% a.a. até R$ 100 mi; 0,15% acima; inclui custódia",
+   "display": "0,17% a.a. até R$ 100 mi; 0,15% acima; mín. R$ 16,5 mil/mês; inclui custódia",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1326321",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "22/09/2026",
-     "page": 41,
-     "clause": "cl. 5.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
-     "excerpt": "e pagará a Taxa de Administração e Taxa de Gestão, respectivamente, nos seguintes moldes: (a) Taxa de Administração (inclui os serviços de administração, custódia e controladoria): o valor correspondente a (i) 0,20% (vinte centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, enquanto o Fundo possuir um Patrimônio Líquido de até R$ 100.000.000,00 (cem milhões de reais); e (ii) 0,15% (quinze centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, enquanto o Fundo possuir um Patrimônio Líquido superior a R$ 100.000.000,00 (cem milhões de reais), observada uma remuneração mínima de R$ e09c5c0e-95f9-41df-afa9-069d7c3d2ebe 6.000,00 (seis mil reais) no primeiro mês de funcionamento, R$ 8.000,00 (oito mil reais) no segundo mês de funcionamento, R$ 10.000,00 (dez mil reais) no terceiro mês de funcionamento e R$ 16.500,00 (dezesseis mil e quinhentos reais) a partir do quarto mês de funcionamento, atualizada pela variação positiva do IPCA a cada período de 12 (doze) meses;"
+     "doc": "D8",
+     "document_id": "1398862",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "11/11/2026",
+     "page": 12,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398862",
+     "excerpt": "ilidade sobre os termos e condições estabelecidos no referido Regulamento. III) ALTERAÇÃO DA TAXA DE ADMINISTRAÇÃO a) A alteração da Taxa de Administração (que inclui os serviços de administração, custódia, controladoria e escrituração), a qual passará a ser aplicável a partir da data em que a Nova Administradora assumir efetivamente as funções de administradora do Fundo, e corresponderá a 0,17% (dezessete centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 100.000.000,00 (cem milhões de reais), acrescida de 0,15% (quinze centésimos por cento) ao ano sobre a parcela do Patrimônio Líquido do Fundo que exceder R$ 100.000.000,00 (cem milhões de reais), a ser provisionada diariamente, à razão de 1/252 (um duzentos e cinquenta e dois avos) por dia útil, e paga mensalmente. A primeira parcela será devida no último dia útil do mês em que ocorrer a transferência do Fundo, e as demais, no último dia útil dos meses subsequentes. A referida remuneração estará sujeita ao valor mínimo mensal de R$ 16.500,00 (dezesseis mil e quinhentos reais)."
     },
     {
-     "doc": "D6",
-     "document_id": "1023213",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "27/10/2025",
-     "page": 41,
-     "clause": "cl. 5.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023213",
-     "excerpt": "o valor correspondente a (i) 0,20% (vinte centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, enquanto o Fundo possuir um Patrimônio Líquido de até R$ 100.000.000,00 (cem milhões de reais); e (ii) 0,15% (quinze centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, enquanto o Fundo possuir um Patrimônio Líquido superior a R$ 100.000.000,00 (cem milhões de reais), observada uma remuneração mínima de R$ 6.000,00 (seis mil reais) no prim"
+     "doc": "D8",
+     "document_id": "1398862",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "11/11/2026",
+     "page": 12,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398862",
+     "excerpt": "r aplicável a partir da data em que a Nova Administradora assumir efetivamente as funções de administradora do Fundo, e corresponderá a 0,17% (dezessete centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 100.000.000,00 (cem milhões de reais), acrescida de 0,15% (quinze centésimos por cento) ao ano sobre a parcela do Patrimônio Líquido do Fundo que exceder R$ 100.000.000,00 (cem milhões de reais), a ser provisionada diariamente, à razão de 1/252 (um duzentos e cinquenta e dois avos) por dia útil, e paga mensalmente. A primeira parcela será devida no último dia útil do mês em que ocorrer a transferência do Fundo, e as demais, no último dia útil dos meses subsequentes. A referida remuneração estará sujeita ao valor mínimo mensal de R$ 16.500,00 (dezesseis mil e quinhentos reais)."
+    },
+    {
+     "doc": "D8",
+     "document_id": "1398862",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "11/11/2026",
+     "page": 12,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398862",
+     "excerpt": "lhões de reais), acrescida de 0,15% (quinze centésimos por cento) ao ano sobre a parcela do Patrimônio Líquido do Fundo que exceder R$ 100.000.000,00 (cem milhões de reais), a ser provisionada diariamente, à razão de 1/252 (um duzentos e cinquenta e dois avos) por dia útil, e paga mensalmente. A primeira parcela será devida no último dia útil do mês em que ocorrer a transferência do Fundo, e as demais, no último dia útil dos meses subsequentes. A referida remuneração estará sujeita ao valor mínimo mensal de R$ 16.500,00 (dezesseis mil e quinhentos reais). Adicionalmente, pelos serviços relacionados à participação e à implementação das decisões tomadas em reuniões formais ou Assembleias Gerais Extraordinárias de Cotistas pela Nova Administradora, será devida remuneração equivalente a R$ 850,00 (oitocentos e cinquenta reais) por hora-homem de trabalho dedicada a tais atividades, a ser paga no prazo de 5 (cinco) dias após a comprovação da entrega, pela Nova Administradora, de relatório de horas aos Cotistas;"
+    },
+    {
+     "doc": "D8",
+     "document_id": "1398862",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "11/11/2026",
+     "page": 12,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398862",
+     "excerpt": "do Fundo, e as demais, no último dia útil dos meses subsequentes. A referida remuneração estará sujeita ao valor mínimo mensal de R$ 16.500,00 (dezesseis mil e quinhentos reais). Adicionalmente, pelos serviços relacionados à participação e à implementação das decisões tomadas em reuniões formais ou Assembleias Gerais Extraordinárias de Cotistas pela Nova Administradora, será devida remuneração equivalente a R$ 850,00 (oitocentos e cinquenta reais) por hora-homem de trabalho dedicada a tais atividades, a ser paga no prazo de 5 (cinco) dias após a comprovação da entrega, pela Nova Administradora, de relatório de horas aos Cotistas; b) O reajuste anual dos valores das remunerações acima previstos, pela variação positiva do Índice Geral de Preços IGP-M FGV c) A determinação de que os tributos incidentes (e quaisquer tributos que venham a incidir) serão acrescidos aos valores cobrados a título de remuneração, calculados com base nas alíquotas vigentes nas respectivas datas de pagamento; Página 12 de 17 qitech.com.br Av."
     }
    ],
    "legacy": {
     "value": "0,20%/0,15% a.a., corte PL R$ 100 mi; piso R$ 6/8/10/16,5 mil meses 1/2/3/4+; IPCA.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 22/09/2026, cl. 5.1"
+    "why": "Texto integral prevalece: Ata 11/11/2026, p. 12"
    }
   },
   "mgmt_fee": {
@@ -776,21 +823,21 @@
    }
   },
   "administrator": {
-   "display": "QI CTVM",
+   "display": "Oliveira Trust DTVM",
    "status": "confirmed",
    "unit": "entity",
-   "reason": "",
+   "reason": "Substitui a QI CTVM; troca prevista para 01/12/2026 e já registrada no cadastro da CVM de 25/12/2026",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1326321",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "22/09/2026",
-     "page": 2,
+     "doc": "D7",
+     "document_id": "1398865",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "01/12/2026",
+     "page": 1,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
-     "excerpt": "a a data da 1ª (primeira) integralização de Cotas da Classe. “Administradora” significa a QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.498, de 28 de agosto de 1990, com sede na cidade de São Paulo, estado de São Paulo, na Avenida Rebouças, nº 2.942, 7º ao 12º andar, Parte I, CEP 05402-500, inscrita no CNPJ sob o nº 62.285.390/0001-40, ou sua sucessora a qualquer título. “Agência de Classificação de significa a agência de classificação de risco que poderá Risco” ser contratada pela Gestora, em nome do Fundo, para realizar a avaliação de risco das Cotas, nos termos"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398865",
+     "excerpt": "2026, os cotistas aprovaram a alteração do prestador do serviço de administração fiduciária do FUNDO (“Transferência”), passando a ser a OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., inscrita no CNPJ sob o nº 36.113.876/0001-91, com sede na cidade e Estado do Rio de Janeiro, na Avenida das Américas, nº 3.434, Bloco 07, Sala 201, CEP 22640-102, autorizada pela CVM para o exercício da atividade de administração de carteiras de valores mobiliários, conforme Ato Declaratório CVM nº 6.696, de 21 de fevereiro de 2002 (“Nova Administradora”), a qual passará a prestar, ainda, os serviços de escrituração, controladoria, custódia e distribuição."
     }
    ],
    "legacy": {
@@ -799,21 +846,32 @@
    }
   },
   "manager": {
-   "display": "FAR – Fator Administração de Recursos",
+   "display": "Verterra Capital",
    "status": "confirmed",
    "unit": "entity",
-   "reason": "",
+   "reason": "Substitui a FAR; troca prevista para 01/12/2026 e já registrada no cadastro da CVM de 25/12/2026",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1326321",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "22/09/2026",
-     "page": 8,
+     "doc": "D7",
+     "document_id": "1398865",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "01/12/2026",
+     "page": 1,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
-     "excerpt": "do agronegócio. “Fundo” significa o FATOR TARKEN FIAGRO . “Gestora” significa a FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA, com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Doutor Renato Paes de Barros, nº 1.017, 12º andar, Itaim Bibi, inscrita no CNPJ sob o nº 01.861.016/0001-51, autorizada à prestação dos serviços de administração de carteira de títulos e valores mobiliários de acordo com o Ato Declaratório CVM nº 4.407, de 18 de julho de 1997. “Grupo Econômico” significa (i) as pessoas físicas e jurídicas controladoras de determinada pessoa; (ii) as sociedades direta ou indiretamente controladas por tal pessoa; (iii) as sociedades coligadas com tal pessoa; e/ou (iv) sociedades sob controle comum com tal pessoa."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398865",
+     "excerpt": "aram a substituição da FATOR ADMINISTRAÇÃO DE RECURSOS LTDA., inscrita no CNPJ sob o nº 01.861.016/0001-51 (“Gestora”), pela VERTERRA CAPITAL LTDA., inscrita no CNPJ sob o nº 62.308.741/0001-91, habilitada pela CVM para o exercício da atividade de administração de carteira de valores mobiliários na categoria de gestor de recursos, conforme Ato Declaratório CVM nº 25.315, de 1º de junho de 2026 (“Nova Gestora”), na prestação dos serviços de gestão da carteira do FUNDO, cuja eficácia está sujeita a condição suspensiva, vinculada à implementação da operação prevista em instrumento contratual celebrado entre a Gestora e a Nova Gestora. Foram aprovadas, ainda, a alteração da denominação do FUNDO, de FATOR TARKEN FIAGRO para VERTERRA TARKEN FIAGRO, a alteração da Taxa de Administração e a alteração e consolidação do Regulamento do FUNDO, a vigorar a partir da Data da Transferência. A Transferência deverá ser realizada a partir da abertura do dia 1º de dezembro de 2026. qitech.com.br Av."
+    },
+    {
+     "doc": "D8",
+     "document_id": "1398862",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "11/11/2026",
+     "page": 11,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398862",
+     "excerpt": "atual Gestora substituída, sendo certo que a Administradora comunicará aos cotistas, por meio de comunicado ao mercado. A efetiva substituição ocorrerá na Data de Transferência; Página 11 de 17 qitech.com.br Av. Rebouças, 2.942, 7º - 12º andar Parte I Pinheiros - CEP 05402-500 São Paulo - SP e) A alteração do Regulamento do Fundo, que passará a vigorar a partir da Data da Transferência, tendo sido alterados os pontos que foram objetivos de aprovação desta assembleia;"
     }
    ],
    "legacy": {
@@ -822,32 +880,32 @@
    }
   },
   "custodian": {
-   "display": "QI CTVM (a administradora)",
+   "display": "Oliveira Trust DTVM (a administradora)",
    "status": "confirmed",
    "unit": "entity",
-   "reason": "",
+   "reason": "O cadastro da CVM de 25/12/2026 ainda traz a QI CTVM como custodiante",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1326321",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "22/09/2026",
-     "page": 6,
+     "doc": "D7",
+     "document_id": "1398865",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "01/12/2026",
+     "page": 1,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
-     "excerpt": "aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Custodiante” significa a Administradora. e09c5c0e-95f9-41df-afa9-069d7c3d2ebe PARTE GERAL “CVM” significa a Comissão de Valores Mobiliários. “Data de Início da Amortização significa a data de início amortização extraordinária Extraordinária Obrigatória” obrigatória indicada no respectivo apêndice das Cotas Seniores, das Cotas Subordinadas Mezanino e das Cotas Subordinadas Júnior, a partir da qual será iniciada, mensalmente, no último Dia Útil de cada mês, a Amortização Extraordinária Obrigatória da respectiva emissão de Cotas. “Data de Aquisição e significa a data em que a Classe efetua o pagamento Pagamento” pela aquisição dos Direitos Creditórios, em moeda corrente naciona"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398865",
+     "excerpt": "2026, os cotistas aprovaram a alteração do prestador do serviço de administração fiduciária do FUNDO (“Transferência”), passando a ser a OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., inscrita no CNPJ sob o nº 36.113.876/0001-91, com sede na cidade e Estado do Rio de Janeiro, na Avenida das Américas, nº 3.434, Bloco 07, Sala 201, CEP 22640-102, autorizada pela CVM para o exercício da atividade de administração de carteiras de valores mobiliários, conforme Ato Declaratório CVM nº 6.696, de 21 de fevereiro de 2002 (“Nova Administradora”), a qual passará a prestar, ainda, os serviços de escrituração, controladoria, custódia e distribuição."
     },
     {
-     "doc": "D1",
-     "document_id": "1326321",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "22/09/2026",
-     "page": 2,
+     "doc": "D7",
+     "document_id": "1398865",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "01/12/2026",
+     "page": 1,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
-     "excerpt": "a a data da 1ª (primeira) integralização de Cotas da Classe. “Administradora” significa a QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.498, de 28 de agosto de 1990, com sede na cidade de São Paulo, estado de São Paulo, na Avenida Rebouças, nº 2.942, 7º ao 12º andar, Parte I, CEP 05402-500, inscrita no CNPJ sob o nº 62.285.390/0001-40, ou sua sucessora a qualquer título. “Agência de Classificação de significa a agência de classificação de risco que poderá Risco” ser contratada pela Gestora, em nome do Fundo, para realizar a avaliação de risco das Cotas, nos termos"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1398865",
+     "excerpt": "ras de valores mobiliários, conforme Ato Declaratório CVM nº 6.696, de 21 de fevereiro de 2002 (“Nova Administradora”), a qual passará a prestar, ainda, os serviços de escrituração, controladoria, custódia e distribuição. Na mesma ocasião, os cotistas aprovaram a substituição da FATOR ADMINISTRAÇÃO DE RECURSOS LTDA., inscrita no CNPJ sob o nº 01.861.016/0001-51 (“Gestora”), pela VERTERRA CAPITAL LTDA., inscrita no CNPJ sob o nº 62.308.741/0001-91, habilitada pela CVM para o exercício da atividade de administração de carteira de valores mobiliários na categoria de gestor de recursos, conforme Ato Declaratório CVM nº 25.315, de 1º de junho de 2026 (“Nova Gestora”), na prestação dos serviços de gestão da carteira do FUNDO, cuja eficácia está sujeita a condição suspensiva, vinculada à implementação da operação prevista em instrumento contratual celebrado entre a Gestora e a Nova Gestora. Foram aprovadas, ainda, a alteração da denominação do FUNDO, de FATOR TARKEN FIAGRO para VERTERRA TARKEN FIAGRO, a alteração da Taxa de Administração e a alteração e consolidação do Regulamento do FUNDO, a vigorar a partir da Data da Transferência. A Transferência deverá ser realizada a partir da abertura do dia 1º de dezembro de 2026. qitech.com.br Av."
     }
    ],
    "legacy": {
