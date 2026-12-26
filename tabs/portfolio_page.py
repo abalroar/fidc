@@ -1654,8 +1654,8 @@ def _prepare_complete_portfolio_pptx(
                 "Ausências não são zero."
             )
         warnings.append(
-            f"IME agregado não exibido: {total - len(dashboard_cnpjs)} de {total} fundos sem IME carregado."
-            if len(dashboard_cnpjs) < total else "IME agregado indisponível para o conjunto completo no período exibido."
+            f"Informe mensal agregado não exibido: {total - len(dashboard_cnpjs)} de {total} fundos sem informe carregado."
+            if len(dashboard_cnpjs) < total else "Informe mensal agregado indisponível para o conjunto completo no período exibido."
         )
     try:
         end = getattr(period, "end_month", None)

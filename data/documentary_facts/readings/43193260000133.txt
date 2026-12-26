@@ -34,7 +34,7 @@ term_max: Prazo médio da carteira até 48 meses | q5
 allocation: ≥ 50% do PL em direitos creditórios | q6 | value=50
 quota_structure: Sênior / Subordinada Mezanino / Subordinada Júnior | q7,q8
 sub_senior: 50% · subord./PL (PL/sênior ≥ 200%) | q7 | basis=mez+jr/PL | value=50
-sub_mezz: Júnior ≥ 30,00% das subordinadas | q8 | basis=jr/PL
+sub_mezz: Júnior ≥ 30,00% das subordinadas | q8 | basis=jr/subordinadas
 sub_check: Diária, pela gestora Carmel | q9
 reserve: Reserva de amortização para a meta das cotas | q10
 pdd: Provisão por redução no valor recuperável | q11

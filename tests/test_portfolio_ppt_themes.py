@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from io import BytesIO
+import re
 from types import SimpleNamespace
 
 import pandas as pd
@@ -89,29 +90,22 @@ def test_different_reported_series_shares_the_derived_chart():
     kwargs["dashboard"] = _dashboard(subordination=[25.0 + i / 10 for i in range(13)])
     chart = next(block for page in _spec(kwargs).slides for block in page.blocks
                  if getattr(block, "title", "") == "Subordinação · %")
-    assert [series.label for series in chart.series] == ["Subordinação ex-360", "Subordinação reportada (IME)"]
+    assert [series.label for series in chart.series] == ["Subordinação ex-360", "Subordinação reportada"]
 
 
-def test_constant_series_become_a_sentence_not_a_chart():
+def test_overdue_and_provision_over_receivables_are_no_longer_a_second_base():
     kwargs = _inputs(months=13)
     dashboard = _dashboard()
     dashboard.default_history_df["inadimplencia_pct"] = 1.0
     dashboard.default_history_df["provisao_pct_direitos"] = 0.5
     kwargs["dashboard"] = dashboard
-    spec = _spec(kwargs)
-    charts = [block.title for page in spec.slides for block in page.blocks if hasattr(block, "series")]
-    assert "Vencidos e provisão / direitos creditórios (IME) · %" not in charts
-    assert "Vencidos: 1,0% em todo o período." in _visible_text(_build(kwargs))
-
-
-def test_ime_coverage_is_in_the_snapshot_not_a_chart():
-    kwargs = _inputs(months=13)
-    kwargs["dashboard"] = _dashboard()
     kwargs["dashboard"].summary["cobertura_pct"] = 100.0
-    spec = _spec(kwargs)
-    snapshot = next(page for page in spec.slides if page.title == "Snapshot").blocks[0]
-    assert any("Cobertura provisão / vencidos · IME" in label for label in snapshot.frame["Indicador"])
-    assert not any("Cobertura provisão / vencidos (IME)" in block.title for page in spec.slides for block in page.blocks if hasattr(block, "series"))
+    text = _visible_text(_build(kwargs))
+    assert "direitos creditórios · %" not in text and "carteira bruta · %" not in text
+    assert "Cobertura provisão / vencidos" not in text and "Cobertura PDD / NPL > 90d ex-360" in text
+    assert not re.search(r"\bIME\b", text)
+    defined = [page.title for page in _spec(kwargs).slides if any(line.startswith("Ex-360: exclui") for line in page.reading)]
+    assert defined == ["Snapshot"]
 
 
 def test_snapshot_drops_comparison_columns_without_data_and_negative_zero():
@@ -438,10 +432,14 @@ def test_latest_period_label_is_bold_larger_and_filled_with_the_series_colour():
     assert int(last.xpath("./c:txPr//a:defRPr/@sz")[0]) > int(others[0])
 
 
-def test_no_chart_spans_the_whole_slide_width():
+def test_only_the_last_chart_of_a_page_spans_the_slide():
     presentation = Presentation(BytesIO(_build(_inputs(months=13, funds=3))))
     widths = [shape.width for slide in presentation.slides for shape in slide.shapes if shape.has_chart]
-    assert widths and max(widths) <= Pt((DEFAULT_STYLE.content_width - DEFAULT_STYLE.gap) / 2) + 1
+    half = Pt((DEFAULT_STYLE.content_width - DEFAULT_STYLE.gap) / 2) + 1
+    for slide in presentation.slides:
+        charts = [shape for shape in slide.shapes if shape.has_chart]
+        assert not charts or sum(shape.width > half for shape in charts) <= 1, "one chart at most closes the page at full width"
+    assert widths
 
 
 def test_partial_return_windows_use_identity_and_show_end_dates_and_gaps():

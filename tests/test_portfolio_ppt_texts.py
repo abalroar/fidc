@@ -6,7 +6,7 @@ import pytest
 
 from services.portfolio_ppt_content import (
     ChartBlock, ChartSeries, TableBlock, _classes_against_total, _deck_units, _documented_part, _months_counted, _prune_empty,
-    _roll_matrix, _Row, _short_citation, _snapshot, _with_partial_windows,
+    _Row, _short_citation, _snapshot, _with_partial_windows,
 )
 
 FNET = "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id="
@@ -81,7 +81,8 @@ def test_empty_key_does_not_break_the_table():
 
 def _snapshot_of(npl, coverage, overdue):
     months = ["09/2026", "10/2026", "11/2026"]
-    base = pd.DataFrame({"competencia": months, "pl_total": [80e6, 90e6, 87e6], "npl_over90_ex360_pct": npl})
+    base = pd.DataFrame({"competencia": months, "pl_total": [80e6, 90e6, 87e6], "npl_over90_ex360_pct": npl,
+                         "npl_over90_ex360": [None if v is None else v * 1e6 for v in npl], "pdd_npl_over90_ex360_pct": coverage})
     history = pd.DataFrame({"competencia": months, "cobertura_pct": coverage, "inadimplencia_pct": overdue})
     dashboard = SimpleNamespace(summary={"cobertura_pct": coverage[-1]}, default_history_df=history, latest_competencia="11/2026")
     table = _snapshot([("1", "Fundo", base, base, pd.DataFrame())], dashboard).frame
@@ -91,23 +92,33 @@ def _snapshot_of(npl, coverage, overdue):
 def test_snapshot_shows_the_last_month_informed_with_its_date():
     shown = _snapshot_of([3.6, 3.3, None], [40.0, 38.1, None], [13.0, 13.5, None])
     assert shown["NPL > 90d ex-360 (out/26)"] == "3,3%"
-    assert shown["Cobertura provisão / vencidos · IME (out/26)"] == "38,1%"
+    assert shown["Cobertura PDD / NPL > 90d ex-360 (out/26)"] == "38,1%"
     assert shown["PL total"] == "R$ 87,0 mm"
 
 
 def test_coverage_without_overdue_balance_is_not_applicable():
-    assert _snapshot_of([0.0, 0.0, 0.0], [None, None, None], [0.0, 0.0, 0.0])["Cobertura provisão / vencidos · IME"] == "N/A · sem vencidos"
+    assert _snapshot_of([0.0, 0.0, 0.0], [None, None, None], [0.0, 0.0, 0.0])["Cobertura PDD / NPL > 90d ex-360"] == "N/A · NPL zero"
 
 
-def test_seasonal_rolls_follow_the_age_and_keep_their_own_values():
-    names = {"Roll 121-150 M-5": 121.0, "Roll 61-90 M-3": 61.0, "Roll 91-120 M-4": 91.0}
-    source = pd.DataFrame([{"scope": "fund", "cnpj": "1", "metric_name": name, "year": year, "month": month, "value_pct": value + year / 10_000 + month / 100}
-                           for name, value in names.items() for year in (2025, 2026) for month in (11, 12)])
-    table = _roll_matrix(source)
-    assert [label.split(" ")[1] for label in table["Série"]] == ["61-90", "61-90", "91-120", "91-120", "121-150", "121-150"]
-    for row in table.to_dict("records"):
-        name, year = row["Série"].split(" · ")
-        assert row["nov"] == pytest.approx(names[name] + int(year) / 10_000 + .11)
+@pytest.mark.parametrize(("raw", "shown"), [
+    ("S/M 11/06/2027–11/11/2027; júniorcondicionada", "S/M 11/06/2027–11/11/2027; júnior condicionada"),
+    ("Sênior; oferta encerrada2025", "Sênior; oferta encerrada em 2025"),
+])
+def test_words_joined_by_the_pdf_layer_are_separated(raw, shown):
+    from services.portfolio_ppt_content import _deck_units
+
+    assert _deck_units(raw) == shown
+
+
+def test_accumulated_return_affected_by_a_note_gets_an_asterisk():
+    from services.portfolio_ppt_content import RETURN_SERIES_COLUMN, TableBlock, _flag_returns
+
+    frame = pd.DataFrame({RETURN_SERIES_COLUMN: ["Sênior 1", "Júnior"], "Acum. 12m (%)": [15.2, None], "CDI 12m (%)": [14.1, 14.1]})
+    block = TableBlock("Retorno acumulado por série · %", frame, {"Acum. 12m (%)": "percent:2", "CDI 12m (%)": "percent:2"})
+    marked, found = _flag_returns(block, {("Júnior",): {"nov/26"}})
+    assert found and marked.frame["Acum. 12m (%)"].tolist() == [15.2, "N/D*"]
+    assert marked.frame["CDI 12m (%)"].tolist() == [14.1, 14.1]
+    assert _flag_returns(block, {}) == (block, False)
 
 
 @pytest.mark.parametrize(("volume", "expected"), [("R$ 800,00", None), ("R$ 100 milhões", 100.0), ("Até R$ 85 mi", 85.0), ("R$ 500.000,00", 0.5)])

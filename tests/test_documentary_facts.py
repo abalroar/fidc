@@ -127,7 +127,7 @@ class ViewTests(unittest.TestCase):
                     rows = dict(next(s for s in view.sections if s.title == "Estrutura e proteção").rows)
                     self.assertEqual(rows["Subordinação mínima da sênior"][0], "5%")
                     self.assertNotIn("↳ Folga sobre o mínimo", rows)
-                    self.assertTrue(any(p["row"].startswith("IME") for p in view.pending))
+                    self.assertTrue(any(p["row"].startswith("Informe mensal") for p in view.pending))
 
     def test_common_month_requires_every_fund_and_cannot_postdate_the_requested_end(self):
         key = "44444444000140"
@@ -141,6 +141,27 @@ class ViewTests(unittest.TestCase):
         base = {"net_asset_value": 100.0, "credit_rights": 60.0}
         self.assertIsNone(facts.observe("allocation", rule, base, "Crédito").headroom)
         self.assertEqual(facts.observe("allocation", rule, dict(base, pdd=0.), "Crédito").headroom, 10.)
+
+    def test_cushion_compares_the_same_tranches_as_the_rule(self):
+        base = {"net_asset_value": 100.0, "senior_quotas": 62.0, "subordinated_and_mezzanine_quotas": 38.0,
+                "mezzanine_quotas": 27.0, "subordinated_quotas": 11.0}
+        rule = _fact("Mez. B + júnior ≥ 16,67% do PL", 16.67, basis="mez inf.+jr/PL")
+        observation = facts.observe("sub_mezz", rule, base, "Duplicatas")
+        self.assertIsNone(observation.headroom)
+        self.assertIn("não separa", observation.note)
+        same = facts.observe("sub_mezz", _fact("5% · júnior/PL", 5, basis="jr/PL"), base, "Duplicatas")
+        self.assertAlmostEqual(same.headroom, 6.0)
+
+    def test_senior_ratio_above_one_hundred_is_compared_with_the_same_ratio(self):
+        base = {"net_asset_value": 103.3, "senior_quotas": 100.0, "subordinated_and_mezzanine_quotas": 3.3, "subordinated_quotas": 3.3}
+        observation = facts.observe("sub_senior", _fact("PL/sênior ≥ 101,52%", 101.52, basis="PL/sr"), base, "Cartão")
+        self.assertAlmostEqual(observation.headroom, 1.78, places=2)
+
+    def test_one_class_has_no_cushion(self):
+        base = {"net_asset_value": 100.0, "senior_quotas": 100.0, "subordinated_and_mezzanine_quotas": 0.0, "subordinated_quotas": 0.0}
+        observation = facts.observe("sub_senior", _fact("10%", 10, basis="jr/PL"), base, "Duplicatas")
+        self.assertIsNone(observation.headroom)
+        self.assertEqual(observation.state, "classe única")
 
     def test_coverage_protection_is_not_compared_with_the_ime(self):
         with _Store() as store:

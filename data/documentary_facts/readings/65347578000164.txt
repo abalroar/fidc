@@ -39,7 +39,7 @@ term_max: Até 108 parcelas por CCB | q8
 allocation: > 67% do PL em direitos creditórios | q9 | value=67
 quota_structure: Sênior / Mezanino A e B / Júnior (júnior retida pela iCred) | q10,q11,q28
 sub_senior: 14% · subord./PL na largada (sobe a 15,5% ao ser atingido) | q10 | basis=mez+jr/PL | value=14
-sub_mezz: Mezanino B + júnior ≥ 4% do PL na largada | q11 | basis=jr/PL | value=4
+sub_mezz: Mezanino B + júnior ≥ 4% do PL na largada | q11 | basis=mez inf.+jr/PL | value=4
 sub_check: n/d | Periodicidade de apuração não localizada | why=Resposta anterior sem trecho localizável no regulamento vigente
 reserve: Liquidez de 0,50% do PL, despesas e encargos e reserva de MTM | q13,q14
 pdd: Provisão sem efeito vagão sobre outros créditos do devedor | q15

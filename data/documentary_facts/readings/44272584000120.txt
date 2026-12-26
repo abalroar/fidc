@@ -29,7 +29,7 @@ term_max: n/d | Prazo máximo não localizado em trecho contínuo | why=Resposta
 allocation: n/d | Alocação mínima não localizada em trecho contínuo | why=Resposta anterior sem trecho localizável no regulamento vigente
 quota_structure: Sênior / Mezanino A / Subordinada júnior | q5,q6
 sub_senior: 40% · subord./PL (na integralização da sênior) | q5 | basis=mez+jr/PL | value=40
-sub_mezz: Mezanino A protegida por ≥ 25% | q6 | basis=jr/PL | value=25
+sub_mezz: Mezanino A protegida por ≥ 25% | q6 | basis=mez inf.+jr/PL | value=25
 sub_check: Pro forma, na integralização de cada subclasse | q5
 reserve: Despesas e encargos estimados para 6 meses | q7
 pdd: Manual de PDD do administrador | q16

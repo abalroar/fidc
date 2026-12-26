@@ -26,6 +26,7 @@ from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
 from services.presentation_properties import prepare_presentation
+from services.portfolio_ppt_materiality import NOT_YET
 from services.portfolio_ppt_metrics import largest_size, text_width
 from services.portfolio_ppt_style import DEFAULT_STYLE, PortfolioPptStyle, series_color
 
@@ -90,6 +91,8 @@ def _br(value: float, decimals: int) -> str:
 def format_cell(value: object, token: str = "text") -> str:
     if value is None or value is pd.NA or value is pd.NaT:
         return "N/D"
+    if isinstance(value, str) and value == NOT_YET:
+        return ""
     if not isinstance(value, str):
         try:
             if pd.isna(value):
@@ -468,6 +471,7 @@ def _table(slide, block, x, y, width, *, style, compact=False, available=None):
     numeric = set(getattr(block, "numeric_columns", ()))
     sections = set(getattr(block, "section_rows", ()) or ())
     colors = getattr(block, "cell_colors", {}) or {}
+    fills = getattr(block, "cell_fills", {}) or {}
     values = [list(block.frame.columns), *block.frame.values.tolist()]
     for row_index, row_values in enumerate(values):
         for column_index, (column, value) in enumerate(zip(block.frame.columns, row_values)):
@@ -476,7 +480,10 @@ def _table(slide, block, x, y, width, *, style, compact=False, available=None):
             heading = row_index > 0 and block.frame.index[row_index - 1] in sections
             cell.text = _display_text(value if row_index == 0 or heading else format_cell(value, tokens[row_index - 1].get(column, token)))
             cell.fill.solid()
-            cell.fill.fore_color.rgb = _rgb(style.ink if row_index == 0 else style.stripe if row_index % 2 == 0 else style.white)
+            tint = fills.get((block.frame.index[row_index - 1], str(column))) if row_index else None
+            # A matrix with intensity keeps a white ground: no banding under the tints.
+            band = style.white if fills else style.stripe
+            cell.fill.fore_color.rgb = _rgb(style.ink if row_index == 0 else tint or (band if row_index % 2 == 0 else style.white))
             cell.margin_left = cell.margin_right = Pt(6)
             cell.margin_top = cell.margin_bottom = Pt(2)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -489,6 +496,8 @@ def _table(slide, block, x, y, width, *, style, compact=False, available=None):
                 paragraph.alignment = PP_ALIGN.RIGHT if column_index > 0 and is_numeric else PP_ALIGN.LEFT
                 paragraph.space_before = paragraph.space_after = Pt(0)
                 paragraph.line_spacing = 1.02
+                if not paragraph.runs:
+                    paragraph.font.size = Pt(size)  # an empty cell would take 18pt and stretch the row
                 for run in paragraph.runs:
                     run.font.name = style.font
                     run.font.size = Pt(size)
@@ -866,7 +875,9 @@ def _split_table(block, style, width=None, height=None):
     # One short text column (e.g. a position month) does not make a table textual.
     textual = [column for column in columns[1:] if not (column in block.numeric_columns or block.formats.get(column, "text").split(":")[0] in {"number", "money", "money_value", "percent", "integer"})]
     mostly_numeric = not textual or (len(textual) == 1 and block.frame[textual[0]].map(lambda value: len(str(value))).max() <= 16)
-    max_columns = style.month_columns + 1 if len(columns) > 10 or mostly_numeric else 7
+    from services.portfolio_ppt_content import YEAR_COLUMNS
+
+    max_columns = style.month_columns + 1 + len({*YEAR_COLUMNS} & {*columns}) if len(columns) > 10 or mostly_numeric else 7
     # The value and its variations are read together: a snapshot wraps its
     # labels, it is never cut between columns.
     while max_columns > 2 and not getattr(block, "snapshot", False) and not _fits_horizontally(
@@ -1306,26 +1317,23 @@ def _place(shelves, style):
             if sum(i.height for i in wide) + BLOCK_GAP <= style.content_bottom - style.content_top:
                 shelves = [{"full": item, "cols": None} for item in wide]
 
-    def monthly_returns(item):
-        return item.chart and any(s.key.startswith("returns:") for s in item.block.series)
-
-    # A third monthly series can use the whole row below a pair. Keep
+    # A third chart can use the whole row below a pair. Keep
     # small supplementary tables with the data they qualify in other cases.
     if len(shelves) == 1 and (cols := shelves[0]["cols"]) and all(cols):
         if sorted(map(len, cols)) == [1, 2]:
             bottom = max(cols, key=len)[1]
-            if monthly_returns(bottom) and any(col[0].chart for col in cols):
+            if bottom.chart and any(col[0].chart for col in cols):
                 top_cols = [[col[0]] for col in cols]
                 required = max(col[0].height for col in top_cols) + BLOCK_GAP + bottom.height
                 if required <= style.content_bottom - style.content_top + .1:
                     shelves = [{**shelves[0], "cols": top_cols}, {"cols": [[bottom], []], "full": None}]
 
-    # Match a single monthly return history to the full-width table below.
+    # Match a single chart to the full-width row above or below it.
     if len(shelves) > 1:
         singletons = []
         for i, shelf in enumerate(shelves):
             items = [item for col in shelf["cols"] or () for item in col]
-            if len(items) == 1 and monthly_returns(items[0]):
+            if len(items) == 1 and items[0].chart:
                 singletons.append(i)
         spare = style.content_bottom - style.content_top - BLOCK_GAP * (len(shelves) - 1)
         spare = max(0., spare - sum(_shelf_height(s) for s in shelves))
@@ -1598,6 +1606,12 @@ def _merge_small_themes(groups, style):
                 candidate = _fold_short_notes(compact, style)
                 if len(_pack(candidate, style)) == 1:
                     group["items"] = candidate
+        if group["label"] in {*closing, SECTION_COVERAGE} and len(_pack(group["items"], style)) > 1:
+            # The smaller table size, when it is enough to save a page.
+            smaller = [replace(item, group=group["title"]) for page in group["pages"] for item in _items(replace(
+                page, blocks=tuple(replace(b, compact=True) if hasattr(b, "frame") else b for b in page.blocks)), style)]
+            if len(_pack(smaller, style)) < len(_pack(group["items"], style)):
+                group["items"] = smaller
         previous = merged[-1] if merged else None
         if (previous is not None and group["label"] in themes and previous["themes"]
                 and group["label"] != THEME_TITLES["rentabilidade"] and previous["label"] != THEME_TITLES["rentabilidade"]
@@ -1624,24 +1638,32 @@ def _merge_small_themes(groups, style):
 
 
 def _fold_short_notes(items, style):
-    """Use the available reading line instead of a page with a single comment."""
+    """Sentences go to the line under the title while they fit there; a
+    panel or a page of its own is left for charts and tables."""
     from services.portfolio_ppt_content import TextBlock
 
-    text = [i for i in items if isinstance(i.block, TextBlock)]
     others = [i for i in items if not isinstance(i.block, TextBlock)]
-    if not text or not others or len(_pack(others, style)) != 1 or len(_pack(items, style)) == 1:
+    if not others or len(others) == len(items):
         return items
-    lines = tuple(f"{i.block.title.removesuffix(' · %')} · {i.block.text}" for i in text)
     caveats = tuple(dict.fromkeys(c for i in items for c in i.page.caveat))
     reading = tuple(dict.fromkeys(r for i in items for r in i.page.reading))
-    words = " ".join((*caveats, *reading, *lines)).replace("\n", " ")
-    if _measured_lines(words, style.content_width * .985, style.reading_size) > READING_LINES:
+    lines, folded = [], []
+    for item in items:
+        if not isinstance(item.block, TextBlock):
+            continue
+        title = item.block.title.removesuffix(" · %")
+        label, colon, rest = item.block.text.partition(": ")
+        said = rest if colon and "\n" not in rest and title.startswith(label) else item.block.text
+        line = " ".join(f"{title}: {said}".split())
+        if _measured_lines(" ".join((*caveats, *reading, *lines, line)), style.content_width * .985, style.reading_size) <= READING_LINES:
+            lines.append(line)
+            folded.append(item)
+    if not folded:
         return items
     first = others[0]
     notes = tuple(dict.fromkeys(n for i in items for n in i.page.notes))
-    modified = replace(first.page, notes=notes, caveat=caveats,
-                       reading=(*reading, " ".join(lines).replace("\n", " ")))
-    return [replace(first, page=modified), *others[1:]]
+    modified = replace(first.page, notes=notes, caveat=caveats, reading=(*reading, *lines))
+    return [replace(i, page=modified) if i is first else i for i in items if not any(i is f for f in folded)]
 
 
 def _place_credit_summary(groups, style):

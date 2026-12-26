@@ -36,7 +36,7 @@ term_max: CCB de até 144 meses | q6
 allocation: ≥ 67% do PL em direitos creditórios | q8 | value=67
 quota_structure: Sênior / Mezanino A / Mezanino B / Subordinada júnior | q9,q10
 sub_senior: 10% · subord./PL | q9 | basis=mez+jr/PL | value=10
-sub_mezz: Mezanino A: 5% do PL | q10 | basis=jr/PL | value=5
+sub_mezz: Mezanino A: 5% do PL | q10 | basis=mez inf.+jr/PL | value=5
 sub_check: n/d | Periodicidade de apuração dos índices não localizada
 reserve: Menor entre R$ 500 mil e 3 meses de despesas | q11
 pdd: Manual de provisão para perdas da administradora | q12

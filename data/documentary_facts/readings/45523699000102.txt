@@ -30,7 +30,7 @@ term_max: De 7 a 270 dias | q1
 allocation: ≥ 67% do PL em direitos creditórios após 90 dias | q17 | value=67
 quota_structure: Sênior / Mezanino A e B / Júnior | q4
 sub_senior: 33,34% · (mez.+jr.)/PL; razão de garantia ≥ 150% | q4 | basis=mez+jr/PL
-sub_mezz: Mez. B + júnior ≥ 16,67% do PL | q4 | basis=jr/PL | value=16.67
+sub_mezz: Mez. B + júnior ≥ 16,67% do PL | q4 | basis=mez inf.+jr/PL | value=16.67
 sub_check: Razão de garantia monitorada pela gestora | q4
 reserve: Liquidez ≥ 50% do próximo resgate sênior/mezanino, 100% a partir de D-15 | q18
 pdd: Perda por redução ao valor recuperável | q13

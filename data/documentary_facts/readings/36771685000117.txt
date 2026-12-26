@@ -26,7 +26,7 @@ term_max: n/d | Prazo individual definido em dias no regulamento, sem trecho con
 allocation: ≥ 50% do PL em direitos creditórios; 67% para fins tributários | o27 | value=50
 quota_structure: Sênior / Mezanino / Subordinada júnior | q6
 sub_senior: 25% · subord./PL | q6 | basis=mez+jr/PL | value=25
-sub_mezz: Júnior + mezanino B ≥ 15% do PL | q6 | basis=jr/PL | value=15
+sub_mezz: Júnior + mezanino B ≥ 15% do PL | q6 | basis=mez inf.+jr/PL | value=15
 sub_check: Desenquadramento sem cura em 10 dias úteis é evento de avaliação | q7
 reserve: Reserva de 6 meses de despesas; amortização provisionada antes do pagamento | o41
 pdd: Política de provisão para perdas da administradora | q11

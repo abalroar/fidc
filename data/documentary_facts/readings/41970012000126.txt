@@ -18,7 +18,7 @@ term_max: Até 24 parcelas mensais | c15
 allocation: ≥ 67% do PL em direitos creditórios | c26 | value=67
 quota_structure: Sênior / Mez. A / Mez. B / Mez. C / Júnior | c31
 sub_senior: 40% na 1ª integralização; depois, limite de Senioridade Máxima | q1 | basis=mez+jr/PL | value=none
-sub_mezz: Mez. A 20% · Mez. B 15% · Mez. C 10% (do PL) | c35,c36,c37
+sub_mezz: Mez. A 20% · Mez. B 15% · Mez. C 10% (do PL) | c35,c36,c37 | basis=mez inf.+jr/PL
 sub_check: Diária; júnior tem 30 dias para reenquadrar | c42,c39
 reserve: Despesas: 1,05% do PL, recomposição diária | o44
 pdd: Matriz de perdas por safra e rating (Complemento XV) | c22

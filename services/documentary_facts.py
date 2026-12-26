@@ -22,7 +22,7 @@ FACTS_DIR = ROOT / "data" / "documentary_facts"
 IME_DIR = ROOT / "data" / "documentary_diligence" / "ime"
 
 ABSENT_DISPLAY = {"nd": "n/d", "not_applicable": "—"}
-IME_NOTE = ("A comparação usa a posição mensal do IME. A folga só aparece quando a base e a versão "
+IME_NOTE = ("A comparação usa a posição do informe mensal. A folga só aparece quando a base e a versão "
             "permitem a comparação. A medição contratual pode ter outra periodicidade.")
 TRANSPOSED_ROWS = ("fund_type", "quota_structure", "sub_senior", "allocation", "debtor_limit", "reserve",
                    "admin_fee", "target_senior", "originator")
@@ -181,15 +181,33 @@ class Observation:
     headroom: float | None = None
     basis: str = ""
     note: str = ""
+    state: str = ""  # shown in place of the percentage
+
+
+def _missing_layer(row_id: str, values: Mapping) -> str:
+    """The class structure in the monthly report leaves nothing to compare:
+    a single class of quotas, or no senior quota to protect."""
+    senior, below, junior = (values.get(k) for k in ("senior_quotas", "subordinated_and_mezzanine_quotas", "subordinated_quotas"))
+    if senior is None or below is None or not (values.get("net_asset_value") or 0) > 0:
+        return ""
+    if abs(below) < 1:
+        return "classe única"
+    if abs(senior) >= 1 or junior is None:
+        return ""
+    if abs(junior) < 1 or abs(below - junior) < 1:
+        return "classe única"
+    return "sem cota sênior" if row_id == "sub_senior" else ""
 
 
 def observe(row_id: str, fact: Mapping, values: Mapping, fund_type: str) -> Observation:
     """Monthly position against a contractual minimum, or a specific reason."""
     if not values:
-        return Observation(note="IME da competência indisponível")
+        return Observation(note="informe mensal da competência indisponível")
     limit = fact.get("value")
     if fact.get("status") != "confirmed" or limit is None:
         return Observation()
+    if row_id in {"sub_senior", "sub_mezz"} and (state := _missing_layer(row_id, values)):
+        return Observation(state=state)
     if row_id in {"allocation", "investee_share"}:
         if fund_type == "FIC":
             observed, basis = _ratio(values, "fidc_quotas"), "cotas de FIDC / PL"
@@ -200,20 +218,23 @@ def observe(row_id: str, fact: Mapping, values: Mapping, fund_type: str) -> Obse
         observed, basis = _ratio(values, "net_asset_value", "senior_quotas"), "PL / cotas sênior"
         upper = 10000.0
     elif row_id == "sub_senior" and str(fact.get("basis", "")).startswith("cobertura"):
-        return Observation(note="cobertura por camada exige valor presente dos créditos, ausente no IME")
+        return Observation(note="cobertura por camada exige valor presente dos créditos, ausente no informe mensal")
     elif row_id == "sub_senior":
         key = {"jr/PL": "subordinated_quotas", "mez+jr/PL": "subordinated_and_mezzanine_quotas"}.get(fact.get("basis", ""), "subordinated_and_mezzanine_quotas")
         observed, basis = _ratio(values, key), "subordinadas / PL" if key == "subordinated_quotas" else "(mezanino + subordinadas) / PL"
         upper = 100.0
+    elif row_id == "sub_mezz" and fact.get("basis") not in {None, "", "jr/PL"}:
+        # "Mezanino B + júnior ≥ 15%": the monthly report has one mezzanine balance.
+        return Observation(note="a regra usa camadas de mezanino que o informe mensal não separa")
     elif row_id == "sub_mezz":
         observed, basis = _ratio(values, "subordinated_quotas"), "subordinadas / PL"
         upper = 100.0
     else:
         return Observation()
     if observed is None:
-        return Observation(note="campo do IME ausente para " + basis)
+        return Observation(note="campo do informe mensal ausente para " + basis)
     if observed < 0 or observed > upper:
-        return Observation(note=f"valor do IME incoerente para {basis}; não exibido")
+        return Observation(note=f"valor do informe mensal incoerente para {basis}; não exibido")
     return Observation(observed=observed, headroom=observed - float(limit), basis=basis)
 
 
@@ -460,19 +481,20 @@ def build_view(portfolio: Any, positions: Mapping[str, Mapping[str, Mapping]] | 
                                       for c in columns]
             if row.ime:
                 observations = [compare(c, row.id) for c in columns]
-                if any(o.observed is not None for o in observations):
+                if any(o.observed is not None or o.state for o in observations):
                     section.has_ime = True
-                    observed = [(_pct(o.observed) if o.observed is not None else (o.note and "n/d") or "—") for o in observations]
+                    observed = [o.state or (_pct(o.observed) if o.observed is not None else (o.note and "n/d") or "—") for o in observations]
                     headroom = [(_pct(o.headroom, signed=True) if o.headroom is not None else "—") for o in observations]
-                    label = f"↳ Observado no IME {competence_label(competence)}"
+                    label = f"↳ Observado no informe de {competence_label(competence)}"
                     if layout == "single":
                         observed.append("")
                         headroom.append("")
                     section.rows.append((label, observed))
-                    section.rows.append(("↳ Folga sobre o mínimo", headroom))
+                    if any(o.headroom is not None for o in observations):
+                        section.rows.append(("↳ Folga sobre o mínimo", headroom))
                 for column, observation in zip(columns, observations):
-                    if observation.observed is None and observation.note and column.facts.get(row.id, {}).get("status") == "confirmed":
-                        view.pending.append({"fund": column.short, "row": f"IME · {row.label}", "reason": observation.note})
+                    if observation.observed is None and observation.note and not observation.state and column.facts.get(row.id, {}).get("status") == "confirmed":
+                        view.pending.append({"fund": column.short, "row": f"Informe mensal · {row.label}", "reason": observation.note})
             for column in columns:
                 fact = column.facts.get(row.id) or {}
                 for source in fact.get("sources", []):

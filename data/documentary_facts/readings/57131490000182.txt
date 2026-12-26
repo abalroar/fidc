@@ -31,7 +31,7 @@ term_max: Até 360 dias | q3
 allocation: > 50% do PL em direitos creditórios | q7 | value=50
 quota_structure: Sênior / Mezanino 1 e 2 / Júnior | q5,q6
 sub_senior: 50% · (mez.+jr.)/PL | q5 | basis=mez+jr/PL
-sub_mezz: Mez. 2 + júnior ≥ 10% do PL | q6 | basis=jr/PL | value=10
+sub_mezz: Mez. 2 + júnior ≥ 10% do PL | q6 | basis=mez inf.+jr/PL | value=10
 sub_check: Diária pela administradora | q6
 reserve: Reserva de caixa para despesas; reserva de pagamento de amortização | q18
 pdd: Perda por redução ao valor recuperável | q17

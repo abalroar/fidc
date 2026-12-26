@@ -31,7 +31,7 @@ term_max: Até 3.600 dias (mínimo de 5 dias) | q21
 allocation: ≥ 50% do PL em direitos elegíveis | o25 | value=50
 quota_structure: Sênior / Mezanino / Júnior | q15
 sub_senior: 50% · (mez.+jr.)/PL | q5 | basis=mez+jr/PL
-sub_mezz: 30% · (jr. + mezaninos subordinados)/PL | q6 | basis=jr/PL
+sub_mezz: 30% · (jr. + mezaninos subordinados)/PL | q6 | basis=mez inf.+jr/PL
 sub_check: Fora do mínimo por mais de 15 DU é evento de avaliação | q20
 reserve: Despesas: 80% de um mês; amortização: 30% do valor futuro antes do pagamento | q23,q22
 pdd: Provisão pode antecipar 100% do devedor; efeito vagão | q104
