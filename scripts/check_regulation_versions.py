@@ -63,6 +63,40 @@ def check_evidence(cnpj: str, directory: Path, versions: dict, highlights: dict)
                 raise ValueError(f"{fact['field']} sem trecho na página {page}")
 
 
+def lookup_regulation(client: FundosNetClient, cnpj: str, reading: dict) -> dict | None:
+    """Use a reviewed fund/class link or consolidation, never a similarity of names."""
+    def regulations(key):
+        # Do not filter by fund type. Some classes retained their CNPJ as FIAGROs.
+        return client.listar_documentos(key, tipo_fundo="", categoria_id=REGULAMENTO_CATEGORIA_ID)
+
+    parent = reading.get("source_cnpj")
+    instrument = reading.get("instrument")
+    if not parent and not instrument:
+        return newest_regulation(regulations(cnpj))
+
+    # A new class filing can supersede the text filed by its umbrella fund.
+    documents = client.listar_documentos(cnpj, tipo_fundo="")
+    direct = [d for d in documents if d.categoria == "Regulamento"]
+    attachments = [d for d in documents if d.categoria == "Anexo ao Regulamento"]
+    if parent:
+        if not re.fullmatch(r"[0-9]{14}", parent) or parent == cnpj or instrument:
+            raise ValueError("Vínculo entre classe e fundo inválido.")
+        related = regulations(parent)
+    else:
+        related = [d for d in documents if d.tipo == "Instrumento Particular de Alteração do Regulamento"]
+    latest = newest_regulation([*direct, *attachments, *related])
+    if not latest or any(d.id == latest["id"] for d in direct):
+        return latest
+    if any(d.id == latest["id"] for d in attachments):
+        return None  # a standalone annex needs a new whole-document check
+    if parent:
+        return {**latest, "source_cnpj": parent}
+    # An amendment is usable only if its consolidation was actually read.
+    if instrument is True and all(latest[k] == reading.get(k) for k in ("id", "date", "delivered")):
+        return {**latest, "instrument": True}
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("cnpj", nargs="*", help="only these funds (the others keep their last result)")
@@ -91,14 +125,12 @@ def main() -> int:
     funds, failures = dict(previous.get("funds", {})), []
     today, last_full = datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat(), str(previous.get("checked") or "")
 
+    highlights = load_versions(HIGHLIGHTS_PATH)
+
     def query(cnpj: str):
         try:
-            # Há classes que conservaram o CNPJ na migração para FIAGRO.
-            # Limitar a FIDC aqui congela a leitura na última versão anterior.
-            documents = FundosNetClient().listar_documentos(
-                cnpj, tipo_fundo="", categoria_id=REGULAMENTO_CATEGORIA_ID,
-            )
-            return cnpj, newest_regulation(documents), None
+            reading = highlights.get("funds", {}).get(cnpj, {})
+            return cnpj, lookup_regulation(FundosNetClient(), cnpj, reading), None
         except Exception as exc:  # noqa: BLE001 - one fund never stops the others
             return cnpj, None, f"{type(exc).__name__}: {exc}"
 
@@ -114,7 +146,7 @@ def main() -> int:
                 funds.pop(cnpj, None)
     # The general date is the one of the last query of every fund.
     versions = {"checked": last_full if args.cnpj and last_full else today,
-                "source": "Fundos.NET · listagem pública de documentos · categoria Regulamento", "funds": dict(sorted(funds.items()))}
+                "source": "Fundos.NET · regulamentos, vínculos entre fundo e classe e instrumentos com texto consolidado", "funds": dict(sorted(funds.items()))}
     with NamedTemporaryFile("w", dir=VERSIONS_PATH.parent, encoding="utf-8", delete=False) as out:
         temp = Path(out.name)
     try:
@@ -122,7 +154,6 @@ def main() -> int:
         os.replace(temp, VERSIONS_PATH)
     finally:
         temp.unlink(missing_ok=True)
-    highlights = load_versions(HIGHLIGHTS_PATH)
     status = {cnpj: regulation_status(cnpj, facts=load_facts(cnpj), versions=versions, highlights=highlights) for cnpj in wanted}
     for title, selected in (("Regulamento mais novo que a leitura", [c for c, s in status.items() if s.newer and not s.current]),
                             ("Sem leitura revisada", [c for c, s in status.items() if not s.read and not s.current]),

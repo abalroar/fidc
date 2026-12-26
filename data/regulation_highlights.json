@@ -2139,6 +2139,53 @@
     }
    ]
   },
+  "55070804000159": {
+   "id": 667195,
+   "date": "2024-05-22",
+   "delivered": "2024-05-23",
+   "sha256": "db56fc6edd0af5f9199e5bcee706eeb12e36195a70ef156f06ab8a385859c7fb",
+   "instrument": true,
+   "section": "Anexo A",
+   "scope_note": "Leitura histórica do texto consolidado no Anexo A. A assembleia de 21/06/2024 alterou os suplementos das cotas seniores e subordinadas júnior (ID 686119)",
+   "facts": [
+    {
+     "field": "Recebíveis",
+     "text": "O regulamento de mai/24 previa CDBs emitidos pelo Banco IBM, vinculados a contratos de leasing.",
+     "evidence": [
+      {
+       "page": 3,
+       "anchor": "ANEXO A AO IPA REGULAMENTO ALTERADO E CONSOLIDADO"
+      },
+      {
+       "page": 48,
+       "anchor": "Bancário Vinculados emitidos pelo Banco IBM"
+      },
+      {
+       "page": 49,
+       "anchor": "vinculadas os Contratos de Leasing"
+      }
+     ]
+    },
+    {
+     "field": "Subordinação mínima",
+     "text": "Em mai/24, o mínimo das cotas subordinadas era de 10% do PL. O PL devia cobrir 111,11% das cotas seniores.",
+     "evidence": [
+      {
+       "page": 57,
+       "anchor": "Cotas Subordinadas e o Patrimônio Líquido do Fundo"
+      },
+      {
+       "page": 57,
+       "anchor": "no mínimo, 10%"
+      },
+      {
+       "page": 57,
+       "anchor": "das Cotas Seniores em circulação deve ser, no mínimo, 111,11%"
+      }
+     ]
+    }
+   ]
+  },
   "55938045000101": {
    "id": 1405114,
    "date": "2026-12-08",
@@ -3094,6 +3141,85 @@
       {
        "page": 92,
        "anchor": "pro forma"
+      }
+     ]
+    }
+   ]
+  },
+  "63953620000165": {
+   "id": 1386955,
+   "date": "2026-11-11",
+   "delivered": "2026-11-16",
+   "sha256": "f95f049a5dae09b9ad34c3fee3445c8a037fa2f7da3b59bdc1fc33013a2fedc2",
+   "source_cnpj": "63953619000130",
+   "section": "Anexo I",
+   "scope_note": "O Anexo I do regulamento do MT Global (CNPJ 63.953.619/0001-30) trata da classe Consignado Privado. A matriz detalhada usa o anexo de 02/06/2026",
+   "facts": [
+    {
+     "field": "Recebíveis",
+     "text": "CCBs de consignado privado e créditos em TVM elegíveis (Anexo I, cl. 1.1).",
+     "evidence": [
+      {
+       "page": 15,
+       "anchor": "CLASSE CONSIGNADO PRIVADO DO MT GLOBAL"
+      },
+      {
+       "page": 15,
+       "anchor": "Consignado”, representados por cédula de crédito bancário"
+      },
+      {
+       "page": 15,
+       "anchor": "Direitos Creditórios TVM"
+      }
+     ]
+    },
+    {
+     "field": "Subordinação mínima",
+     "text": "Após a primeira integralização sênior, as subordinadas devem somar ao menos 1% do PL. Apuração diária.",
+     "evidence": [
+      {
+       "page": 38,
+       "anchor": "Após a Data da 1ª Integralização de Cotas Seniores"
+      },
+      {
+       "page": 38,
+       "anchor": "superior a 1%"
+      },
+      {
+       "page": 38,
+       "anchor": "somatório do valor de todas as Cotas Subordinadas em circulação, por (b) o valor do Patrimônio Líquido"
+      },
+      {
+       "page": 38,
+       "anchor": "apurado todo Dia Útil"
+      }
+     ]
+    },
+    {
+     "field": "Investimento",
+     "text": "A classe pode adquirir direitos creditórios até 29/06/2031 (cl. 4.17).",
+     "evidence": [
+      {
+       "page": 21,
+       "anchor": "até 29 de junho de 2031"
+      },
+      {
+       "page": 21,
+       "anchor": "a Classe poderá adquirir Direitos Creditórios"
+      }
+     ]
+    },
+    {
+     "field": "Liquidez",
+     "text": "A cláusula 1.1 admite compromissadas com liquidez diária, emissor autorizado e lastro previsto nas alíneas (i) a (iii).",
+     "evidence": [
+      {
+       "page": 16,
+       "anchor": "operações compromissadas, desde que lastreadas nos títulos mencionados nas alíneas (i) a (iii) acima"
+      },
+      {
+       "page": 16,
+       "anchor": "emitidas por Instituições Autorizadas, com liquidez diária"
       }
      ]
     }

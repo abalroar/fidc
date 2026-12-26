@@ -65,10 +65,13 @@ class RegulationStatus:
     reviewed_at: str = ""
     read_title: str = ""
     read_id: int = 0
+    section: str = ""
+    scope_note: str = ""
 
     @property
     def document(self) -> str:
-        return f"ID {self.latest_id} · {_br(self.latest) or self.latest_label}" if self.latest_id else ""
+        suffix = f" · {self.section}" if self.section else ""
+        return f"ID {self.latest_id} · {_br(self.latest) or self.latest_label}{suffix}" if self.latest_id else ""
 
     @property
     def url(self) -> str:
@@ -92,6 +95,8 @@ class RegulationStatus:
 
     def sentence(self) -> str:
         """Describe the latest comparison, or return an empty string."""
+        if self.highlights and self.scope_note:
+            return self.scope_note
         if self.highlights:
             comparison = f". A matriz detalhada usa o documento de {_br(self.read)}" if self.historical else ""
             return f"Leitura dos principais parâmetros do regulamento de {_br(self.latest)}, entregue em {self.latest_label}{comparison}"
@@ -114,6 +119,14 @@ def _review_facts(highlights: dict[str, Any], cnpj: str, listed: dict[str, Any])
     try:
         entry = highlights["funds"][cnpj]
         if any(not entry[k] or entry[k] != listed[k] for k in ("id", "date", "delivered")):
+            return ()
+        if any(entry.get(k) != listed.get(k) for k in ("source_cnpj", "instrument")):
+            return ()
+        if "source_cnpj" in entry and (_digits(entry["source_cnpj"]) in {"", cnpj} or "instrument" in entry):
+            return ()
+        if "instrument" in entry and entry["instrument"] is not True:
+            return ()
+        if ("source_cnpj" in entry or "instrument" in entry) and not (entry.get("section") and entry.get("scope_note")):
             return ()
         if not re.fullmatch("[a-f0-9]{64}", entry["sha256"]):
             return ()
@@ -181,13 +194,16 @@ def regulation_status(cnpj: object, *, facts: dict[str, Any] | None, versions: d
         facts = {}
     read = [d for d in (facts.get("documents") or {}).values()
             if isinstance(d, dict) and "regulamento" in f"{d.get('kind', '')} {d.get('title', '')}".casefold()]
-    matching = [d for d in read if latest and str(d.get("document_id")) == str(latest)
+    # An instrument can also contain superseded quota supplements. Only the
+    # reviewed clauses of its consolidated text have been checked here.
+    matching = [d for d in read if latest and not listed.get("instrument") and str(d.get("document_id")) == str(latest)
                 and _iso(d.get("date")) == latest_date]
     document = max(matching or read, key=lambda d: _iso(d.get("date")), default={})
     date = _iso(document.get("date"))
     read_id = int(document["document_id"]) if str(document.get("document_id", "")).isdigit() else 0
     highlights = highlights or {}
     reviewed = _review_facts(highlights, key, listed) if not matching else ()
+    detail = highlights["funds"][key] if reviewed else {}
     return RegulationStatus(
         cnpj=key, read=date, latest=latest_date, delivered=_iso(listed.get("delivered")),
         newer=bool(date and latest and (latest_date, latest) > (date, read_id)),
@@ -195,6 +211,7 @@ def regulation_status(cnpj: object, *, facts: dict[str, Any] | None, versions: d
         latest_id=latest, matched=bool(matching), highlights=reviewed,
         reviewed_at=_iso(highlights.get("reviewed_at")) if reviewed else "",
         read_title=str(document.get("title") or ""), read_id=read_id,
+        section=str(detail.get("section") or ""), scope_note=str(detail.get("scope_note") or ""),
     )
 
 
