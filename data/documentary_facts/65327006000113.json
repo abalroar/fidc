@@ -629,7 +629,7 @@
    }
   },
   "payroll": {
-   "display": "Consignação em folha do Exército e do SIAPE",
+   "display": "Consignação em folha: Exército, Marinha, Aeronáutica e SIAPE",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -640,10 +640,21 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "24/11/2026",
-     "page": 129,
-     "clause": "Anexo, cl. 4.3",
+     "page": 128,
+     "clause": "Anexo, cl. 4.2",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1394246",
-     "excerpt": "seguros e ações a eles relacionados, bem como reajustes monetários, juros e encargos. 4.4. Os Direitos Creditórios serão sempre adquiridos pelo Fundo, em cada Data de Aquisição e Pagamento, nos termos de cada Contrato de Transferência, mediante (i) a celebração, eletrônica, de Termo de Transferência no qual serão definidos, respectivamente, os Direitos Creditórios transferidos ao Fundo e o Preço de Aquisição correspondente; (ii) endosso em preto das CCB; e (iii) a transferência dos respectivos Direitos Creditórios junto à Entidade Registradora. 4.4.1. Cada Contrato de Transferência preverá determinados eventos cuja ocorrência gera ao Fundo o direito de resolver a Transferência dos Direitos Creditórios Transferidos, com a consequente resolução da Transferência, ou o direito de exigir a recompra de tais Direitos Creditórios Transferidos pelo respectivo Cedente/Endossante, ou a compra de tais Direitos Creditórios Transferidos pelo respectivo Originador, conforme o caso"
+     "excerpt": "(i) o Comando do Exército, por intermédio da Secretaria de Economia e Finanças (SEF) (“Exército”), com execução processada pelo sistema de consignações eConsig e repasse realizado pelo Centro de Pagamento do Exército (CPEx), para viabilizar a concessão de empréstimo consignado a militares da ativa, inativos e pensionistas vinculados ao Exército (“Devedores – Exército”), mediante a emissão de CCB (“CCB – Exército”); Clicksign 8b597543-5af8-45a6-83b0-19fb78fe6012 (ii) a Marinha Brasileira, por intermédio da Pagadoria de Pessoal da Marinha (PAPEM) (“Marinha”)"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1394246",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "24/11/2026",
+     "page": 129,
+     "clause": "Anexo, cl. 4.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1394246",
+     "excerpt": "(iii) o Ministério da Defesa – Comando da Aeronáutica (COMAER), por intermédio da Diretoria de Administração da Aeronáutica (DIRAD) – Subdiretoria de Pagamento de Pessoal (“Aeronáutica”), com execução processada pelo sistema de consignações eConsig, para a operacionalização de consignações em folha no âmbito do Sistema de Pagamento de Pessoal da Aeronáutica (SISPAGAER), para viabilizar a concessão de empréstimo consignado a militares da ativa, aposentados e pensionistas vinculados à Aeronáutica cuja folha de pagamento é processada pelo SISPAGAER (“Devedores – Aeronáutica”), mediante a emissão de CCB (“CCB – Aeronáutica”); e (iv) o Serviço Federal de Processamento de Dados, na qualidade de agente operador das Consignações da União, por intermédio do Ministério da Gestão e da Inovação em Serviços Públicos (MGI) (“União (SIAPE)”), para a operacionalização de consignações em folha no âmbito do Sistema Integrado de Administração de Pessoal (“SIAPE”)"
     }
    ],
    "legacy": {

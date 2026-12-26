@@ -37,7 +37,7 @@
    "sources": []
   },
   "receivables": {
-   "display": "Vendas agro a prazo: duplicatas, notas fiscais, CPR-F e promissórias",
+   "display": "Vendas agro a prazo: notas fiscais, CPR-F e notas promissórias",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -51,7 +51,7 @@
      "page": 18,
      "clause": "Anexo",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1349563",
-     "excerpt": "Creditórios Significam os direitos creditórios decorrentes das CPR-F Emitidos Clientes e/ou das NP que sejam emitidos por Clientes, indicados pelos Distribuidores de Produtos, diretamente em favor da Classe Única (ou do Fundo, em benefício da Classe Única) representativos de Operações de Compra a Prazo, detidos contra os Devedores, conforme o caso, nos termos dos Termos Gerais de"
+     "excerpt": "Significam os direitos creditórios performados ou a performar decorrentes das Notas Fiscais, das CPR-F e/ou das NPs, representativos de Operações de Compra a Prazo"
     }
    ],
    "legacy": {
@@ -279,10 +279,10 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "13/10/2026",
-     "page": 29,
+     "page": 13,
      "clause": "Anexo",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1349563",
-     "excerpt": "no mínimo, a 125,00% (cento e vinte e cinco por cento). - 29 - JUR_SP - 50819857v20 - 13189004.526656 Docusign Envelope ID: 00203DFA-A462-8621-8268-845A3B1BE673 Remuneração do Gestor Significa a Taxa de Gestão e da parcela da Taxa de Performance devida ao Gestor pela prestação dos serviços de gestão da Carteira, ou a prestadores de serviços contratados pelo Gestor, conforme indicado"
+     "excerpt": "Cotas Significam as Cotas Seniores, as Cotas Subordinadas Mezanino e as Cotas Subordinadas Júnior, da Classe Única, quando referidas em conjunto."
     }
    ],
    "legacy": {
@@ -456,10 +456,10 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "13/10/2026",
-     "page": 87,
+     "page": 88,
      "clause": "Anexo",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1349563",
-     "excerpt": "Sequencial Sequencial Datas que não Na forma do item Na forma do item Na forma do item sejam Datas de 8.16.1 abaixo. 8.16.2 abaixo. 8.16.2 abaixo. Pagamento Datas de Na forma do item Na forma do item Na forma do item Pagamento 8.16.3 abaixo. 8.16.4 abaixo. 8.16.5 abaixo"
+     "excerpt": "8.16.3. A Ordem de Alocação de Recursos em datas que sejam as Datas de Pagamento, caso Amortização Pro Rata esteja em curso, durante o Período de Investimento, ocorrerá da seguinte forma: (a) pagamento das taxas, despesas e encargos de responsabilidade do Fundo devidos nos termos deste Regulamento e da regulamentação aplicável, inclusive despesas incorridas com a cobrança dos Direitos Creditórios Adquiridos e com Derivativos; (b) pagamento da Meta de Amortização com referência às Cotas Seniores em circulação; - 88 - JUR_SP - 50819857v20 - 13189004.526656 Docusign Envelope ID: 00203DFA-A462-8621-8268-845A3B1BE673 (c) pagamento da Meta de Amortização com referência às Cotas Subordinadas Mezanino em circulação, desde que observado pro forma tal pagamento, o Índice de Subordinação Sênior permaneça igual ou superior a 1,00 (um inteiro); (d) pagamento da Meta de Amortização com referência às Cotas Subordinadas Júnior, desde que observado pro forma tal pagamento, o Índice de Subordinação Sênior permaneça igual ou superior a 1,00 (um inteiro); (e) se aplicável, pagamento de Amortização Extraordinária de Principal com referência às Cotas Seniores, às Cotas Subordinadas Mezanino e às Cotas Subordinadas Júnior, desde que observado pro forma tal pagamento, o Índice de Subordinação Sênior permaneça iguais ou superiores a 1,00 (um inteiro); (f) aquisição de novos Direitos Creditórios Elegíveis"
     }
    ],
    "legacy": {
@@ -678,7 +678,7 @@
    }
   },
   "agro_backing": {
-   "display": "Duplicatas, CPR-F e promissórias do agronegócio, inclusive a performar",
+   "display": "Notas fiscais, CPR-F e promissórias de vendas agro a prazo, inclusive a performar",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -689,10 +689,10 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "13/10/2026",
-     "page": 17,
+     "page": 18,
      "clause": "Anexo",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1349563",
-     "excerpt": "no Contrato de Indicação na CPR-F e/ou na NP, - 17 - JUR_SP - 50819857v20 - 13189004.526656 Docusign Envelope ID: 00203DFA-A462-8621-8268-845A3B1BE673 conforme o caso, privilégios, preferências, prerrogativas e ações relacionados aos Direitos Creditórios, sem prejuízo dos procedimentos de cobrança previstos no Contrato de Formalização e"
+     "excerpt": "Significam os direitos creditórios performados ou a performar decorrentes das Notas Fiscais, das CPR-F e/ou das NPs, representativos de Operações de Compra a Prazo"
     }
    ],
    "legacy": {
