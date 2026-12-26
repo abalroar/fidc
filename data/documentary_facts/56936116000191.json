@@ -3,7 +3,7 @@
  "cnpj": "56936116000191",
  "name": "FATOR TARKEN FIAGRO",
  "fund_type": "Agro/FIAGRO",
- "reviewed_at": "2026-12-26T04:17:57Z",
+ "reviewed_at": "2026-12-26T04:29:01Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -501,15 +501,49 @@
    }
   },
   "liquidation": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Avaliação convertida pela AGC; prestador sem substituto; saída da gestora sem justa causa",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Eventos de liquidação não localizados no texto extraído",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 58,
+     "clause": "cl. 12.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "Antecipada: (a) deliberação da Assembleia de Cotistas pela liquidação da Classe; (b) deliberação, em Assembleia de Cotistas, de que um Evento de Avaliação constitui um Evento de Liquidação Antecipada; (c) por determinação da CVM, em caso de violação de normas legais ou regulamentares; (d) caso o Regulamento, o Anexo Descritivo e/ou qualquer documento acessório neles previstos, sejam considerados nulos, inválidos ou ineficazes, no todo ou em parte, ou venham a ser contestados judicial, extrajudicialmente ou administrativamente por qualquer autoridade governamental, desde que referida ocorrência não seja sanada em até 10 (dez) Dias Úteis a partir da data do seu acontecimento; (e) renúncia e/ou destituição de Prestador de Serviços Essenciais, sem que haja a substituição por outro prestador devidamente habilitado no prazo previsto na regulamentação aplicável; ou (f) destituição da Gestora sem Justa Causa. 12.7."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 58,
+     "clause": "cl. 12.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "não seja sanada em até 10 (dez) Dias Úteis a partir da data do seu acontecimento; (e) renúncia e/ou destituição de Prestador de Serviços Essenciais, sem que haja a substituição por outro prestador devidamente habilitado no prazo previsto na regulamentação aplicável; ou (f) destituição da Gestora sem Justa Causa. 12.7. Na hipótese de ocorrência de qualquer Evento de Liquidação Antecipada, a Administradora, em até 1 (um) Dia Útil da verificação do referido Evento de Liquidação Antecipada, (a) suspenderá o pagamento de amortização ou resgate das Cotas, se houver; (b) interromperá a aquisição de Direitos Creditórios e de Ativos Financeiros; e (c) convocará a Assembleia de Cotistas para deliberar os procedimentos de liquidação da Classe. 12.8. Na hipótese de liquidação da Classe por deliberação da Assembleia de Cotistas, a Administradora deve promover a divisão de seu patrimônio entre os Cotistas, na proporção das respectivas Cotas de suas titularidades, no prazo oportunamente definido na Assembleia de Cotistas em questão. 12.9."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 58,
+     "clause": "cl. 12.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "prestador devidamente habilitado no prazo previsto na regulamentação aplicável; ou (f) destituição da Gestora sem Justa Causa. 12.7. Na hipótese de ocorrência de qualquer Evento de Liquidação Antecipada, a Administradora, em até 1 (um) Dia Útil da verificação do referido Evento de Liquidação Antecipada, (a) suspenderá o pagamento de amortização ou resgate das Cotas, se houver; (b) interromperá a aquisição de Direitos Creditórios e de Ativos Financeiros; e (c) convocará a Assembleia de Cotistas para deliberar os procedimentos de liquidação da Classe. 12.8. Na hipótese de liquidação da Classe por deliberação da Assembleia de Cotistas, a Administradora deve promover a divisão de seu patrimônio entre os Cotistas, na proporção das respectivas Cotas de suas titularidades, no prazo oportunamente definido na Assembleia de Cotistas em questão. 12.9."
+    }
+   ],
    "legacy": {
     "value": "Atraso 31/61: numérico 20%/15% versus extenso 10%/10%; over 91/181/241:7%/5%/3%.",
-    "decision": "regression",
-    "why": "Resposta anterior lista eventos de avaliação, registrados na linha própria"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/09/2026, cl. 12.6"
    }
   },
   "revolving": {
@@ -536,11 +570,49 @@
    }
   },
   "amortization": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Cronograma por apêndice; 2ª série: principal no vencimento, em 30/06/2026",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Cronograma definido nos apêndices das séries",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 38,
+     "clause": "cl. 4.12",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "do Capital Autorizado ou conforme assim deliberado em Assembleia de Cotistas. 4.12. Amortização. As Cotas serão amortizadas conforme cronograma previsto no Apêndice ou conforme deliberação da Assembleia de Cotistas. As Cotas somente serão amortizadas se os resultados da Carteira do Fundo assim permitirem, nos termos dispostos neste Regulamento. 4.13. Distribuição de Rendimentos. Caso sejam auferidos lucros pela Classe, os lucros auferidos poderão, a exclusivo critério da Gestora, ser distribuídos aos Cotistas das Cotas Seniores e das Cotas Subordinadas Mezanino e, desde que haja Excesso de Subordinação, aos Cotistas das Cotas Subordinadas Júnior, independentemente da realização de Assembleia de Cotistas, com referência aos resultados apurados no último Dia Útil dos meses de junho e outubro, sendo que eventual saldo será pago no prazo máximo de 10 (dez) Dias Úteis do mês subsequente à disponibilização do lucro apurado. 4.13.1."
+    },
+    {
+     "doc": "D3",
+     "document_id": "1089209",
+     "kind": "Instrumento de emissão",
+     "title": "Instrumento Particular de Emissão de Cotas",
+     "date": "29/10/2025",
+     "page": 3,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1089209",
+     "excerpt": "e emissão: 29 de outubro de 2025; III. Início da amortização do Valor Nominal Unitário: A Amortização do Valor Nominal Unitário das Cotas Seniores da 2ª Série será feita na Data de Vencimento das Cotas Seniores da 2ª Série. Em relação a Amortização Extraordinária Obrigatória das Cotas Seniores da 2ª Série, esta poderá ser feita a partir de 30 de abril de 2026, conforme regime caixa, utilizando o critério de principal + juros; IV. Vencimento: 30 de junho de 2026; e V. Índice de Referência: 100% (cem por cento) da variação acumulada da Taxa DI, acrescida de sobretaxa de 1,90% (um inteiro e nove centésimos por cento) ao ano, base 252 (duzentos e cinquenta e dois) Dias Úteis, calculado de forma exponencial e cumulativa pro rata temporis por Dias Úteis decorridos. 4. Regime de Colocação: oferta pública com rito de registro automático, nos termos do art. 26, VII, “a”, da Resolução da CVM nº 160, de 13 de julho de 2022, conforme alterada, sob regime de melhores esforços de colocação das Cotas Seniores da 2ª Série. 5. Forma de integralização: à vista ou em tranches, em moeda corrente nacional. 6. Público-alvo: Investidores Profissionais. 7. Coordenador Líder da Oferta: Banco Fator S.A. 8. Possibilidade de distribuição parcial: será permitida a distribuição parcial das C"
+    },
+    {
+     "doc": "D3",
+     "document_id": "1089209",
+     "kind": "Instrumento de emissão",
+     "title": "Instrumento Particular de Emissão de Cotas",
+     "date": "29/10/2025",
+     "page": 3,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1089209",
+     "excerpt": "derá ser feita a partir de 30 de abril de 2026, conforme regime caixa, utilizando o critério de principal + juros; IV. Vencimento: 30 de junho de 2026; e V. Índice de Referência: 100% (cem por cento) da variação acumulada da Taxa DI, acrescida de sobretaxa de 1,90% (um inteiro e nove centésimos por cento) ao ano, base 252 (duzentos e cinquenta e dois) Dias Úteis, calculado de forma exponencial e cumulativa pro rata temporis por Dias Úteis decorridos. 4. Regime de Colocação: oferta pública com rito de registro automático, nos termos do art. 26, VII, “a”, da Resolução da CVM nº 160, de 13 de julho de 2022, conforme alterada, sob regime de melhores esforços de colocação das Cotas Seniores da 2ª Série. 5. Forma de integralização: à vista ou em tranches, em moeda corrente nacional. 6. Público-alvo: Investidores Profissionais. 7. Coordenador Líder da Oferta: Banco Fator S.A. 8. Possibilidade de distribuição parcial: será permitida a distribuição parcial das Cotas 3 Seniores da 2ª Série, com o cancelamento do saldo de Cotas Seniores da 2ª Série não colocado. 9. Lote adicional: Não há. 10. Aplicação mínima: não há. 11. Distribuição e Negociação: as Cotas Seniores da 2ª Série serão depositadas para (i) distribuição no Módulo"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "admin_fee": {
    "display": "0,20% a.a. até R$ 100 mi; 0,15% acima; inclui custódia",
@@ -647,18 +719,61 @@
    }
   },
   "target_senior": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "DI + 1,90% a.a. (2ª série, com vencimento em 30/06/2026)",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Apêndice da série sênior não está no acervo",
-   "sources": []
+   "reason": "Taxa da 1ª série não localizada nos documentos lidos",
+   "sources": [
+    {
+     "doc": "D3",
+     "document_id": "1089209",
+     "kind": "Instrumento de emissão",
+     "title": "Instrumento Particular de Emissão de Cotas",
+     "date": "29/10/2025",
+     "page": 3,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1089209",
+     "excerpt": "ento: 30 de junho de 2026; e V. Índice de Referência: 100% (cem por cento) da variação acumulada da Taxa DI, acrescida de sobretaxa de 1,90% (um inteiro e nove centésimos por cento) ao ano, base 252 (duzentos e cinquenta e dois) Dias Úteis, calculado de forma exponencial e cumulativa pro rata temporis por Dias Úteis decorridos. 4. Regime de Colocação: oferta pública com rito de registro automático, nos termos do art. 26, VII, “a”, da Resolução da CVM nº 160, de 13 de julho de 2022, conforme alterada, sob regime de melhores esforços de colocação das Cotas Seniores da 2ª Série. 5. Forma de integralização: à vista ou em tranches, em moeda corrente nacional. 6. Público-alvo: Investidores Profissionais. 7. Coordenador Líder da Oferta: Banco Fator S.A. 8. Possibilidade de distribuição parcial: será permitida a distribuição parcial das Cotas 3 Seniores da 2ª Série, com o cancelamento do saldo de Cotas Seniores da 2ª Série não colocado. 9. Lote adicional: Não há. 10. Aplicação mínima: não há. 11. Distribuição e Negociação: as Cotas Seniores da 2ª Série serão depositadas para (i) distribuição no Módulo de Distribuição de ativos, ambiente de distribuição primária de títulos e valores mobiliários, administrado e opera"
+    },
+    {
+     "doc": "D3",
+     "document_id": "1089209",
+     "kind": "Instrumento de emissão",
+     "title": "Instrumento Particular de Emissão de Cotas",
+     "date": "29/10/2025",
+     "page": 3,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1089209",
+     "excerpt": "derá ser feita a partir de 30 de abril de 2026, conforme regime caixa, utilizando o critério de principal + juros; IV. Vencimento: 30 de junho de 2026; e V. Índice de Referência: 100% (cem por cento) da variação acumulada da Taxa DI, acrescida de sobretaxa de 1,90% (um inteiro e nove centésimos por cento) ao ano, base 252 (duzentos e cinquenta e dois) Dias Úteis, calculado de forma exponencial e cumulativa pro rata temporis por Dias Úteis decorridos. 4. Regime de Colocação: oferta pública com rito de registro automático, nos termos do art. 26, VII, “a”, da Resolução da CVM nº 160, de 13 de julho de 2022, conforme alterada, sob regime de melhores esforços de colocação das Cotas Seniores da 2ª Série. 5. Forma de integralização: à vista ou em tranches, em moeda corrente nacional. 6. Público-alvo: Investidores Profissionais. 7. Coordenador Líder da Oferta: Banco Fator S.A. 8. Possibilidade de distribuição parcial: será permitida a distribuição parcial das Cotas 3 Seniores da 2ª Série, com o cancelamento do saldo de Cotas Seniores da 2ª Série não colocado. 9. Lote adicional: Não há. 10. Aplicação mínima: não há. 11. Distribuição e Negociação: as Cotas Seniores da 2ª Série serão depositadas para (i) distribuição no Módulo"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "target_mezz": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "DI + 5,00% a.a. (2ª série, com vencimento em 30/06/2026)",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Apêndice da série mezanino não está no acervo",
-   "sources": []
+   "reason": "Taxa da 1ª série não localizada nos documentos lidos",
+   "sources": [
+    {
+     "doc": "D3",
+     "document_id": "1089209",
+     "kind": "Instrumento de emissão",
+     "title": "Instrumento Particular de Emissão de Cotas",
+     "date": "29/10/2025",
+     "page": 5,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1089209",
+     "excerpt": "derá ser feita a partir de 30 de abril de 2026, conforme regime caixa, utilizando o critério de principal + juros; IV. Vencimento: 30 de junho de 2026; e V. Índice de Referência: 100% (cem por cento) da variação acumulada da Taxa DI, acrescida de sobretaxa de 5,00% (cinco inteiros por cento) ao ano, base 252 (duzentos e cinquenta e dois) Dias Úteis, calculado de forma exponencial e cumulativa pro rata temporis por Dias Úteis decorridos. 4. Regime de Colocação: oferta pública com rito de registro automático, nos termos do art. 26, VII, “a”, da Resolução da CVM nº 160, de 13 de julho de 2022, conforme alterada, sob regime de melhores esforços de colocação das Cotas Subordinadas Mezanino da 2ª Série. 5. Forma de integralização: à vista ou em tranches, em moeda corrente nacional. 6. Público-alvo: Investidores Profissionais. 7. Coordenador Líder da Oferta: Banco Fator S.A. 8. Possibilidade de distribuição parcial: será permitida a distribuição parcial das Cotas Subordinadas Mezanino da 2ª Série, com o cancelamento do saldo de Cotas Subordinadas 5 Mezanino da 2ª Série não colocado. 9. Lote adicional: não há. 10. Aplicação mínima: não há. 11. Distribuição e Negociação: as Cotas Subordinadas Mezanino da 2ª Série serão depositadas para (i) distribuição no Módulo de Distribuição de ativos, ambiente de distribuição primária de títulos e valo"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "administrator": {
    "display": "QI CTVM",

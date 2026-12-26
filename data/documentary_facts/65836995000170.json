@@ -3,7 +3,7 @@
  "cnpj": "65836995000170",
  "name": "PNEUCASH II FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS DE CLASSE ÚNICA FECHADA RESP LIMITADA",
  "fund_type": "Duplicatas/multicedente",
- "reviewed_at": "2026-12-26T04:17:57Z",
+ "reviewed_at": "2026-12-26T04:29:00Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -33,6 +33,27 @@
    "title": "Anúncio de Início",
    "date": "18/09/2026",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1324443"
+  },
+  "D5": {
+   "document_id": "1188501",
+   "kind": "Regulamento",
+   "title": "Instrumento Particular de Alteração do Regulamento",
+   "date": "11/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1188501"
+  },
+  "D6": {
+   "document_id": "1326561",
+   "kind": "Ata",
+   "title": "AGE",
+   "date": "22/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326561"
+  },
+  "D7": {
+   "document_id": "1357973",
+   "kind": "Ata",
+   "title": "AGE",
+   "date": "22/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357973"
   }
  },
  "facts": {
@@ -173,15 +194,27 @@
    }
   },
   "recourse": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Sem regresso às cedentes se o crédito perder a elegibilidade após a cessão",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Recompra e coobrigação regidas pelo contrato de cessão",
-   "sources": [],
+   "reason": "O regulamento não traz cláusula geral de coobrigação ou recompra; o contrato de cessão não está entre os documentos lidos",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 60,
+     "clause": "Anexo, cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "ório a quaisquer Critérios de Elegibilidade, por qualquer motivo, após a sua cessão à Classe, não obrigará a sua alienação pela Classe, nem dará à Classe qualquer pretensão, recurso ou direito de regresso em face das Cedentes, do Administrador, do Gestor, de seus respectivos controladores, das sociedades por elas direta ou indiretamente controladas, coligadas ou outras sociedades sob controle comum. 9 ORDEM DE ALOCAÇÃO DOS RECURSOS 9.1 A partir da Data de Subscrição Inicial e até a liquidação da Classe, o Administrador e o Gestor obrigam-se, conforme aplicável, em todo Dia Útil, por meio dos competentes débitos e créditos realizados na Conta da Classe, se houver, a alocar os recursos decorrentes da integralização de Cotas e do recebimento de recursos provenientes da carteira da Classe, bem como aqueles correspondentes ao valor agregado dos Ativos Financeiros integrantes da carteira da Classe, nas seguintes ordens, conforme aplicável (“Ordem de Alocação de Recursos”): (i) pagamento das taxas, despesas e encargos de responsabi"
+    }
+   ],
    "legacy": {
     "value": "Cessão irrevogável; vedada cessão de volta a cedentes/relacionadas, salvo resolução",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "kept",
+    "why": ""
    }
   },
   "eligibility": {
@@ -257,27 +290,52 @@
    }
   },
   "term_max": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Prazo médio ≤ 120 dias; até 5% do PL em créditos de até 300 dias",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Prazo máximo individual não localizado em trecho contínuo",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 59,
+     "clause": "Anexo, cl. 8.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "anterior da data de Resgate da série de Cotas Seniores mais longa; (ix) o prazo médio máximo da carteira de Direitos Creditórios cedidos, pró forma, deverá ser, no máximo, de 120 (cento e vinte) dias contados da Data de Aquisição e Pagamento, salvo Direitos Creditórios que representem até 5,00% (cinco inteiros por cento) do Patrimônio Líquido do Fundo, os quais deverão ter prazo máximo de até 300 (trezentos) dias contados da Data de Aquisição e Pagamento; e (x) considerando pro forma a aquisição dos Direitos Creditórios, o Índice de Liquidez Sênior, o Índice de Liquidez Mezanino A e o Índice de Liquidez Mezanino B deverão estar observados. CONFIDENCIAL 8.1.1."
+    }
+   ],
    "legacy": {
     "value": "Vincendos; devedor sem atraso> 1 dia; grupo≤ 1% PL; prazo médio≤ 120 dias, exceção 5% PL até 300 dias",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/10/2026, Anexo, cl. 8.1"
    }
   },
   "allocation": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "> 50% do PL em direitos creditórios após 180 dias",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Alocação mínima não localizada em trecho contínuo",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 57,
+     "clause": "Anexo, cl. 7.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "no Contrato de Cessão FIDC I. 7.6 Em até 180 (cento e oitenta) dias do início de suas atividades, a Classe deverá possuir parcela superior a 50% (cinquenta por cento) de seu Patrimônio Líquido representada por Direitos Creditórios. 7.7 Considerando a Alocação Mínima Tributária, a qual o Gestor de forma discricionária busca perseguir, os cotistas passarão a se sujeitar ao Regime Específico dos Fundos Não Sujeitos à Tributação Periódica, conforme o disposto na Lei nº 14.754, de 12 de dezembro de 2023, conforme alterada, e suas alterações, com a produção de efeitos completos a partir de 1º de janeiro de 2024. 7.8 Caso, por qualquer motivo, a Classe não atinja a Alocação Mínima Tributária para fins de classificação como Entidade de Investimento, de acordo com as normas do CMN e CVM, não será possível assegurar a aplicação do Regime Específico dos Fundos Não Sujeitos à Tributação Periódica. 7.9 Os dispostos nos artigos anteriores não se aplicam aos cotistas sujeitos a regras de tributação específicas, na forma da legislação em"
+    }
+   ],
+   "value": 50.0,
    "legacy": {
     "value": "Direitos creditórios > 50% PL até 180 dias; objetivo tributário 67% PL",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/10/2026, Anexo, cl. 7.6"
    }
   },
   "quota_structure": {
@@ -413,51 +471,154 @@
    }
   },
   "reserve": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Caixa: maior entre 90 dias de despesas e 0,5% do PL; amortização: 100% 10 dias antes",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Reserva de caixa sem valor localizado em trecho contínuo",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 62,
+     "clause": "Anexo, cl. 10.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "vel pela constituição da Reserva de Caixa, observada a Ordem de Alocação. 10.2.1 O valor da Reserva de Caixa deverá ser apurado pelo Administrador e monitorado pelo Gestor em todo último Dia Útil de cada mês do calendário, devendo ser equivalente ao maior valor entre (i) o total de despesas e encargos de responsabilidade do Fundo e/ou da Classe a serem incorridos no período de 90 (noventa) dias contados da data de apuração ou (ii) 0,5% (meio por cento) do Patrimônio Líquido da Classe na data de apuração. 10.3 O montante referente à Reserva de Caixa deverá ser mantido pelo Administrador de forma devidamente segregada no patrimônio da Classe e/ou do Fundo, em Ativos Financeiros. 10.4 Na hipótese de a Reserva de Caixa e/ou de a Reserva de Amortização deixar de atender ao enquadramento descrito na Cláusula 10.2.1 acima, o Administrador, por conta e ordem, deverá destinar os recursos da Classe e/ou do Fundo, conforme o caso, em moeda corrente nacional, para a recomposição da Reserva"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 61,
+     "clause": "Anexo, cl. 10.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "conforme o caso, das Cotas Subordinadas Mezanino C em questão; e (ii) a partir de 10 (dez) dias antes de cada data de pagamento de amortização ou Resgate (quando aplicável), manterá aplicado em Ativos Financeiros com liquidez diária o equivalente a, no mínimo, 100% (cem por cento) do valor futuro do pagamento da respectiva amortização ou Resgate de Cotas Seniores, das Cotas Subordinadas Mezanino A e das Cotas Subordinadas Mezanino B e, conforme o caso, das Cotas Subordinadas Mezanino C em questão. 10.2 Sempre observando a ordem de alocação de recursos prevista na Cláusula 9 acima, o Administrador deverá manter a Reserva de Caixa exclusivamente com os recursos da Classe, desde a Data de Subscrição Inicial até a liquidação da Classe, a qual será destinada exclusivamente ao pagamento dos montantes referentes às despesas e aos encargos de responsabilidade da Classe, incluindo-se a Taxa de Administração e a Taxa CONFIDENCIAL de Gestão de Gestão."
+    }
+   ],
    "legacy": {
     "value": "Maior de 90 dias de despesas e 0, 5% PL; pagamento 30% a 30 dias e 100% a 10 dias",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/10/2026, Anexo, cl. 10.2"
    }
   },
   "pdd": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Manual de provisão da administradora (Daycoval)",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Critério de provisão não localizado em trecho contínuo",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 52,
+     "clause": "Anexo, cl. 5.12",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "arteira da Classe devem ser calculados pelo Administrador, de acordo com a regulamentação vigente e a metodologia descrita no manual de PDD do Administrador, também disponível na sua página na rede mundial de computadores em: https://www.daycoval.com.br/investimentos/mercado- capitais/politicas-manuaisdocumentos . 5.13 O Índice de Liquidez Sênior deverá ser de, no mínimo, 1,00 (um inteiro) e será calculado em cada data de aquisição de Direitos Creditórios, pelo Administrador, conforme fórmula abaixo (“Índice de Liquidez Sênior”) para cada um dos “N” meses dentro do Horizonte de Liquidez: 𝐕𝐏𝐟𝐜 × 𝐅𝐏𝐬𝐞𝐧𝐢𝐨𝐫 + 𝐕𝐃 − (𝐍 × 𝐄𝐬𝐭𝐢𝐦𝐚𝐭𝐢𝐯𝐚𝐬 𝐝𝐞 𝐃𝐞𝐬𝐩𝐞𝐬𝐚𝐬) 𝐕𝐏𝐩𝐠𝐬𝐞𝐧𝐢𝐨𝐫 Onde: VPfc = Valor Presente a CDI das projeções de fluxo de caixa dos Direitos Creditórios. Com relação a uma data de aquisição e um índice de mês “N”, significa o valor presente agregado das projeções de fluxo de caixa dos Direitos Creditórios, considerando os fluxos de caixa com vencimento até"
+    }
+   ],
    "legacy": {
     "value": "Provisão pela metodologia do administrador; valor presente líquido de PDD integra cobertura",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "kept",
+    "why": ""
    }
   },
   "eval_triggers": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Índices desenquadrados; cota não paga em 2 dias úteis; dívida de cedente ≥ R$ 5 mi",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Eventos de avaliação sem lista localizada em trecho contínuo",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 64,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "co) Dias Úteis da ocorrência pelas Cedentes ao Administrador e Gestor; (x) caso seja verificado o desenquadramento dos Índices de Cobertura, dos Índices de Liquidez e dos Índices de Subordinação e/ou o desenquadramento dos demais Índices de Monitoramento, nos prazos determinados neste Regulamento ou, na sua ausência, em até 5 (cinco) Dias Úteis da data do desenquadramento em questão; (xi) não pagamento da amortização e/ou da remuneração, conforme previsto nos Apêndices, não sanado em até 2 (dois) Dias Úteis; (xii) a não observação, pelo Fundo, de, no mínimo 150 (cento e cinquenta) Grupos Econômicos de Devedores em até 45 (quarenta e cinco) Dias Úteis contados da data de integralização das Cotas; (xiii) caso o Patrimônio Líquido do Fundo fique em valor negativo por prazo superior a 01 (um) Dia Útil;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 64,
+     "clause": "Anexo",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "a, em até 5 (cinco) Dias Úteis da data do desenquadramento em questão; (xi) não pagamento da amortização e/ou da remuneração, conforme previsto nos Apêndices, não sanado em até 2 (dois) Dias Úteis; (xii) a não observação, pelo Fundo, de, no mínimo 150 (cento e cinquenta) Grupos Econômicos de Devedores em até 45 (quarenta e cinco) Dias Úteis contados da data de integralização das Cotas; (xiii) caso o Patrimônio Líquido do Fundo fique em valor negativo por prazo superior a 01 (um) Dia Útil; (xiv) caso não ocorra a composição e/ou recomposição da Reserva de Amortização e da Reserva de Caixa, desde não seja sanada em até 10 (dez) Dias Úteis contados da caracterização do referido evento;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 64,
+     "clause": "Anexo, cl. 13.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "ções previstas neste Regulamento e nos contratos do Fundo e da Classe; (viii) inadimplemento, por qualquer das Cedentes, de obrigação em valor igual ou superior a R$ 5.000.000,00 (cinco milhões de reais), atualizado monetariamente pelo IPCA, acumulado na menor periodicidade permitida por lei, a partir da 1ª (primeira) data de integralização de Cotas, a ser notificado pelas Cedentes ao Gestor e Administrador; (ix) caso haja o inadimplemento, por qualquer das Cedentes, de obrigação de natureza fiscal em valor igual ou superior a R$ 10.000.000,00 (dez milhões de reais), atualizado monetariamente pelo IPCA, acumulado na menor periodicidade permitida por lei, a partir da 1ª (primeira) data de integralização de Cotas, a ser notificado em até 5 (cinco) Dias Úteis da ocorrência pelas Cedentes ao Administrador e Gestor;"
+    }
+   ],
    "legacy": {
     "value": "Desenquadramentos, cross default de cedentes ≥ R$ 5 mi e falhas contratuais",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "kept",
+    "why": ""
    }
   },
   "liquidation": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Avaliação convertida pela AGC; falência ou recuperação de cedente; renúncia sem substituto",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Eventos de liquidação sem lista localizada em trecho contínuo",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 65,
+     "clause": "Anexo, cl. 13.8",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "(i) deliberação da Assembleia de Cotistas pela liquidação antecipada da Classe; (ii) deliberação, em Assembleia Geral de Cotistas, de que um Evento de Avaliação constitui um Evento de Liquidação Antecipada; (iii) renúncia do Administrador e do Gestor, sem que uma nova instituição assuma suas funções no prazo de até 60 (sessenta) dias; (iv) na hipótese de inabilitação ou suspensão da licença do Fundo perante a CVM; ou (v) (a) decretação de falência de qualquer das Cedentes; (b) pedido de autofalência formulado por qualquer das Cedentes; (c) pedido de falência de qualquer das Cedentes formulado por terceiros;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 65,
+     "clause": "Anexo, cl. 13.8",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "de inabilitação ou suspensão da licença do Fundo perante a CVM; ou (v) (a) decretação de falência de qualquer das Cedentes; (b) pedido de autofalência formulado por qualquer das Cedentes; (c) pedido de falência de qualquer das Cedentes formulado por terceiros; (d) pedido de recuperação judicial ou de recuperação extrajudicial de qualquer das Cedentes, (e) medida cautelar para requerer a antecipação total ou parcial dos efeitos do deferimento do CONFIDENCIAL processamento de/da recuperação judicial prevista no parágrafo décimo segundo do artigo 6º da Lei n.º 11.101, ou qualquer processo antecipatório ou similar, proposto pelas Cedentes, inclusive em outra jurisdição, independentemente de deferimento do respectivo pedido ou de sua concessão pelo juiz competente;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 65,
+     "clause": "Anexo, cl. 13.8",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "Evento de Avaliação constitui um Evento de Liquidação Antecipada; (iii) renúncia do Administrador e do Gestor, sem que uma nova instituição assuma suas funções no prazo de até 60 (sessenta) dias; (iv) na hipótese de inabilitação ou suspensão da licença do Fundo perante a CVM; ou (v) (a) decretação de falência de qualquer das Cedentes; (b) pedido de autofalência formulado por qualquer das Cedentes; (c) pedido de falência de qualquer das Cedentes formulado por terceiros;"
+    }
+   ],
    "legacy": {
     "value": "Desenquadramentos, cross default de cedentes ≥ R$ 5 mi e falhas contratuais",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/10/2026, Anexo, cl. 13.8"
    }
   },
   "revolving": {
@@ -485,15 +646,60 @@
    }
   },
   "amortization": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Mensal: sênior de dez/2028 a set/2029, por série; mezanino de abr a set/2029",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Cronograma definido no apêndice de cada série",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D5",
+     "document_id": "1188501",
+     "kind": "Regulamento",
+     "title": "Instrumento Particular de Alteração do Regulamento",
+     "date": "11/05/2026",
+     "page": 4,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1188501",
+     "excerpt": "Mínimo: Não há. Benchmark das Cotas CDI + 1,25% a.a. Corporativo | Interno (Remuneração): Amortização das Cotas: As Cotas Seniores 1ª Série serão amortizadas mensalmente, por meio de regime de caixa, nos dias: 15 de dezembro de 2028; 15 de janeiro de 2029; 15 de fevereiro de 2029; 15 de março de 2029; 15 de abril de 2029; 15 de maio de 2029. Data de Pagamento da Remuneração das Cotas: O pagamento da remuneração das Cotas Seniores 1ª Série irá ocorrer nos dias: 15 de agosto de 2026; 15 de novembro de 2026; 15 de fevereiro de 2027; 15 de maio de 2027; 15 de agosto de 2027; 15 de novembro de 2027; 15 de fevereiro de 2028; 15 de maio de 2028; 15 de agosto de 2028; 15 de novembro de 2028; 15 de fevereiro de 2029; 15 de maio de 2029. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Classes de Cotas."
+    },
+    {
+     "doc": "D5",
+     "document_id": "1188501",
+     "kind": "Regulamento",
+     "title": "Instrumento Particular de Alteração do Regulamento",
+     "date": "11/05/2026",
+     "page": 5,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1188501",
+     "excerpt": "ição Parcial / Montante Mínimo: Não há. Benchmark das Cotas (Remuneração): CDI + 1,26% a.a. Amortização das Cotas: As Cotas Seniores 2ª Série serão amortizadas mensalmente, por meio de regime de caixa após a amortização da totalidade Corporativo | Interno das Cotas Seniores, nos dias: 15 de março de 2029; 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029. Data de Pagamento da Remuneração das Cotas: O pagamento da remuneração das Cotas irá ocorrer nos dias: 15 de novembro de 2026; 15 de fevereiro de 2027; 15 de maio de 2027; 15 de agosto de 2027; 15 de novembro de 2027; 15 de fevereiro de 2028; 15 de maio de 2028; 15 de agosto de 2028; 15 de novembro de 2028; 15 de fevereiro de 2029; 15 de maio de 2029; 15 de agosto de 2029. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Classes de Cotas."
+    },
+    {
+     "doc": "D6",
+     "document_id": "1326561",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "22/09/2026",
+     "page": 6,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326561",
+     "excerpt": "ínimo: Não aplicável. Benchmark das Cotas Seniores (Remuneração): CDI + 1,25% a.a. Amortização das Cotas Seniores: O pagamento da amortização das Cotas Seniores da 1ª (primeira) emissão 3ª (terceira) Série irá ocorrer, por meio de regime de caixa, nos dias: 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029; 15 de setembro de 2029. Data de Pagamento da Remuneração das Cotas Seniores: O pagamento da remuneração das Cotas Seniores da 1ª (primeira) emissão 3ª (terceira) Série será feito em parcelas mensais e consecutivas, sempre no dia 15 (quinze) de cada mês, sem carência, a partir da Data de Emissão das Cotas Seniores, sendo o primeiro pagamento em 15 de outubro de 2026 e o último na Data de Vencimento das Cotas Seniores. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Subclasses de Cotas."
+    },
+    {
+     "doc": "D6",
+     "document_id": "1326561",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "22/09/2026",
+     "page": 8,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326561",
+     "excerpt": "ark das Cotas Subordinadas Mezanino A (Remuneração): CDI + 3,00% a.a. Amortização das Cotas Subordinadas Mezanino A: O pagamento da amortização das Cotas Subordinadas Mezanino A irá ocorrer nos dias: 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029; 15 de setembro de 2029. Data de Pagamento da Remuneração das Cotas Subordinadas Mezanino A: O pagamento da remuneração das Cotas Subordinadas Mezanino A será feito em parcelas mensais e consecutivas, sempre no dia 15 (quinze) de cada mês, sem carência, a partir da Data de Emissão das Cotas Subordinadas Mezanino A, sendo o primeiro pagamento em 15 de outubro de 2026 e o último na Data de Vencimento das Cotas Subordinadas Mezanino A. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Subclasses de Cotas."
+    }
+   ],
    "legacy": {
     "value": "Encargos/reservas → sênior → mezaninos → subordinada júnior → aquisições",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "kept",
+    "why": ""
    }
   },
   "admin_fee": {
@@ -545,34 +751,125 @@
    }
   },
   "perf_fee": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Não prevista",
+   "status": "absent",
    "unit": "text",
-   "reason": "Regulamento não fixa taxa de performance",
-   "sources": []
+   "reason": "A cláusula 6.4 veda a cobrança de taxa de performance, de ingresso e de saída",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 56,
+     "clause": "Anexo, cl. 6.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "fundos investidos, observadas as disposições da Política de Investimento do Fundo. CONFIDENCIAL 6.4 Não serão cobradas dos Cotistas quaisquer outras taxas, tais como taxa de performance, taxa de ingresso ou taxa de saída. 7 POLÍTICA DE INVESTIMENTO, AQUISIÇÃO DOS DIREITOS CREDITÓRIOS, ENQUADRAMENTO, CONCENTRAÇÃO E CRITÉRIOS DE ELEGIBILIDADE 7.1 A Classe terá como objetivo proporcionar aos Cotistas a valorização das Cotas de suas respectivas titularidades por meio da aplicação dos recursos da Classe, preponderantemente na aquisição dos Direitos Creditórios. 7.2 Nas aquisições de Direitos Creditórios pela Classe Única, como regra geral, cada operação de aquisição será considerada formalizada após a verificação cumulativa de atendimento de todas as etapas para aquisição de Direitos Creditórios, pelo Fundo, conforme descrito nos Contratos de Cessão e/ou Documentos Comprobatórios, conforme o caso, neste Regulamento, bem como mediante o pagamento, pela Classe, do Preço de Aquisição, conforme os termos e condições a serem previstas no respectivo Con"
+    }
+   ]
   },
   "target_senior": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "CDI + 1,25% a.a. (1ª e 3ª séries) e CDI + 1,26% a.a. (2ª)",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Meta definida no apêndice de cada série",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D5",
+     "document_id": "1188501",
+     "kind": "Regulamento",
+     "title": "Instrumento Particular de Alteração do Regulamento",
+     "date": "11/05/2026",
+     "page": 3,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1188501",
+     "excerpt": "acordo com a Política de Investimento do Fundo. Distribuição Parcial / Montante Mínimo: Não há. Benchmark das Cotas CDI + 1,25% a.a. Corporativo | Interno (Remuneração): Amortização das Cotas: As Cotas Seniores 1ª Série serão amortizadas mensalmente, por meio de regime de caixa, nos dias: 15 de dezembro de 2028; 15 de janeiro de 2029; 15 de fevereiro de 2029; 15 de março de 2029; 15 de abril de 2029; 15 de maio de 2029. Data de Pagamento da Remuneração das Cotas: O pagamento da remuneração das Cotas Seniores 1ª Série irá ocorrer nos dias: 15 de agosto de 2026; 15 de novembro de 2026; 15 de fevereiro de 2027; 15 de maio de 2027; 15 de agosto de 2027; 15 de novembro de 2027; 15 de fevereiro de 2028; 15 de maio de 2028; 15 de agosto de 2028; 15 de novembro de 2028; 15 de fevereiro de 2029; 15 de maio de 2029. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Classes de Cotas."
+    },
+    {
+     "doc": "D6",
+     "document_id": "1326561",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "22/09/2026",
+     "page": 6,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326561",
+     "excerpt": "imento do Fundo. Distribuição Parcial / Montante Mínimo: Não aplicável. Benchmark das Cotas Seniores (Remuneração): CDI + 1,25% a.a. Amortização das Cotas Seniores: O pagamento da amortização das Cotas Seniores da 1ª (primeira) emissão 3ª (terceira) Série irá ocorrer, por meio de regime de caixa, nos dias: 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029; 15 de setembro de 2029. Data de Pagamento da Remuneração das Cotas Seniores: O pagamento da remuneração das Cotas Seniores da 1ª (primeira) emissão 3ª (terceira) Série será feito em parcelas mensais e consecutivas, sempre no dia 15 (quinze) de cada mês, sem carência, a partir da Data de Emissão das Cotas Seniores, sendo o primeiro pagamento em 15 de outubro de 2026 e o último na Data de Vencimento das Cotas Seniores. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Subclasses de Cotas."
+    },
+    {
+     "doc": "D5",
+     "document_id": "1188501",
+     "kind": "Regulamento",
+     "title": "Instrumento Particular de Alteração do Regulamento",
+     "date": "11/05/2026",
+     "page": 5,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1188501",
+     "excerpt": "lítica de Investimento do Fundo. Distribuição Parcial / Montante Mínimo: Não há. Benchmark das Cotas (Remuneração): CDI + 1,26% a.a. Amortização das Cotas: As Cotas Seniores 2ª Série serão amortizadas mensalmente, por meio de regime de caixa após a amortização da totalidade Corporativo | Interno das Cotas Seniores, nos dias: 15 de março de 2029; 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029. Data de Pagamento da Remuneração das Cotas: O pagamento da remuneração das Cotas irá ocorrer nos dias: 15 de novembro de 2026; 15 de fevereiro de 2027; 15 de maio de 2027; 15 de agosto de 2027; 15 de novembro de 2027; 15 de fevereiro de 2028; 15 de maio de 2028; 15 de agosto de 2028; 15 de novembro de 2028; 15 de fevereiro de 2029; 15 de maio de 2029; 15 de agosto de 2029. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Classes de Cotas."
+    }
+   ],
    "legacy": {
     "value": "Sênior CDI + 1, 25%; A CDI + 3%; B CDI + 5%; C CDI + 2, 75%; júnior 100% CDI",
-    "decision": "regression",
-    "why": "Resposta anterior vem de anúncio de oferta, não do regulamento"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 11/05/2026, Apêndice"
    }
   },
   "target_mezz": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "A: CDI + 3,00%; B: CDI + 5,00%; C: CDI + 2,00% (1ª emissão) e CDI + 2,75% (2ª)",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Meta definida no apêndice de cada série",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D6",
+     "document_id": "1326561",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "22/09/2026",
+     "page": 8,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326561",
+     "excerpt": "as Cotas Subordinadas Mezanino A poderão não ser emitidas. Benchmark das Cotas Subordinadas Mezanino A (Remuneração): CDI + 3,00% a.a. Amortização das Cotas Subordinadas Mezanino A: O pagamento da amortização das Cotas Subordinadas Mezanino A irá ocorrer nos dias: 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029; 15 de setembro de 2029. Data de Pagamento da Remuneração das Cotas Subordinadas Mezanino A: O pagamento da remuneração das Cotas Subordinadas Mezanino A será feito em parcelas mensais e consecutivas, sempre no dia 15 (quinze) de cada mês, sem carência, a partir da Data de Emissão das Cotas Subordinadas Mezanino A, sendo o primeiro pagamento em 15 de outubro de 2026 e o último na Data de Vencimento das Cotas Subordinadas Mezanino A. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Subclasses de Cotas."
+    },
+    {
+     "doc": "D6",
+     "document_id": "1326561",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "22/09/2026",
+     "page": 10,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326561",
+     "excerpt": "as Cotas Subordinadas Mezanino B poderão não ser emitidas. Benchmark das Cotas Subordinadas Mezanino B (Remuneração): CDI + 5,00% a.a. Amortização das Cotas Subordinadas Mezanino B: O pagamento da amortização das Cotas Subordinadas Mezanino B irá ocorrer nos dias: 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029; 15 de setembro de 2029. Data de Pagamento da Remuneração das Cotas Subordinadas Mezanino B: O pagamento da remuneração das Cotas Subordinadas Mezanino B será feito em parcelas mensais e consecutivas, sempre no dia 15 (quinze) de cada mês, sem carência, a partir da Data de Emissão das Cotas Subordinadas Mezanino B, sendo o primeiro pagamento em 15 de outubro de 2026 e o último na Data de Vencimento das Cotas Subordinadas Mezanino B Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Subclasses de Cotas."
+    },
+    {
+     "doc": "D7",
+     "document_id": "1357973",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "22/10/2026",
+     "page": 8,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357973",
+     "excerpt": "o Fundo. Distribuição Parcial / Montante Mínimo: Não há. Benchmark das Cotas Subordinadas Mezanino C (Remuneração): CDI + 2,00% a.a. Amortização das Cotas: As Cotas Subordinadas Mezanino C serão amortizadas mensalmente, por meio de regime de caixa, nos dias: 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029; 15 de setembro de 2029. Data de Pagamento da Remuneração das Cotas: O pagamento da remuneração das Cotas Subordinadas Mezanino C irá ocorrer nos dias: 15 de dezembro de 2026; 15 de março de 2027;15 de junho de 2027; 15 de setembro de 2027; 15 de dezembro de 2027; 15 de março de 2028; 15 de junho de 2028; 15 de setembro de 2028; 15 de dezembro de 2028; 15 de março de 2029; 15 de junho de 2029; 15 de setembro de 2029. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Subclasses de Cotas."
+    },
+    {
+     "doc": "D6",
+     "document_id": "1326561",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "22/09/2026",
+     "page": 12,
+     "clause": "Apêndice",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326561",
+     "excerpt": "Distribuição Parcial / Não aplicável. Montante Mínimo: Benchmark das Cotas Subordinadas Mezanino C (Remuneração): CDI + 2,75% a.a. Amortização das Cotas Subordinadas Mezanino C: O pagamento da amortização das Cotas Subordinadas Mezanino C irá ocorrer nos dias: 15 de abril de 2029; 15 de maio de 2029; 15 de junho de 2029; 15 de julho de 2029; 15 de agosto de 2029; 15 de setembro de 2029. Data de Pagamento da Remuneração das Cotas Subordinadas Mezanino C: O pagamento da remuneração das Cotas Subordinadas Mezanino C irá ocorrer nos dias: 15 de dezembro de 2026; 15 de março de 2027; 15 de junho de 2027; 15 de setembro de 2027; 15 de dezembro de 2027; 15 de março de 2028; 15 de junho de 2028; 15 de setembro de 2028; 15 de dezembro de 2028; 15 de março de 2029; 15 de junho de 2029; 15 de setembro de 2029. Este Apêndice não constitui promessa de rendimentos, estabelecendo meramente critérios para distribuição de rendimentos entre as Cotas das diferentes Subclasses de Cotas."
+    }
+   ],
    "legacy": {
     "value": "Sênior CDI + 1, 25%; A CDI + 3%; B CDI + 5%; C CDI + 2, 75%; júnior 100% CDI",
-    "decision": "regression",
-    "why": "Resposta anterior vem de anúncio de oferta, não do regulamento"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Ata 22/09/2026, Apêndice"
    }
   },
   "administrator": {
@@ -645,11 +942,38 @@
    }
   },
   "servicer": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Judicial: Casillo e Bravo, Medina; extrajudicial: EBL, CPX, Solute e Uninova",
+   "status": "confirmed",
    "unit": "entity",
-   "reason": "Agente de cobrança não nomeado em trecho contínuo",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 2,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "prestação de tais serviços, que venha a ser contratada pelo Fundo. Risco” “Agentes de Significa o Casillo Advogados – Sociedade de Advogados, com sede Cobrança Judicial” na Cidade de Curitiba, Estado do Paraná, na Rua Lourenço Pinto, 500, CEP 80.010-160, inscrito no CNPJ sob o nº 03.842.506/0001-36 e o Bravo, Medina & Advogados Associados – Sociedade de Advogados, com sede na Cidade de Londrina, Estado do Paraná, na Avenida Presidente Castelo Branco, nº 695, Jardim Presidente, CEP 86.050-230, inscrito no CNPJ sob o nº 18.341.884/0001-03, responsáveis pela cobrança judicial dos Direitos Creditórios inadimplidos, nos termos dispostos neste Regulamento. “Agentes de Significa a EBL SOLUÇÕES FINANCEIRAS EM CRÉDITO E Cobrança COBRANÇA LTDA., tendo por nome fantasia Apex Soluções Financeiras Extrajudicial” em Crédito e Cobrança Ltda., sociedade limitada com sede na Cidade de Recife, Estado de Pernamb"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 3,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "Creditórios inadimplidos, nos termos dispostos neste Regulamento. “Agentes de Significa a EBL SOLUÇÕES FINANCEIRAS EM CRÉDITO E Cobrança COBRANÇA LTDA., tendo por nome fantasia Apex Soluções Financeiras Extrajudicial” em Crédito e Cobrança Ltda., sociedade limitada com sede na Cidade de Recife, Estado de Pernambuco, na Rua Alfredo Coutinho, nº 95, inscrita no CNPJ sob o nº 54.290.263/0001-01 (“EBL”), a CPX, a SOLUTE - SOLUCOES INTELIGENTES LTDA, sociedade limitada com sede na Cidade de Recife, Estado de Pernambuco, na Rua Antenor Navarro, nº 69, Sala 1001 SALA 1002 1003 1004 1005 SALA 1006, Gabriel Bacelar Offices, Graças, CEP 52.050-082, inscrita no CNPJ sob o nº 41.176.003/0001-68 (“Solute”) e a UNINOVA SOLUCOES EMPRESARIAIS LTDA, sociedade limitada com sede na Cidade do Rio de Janeiro, Estado do Rio de Janeiro, na Avenida Pastor Martin Luther King Junior, nº 00126, Bloco 9, Sala 625, Torre 2, Bloco 9, Sala 626 Torre 2,"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "investors": {
    "display": "Investidores profissionais",
