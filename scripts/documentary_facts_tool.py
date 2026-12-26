@@ -563,15 +563,19 @@ def build_update(cnpj: str, work: Path) -> tuple[str, str]:
         return report[0] + "\nA leitura publicada já usa os documentos mais recentes.", ""
     full = [d for d in fresh if (d.pages or 99) > NOTICE_PAGES]
     notices = [d for d in fresh if d not in full]
-    replaced = {doc_id for doc_id in cited if doc_id not in every or every[doc_id].classification in {"regulamento", "anexo"}} if full else set()
+    # The new text replaces the regulations cited, not an issuance document that is only missing from this machine.
+    issued = {doc["document_id"] for doc in published["documents"].values() if "emiss" in str(doc.get("kind", "")).casefold()}
+    replaced = {doc_id for doc_id in cited - issued if doc_id not in every or every[doc_id].classification in {"regulamento", "anexo"}} if full else set()
+    labels = cache["labels"]
     for doc in fresh:
-        report.append(f"Novo: {doc.kind} {doc.display_date} · id {doc.id} · {doc.pages or '?'} p.")
+        labels.setdefault(doc.id, f"D{len(labels) + 1}")  # citable even when no published passage is in it
+        report.append(f"Novo: {labels[doc.id]} · {doc.kind} {doc.display_date} · id {doc.id} · {doc.pages or '?'} p.")
     for doc in notices:
-        report.append(f"\n## Ato curto, leia inteiro (id {doc.id})\n{_clean(doc.text)[:6000]}")
+        report.append(f"\n## Ato curto, leia inteiro ({labels[doc.id]}, id {doc.id})\n{_clean(doc.text)[:6000]}")
 
     older = [every[doc_id] for doc_id in cited if doc_id in every and every[doc_id].classification in {"regulamento", "anexo"}]
     base = Tokens.of("\n".join(doc.folded for doc in older)) if older else None
-    labels, candidates_cache = cache["labels"], cache["candidates"]
+    candidates_cache = cache["candidates"]
     tokens: dict[str, Tokens] = {}
 
     def tokens_of(doc: Document) -> Tokens:
@@ -605,7 +609,7 @@ def build_update(cnpj: str, work: Path) -> tuple[str, str]:
             labels.setdefault(doc.id, f"D{len(labels) + 1}")
             candidates_cache[key] = {"row": row.id, "document_id": doc.id, "left": hit.left, "right": hit.right, "start": hit.left}
             refs.append(key)
-            wording = wording and hit.wording_only
+            wording = wording and hit.wording_only(fold(fact["display"]))
             for before, now in hit.changes:
                 notes.append(f"   {key} [{labels[doc.id]} p{doc.page_at(hit.left)}] antes «{_brief(before)}» agora «{_brief(now)}»")
         answer = _answer_line(row.id, fact, refs)

@@ -3,17 +3,24 @@
  "cnpj": "47424724000126",
  "name": "MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS NÃO PADRONIZADOS",
  "fund_type": "Duplicatas/multicedente",
- "reviewed_at": "2026-10-13T20:32:22Z",
+ "reviewed_at": "2026-12-25T21:43:31Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
+   "document_id": "1396528",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "18/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528"
+  },
+  "D2": {
    "document_id": "917703",
    "kind": "Regulamento",
    "title": "Regulamento",
    "date": "05/06/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703"
   },
-  "D2": {
+  "D3": {
    "document_id": "353843",
    "kind": "Instrumento de emissão",
    "title": "Instrumento Particular de Constituição/Encerramento do Fundo",
@@ -37,14 +44,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 28,
-     "clause": "Anexo, cl. 7.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "cterísticas dos Direitos Creditórios 7.1 Os Direitos Creditórios a serem adquiridos pela Classe serão representados por títulos oriundos da atuação de Cedentes nos segmentos Agro, Indústria ou Comércio, com foco em carteira de recebíveis, nos termos das “Regras e Procedimentos de Administração e Gestão de Recursos de Terceiros” da Anbima para Classificação de FIDCs. (a) A Classe não poderá adquirir direitos creditórios não-padronizados, conforme definidos no artigo 2º, caput, XIII, do Anexo Normativo II à Resolução CVM nº 175/22. (b) Não é permitido à Classe adquirir Direitos Creditórios não performados, ou seja, Direitos Creditórios cuja exigibilidade ainda dependa de contraprestação pelos respectivos Cedentes. (c) Os Direitos Creditórios a serem adquiridos pela Classe poderão contar com garantias reais ou fidejussórias, prestadas pelos respectivos Devedores ou por terceiros. 7.2 A cessão dos Direitos Creditórios à Classe será definitiva, irrevogável e irretratável e transferirá à Classe todos os direitos, garantias, privilégios, preferências, prerrogativas e ações relacionados aos Direitos Creditórios Cedidos, mantendo-se inalterados os demais elementos da relação obrigacional. (a) Os Direitos Creditórios poder"
+     "date": "18/11/2026",
+     "page": 18,
+     "clause": "cl. 3.1.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "3.2. Características dos Direitos Creditórios 3.2.1. Os Direitos Creditórios a serem adquiridos pela Classe são exclusivamente representados por títulos oriundos da atuação dos Cedentes nos segmentos Agro, Indústria ou Comércio, com foco em carteira de recebíveis (“Direitos Creditórios”). 3.2.2. Os Direitos Creditórios poderão ser adquiridos pela Classe, por meio de aquisição no mercado primário ou no mercado secundário, seja privado, em bolsa de valores, balcão organizado ou não organizado, observado o disposto na legislação aplicável. Página 18 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 3.2.3. A Classe não poderá adquirir direitos creditórios não-padronizados, conforme definidos no artigo 2º, inciso XIII, do Anexo Normativo II da Resolução CVM 175. 3.2.4. A Classe não poderá adquirir Direitos Creditórios não performados, ou seja, Direitos Creditórios cuja exigibilidade ainda dependa de contraprestação pelos respectivos Cedentes. 3.2.5. Os Direitos Creditórios poderão contar com garantias reais ou fidejussórias, prestadas pelos respectivos Devedores ou por terceiros. 3.2.6. A cessão dos Direitos Creditórios à Classe será definitiva, irrevogável e irretratável e transferirá à Classe todos os direitos, garantias, privilégios, preferências, prerrogativas e ações relacionados aos Direitos Creditórios, mantendo-se inalterados os demais elementos da relação obrigacional. 3.2.7. Os Direitos Creditórios poderão ser"
     }
    ],
    "legacy": {
@@ -61,14 +68,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 28,
-     "clause": "Anexo, cl. 7.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "cterísticas dos Direitos Creditórios 7.1 Os Direitos Creditórios a serem adquiridos pela Classe serão representados por títulos oriundos da atuação de Cedentes nos segmentos Agro, Indústria ou Comércio, com foco em carteira de recebíveis, nos termos das “Regras e Procedimentos de Administração e Gestão de Recursos de Terceiros” da Anbima para Classificação de FIDCs. (a) A Classe não poderá adquirir direitos creditórios não-padronizados, conforme definidos no artigo 2º, caput, XIII, do Anexo Normativo II à Resolução CVM nº 175/22. (b) Não é permitido à Classe adquirir Direitos Creditórios não performados, ou seja, Direitos Creditórios cuja exigibilidade ainda dependa de contraprestação pelos respectivos Cedentes. (c) Os Direitos Creditórios a serem adquiridos pela Classe poderão contar com garantias reais ou fidejussórias, prestadas pelos respectivos Devedores ou por terceiros. 7.2 A cessão dos Direitos Creditórios à Classe será definitiva, irrevogável e irretratável e transferirá à Classe todos os direitos, garantias, privilégios, preferências, prerrogativas e ações relacionados aos Direitos Creditórios Cedidos, mantendo-se inalterados os demais elementos da relação obrigacional. (a) Os Direitos Creditórios poder"
+     "date": "18/11/2026",
+     "page": 18,
+     "clause": "cl. 3.1.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "3.2. Características dos Direitos Creditórios 3.2.1. Os Direitos Creditórios a serem adquiridos pela Classe são exclusivamente representados por títulos oriundos da atuação dos Cedentes nos segmentos Agro, Indústria ou Comércio, com foco em carteira de recebíveis (“Direitos Creditórios”). 3.2.2. Os Direitos Creditórios poderão ser adquiridos pela Classe, por meio de aquisição no mercado primário ou no mercado secundário, seja privado, em bolsa de valores, balcão organizado ou não organizado, observado o disposto na legislação aplicável. Página 18 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 3.2.3. A Classe não poderá adquirir direitos creditórios não-padronizados, conforme definidos no artigo 2º, inciso XIII, do Anexo Normativo II da Resolução CVM 175. 3.2.4. A Classe não poderá adquirir Direitos Creditórios não performados, ou seja, Direitos Creditórios cuja exigibilidade ainda dependa de contraprestação pelos respectivos Cedentes. 3.2.5. Os Direitos Creditórios poderão contar com garantias reais ou fidejussórias, prestadas pelos respectivos Devedores ou por terceiros. 3.2.6. A cessão dos Direitos Creditórios à Classe será definitiva, irrevogável e irretratável e transferirá à Classe todos os direitos, garantias, privilégios, preferências, prerrogativas e ações relacionados aos Direitos Creditórios, mantendo-se inalterados os demais elementos da relação obrigacional. 3.2.7. Os Direitos Creditórios poderão ser"
     }
    ],
    "legacy": {
@@ -84,14 +91,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 28,
-     "clause": "Anexo, cl. 7.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "cterísticas dos Direitos Creditórios 7.1 Os Direitos Creditórios a serem adquiridos pela Classe serão representados por títulos oriundos da atuação de Cedentes nos segmentos Agro, Indústria ou Comércio, com foco em carteira de recebíveis, nos termos das “Regras e Procedimentos de Administração e Gestão de Recursos de Terceiros” da Anbima para Classificação de FIDCs. (a) A Classe não poderá adquirir direitos creditórios não-padronizados, conforme definidos no artigo 2º, caput, XIII, do Anexo Normativo II à Resolução CVM nº 175/22. (b) Não é permitido à Classe adquirir Direitos Creditórios não performados, ou seja, Direitos Creditórios cuja exigibilidade ainda dependa de contraprestação pelos respectivos Cedentes. (c) Os Direitos Creditórios a serem adquiridos pela Classe poderão contar com garantias reais ou fidejussórias, prestadas pelos respectivos Devedores ou por terceiros. 7.2 A cessão dos Direitos Creditórios à Classe será definitiva, irrevogável e irretratável e transferirá à Classe todos os direitos, garantias, privilégios, preferências, prerrogativas e ações relacionados aos Direitos Creditórios Cedidos, mantendo-se inalterados os demais elementos da relação obrigacional. (a) Os Direitos Creditórios poder"
+     "date": "18/11/2026",
+     "page": 18,
+     "clause": "cl. 3.1.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "3.2. Características dos Direitos Creditórios 3.2.1. Os Direitos Creditórios a serem adquiridos pela Classe são exclusivamente representados por títulos oriundos da atuação dos Cedentes nos segmentos Agro, Indústria ou Comércio, com foco em carteira de recebíveis (“Direitos Creditórios”). 3.2.2. Os Direitos Creditórios poderão ser adquiridos pela Classe, por meio de aquisição no mercado primário ou no mercado secundário, seja privado, em bolsa de valores, balcão organizado ou não organizado, observado o disposto na legislação aplicável. Página 18 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 3.2.3. A Classe não poderá adquirir direitos creditórios não-padronizados, conforme definidos no artigo 2º, inciso XIII, do Anexo Normativo II da Resolução CVM 175. 3.2.4. A Classe não poderá adquirir Direitos Creditórios não performados, ou seja, Direitos Creditórios cuja exigibilidade ainda dependa de contraprestação pelos respectivos Cedentes. 3.2.5. Os Direitos Creditórios poderão contar com garantias reais ou fidejussórias, prestadas pelos respectivos Devedores ou por terceiros. 3.2.6. A cessão dos Direitos Creditórios à Classe será definitiva, irrevogável e irretratável e transferirá à Classe todos os direitos, garantias, privilégios, preferências, prerrogativas e ações relacionados aos Direitos Creditórios, mantendo-se inalterados os demais elementos da relação obrigacional. 3.2.7. Os Direitos Creditórios poderão ser"
     }
    ],
    "legacy": {
@@ -100,21 +107,21 @@
    }
   },
   "debtor": {
-   "display": "Devedores dos títulos cedidos, adimplentes perante o fundo",
+   "display": "Devedores dos títulos cedidos, adimplentes perante a classe",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 29,
-     "clause": "Anexo, cl. 8.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "dos Direitos Creditórios Cedidos, podendo subcontratar prestadores de serviços. 8. CRITÉRIOS DE ELEGIBILIDADE 8.1 A Classe somente poderá adquirir Direitos Creditórios que atendam aos seguintes Critérios de Elegibilidade, a serem verificados pela Gestora, de forma definitiva, na respectiva Data de Aquisição: (a) os Direitos Creditórios deverão ser representados em moeda corrente nacional; (b) tenham sido legalmente constituídos, sejam certos, válidos, exigíveis e líquidos no vencimento; (c) não estejam vencidos e/ou pendentes de pagamento na respectiva Data de Aquisição; (d) não sejam devidos por Devedores que estejam inadimplentes perante o Fundo; (e) estejam amparados pelos respectivos Documentos Comprobatórios;"
+     "date": "18/11/2026",
+     "page": 19,
+     "clause": "cl. 3.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "dos Direitos Creditórios, nem tampouco pela solvência dos Devedores. 3.3. Critérios de Elegibilidade 3.3.1. A Classe somente poderá adquirir os Direitos Creditórios que atendam cumulativamente, na respectiva Data de Aquisição e Pagamento, aos seguintes Critérios de Elegibilidade, conforme aplicável: i. os Direitos Creditórios deverão ser representados em moeda corrente nacional; Página 19 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 ii. os Direitos Creditórios tenham sido legalmente constituídos e sejam certos, válidos, exigíveis e líquidos no vencimento; iii. os Direitos Creditórios não estejam vencidos e/ou pendentes de pagamento na respectiva Data de Aquisição e Pagamento; iv. os Direitos Creditórios não sejam devidos por Devedores que estejam inadimplentes perante a Classe; v. os Direitos Creditórios estejam amparados pelos respectivos Documentos Comprobatórios; e vi."
     }
    ],
    "legacy": {
@@ -123,49 +130,109 @@
    }
   },
   "recourse": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Com ou sem coobrigação; cedente responde pela existência do crédito",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Coobrigação definida em cada contrato de cessão, sem regra no anexo",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1396528",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/11/2026",
+     "page": 19,
+     "clause": "cl. 3.2.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "s elementos da relação obrigacional. 3.2.7. Os Direitos Creditórios poderão ser adquiridos pela Classe com ou sem coobrigação dos respectivos Cedentes ou de terceiros, sendo cada Cedente responsável pela existência dos Direitos Creditórios cedidos, nos termos do artigo 295 do Código Civil. 3.2.8. A aquisição dos Direitos Creditórios pela Classe deverá ser realizada em moeda corrente nacional, se for caso, mediante liquidação na B3, transferência eletrônica disponível ou outra forma autorizada pelo BACEN, diretamente à Cedente, observadas as regras da B3, conforme aplicável. 3.2.9. Os Direitos Creditórios deverão observar os Critérios de elegibilidade, bem como contar com Documentos Comprobatórios que evidenciem sua existência e validade e serão, conforme o caso, registrados em Entidade Registradora ou entregues ao Custodiante em cada Data de Aquisição e Pagamento. 3.2.10. É permitida a aquisição de Direitos Creditórios originados ou cedidos pela Administradora, pela Gestora, pelo Custodiante, pela Consultoria Especializada, pela Entidade Registradora ou por partes a qualquer um deles relacionadas, tais como definidas pelas regras contábeis que tratam desse assunto. 3.2.11."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "eligibility": {
-   "display": "Em reais; válidos e não vencidos; devedor adimplente; documentação",
+   "display": "Em reais; válidos e não vencidos; vencimento ≥ 2 DU; devedor adimplente",
    "status": "confirmed",
    "unit": "list",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 29,
-     "clause": "Anexo, cl. 8.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "dos Direitos Creditórios Cedidos, podendo subcontratar prestadores de serviços. 8. CRITÉRIOS DE ELEGIBILIDADE 8.1 A Classe somente poderá adquirir Direitos Creditórios que atendam aos seguintes Critérios de Elegibilidade, a serem verificados pela Gestora, de forma definitiva, na respectiva Data de Aquisição: (a) os Direitos Creditórios deverão ser representados em moeda corrente nacional; (b) tenham sido legalmente constituídos, sejam certos, válidos, exigíveis e líquidos no vencimento; (c) não estejam vencidos e/ou pendentes de pagamento na respectiva Data de Aquisição; (d) não sejam devidos por Devedores que estejam inadimplentes perante o Fundo; (e) estejam amparados pelos respectivos Documentos Comprobatórios;"
+     "date": "18/11/2026",
+     "page": 19,
+     "clause": "cl. 3.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "dos Direitos Creditórios, nem tampouco pela solvência dos Devedores. 3.3. Critérios de Elegibilidade 3.3.1. A Classe somente poderá adquirir os Direitos Creditórios que atendam cumulativamente, na respectiva Data de Aquisição e Pagamento, aos seguintes Critérios de Elegibilidade, conforme aplicável: i. os Direitos Creditórios deverão ser representados em moeda corrente nacional; Página 19 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 ii. os Direitos Creditórios tenham sido legalmente constituídos e sejam certos, válidos, exigíveis e líquidos no vencimento; iii. os Direitos Creditórios não estejam vencidos e/ou pendentes de pagamento na respectiva Data de Aquisição e Pagamento; iv. os Direitos Creditórios não sejam devidos por Devedores que estejam inadimplentes perante a Classe; v. os Direitos Creditórios estejam amparados pelos respectivos Documentos Comprobatórios; e vi."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1396528",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/11/2026",
+     "page": 20,
+     "clause": "cl. 3.3.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "Creditórios estejam amparados pelos respectivos Documentos Comprobatórios; e vi. os Direitos Creditórios tenham prazo mínimo de vencimento igual a 2 (dois) Dias Úteis contados da respectiva data de ingresso na Classe. 3.3.2. A Gestora será a instituição responsável por verificar e validar, de forma individualizada e integral, até a Data de Aquisição e Pagamento, o atendimento dos Direitos Creditórios aos Critérios de Elegibilidade. 3.3.3. No processo de verificação e de validação dos Critérios de Elegibilidade, é permitida à Gestora a adoção de sistemas específicos, inclusive por meio eletrônico, desde que tais sistemas satisfaçam os objetivos das normas vigentes e os procedimentos sejam passíveis de verificação, sendo que a referida utilização não isenta a Gestora de sua responsabilidade no que tange à verificação referente aos Critérios de Elegibilidade. 3.3.4. Para fins da verificação e validação dos Critérios de Elegibilidade pela Gestora, será considerado o Patrimônio Líquido da Classe do Dia Útil imediatamente anterior à Data de Aquisição e Pagamento. 3.3.5."
     }
    ],
    "legacy": {
     "value": "Adimplentes; devedor sem atraso no fundo; lastro; vencimento mínimo 2 DU.",
-    "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/06/2025, Anexo, cl. 8.1"
+    "decision": "kept",
+    "why": ""
    }
   },
   "debtor_limit": {
-   "display": "Não previsto",
-   "status": "absent",
+   "display": "Sem limite: até 100% do PL em um mesmo devedor",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Anexo não fixa limite de concentração por devedor",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1396528",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/11/2026",
+     "page": 21,
+     "clause": "cl. 3.6.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "% (sessenta e sete por cento) do seu Patrimônio Líquido em Direitos Creditórios conforme Resolução CMN 5.111. 3.6.2. Considerando que a Classe é destinada exclusivamente a Investidores Profissionais, nos termos do inciso II do §7º do artigo 45 do Anexo Normativo II da Resolução CVM 175, a Classe poderá ter até 100% (cem por cento) de seu Patrimônio Líquido alocado em Direitos Creditórios devidos por um mesmo Devedor ou de responsabilidade ou coobrigação de Devedores de um mesmo Grupo Econômico. 3.6.3. A Classe não está sujeita a limites de concentração de Direitos Creditórios por Cedente ou por Sacado. 3.7. Outras disposições relativas à Política de Investimentos 3.7.1. A Classe poderá realizar aplicações que coloquem em risco parte ou a totalidade de seu patrimônio. A Carteira e, por consequência, o patrimônio da Classe, estão sujeitos a diversos riscos, conforme descritos no Complemento II. O investidor, antes de investir nas Cotas, deve ler cuidadosamente os fatores de risco discriminados neste Anexo. 3.7.2. É vedada qualquer forma de antecipação de recursos pela Classe aos Devedores para posterior reembolso pela Classe. 3.7.3."
+    }
+   ],
+   "value": 100.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "assignor_limit": {
-   "display": "Não previsto",
-   "status": "absent",
+   "display": "Sem limite de concentração por cedente",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Anexo não fixa limite de concentração por cedente",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1396528",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/11/2026",
+     "page": 21,
+     "clause": "cl. 3.6.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "% (sessenta e sete por cento) do seu Patrimônio Líquido em Direitos Creditórios conforme Resolução CMN 5.111. 3.6.2. Considerando que a Classe é destinada exclusivamente a Investidores Profissionais, nos termos do inciso II do §7º do artigo 45 do Anexo Normativo II da Resolução CVM 175, a Classe poderá ter até 100% (cem por cento) de seu Patrimônio Líquido alocado em Direitos Creditórios devidos por um mesmo Devedor ou de responsabilidade ou coobrigação de Devedores de um mesmo Grupo Econômico. 3.6.3. A Classe não está sujeita a limites de concentração de Direitos Creditórios por Cedente ou por Sacado. 3.7. Outras disposições relativas à Política de Investimentos 3.7.1. A Classe poderá realizar aplicações que coloquem em risco parte ou a totalidade de seu patrimônio. A Carteira e, por consequência, o patrimônio da Classe, estão sujeitos a diversos riscos, conforme descritos no Complemento II. O investidor, antes de investir nas Cotas, deve ler cuidadosamente os fatores de risco discriminados neste Anexo. 3.7.2. É vedada qualquer forma de antecipação de recursos pela Classe aos Devedores para posterior reembolso pela Classe. 3.7.3."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "term_max": {
    "display": "Não previsto",
@@ -180,32 +247,21 @@
    }
   },
   "allocation": {
-   "display": "≥ 67% do PL em direitos cedidos após 180 dias",
+   "display": "≥ 67% do PL (tributário) e 50% (regulatório) após 180 dias",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 1,
-     "clause": "cl. 1.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "ra prestar os serviços de cobrança de Direitos Creditórios Cedidos vencidos e não pagos. “Alocação Mínima” Percentual mínimo de 67% (sessenta e sete por cento) do Patrimônio Líquido em Direitos Creditórios cedidos). “ANBIMA” Associação Brasileira das Entidades dos Mercados Financeiro e de Capitais. “Anexo” Anexo descritivo da Classe, o qual é parte integrante do Regulamento. “Assembleia” Assembleia geral ou especial de cotistas, ordinária ou extraordinária. “Ativos Financeiros de Ativos financeiros que poderão integrar a carteira da Classe, Liquidez” conforme definidos no Anexo. 1 Regulamento Parte Geral MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS “Auditor Independente” Empresa de auditoria independente registrada na CVM contratada pela Administradora, em nome do Fundo, para prestar os serviços de auditoria das demonstrações contábeis do Fundo. “B3” B3 S.A."
-    },
-    {
-     "doc": "D1",
-     "document_id": "917703",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 26,
-     "clause": "Anexo, cl. 6.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "o disposto nas cláusulas ¨Direitos Creditórios¨ e ¨Critérios de Elegibilidade¨ do presente Anexo. 6.2 Após 180 (cento e oitenta) dias contados da Data de Início do Fundo, a Classe deverá observar a Alocação Mínima. 6.2.1 A Classe somente poderá adquirir os Direitos Creditórios que atendam, cumulativamente, aos Critérios de Elegibilidade, na respectiva Data de Aquisição. 6.3 O remanescente do Patrimônio Líquido que não for aplicado em Direitos Creditórios Cedidos poderá ser mantido em moeda corrente nacional ou aplicado nos seguintes Ativos Financeiros de Liquidez: (a) títulos públicos federais; (b) ativos financeiros de renda fixa de emissão ou Coobrigação de instituições financeiras; (c) operações compromissadas com lastro nos Ativos Financeiros de Liquidez referidos nas alíneas (a) e (b) acima;"
+     "date": "18/11/2026",
+     "page": 21,
+     "clause": "cl. 3.6",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "orizadas à prestação desse serviço pelo BACEN ou pela CVM. 3.6. Limites de Composição e Concentração 3.6.1. Decorridos 180 (cento e oitenta) dias do início de suas atividades, a Classe deverá manter alocado, para fins regulatórios, no mínimo, 50% (cinquenta por cento) do seu Patrimônio Líquido em Direitos Creditórios conforme Resolução CVM 175. De forma paralela, decorridos os mesmos 180 (cento e oitenta) dias do início de suas atividades, a Classe deverá manter alocado, para fins tributários, no mínimo 67% (sessenta e sete por cento) do seu Patrimônio Líquido em Direitos Creditórios conforme Resolução CMN 5.111. 3.6.2. Considerando que a Classe é destinada exclusivamente a Investidores Profissionais, nos termos do inciso II do §7º do artigo 45 do Anexo Normativo II da Resolução CVM 175, a Classe poderá ter até 100% (cem por cento) de seu Patrimônio Líquido alocado em Direitos Creditórios devidos por um mesmo Devedor ou de responsabilidade ou coobrigação de Devedores de um mesmo Grupo Econômico. 3.6.3. A Classe não está sujeita a limites de concentração de Direitos Creditórios por Cedente ou por Sacado. 3.7."
     }
    ],
    "value": 67.0,
@@ -216,21 +272,21 @@
    }
   },
   "quota_structure": {
-   "display": "Classe única de cotas",
+   "display": "Subclasse única de cotas",
    "status": "confirmed",
    "unit": "enum",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 2,
-     "clause": "cl. 1.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "nos termos do respectivo Contrato de Cessão. “Classe” Classe única de Cotas. Uma vez que o Fundo é constituído com classe única de Cotas, todas as referências à Classe no Regulamento serão entendidas como referências ao Fundo e vice-versa. “Consultoria Especializada” Consultoria a que venha a ser pela Gestora, em nome do Fundo, para realizar atividades relacionadas à análise, seleção, aquisição e substituição de Direitos Creditórios que comporão a carteira do Fundo. “Conta Vinculada” Conta especial de titularidade de cada Cedente, movimentada pelo Custodiante, na qual serão recebidos os recursos decorrentes do pagamento dos Direitos Creditórios Cedidos. “Contrato de Cessão” Contrato celebrado entre o Fundo e cada Cedente, no qual serão estabelecidos os termos e condições para a cessão dos Direitos Creditórios, incluindo a eventual Coobrigação. “Coobrigação” (e termos Obrigação contratual ou qualquer outro mecanismo por meio do qual corre"
+     "date": "18/11/2026",
+     "page": 15,
+     "clause": "cl. 1.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "ução CVM 30, constituindo-se em classe restrita nos termos do artigo 111 da Parte Geral da Resolução CVM 175. 1.5. Regime de Subclasses: A Classe será composta por Subclasse única de Cotas. 1.5.1. Capital Autorizado: Encerrada a primeira emissão de Cotas, poderão ser emitidas novas Cotas, a qualquer tempo, a critério da Gestora, sem a necessidade de aprovação da Assembleia de Cotistas e sem limite de valor, desde que (i) nenhum Evento de Avaliação, Evento de Liquidação ou Evento de Verificação tenha ocorrido e esteja em curso; e (ii) a nova emissão não implique o desenquadramento do percentual mínimo de alocação em Direitos Creditórios previsto na Política de Investimentos. 1.5.2. Direito de Preferência: Salvo se estabelecido de maneira contrária pela Assembleia de Cotistas ou pelo Ato Conjunto dos Prestadores Essenciais, os Cotistas não terão qualquer direito de preferência para a subscrição de Cotas em novas emissões. 1.5.3."
     }
    ],
    "legacy": {
@@ -260,21 +316,32 @@
    "sources": []
   },
   "reserve": {
-   "display": "Reserva de encargos; desenquadramento é evento de avaliação",
+   "display": "Reserva de 6 meses de despesas; desenquadramento é evento de avaliação",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 40,
-     "clause": "Anexo, cl. 16.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO 16.1 A Classe poderá ser liquidada por deliberação da Assembleia. 16.2 São considerados Eventos de Avaliação: (a) rebaixamento da classificação de risco das Cotas ou mais níveis abaixo da classificação de risco originalmente atribuída pela Agência Classificadora de Risco, se houver; (b) desenquadramento da Reserva de Encargos; e 20 Anexo MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS (c) aquisição de Direitos Creditórios em desacordo com a política de investimento da Classe, incluindo os Critérios de Elegibilidade. 16.2.1 Na ocorrência de qualquer Evento de Avaliação, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas e o pagamento do resgate das Cotas; (b) comunicará tal fato à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios;"
+     "date": "18/11/2026",
+     "page": 13,
+     "clause": "cl. 5.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "ata da 1ª Integralização até a liquidação da Classe, observada a ordem de alocação de recursos prevista no Anexo I, reserva equivalente à estimativa do valor necessário para o pagamento dos encargos do Fundo referentes aos 6 (seis) meses subsequentes (“Reserva de Despesas”), cujos recursos serão mantidos contabilizados em disponibilidades. Os procedimentos aqui descritos não constituem promessa ou garantia, por parte da Administradora, de que haverá recursos suficientes para a constituição ou a recomposição da Reserva de Despesas, representando apenas um objetivo a ser perseguido. Página 13 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 6. DIVULGAÇÃO DE INFORMAÇÕES 6.1. As informações periódicas e eventuais do Fundo, incluindo informações sobre o Fundo, a Classe e os ativos integrantes da Carteira, serão divulgadas e estarão disponíveis aos Cotistas nos Sites da Administradora e da Gestora, nos endereços https://vortx.com.br/investidor/fundos-investimento e cataliseinvestimentos.com. 6.2."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1396528",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/11/2026",
+     "page": 27,
+     "clause": "cl. 10.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "ou perda reconhecida. 10. EVENTOS DE AVALIAÇÃO, EVENTOS DE LIQUIDAÇÃO 10.1. Eventos de Avaliação 10.1.1. As seguintes hipóteses são consideradas Eventos de Avaliação: (i) rebaixamento da classificação de risco das Cotas em um ou mais níveis abaixo da classificação de risco originalmente atribuída pela Agência Classificadora de Risco, se houver; (ii) desenquadramento da Reserva de Despesas; e (iii) aquisição de Direitos Creditórios em desacordo com a Política de Investimentos, incluindo os Critérios de Elegibilidade. Página 27 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 10.1.2. Na ocorrência de qualquer Evento de Avaliação, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas e o pagamento do resgate das Cotas; (b) comunicará tal fato à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios; e (c) convocará a Assembleia Especial de Cotistas para deliberar se o Evento de Avaliação constitui um Evento de Liquidação. 10.1.3."
     }
    ],
    "legacy": {
@@ -283,21 +350,21 @@
    }
   },
   "pdd": {
-   "display": "Manual de provisão para perdas da administradora",
+   "display": "Instrução CVM 489 e manual da administradora",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 13,
-     "clause": "cl. 8.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "idez integrantes da carteira da Classe serão calculadas pela Administradora, de acordo com a regulamentação vigente e a metodologia descrita no manual de provisão para perdas da Administradora, também disponível na sua página na rede mundial de computadores. 8.4 O Patrimônio Líquido será equivalente ao valor das Disponibilidades, acrescido do valor dos Direitos Creditórios Cedidos, deduzidas as exigibilidades e as provisões do Fundo. 8.5 As Cotas terão o seu valor calculado, todo Dia Útil, nos termos do Anexo. Patrimônio Líquido Negativo 8.6 Caso verifique, a qualquer tempo, que o Patrimônio Líquido está negativo, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas e o pagamento do resgate das Cotas; (b) comunicará a verificação do Patrimônio Líquido negativo à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios;"
+     "date": "18/11/2026",
+     "page": 27,
+     "clause": "cl. 9",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "rios e dos Ativos Financeiros integrantes da Carteira. 9. METODOLOGIA DE AVALIAÇÃO DOS ATIVOS DA CLASSE 9.1. Os Direitos Creditórios e Ativos Financeiros que compõem a Carteira da Classe terão seus valores calculados todo Dia Útil conforme a metodologia de avaliação descrita no manual da Administradora ou, ainda, nos manuais do Custodiante, disponíveis nos seus respectivos websites. 9.2. As provisões para perdas e as perdas havidas com Direitos Creditórios ou com os Ativos Financeiros integrantes da Carteira serão, respectivamente, efetuadas ou reconhecidas nos termos da Instrução CVM 489, bem como das demais regulamentações aplicáveis. Desta forma, o valor do saldo dos Direitos Creditórios e/ou Ativos Financeiros será reduzido pelo valor da provisão efetuada ou perda reconhecida. 10. EVENTOS DE AVALIAÇÃO, EVENTOS DE LIQUIDAÇÃO 10.1. Eventos de Avaliação 10.1.1. As seguintes hipóteses são consideradas Eventos de Avaliação: (i) rebaixamento da classificação de risco das Cotas em um ou mais níveis abaixo da classificação de risco originalmente atribuída pela Agência Classificadora de Risco, se houver; (ii) desenquadramento da Reserva de Despesas;"
     }
    ],
    "legacy": {
@@ -306,21 +373,21 @@
    }
   },
   "eval_triggers": {
-   "display": "Rating rebaixado, reserva de encargos desenquadrada, compra fora da política",
+   "display": "Rating rebaixado; reserva desenquadrada; compra fora da política",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 40,
-     "clause": "Anexo, cl. 16.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO 16.1 A Classe poderá ser liquidada por deliberação da Assembleia. 16.2 São considerados Eventos de Avaliação: (a) rebaixamento da classificação de risco das Cotas ou mais níveis abaixo da classificação de risco originalmente atribuída pela Agência Classificadora de Risco, se houver; (b) desenquadramento da Reserva de Encargos; e 20 Anexo MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS (c) aquisição de Direitos Creditórios em desacordo com a política de investimento da Classe, incluindo os Critérios de Elegibilidade. 16.2.1 Na ocorrência de qualquer Evento de Avaliação, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas e o pagamento do resgate das Cotas; (b) comunicará tal fato à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios;"
+     "date": "18/11/2026",
+     "page": 27,
+     "clause": "cl. 10.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "ou perda reconhecida. 10. EVENTOS DE AVALIAÇÃO, EVENTOS DE LIQUIDAÇÃO 10.1. Eventos de Avaliação 10.1.1. As seguintes hipóteses são consideradas Eventos de Avaliação: (i) rebaixamento da classificação de risco das Cotas em um ou mais níveis abaixo da classificação de risco originalmente atribuída pela Agência Classificadora de Risco, se houver; (ii) desenquadramento da Reserva de Despesas; e (iii) aquisição de Direitos Creditórios em desacordo com a Política de Investimentos, incluindo os Critérios de Elegibilidade. Página 27 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 10.1.2. Na ocorrência de qualquer Evento de Avaliação, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas e o pagamento do resgate das Cotas; (b) comunicará tal fato à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios; e (c) convocará a Assembleia Especial de Cotistas para deliberar se o Evento de Avaliação constitui um Evento de Liquidação. 10.1.3."
     }
    ],
    "legacy": {
@@ -329,21 +396,21 @@
    }
   },
   "liquidation": {
-   "display": "Impossibilidade de compras elegíveis ou deliberação em assembleia",
+   "display": "Falta de créditos elegíveis ou deliberação em assembleia",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 41,
-     "clause": "Anexo, cl. 16.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "ela Assembleia, as medidas previstas nas alíneas (a) e (b) do item ¨16.2.1¨ acima deverão ser cessadas. 16.3 São considerados Eventos de Liquidação: (a) impossibilidade de aquisição de Direitos Creditórios que atendam à política de investimento da Classe, incluindo os Critérios de Elegibilidade; e (b) caso seja deliberado na Assembleia que um Evento de Avaliação constitui um Evento de Liquidação. 16.3.1 Na ocorrência de qualquer Evento de Liquidação, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas e o pagamento do resgate das Cotas; (b) comunicará tal fato à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios;"
+     "date": "18/11/2026",
+     "page": 28,
+     "clause": "cl. 10.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "medidas de suspensão e de interrupção previstas acima deverão ser cessadas. 10.2. Eventos de Liquidação 10.2.1. As seguintes hipóteses são consideradas Eventos de Liquidação: (i) caso seja deliberado em Assembleia Especial de Cotistas que um Evento de Avaliação constitui um Evento de Liquidação; (ii) impossibilidade de aquisição de Direitos Creditórios que atendam à Política de Investimentos, incluindo os Critérios de Elegibilidade; e (iii) sempre que assim decidido pelos Cotistas em Assembleia Especial de Cotistas especialmente convocada para tal fim. 10.3. Procedimentos de Liquidação Antecipada 10.3.1. Verificado quaisquer dos Eventos de Liquidação, a Administradora deverá dar início aos procedimentos de liquidação antecipada da presente Classe, definidos nos itens a seguir. 10.3.2. Na hipótese prevista no item acima, a Administradora deverá imediatamente (i) suspender a subscrição de novas Cotas e o pagamento do resgate das Cotas; (ii) comunicar tal fato à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios;"
     }
    ],
    "legacy": {
@@ -359,14 +426,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 28,
-     "clause": "Anexo, cl. 7.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "rá responsável pela existência dos Direitos Creditórios Cedidos, nos termos do artigo 295 do Código Civil. 7.3 Será permitida a revolvência da carteira da Classe, ou seja, a aquisição de novos Direitos Creditórios pela Classe com a utilização de recursos decorrentes do pagamento dos Direitos Creditórios Cedidos, durante todo o prazo de duração da Classe, respeitada a Ordem de Alocação de Recursos prevista no Anexo. Verificação e guarda dos Documentos Comprobatórios 7.4 Os Documentos Comprobatórios compreenderão a documentação necessária para o exercício das prerrogativas decorrentes da titularidade dos Direitos Creditórios Cedidos, tais como o protesto, a cobrança ou a execução judicial, sendo capazes de comprovar a origem, a existência e a exigibilidade dos Direitos Creditórios Cedido. 8 Anexo MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS 7.5 Os Documentos Comprobatórios serão recebidos e verificados pela Gestora em até 05(cinco) dias após a respectiva Data de Aquisição."
+     "date": "18/11/2026",
+     "page": 20,
+     "clause": "cl. 3.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "radora, a Gestora e/ou a consultoria especializada, conforme aplicável. 3.4. Revolvência da Carteira 3.4.1. Será permitida a revolvência da Carteira, ou seja, a aquisição de novos Direitos Creditórios pela Classe com a utilização de recursos decorrentes do pagamento dos Direitos Creditórios, durante todo o prazo de duração da Classe, respeitada a ordem de alocação de recursos prevista neste Anexo. 3.5. Ativos Financeiros 3.5.1. A parcela do Patrimônio Líquido da Classe que não estiver alocada em Direitos Creditórios será necessariamente alocada nos seguintes Ativos Financeiros, a exclusivo critério da Gestora: i. moeda corrente nacional; ii. títulos públicos federais; iii. ativos financeiros de renda fixa de emissão ou coobrigação de instituições financeiras; Página 20 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 iv. operações compromissadas lastreadas nos ativos referidos nas alíneas “i” e “ii”; e v. cotas de classes que invistam exclusivamente nos ativos acima referidos. 3.5.2."
     }
    ],
    "legacy": {
@@ -375,32 +442,21 @@
    }
   },
   "amortization": {
-   "display": "Resgates suspensos em evento de avaliação ou liquidação",
+   "display": "Resgate sem carência, pago em até 30 dias do pedido",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 40,
-     "clause": "Anexo, cl. 16.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "AVALIAÇÃO E EVENTOS DE LIQUIDAÇÃO 16.1 A Classe poderá ser liquidada por deliberação da Assembleia. 16.2 São considerados Eventos de Avaliação: (a) rebaixamento da classificação de risco das Cotas ou mais níveis abaixo da classificação de risco originalmente atribuída pela Agência Classificadora de Risco, se houver; (b) desenquadramento da Reserva de Encargos; e 20 Anexo MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS (c) aquisição de Direitos Creditórios em desacordo com a política de investimento da Classe, incluindo os Critérios de Elegibilidade. 16.2.1 Na ocorrência de qualquer Evento de Avaliação, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas e o pagamento do resgate das Cotas; (b) comunicará tal fato à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios;"
-    },
-    {
-     "doc": "D1",
-     "document_id": "917703",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 41,
-     "clause": "Anexo, cl. 16.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "ela Assembleia, as medidas previstas nas alíneas (a) e (b) do item ¨16.2.1¨ acima deverão ser cessadas. 16.3 São considerados Eventos de Liquidação: (a) impossibilidade de aquisição de Direitos Creditórios que atendam à política de investimento da Classe, incluindo os Critérios de Elegibilidade; e (b) caso seja deliberado na Assembleia que um Evento de Avaliação constitui um Evento de Liquidação. 16.3.1 Na ocorrência de qualquer Evento de Liquidação, a Administradora imediatamente (a) suspenderá a subscrição de novas Cotas e o pagamento do resgate das Cotas; (b) comunicará tal fato à Gestora, que deverá interromper a aquisição de novos Direitos Creditórios;"
+     "date": "18/11/2026",
+     "page": 22,
+     "clause": "cl. 4.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "Cotas estejam depositadas, nos termos do Art. 25 da Lei nº 12.810, de 15 de maio de 2013, conforme alterada. 4.3. As Cotas poderão ser objeto de resgate a qualquer tempo, mediante solicitação do Cotista, sem prazo de carência, sendo o resgate pago em até 30 (trinta) dias contados da data da solicitação, observada a ordem de alocação de recursos prevista neste Anexo, e o valor das Cotas, para fins de resgate, apurado no Dia Útil imediatamente anterior à data de pagamento do resgate. 4.4. As Cotas possuem as seguintes características e atribuem os seguintes direitos e obrigações aos seus titulares: (i) conferem direito de voto em todas e quaisquer matérias objeto de deliberação nas Assembleias de Cotistas, sendo que a cada Cota corresponderá 1 (um) voto; (ii) os direitos dos titulares das Cotas contra o Patrimônio Líquido nos termos deste Regulamento, são pari passu entre si, não havendo qualquer tipo de preferência, prioridade ou subordinação entre os titulares de Cotas. 4.5. Emissão, Subscrição e Integralização das Cotas 4.5.1."
     }
    ],
    "legacy": {
@@ -410,51 +466,51 @@
    }
   },
   "admin_fee": {
-   "display": "0,04% do PL",
+   "display": "0,09% do PL; mín. R$ 13 mil/mês",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 24,
-     "clause": "Anexo, cl. 5.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "o 5.1 Pela prestação dos serviços de administração fiduciária e distribuição das Cotas, o Fundo pagará à Administradora Taxa de Administração mensal, calculada utilizando o percentual de 0,04%, sobre o Patrimônio Líquido do Fundo, a ser paga por período vencido a contar da data em que ocorrer a primeira integralização de Cotas, até o 5°(quinto) Dia Útil do mês subsequente ao da prestação dos serviços, e assim sucessivamente. 5.1.1 Será observado um valor mensal mínimo devido a título de Taxa de Administração de R$13.000,00 (treze mil reais), sendo estes valores atualizados pela variação positiva do IGP-M, ou seu sucedâneo legal, a cada intervalo de 12 (doze) meses, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis. Taxa de Gestão 5.2 Pelos serviços de gestão da carteira de Direitos de Crédito e Ativos Financeiros, o Fundo pagará à Gestora Taxa de Gestão mensal calculada utilizando o percentual indicado de 0,21%, sobre o Patrimônio Líquido do Fundo, a ser paga por período vencido a contar da data em que ocorrer a primeira integralização de Cotas, até o 5°(quinto) Dia Útil do mês subsequente ao da prestação dos serviços, e assim sucessivamente."
+     "date": "18/11/2026",
+     "page": 32,
+     "clause": "cl. 12",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "prestação de serviços. 12. TAXAS E REMUNERAÇÃO DOS PRESTADORES DE SERVIÇOS Taxa de Administração 12.1. Pela prestação dos serviços de administração fiduciária e distribuição das Cotas, o Fundo pagará à Administradora Taxa de Administração mensal, calculada utilizando o percentual de 0,09%, sobre o Patrimônio Líquido do Fundo, a ser paga por período vencido a contar da data em que ocorrer a primeira integralização de Cotas, até o 5°(quinto) Dia Útil do mês subsequente ao da prestação dos serviços, e assim sucessivamente. 12.1.1. Será observado um valor mensal mínimo devido a título de Taxa de Administração de R$13.000,00 (treze mil reais), sendo estes valores atualizados pela variação positiva do IGP-M, ou seu sucedâneo legal, a cada intervalo de 12 (doze) meses, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis. Taxa de Gestão 12.2."
     }
    ],
    "legacy": {
     "value": "Percentual 0,04%/PL; mínimo R$ 13 mil/mês, IGP-M; periodicidade da taxa exige validação.",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/06/2025, Anexo, cl. 5.1"
+    "why": "Texto integral prevalece: Regulamento 18/11/2026, cl. 12"
    }
   },
   "mgmt_fee": {
-   "display": "0,21% do PL",
+   "display": "0,21% do PL; mín. R$ 7 mil/mês",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 24,
-     "clause": "Anexo, cl. 5.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "e Gestão 5.2 Pelos serviços de gestão da carteira de Direitos de Crédito e Ativos Financeiros, o Fundo pagará à Gestora Taxa de Gestão mensal calculada utilizando o percentual indicado de 0,21%, sobre o Patrimônio Líquido do Fundo, a ser paga por período vencido a contar da data em que ocorrer a primeira integralização de Cotas, até o 5°(quinto) Dia Útil do mês subsequente ao da prestação dos serviços, e assim sucessivamente. 4 Anexo MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS 5.2.1 Será observado um valor mensal mínimo devido a título de Taxa de Gestão de R$7.000,00 (sete mil reais) , sendo estes valores atualizados pela variação positiva do IGP-M, ou seu sucedâneo legal, a cada intervalo de 12 (doze) meses, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis. Taxa de Custódia 5.3 Pela prestação dos serviços de custódia, escrituração e controladoria o Fundo pagará ao Custodiante, Taxa de Custódia, calculada e paga em valor equivalente a 0,06%% (seis centésimos por cento) ao ano, sobre o Patrimônio Líquido do Fundo, observando um valor mínimo devido de R$ 7.000,00 (sete mil reais)), a ser pago até o 5°(quinto) Dia Útil"
+     "date": "18/11/2026",
+     "page": 32,
+     "clause": "cl. 12.1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "valo de 12 (doze) meses, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis. Taxa de Gestão 12.2. Pelos serviços de gestão da carteira de Direitos de Crédito e Ativos Financeiros, o Fundo pagará à Gestora Taxa de Gestão mensal calculada utilizando o percentual indicado de 0,21%, sobre o Patrimônio Líquido do Fundo, a ser paga por período vencido a contar da data em que ocorrer a primeira integralização de Cotas, até o 5°(quinto) Dia Útil do mês subsequente ao da prestação dos serviços, e assim sucessivamente. 12.2.1. Será observado um valor mensal mínimo devido a título de Taxa de Gestão de R$7.000,00 (sete mil reais) , sendo estes valores atualizados pela variação positiva do IGP-M, ou seu sucedâneo legal, a cada intervalo de 12 (doze) meses, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis. Taxa de Custódia 12.3."
     }
    ],
    "legacy": {
     "value": "Percentual 0,21%/PL; mínimo R$ 7 mil/mês, IGP-M; periodicidade da taxa exige validação.",
-    "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/06/2025, Anexo, cl. 5.2"
+    "decision": "kept",
+    "why": ""
    }
   },
   "perf_fee": {
@@ -479,21 +535,21 @@
    "sources": []
   },
   "administrator": {
-   "display": "Catálise DTVM",
+   "display": "Vórtx DTVM",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 1,
-     "clause": "cl. 1.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "ado entre os Prestadores de Serviços Essenciais (a Administradora e a Gestora do Fundo). “Administradora” CATÁLISE DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição financeira devidamente autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, na categoria de administrador fiduciário, nos termos do Ato Declaratório CVM nº 21.245, de 25 de setembro de 2023, com sede na cidade de Curitiba, estado do Paraná, na Rua Doutor Manoel Pedro, nº 365, cj."
+     "date": "18/11/2026",
+     "page": 2,
+     "clause": "cl. 1.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "o de duração indeterminado, exceto se de outra forma vier a ser deliberado pela Assembleia Geral de Cotistas. 1.3. O Fundo será administrado pela VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição financeira, inscrita no CNPJ sob nº 22.610.500/0001-88, com sede no Município e Estado de São Paulo, na Rua Gilberto Sabino, n° 215, 4º andar, Pinheiros, autorizada a prestar serviço de administração de carteiras de valores mobiliários pela CVM, de acordo com o Ato Declaratório CVM nº 14.820, expedido em 8 de janeiro de 2016 (“Administradora”) e será gerido pela e será gerido pela CATÁLISE INVESTIMENTOS LTDA., com sede na cidade de Curitiba, estado do Paraná, na Rua Doutor Manoel Pedro, nº 365, 3º andar, inscrita no CNPJ sob o nº 18.223.260/0001-91 e filial na Rua Gumercindo Saraiva, 96, São Paulo – SP, com inscrição no CNPJ sob o n.º 18.223.260/0002-72, autorizada pela Comissão de Valores Mobiliários – CVM através do Ato Declaratório 14.818 de 08/01/2016 (“Gestora” e quando em conjunto com a Administradora, “Prestadores de Serviços Essenciais”). 1.4."
     }
    ],
    "legacy": {
@@ -509,14 +565,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 3,
-     "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "íquido” verificação, pela Administradora, se o Patrimônio Líquido está negativo. “Gestora” CATÁLISE INVESTIMENTOS LTDA, sociedade devidamente autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, na categoria de gestor de recursos, nos termos do Ato Declaratório CVM nº 14.818, de 8 de janeiro de 2016, com sede na cidade de Curitiba, estado do Paraná, na Rua Dr. Manoel Pedro, nº 365, cj. 302, Cabral, CEP 80035-030, inscrita no CNPJ sob o nº 18.223.260/0001-91, e filial no endereço na Rua Gumercindo Saraiva, 96, na cidade de São Paulo, estado de São Paulo, 3 Regulamento Parte Geral MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS CEP 01.449-070, inscrita no CNPJ sob o nº 18.223.26, ou a sua sucessora a qualquer título."
+     "date": "18/11/2026",
+     "page": 2,
+     "clause": "cl. 1.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "o de duração indeterminado, exceto se de outra forma vier a ser deliberado pela Assembleia Geral de Cotistas. 1.3. O Fundo será administrado pela VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição financeira, inscrita no CNPJ sob nº 22.610.500/0001-88, com sede no Município e Estado de São Paulo, na Rua Gilberto Sabino, n° 215, 4º andar, Pinheiros, autorizada a prestar serviço de administração de carteiras de valores mobiliários pela CVM, de acordo com o Ato Declaratório CVM nº 14.820, expedido em 8 de janeiro de 2016 (“Administradora”) e será gerido pela e será gerido pela CATÁLISE INVESTIMENTOS LTDA., com sede na cidade de Curitiba, estado do Paraná, na Rua Doutor Manoel Pedro, nº 365, 3º andar, inscrita no CNPJ sob o nº 18.223.260/0001-91 e filial na Rua Gumercindo Saraiva, 96, São Paulo – SP, com inscrição no CNPJ sob o n.º 18.223.260/0002-72, autorizada pela Comissão de Valores Mobiliários – CVM através do Ato Declaratório 14.818 de 08/01/2016 (“Gestora” e quando em conjunto com a Administradora, “Prestadores de Serviços Essenciais”). 1.4."
     }
    ],
    "legacy": {
@@ -525,32 +581,43 @@
    }
   },
   "custodian": {
-   "display": "Banco Daycoval (0,06% a.a.; mín. R$ 7 mil/mês)",
+   "display": "Vórtx DTVM (a administradora; 0,06% a.a.; mín. R$ 7 mil/mês)",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
+     "date": "18/11/2026",
      "page": 2,
-     "clause": "cl. 1.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "egibilidade” Critérios de elegibilidade dos Direitos Creditórios, definidos no Anexo. “Custodiante” BANCO DAYCOVAL S.A., instituição financeira devidamente autorizada pela CVM para a prestação de serviços de custódia de valores mobiliários, nos termos do Ato Declaratório CVM nº 1.085, de 30 de agosto de 1989, com sede na cidade de São Paulo, estado de São Paulo, na Avenida Paulista, nº 1.793, Bela Vista, CEP 01311-200, inscrita no CNPJ sob o nº 62.232.889/0001-90, ou o seu sucessor a qualquer título. “CVM” Comissão de Valores Mobiliários. “Data da 1ª Integralização” Data da 1ª (primeira) integralização de Cotas da Classe. “Data de Aquisição” Cada data em que ocorrer a aquisição dos Direitos Creditórios pelo Fundo. 2 Regulamento Parte Geral MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS “Data de Conversão” Data de apuração do valo"
+     "clause": "cl. 1.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "o de duração indeterminado, exceto se de outra forma vier a ser deliberado pela Assembleia Geral de Cotistas. 1.3. O Fundo será administrado pela VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição financeira, inscrita no CNPJ sob nº 22.610.500/0001-88, com sede no Município e Estado de São Paulo, na Rua Gilberto Sabino, n° 215, 4º andar, Pinheiros, autorizada a prestar serviço de administração de carteiras de valores mobiliários pela CVM, de acordo com o Ato Declaratório CVM nº 14.820, expedido em 8 de janeiro de 2016 (“Administradora”) e será gerido pela e será gerido pela CATÁLISE INVESTIMENTOS LTDA., com sede na cidade de Curitiba, estado do Paraná, na Rua Doutor Manoel Pedro, nº 365, 3º andar, inscrita no CNPJ sob o nº 18.223.260/0001-91 e filial na Rua Gumercindo Saraiva, 96, São Paulo – SP, com inscrição no CNPJ sob o n.º 18.223.260/0002-72, autorizada pela Comissão de Valores Mobiliários – CVM através do Ato Declaratório 14.818 de 08/01/2016 (“Gestora” e quando em conjunto com a Administradora, “Prestadores de Serviços Essenciais”). 1.4."
     },
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 25,
-     "clause": "Anexo, cl. 5.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "xa de Custódia 5.3 Pela prestação dos serviços de custódia, escrituração e controladoria o Fundo pagará ao Custodiante, Taxa de Custódia, calculada e paga em valor equivalente a 0,06%% (seis centésimos por cento) ao ano, sobre o Patrimônio Líquido do Fundo, observando um valor mínimo devido de R$ 7.000,00 (sete mil reais)), a ser pago até o 5°(quinto) Dia Útil do mês subsequente ao da prestação dos serviços; 5.4.1 Os valores fixos indicados acima serão atualizados pelo IGP-M positivo a cada intervalo de 12(doze) meses, com base em um ano de 252(duzentos e cinquenta e dois) Dias Úteis. 5.4 A Taxa de Administração, a Taxa de Gestão e a Taxa de Custódia serão calculadas e provisionadas diariamente, à base de 1/252 (um duzentos e cinquenta e dois avos) por Dia Útil, sobre o Patrimônio Líquido do Fundo do Dia Útil imediatamente anterior. 5.5 O valor para contratação de empresas terceiras para prestação dos serviços de verificação do lastro dos Direitos Creditórios, serão custeadas diretamente pelo Fundo e não deduzida das Taxas de Administração, Gestão e Custódia. 5.6 A Administradora e a Gestora poderão estabelecer que parcelas da Taxa de Administração e da Taxa de Gestão, respectivamente, sejam pagas diretamente pelo Fundo aos Demais Pres"
+     "date": "18/11/2026",
+     "page": 2,
+     "clause": "cl. 1.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "18 de 08/01/2016 (“Gestora” e quando em conjunto com a Administradora, “Prestadores de Serviços Essenciais”). 1.4. Nos termos da regulamentação aplicável, a Administradora, acima qualificada, também desempenhará as funções de custodiante (“Custodiante”). 1.5. O Regulamento é composto por esta Parte Geral, um Anexo relativo à Classe Única e seus Apêndices, conforme aplicável. 1.6. Denominação da Classe Única: CLASSE ÚNICA DO MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS (“Classe Única”), tendo suas características dispostas no Anexo I ao presente Regulamento. 1.7. O Fundo é constituído com classe única de Cotas, de modo que todas as referências à Classe neste Regulamento serão entendidas como referências ao Fundo e vice-versa. 1.8. Para fins do disposto neste Regulamento, nesta Parte Geral, nos seus Anexos e Apêndices: (i) os termos e expressões indicados em letra maiúscula, no singular ou no plural, terão os significados atribuídos a eles no decorrer do documento entre parênteses e em negrito e no Glossário constante no Complemento I (“Termos Definidos”);"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1396528",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/11/2026",
+     "page": 32,
+     "clause": "cl. 12.2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "lo de 12 (doze) meses, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis. Taxa de Custódia 12.3. Pela prestação dos serviços de custódia, escrituração e controladoria o Fundo pagará ao Custodiante, Taxa de Custódia, calculada e paga em valor equivalente a 0,06% (seis centésimos por cento) ao ano, sobre o Patrimônio Líquido do Fundo, observando um valor mínimo devido de R$ 7.000,00 (sete mil reais), a ser pago até o 5°(quinto) Dia Útil do mês subsequente ao da prestação dos serviços; Página 32 de 54 Clicksign 992086b0-6bff-476a-ac25-a8608896a4e2 12.3.1. Os valores fixos indicados acima serão atualizados pelo IGP-M positivo a cada intervalo de 12(doze) meses, com base em um ano de 252(duzentos e cinquenta e dois) Dias Úteis. 12.4. A Taxa de Administração, a Taxa de Gestão e a Taxa de Custódia serão calculadas e provisionadas diariamente, à base de 1/252 (um duzentos e cinquenta e dois avos) por Dia Útil, sobre o Patrimônio Líquido do Fundo do Dia Útil imediatamente anterior. 12.5."
     }
    ],
    "legacy": {
@@ -573,14 +640,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 21,
-     "clause": "Anexo, cl. 3.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "PRAZO DE DURAÇÃO DA CLASSE 2.1 A Classe terá prazo de duração indeterminado. 3. PÚBLICO-ALVO DA CLASSE 3.1 As Cotas serão destinadas exclusivamente a investidores profissionais, conforme definidos nos artigos 11, da Resolução CVM nº 30, de 11 de maio de 2021. 4. DEMAIS PRESTADORES DE SERVIÇOS 4.1 A Administradora deverá contratar, em nome do Fundo, com terceiros devidamente habilitados e autorizados, os serviços de: (a) tesouraria, controle e processamento dos ativos integrantes da carteira da Classe; (b) escrituração das Cotas; (c) auditoria independente; (d) registro dos Direitos Creditórios Cedidos; (e) custódia dos Direitos Creditórios Cedidos, e dos Ativos Financeiros de Liquidez integrantes da carteira da Classe, incluindo os serviços previstos nos artigos 37 a 39 do Anexo Normativo II à Resolução CVM nº 175/22; (f) guarda física ou eletrônica dos Documentos Comprobatórios dos Direitos Creditórios Cedidos;"
+     "date": "18/11/2026",
+     "page": 15,
+     "clause": "cl. 1.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "ução CVM 30, constituindo-se em classe restrita nos termos do artigo 111 da Parte Geral da Resolução CVM 175. 1.5. Regime de Subclasses: A Classe será composta por Subclasse única de Cotas. 1.5.1. Capital Autorizado: Encerrada a primeira emissão de Cotas, poderão ser emitidas novas Cotas, a qualquer tempo, a critério da Gestora, sem a necessidade de aprovação da Assembleia de Cotistas e sem limite de valor, desde que (i) nenhum Evento de Avaliação, Evento de Liquidação ou Evento de Verificação tenha ocorrido e esteja em curso; e (ii) a nova emissão não implique o desenquadramento do percentual mínimo de alocação em Direitos Creditórios previsto na Política de Investimentos. 1.5.2. Direito de Preferência: Salvo se estabelecido de maneira contrária pela Assembleia de Cotistas ou pelo Ato Conjunto dos Prestadores Essenciais, os Cotistas não terão qualquer direito de preferência para a subscrição de Cotas em novas emissões. 1.5.3."
     }
    ],
    "legacy": {
@@ -589,21 +656,32 @@
    }
   },
   "duration": {
-   "display": "Indeterminado",
+   "display": "Indeterminado; classe aberta",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "917703",
+     "document_id": "1396528",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/06/2025",
-     "page": 21,
-     "clause": "Anexo, cl. 2.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=917703",
-     "excerpt": "tos definidos no presente Anexo ou, ainda, em caso de liquidação da Classe. 2. PRAZO DE DURAÇÃO DA CLASSE 2.1 A Classe terá prazo de duração indeterminado. 3. PÚBLICO-ALVO DA CLASSE 3.1 As Cotas serão destinadas exclusivamente a investidores profissionais, conforme definidos nos artigos 11, da Resolução CVM nº 30, de 11 de maio de 2021. 4. DEMAIS PRESTADORES DE SERVIÇOS 4.1 A Administradora deverá contratar, em nome do Fundo, com terceiros devidamente habilitados e autorizados, os serviços de: (a) tesouraria, controle e processamento dos ativos integrantes da carteira da Classe; (b) escrituração das Cotas; (c) auditoria independente; (d) registro dos Direitos Creditórios Cedidos; (e) custódia dos Direitos Creditórios Cedidos, e dos Ativos Financeiros de Liquidez integrantes da carteira da Classe, incluindo os serviços previstos nos artigos 37 a 39 do Anexo Normativo II à Resolução CVM nº 175/22; (f) guarda física ou eletrônica dos Documentos Comprobatórios dos Direitos Creditórios Cedidos;"
+     "date": "18/11/2026",
+     "page": 15,
+     "clause": "cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "CLASSE ÚNICA DO MF GROUP FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS 1. CARACTERISTICAS GERAIS 1.1. A Classe é constituída sob a modalidade de condomínio aberto, admitindo o resgate de Cotas nos termos deste Anexo e possuirá prazo de duração nos termos do item 1.2 da Parte Geral, respeitadas as características específicas das Subclasse, conforme aplicável. 1.2. Objetivo da Classe: Proporcionar aos seus Cotistas a valorização de suas Cotas por meio da aplicação de seu Patrimônio Líquido na aquisição de: (i) Direitos Creditórios que atendam aos Critérios de Elegibilidade previstos no item 3.3 deste Anexo; (ii) Ativos Financeiros; e (iii) Operações de Derivativos, observada a Política de Investimentos e a regulamentação aplicável. 1.2.1. O objetivo da Classe não representa, sob qualquer hipótese, promessa, garantia ou sugestão do Fundo ou de seus Prestadores de Serviços Essenciais quanto à segurança, rentabilidade e liquidez dos títulos componentes da Carteira. 1.3. Classificação Anbima: Tipo Agro, Indústria ou Comércio / Foco de atuação carteira de recebíveis. 1.4."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1396528",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/11/2026",
+     "page": 2,
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "rmativo II da Resolução CVM 175, pelo presente Regulamento, bem como pelas demais regulamentações aplicáveis. 1.2. O Fundo terá prazo de duração indeterminado, exceto se de outra forma vier a ser deliberado pela Assembleia Geral de Cotistas. 1.3. O Fundo será administrado pela VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição financeira, inscrita no CNPJ sob nº 22.610.500/0001-88, com sede no Município e Estado de São Paulo, na Rua Gilberto Sabino, n° 215, 4º andar, Pinheiros, autorizada a prestar serviço de administração de carteiras de valores mobiliários pela CVM, de acordo com o Ato Declaratório CVM nº 14.820, expedido em 8 de janeiro de 2016 (“Administradora”) e será gerido pela e será gerido pela CATÁLISE INVESTIMENTOS LTDA., com sede na cidade de Curitiba, estado do Paraná, na Rua Doutor Manoel Pedro, nº 365, 3º andar, inscrita no CNPJ sob o nº 18.223.260/0001-91 e filial na Rua Gumercindo Saraiva, 96, São Paulo – SP, com inscrição no CNPJ sob o n.º 18.223.260/0002-72, autorizada pela Comissão de Valores Mobiliários – CVM através do Ato Declaratório 14.818 de 08/01/2016 (“Gestora” e quando em conjunto com a Administradora, “Prestadores de Serviços Essenciais”)."
     }
    ],
    "legacy": {
@@ -612,14 +690,31 @@
    }
   },
   "sacado_limit": {
-   "display": "Não previsto",
-   "status": "absent",
+   "display": "Sem limite: até 100% do PL em um mesmo devedor",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Anexo não fixa limite por sacado",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1396528",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "18/11/2026",
+     "page": 21,
+     "clause": "cl. 3.6.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1396528",
+     "excerpt": "% (sessenta e sete por cento) do seu Patrimônio Líquido em Direitos Creditórios conforme Resolução CMN 5.111. 3.6.2. Considerando que a Classe é destinada exclusivamente a Investidores Profissionais, nos termos do inciso II do §7º do artigo 45 do Anexo Normativo II da Resolução CVM 175, a Classe poderá ter até 100% (cem por cento) de seu Patrimônio Líquido alocado em Direitos Creditórios devidos por um mesmo Devedor ou de responsabilidade ou coobrigação de Devedores de um mesmo Grupo Econômico. 3.6.3. A Classe não está sujeita a limites de concentração de Direitos Creditórios por Cedente ou por Sacado. 3.7. Outras disposições relativas à Política de Investimentos 3.7.1. A Classe poderá realizar aplicações que coloquem em risco parte ou a totalidade de seu patrimônio. A Carteira e, por consequência, o patrimônio da Classe, estão sujeitos a diversos riscos, conforme descritos no Complemento II. O investidor, antes de investir nas Cotas, deve ler cuidadosamente os fatores de risco discriminados neste Anexo. 3.7.2. É vedada qualquer forma de antecipação de recursos pela Classe aos Devedores para posterior reembolso pela Classe. 3.7.3."
+    }
+   ],
+   "value": 100.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   }
  },
- "leitura": "Classe única para profissionais, sem subordinação nem limites de concentração; taxas de 0,04% + 0,21% + 0,06%.",
+ "leitura": "Classe única aberta para profissionais, sem subordinação nem limites de concentração; resgate em até 30 dias.",
  "lookthrough": [],
  "validation": {
   "approved": true,

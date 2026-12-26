@@ -64,12 +64,15 @@ class Passage:
     def same(self) -> bool:
         return not self.changes
 
-    @property
-    def wording_only(self) -> bool:
-        """Few words changed, none of them a number, a negation or an exception."""
+    def _moved_out(self) -> list[str]:
+        """Words that left or entered the passage; one that only changed place does not count."""
         before, now = (Counter(word for change in self.changes for word in _STAMP.sub(" ", change[side]).split()) for side in (0, 1))
-        words = list(((before - now) + (now - before)).elements())  # a word that only moved does not count
-        return len(words) <= 0.15 * self.size and not any(_MATERIAL.match(word) for word in words)
+        return list(((before - now) + (now - before)).elements())
+
+    def wording_only(self, answer: str = "") -> bool:
+        """Few words changed, none of them a number, a negation, an exception or a word of the published answer."""
+        words, answered = self._moved_out(), {word for word in _WORD.findall(answer) if len(word) > 3}
+        return len(words) <= 0.15 * self.size and not any(_MATERIAL.match(word) or word in answered for word in words)
 
 
 _FOOTER = re.compile(r"(?:pagina )?(\d{1,3})(?: (?:de )?\d{1,3})?(?: [a-z]+){0,2}|confidencial(?: \d{1,3})?")
