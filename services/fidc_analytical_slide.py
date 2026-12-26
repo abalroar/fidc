@@ -39,7 +39,18 @@ class Issuance:
     remuneration: str
     amortization: str
     source: str
-    volume_text: str = ""  # as reviewed, when it is not a single number
+    volume_text: str = ""  # preserve the basis of the amount even when it is numeric
+
+
+def secondary_offer(issue: Issuance) -> bool:
+    """A transfer of existing shares is not issuance by the fund."""
+    return bool(re.search(r"(?:oferta|distribuição)\s*secundária", str(getattr(issue, "series", "")), re.I))
+
+
+def economic_issuance(issue: Issuance) -> bool:
+    series = str(getattr(issue, "series", "")).casefold()
+    return ("evento" not in str(getattr(issue, "quota_class", "")).casefold()
+            and "incorpora" not in series and "cisão" not in series and not secondary_offer(issue))
 
 
 @dataclass
@@ -259,11 +270,11 @@ def build_slide_data(funds: Iterable[object], *, through: date | None = None) ->
                     remuneration=_clean_remuneration(row.get("Remuneração")),
                     amortization=_display(row.get("Amortização principal")),
                     source=source,
-                    volume_text=volume_text if volume is None and "R$" in volume_text else "",
+                    volume_text=volume_text if "R$" in volume_text else "",
                 ))
             dated = [(_date(i.date), i) for i in data.issuances if i.date != "N/D"]
             data.issuances.sort(key=lambda item: (_date(item.date) or pd.Timestamp.max, item.series))
-            economic_issuances = [i for i in data.issuances if "evento" not in i.quota_class.lower() and "incorpora" not in i.series.lower() and "cisão" not in i.series.lower()]
+            economic_issuances = [i for i in data.issuances if economic_issuance(i)]
             volumes = [i.volume_mm for i in economic_issuances if i.volume_mm is not None]
             data.identified_issuance_volume_mm = sum(volumes) if volumes else None
             valid_dates = sorted(_date(i.date) for i in economic_issuances if i.date != "N/D" and _date(i.date) is not None)

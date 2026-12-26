@@ -89,6 +89,10 @@ def _br(value: float, decimals: int) -> str:
     return f"{value:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
+_AMOUNT_SCALES = {"money": 1_000_000, "money_value": 1_000_000, "money_thousands": 1_000, "money_reais": 1}
+_NUMERIC_TOKENS = {"number", "percent", "integer", *_AMOUNT_SCALES}
+
+
 def format_cell(value: object, token: str = "text") -> str:
     if value is None or value is pd.NA or value is pd.NaT:
         return "N/D"
@@ -101,25 +105,23 @@ def format_cell(value: object, token: str = "text") -> str:
         except (ValueError, TypeError):
             pass
     kind, _, places = token.partition(":")
-    if kind in {"money", "money_value", "number", "percent", "integer"}:
+    if kind in _NUMERIC_TOKENS:
         number = _number(value)
         if number is None:
             return "N/D" if str(value).strip() in {"", "nan", "None"} else str(value)
         decimals = int(places or ("0" if kind == "integer" else "2"))
-        scaled = number / 1_000_000 if kind in {"money", "money_value"} else number
+        scaled = number / _AMOUNT_SCALES.get(kind, 1)
         if abs(round(scaled, decimals)) >= 1000:
             # Four or more integer digits: decimals add width, not information,
             # and push a 13-month table onto two slides.
             decimals = 0
-        if kind in {"percent", "money", "money_value"} and scaled and round(scaled, decimals) == 0:
+        if (kind == "percent" or kind in _AMOUNT_SCALES) and scaled and round(scaled, decimals) == 0:
             sign = "<" if scaled > 0 else ">−"
             return ("R$ " if kind == "money" else "") + sign + _br(10 ** -decimals, decimals) + (
                 "%" if kind == "percent" else " MM" if kind == "money" else "")
         if kind == "money":
-            return f"R$ {_br(number / 1_000_000, decimals)} mm"
-        if kind == "money_value":
-            return _br(number / 1_000_000, decimals)
-        return _br(number, decimals) + ("%" if kind == "percent" else "")
+            return f"R$ {_br(scaled, decimals)} mm"
+        return _br(scaled, decimals) + ("%" if kind == "percent" else "")
     text = str(value).strip()
     return text if text and text not in {"nan", "None", "<NA>", "NaT"} else "N/D"
 
@@ -133,10 +135,32 @@ def _clean(text: object) -> str:
 
 
 def _display_text(value: object) -> str:
-    """Only normalize visible units and acronyms. Keep notes and source keys intact."""
+    """Clean typography only in the displayed copy. Source keys stay intact."""
     text = re.sub(r"\bFidc(s?)\b", r"FIDC\1", _clean(value))
+    text = re.sub(r"\( +", "(", text)
+    text = re.sub(r" +\)", ")", text)
     text = re.sub(r"R\$ (?:milhões|mm)\b", "R$ MM", text)
     return re.sub(r"(?<=\d) mm\b", " MM", text)
+
+
+_FINANCIAL_UNIT = re.compile(r"R\$ (?:MM\b|[<>]?[−-]?\d[\d.,]*(?: (?:mil|MM|bi)\b)?)|"
+                             r"(?:\d[\d.,]*)?% a\.a\.|\d[\d.,]* p\.p\.|vs\. \d[\d.,]*%|"
+                             r"\b[Mm]ezanino [A-Z]\b")
+
+
+def _keep_units(text: str, width: float, size: float, *, bold: bool) -> str:
+    """Keep related tokens together only in cells that can wrap."""
+    if " " not in text or text_width(text, size, bold=bold) + 14 <= width:
+        return text
+    parts = text.split(" · ")
+    if len(parts) == 2 and all("R$ " in p and text_width(p, size, bold=bold) + 14 <= width for p in parts):
+        return "\n".join(parts)
+
+    def bind(match):
+        unit = match.group()
+        return unit.replace(" ", "\xa0") if text_width(unit, size, bold=bold) + 14 <= width else unit
+
+    return _FINANCIAL_UNIT.sub(bind, text)
 
 
 def _rgb(value: str) -> RGBColor:
@@ -180,12 +204,12 @@ def _lines(text: object, width: float, size: float, *, bold: bool = False) -> li
 READING_LINES = 2
 
 
-def _measured_lines(text: str, width: float, size: float) -> int:
+def _measured_lines(text: str, width: float, size: float, *, bold: bool = False) -> int:
     """Lines a sentence takes, by the real width of its words."""
     count, used = 1, 0.0
-    space = text_width(" ", size)
-    for word in text.split():
-        needed = text_width(word, size)
+    space = text_width(" ", size, bold=bold)
+    for word in text.split(" "):
+        needed = text_width(word.replace("\xa0", " "), size, bold=bold)
         if used and used + space + needed > width:
             count, used = count + 1, needed
         else:
@@ -193,9 +217,28 @@ def _measured_lines(text: str, width: float, size: float) -> int:
     return count
 
 
+def _balanced_reading(text: str, width: float, size: float) -> str:
+    """Prefer a full sentence on each line to an orphaned word under the header."""
+    if "\n" in text or text_width(text, size) <= width:
+        return text
+    choices = []
+    for match in re.finditer(r"(?<=[.,;]) +", text):
+        first, second = text[:match.start()], text[match.end():]
+        if (not second or first.endswith(("p.p.", "a.a.", "Sr.", "Sra.", "cl."))
+                or first.endswith(".") and re.match(r"[IVXLCDM]+\b", second)):
+            continue
+        a, b = text_width(first, size), text_width(second, size)
+        if max(a, b) <= width * .98 and min(a, b) >= width * .20:
+            choices.append((not first.endswith("."), abs(a - b), first, second))
+    if not choices:
+        return text
+    _, _, first, second = min(choices)
+    return first + "\n" + second
+
+
 def _snapshot_headline(spec):
     """Only compare the current month, at the precision shown in the table."""
-    if spec.title != "Snapshot":
+    if spec.title != "Snapshot" and not spec.title.startswith("Snapshot (1/"):
         return ""
     for block in spec.blocks:
         if not getattr(block, "snapshot", False) or "Var. mensal" not in block.frame:
@@ -213,16 +256,87 @@ def _snapshot_headline(spec):
     return ""
 
 
+def _return_headline(frame):
+    """Only compare complete, unqualified rows against the same visible CDI."""
+    if "Meses" in frame:
+        short = sum(0 < (_number(m) or 0) < 12 for m in frame["Meses"])
+        if short:
+            return f"O acumulado usa menos de 12 meses em {short} {'série' if short == 1 else 'séries'}"
+        return ""
+    if not {"Acum. 12m (%)", "CDI 12m (%)", "Série"} <= set(frame) or "Fundo" in frame:
+        return ""
+    if any(re.search(r"\b(?:até|com intervalos)\b", str(name), re.I) for name in frame["Série"]):
+        return ""
+    rows = [(_number(a), _number(b)) for a, b in zip(frame["Acum. 12m (%)"], frame["CDI 12m (%)"])]
+    if len(rows) < 2 or any(a is None or b is None for a, b in rows) or len({b for _, b in rows}) != 1:
+        return ""
+    above = sum(round(a, 2) > round(b, 2) for a, b in rows)
+    if not above:
+        return ""
+    if above == len(rows):
+        return f"As {above} séries superaram o CDI em 12 meses"
+    return f"{above} de {len(rows)} séries {'superou' if above == 1 else 'superaram'} o CDI em 12 meses"
+
+
+def _headline(spec):
+    """A fact from the displayed rows. Avoid inferring growth across perimeters."""
+    if change := _snapshot_headline(spec):
+        return change
+    if spec.title.startswith("Apêndice"):
+        return ""
+    for block in spec.blocks:
+        data = getattr(block, "frame", None)
+        if data is None:
+            continue
+        if spec.title == "Rentabilidade" and block.title == "Retorno acumulado por série · %":
+            return _return_headline(data)
+        if spec.title.startswith("Snapshot") and block.snapshot and {"Indicador", "Valor"} <= set(data):
+            pl = data.loc[data["Indicador"].eq("PL total"), "Valor"]
+            if len(pl) == 1 and str(pl.iloc[0]).startswith("R$"):
+                return "PL de " + str(pl.iloc[0])
+        if {"NPL > 90d", "Meses", "PDD / NPL"} <= set(data) and not block.title.endswith("(cont.)"):
+            counts = data.set_index("NPL > 90d")["Meses"]
+            if "Zero" in counts and set(counts.index) <= {"Zero", "Residual", "Material"}:
+                return f"NPL > 90d ex-360 igual a zero em {counts['Zero']} de {int(counts.sum())} meses"
+    for block in spec.blocks:
+        for line in getattr(block, "series", ()):
+            if not line.values or line.values[-1] is None:
+                continue
+            key = line.key.rsplit(":", 1)[-1]
+            if key in {"subordinacao_total_ex360_pct", "npl_over90_ex360_pct", "npl_91_360_pct"} and (
+                    spec.layout != "grid" and line.unit == "%" and block.categories):
+                from services.portfolio_ppt_charts import format_value
+                amount = format_value(line.values[-1], line, 2)
+                if key == "npl_91_360_pct":
+                    return f"Vencidos de 91 a 360 dias somam {amount} da carteira ex-360 em {block.categories[-1]}"
+                metric = "Subordinação ex-360" if key == "subordinacao_total_ex360_pct" else "NPL > 90d ex-360"
+                return f"{metric} de {amount} em {block.categories[-1]}"
+    if spec.layout == "grid":
+        for block in spec.blocks:
+            line = block.series[0]
+            if line.key.rsplit(":", 1)[-1] != "pl_total":
+                continue
+            last = next((i for i in reversed(range(len(line.values))) if line.values[i] is not None), None)
+            if last is not None and line.values[last] < 0:
+                return f"{block.title} registrou PL negativo em {block.categories[last]}"
+    return ""
+
+
 def _header(prs, spec, style: PortfolioPptStyle):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = _rgb(style.white)
-    headline = _snapshot_headline(spec)
-    _text(slide, spec.title, style.margin, style.title_top, 118 if headline else style.content_width, 28,
-          size=style.title_size, bold=True, color=style.ink, style=style, font=style.title_font)
+    headline = _headline(spec)
+    title = _display_text(spec.title)
+    title_w = text_width(title, style.title_size, bold=True) * 1.08 + 20
+    if title_w + text_width(headline, 14, bold=True) * 1.08 > style.content_width:
+        headline = ""
+    size = largest_size((title,), style.content_width / 1.05, (style.title_size, 17, 16, 15, 14, 13, 12), bold=True)
+    _text(slide, title, style.margin, style.title_top, title_w if headline else style.content_width, 28,
+          size=size, bold=True, color=style.ink, style=style, font=style.title_font, wrap=False)
     if headline:
-        _text(slide, headline, style.margin + 120, style.title_top + 3, style.content_width - 120, 24,
-              size=14, bold=True, color=style.ink, style=style, align=PP_ALIGN.RIGHT, font=style.title_font)
+        _text(slide, headline, style.margin + title_w, style.title_top + 3, style.content_width - title_w, 24,
+              size=14, bold=True, color=style.ink, style=style, align=PP_ALIGN.RIGHT, font=style.title_font, wrap=False)
     _text(slide, spec.context, style.margin, style.context_top, style.content_width, 34,
           size=style.context_size, color=style.muted, style=style)
     # Between the context and the content: what the data of this slide leave
@@ -235,13 +349,26 @@ def _header(prs, spec, style: PortfolioPptStyle):
             reading.append(sentence)
             taken = lines
     if reading:
-        top = style.reading_top if taken == 1 else style.reading_top - 5
-        _text(slide, " ".join(reading), style.margin, top, style.content_width, 14 * taken,
+        top = style.reading_top if taken == 1 else style.reading_top - 8
+        line = " ".join(reading)
+        if taken == 2:
+            line = _balanced_reading(line, room, style.reading_size)
+        _text(slide, line, style.margin, top, style.content_width, 14 * taken,
               size=style.reading_size, color=style.text, style=style)
     source = str(spec.source or "CVM · Informe Mensal · Fundos.NET/B3")
     # The full source is retained in references and notes; this line is a reader aid.
     unique = " · ".join(dict.fromkeys(s.strip() for s in re.split(r" [·•] ", source) if s.strip()))
-    footer = "Fonte: " + (unique if len(unique) <= 150 else "CVM e Fundos.NET/B3 · Documentos, datas e critérios nas notas deste slide.")
+    parts = [unique if len(unique) <= 150 else "CVM e Fundos.NET/B3 · Documentos, datas e critérios nas notas deste slide."]
+    months = re.findall(r"\b(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)/\d{2}\b", spec.context)
+    if months and ("Informe mensal" in source or "rentabilidade por cota" in source):
+        parts.append(f"Base {months[-1]}")
+    if "Fundos.NET/B3" in source and "Regulamento ID " not in unique:
+        dates = sorted({date for note in spec.notes for date in re.findall(r"Regulamento (\d{2}/\d{2}/\d{4})", str(note))},
+                       key=lambda date: date.split("/")[::-1])
+        if dates:
+            versions = ", ".join(dates) if len(dates) <= 3 else f"{dates[0]} a {dates[-1]}"
+            parts.append(f"Regulamento{'s' if len(dates) > 1 else ''} de {versions} · Cláusulas e páginas nas notas")
+    footer = "Fonte: " + " · ".join(parts)
     _text(slide, footer.replace("\n", " "), style.margin, style.footer_top,
           style.content_width - 50, 14, size=style.footer_size, color=style.muted, style=style, wrap=False, font=style.source_font)
     _slide_number(slide, style)
@@ -281,19 +408,77 @@ def _cover(prs, spec, style):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = _rgb(style.white)
-    title_lines = _lines(spec.title, style.content_width, 34)
-    title_height = len(title_lines) * 39
-    top = min(215, 300 - title_height)
-    _text(slide, "\n".join(title_lines), style.margin, top, style.content_width,
-          title_height, size=34, bold=True, style=style, font=style.title_font)
-    _text(slide, spec.context, style.margin, top + title_height + 12, style.content_width,
-          60, size=16, color=style.muted, style=style)
+    width = .58 * style.content_width
+    title = _display_text(spec.title)
+    size = largest_size(title.split(), width / 1.08, (32, 30, 28, 24), bold=True)
+    title_lines = [""]
+    for word in title.split():
+        line = (title_lines[-1] + " " + word).strip()
+        if title_lines[-1] and text_width(line, size, bold=True) * 1.08 > width:
+            title_lines.append(word)
+        else:
+            title_lines[-1] = line
+    # Keep a trailing quarter or series number with its name. When a
+    # parenthetical qualifier fits on one line, keep it together as well.
+    if len(title_lines) == 2 and (len(title_lines[1].split()) == 1
+                                  or text_width(title_lines[1], size, bold=True) < width * .22):
+        first, sep, qualifier = title.partition(" (")
+        if sep and text_width("(" + qualifier, size, bold=True) * 1.08 <= width:
+            title_lines = [first, "(" + qualifier]
+        else:
+            first, sep, word = title_lines[0].rpartition(" ")
+            last = f"{word} {title_lines[1]}"
+            if sep and text_width(last, size, bold=True) * 1.08 <= width:
+                title_lines = [first, last]
+    title_height = len(title_lines) * size * 1.32
+    top = max(90, (style.height - title_height) / 2 - 6)
+    _text(slide, "\n".join(title_lines), style.margin, top, width, title_height,
+          size=size, bold=True, style=style, font=style.title_font, color=style.ink)
+    context = spec.context.removeprefix("Análise da carteira · ")
+    _text(slide, context, style.margin, top + title_height + 9, width, 66,
+          size=15, color=style.muted, style=style)
+    _text(slide, "Análise de carteira", style.margin, top - 29, width, 22,
+          size=14, color=style.orange, bold=True, font=style.title_font, style=style)
     metadata = spec.metadata if isinstance(spec.metadata, (tuple, list)) else (spec.metadata,)
     # The final table carries the cut, source and coverage.
     slide.notes_slide.notes_text_frame.text = "\n".join(str(item) for item in metadata if item)
 
 
-_NUMERIC_TOKENS = {"number", "money", "money_value", "percent", "integer"}
+def _cover_links(prs, style):
+    """Internal links to real section starts after pagination, including merged pages."""
+    cover = prs.slides[0]
+    destinations = {}
+    shared = None
+    for number, slide in enumerate(prs.slides, 1):
+        if number == 1 or not len(slide.shapes):
+            continue
+        title = slide.shapes[0].text
+        heading = re.sub(r" \(\d+/\d+\)$", "", title).split(" · ")[0]
+        destinations.setdefault(heading, (number, slide))
+        if heading == "Apêndice" and " · Documental" in title and shared is None:
+            shared = (number, slide)
+    if shared:
+        if shared == destinations["Apêndice"]:
+            destinations.pop("Documental", None)
+            destinations["Séries mensais e documentos"] = destinations.pop("Apêndice")
+        else:
+            destinations["Documental"] = shared
+    if not 2 <= len(destinations) <= 10:
+        return
+    left = style.margin + .64 * style.content_width
+    width = style.content_width * .36 - 40
+    step = min(41, 360 / len(destinations))
+    top = (style.height - step * len(destinations)) / 2 + 7
+    labels = {"Apêndice": "Séries mensais", "Documental": "Documentos"}
+    for index, (title, (number, target)) in enumerate(sorted(destinations.items(), key=lambda d: d[1][0])):
+        caption = labels.get(title, title)
+        size = largest_size((caption,), width / 1.05, (15, 14, 13, 12, 11), bold=True)
+        y = top + index * step
+        for text, x, w, color in ((f"{number:02d}", left, 34, style.orange), (caption, left + 40, width, style.ink)):
+            link = _text(cover, text, x, y, w, step, size=size, bold=True, font=style.title_font,
+                         color=color, style=style)
+            link.name = "Ir para " + caption
+            link.click_action.target_slide = target
 
 
 def _is_numeric_column(block, column) -> bool:
@@ -408,11 +593,12 @@ def _table_layout(block, width: float, style, *, compact=False):
 
 
 def _cell_lines(text: str, width: float, size: float, *, bold: bool) -> int:
-    """One line when the text fits by its real width; otherwise the estimate,
-    which is on the safe side."""
+    """Allow for wide capitals in legal names as well as unbroken words."""
     if "\n" not in text and text_width(text, size, bold=bold) + 14 <= width:
         return 1
-    return len(_lines(text, width, size, bold=bold))
+    grouped = _keep_units(_display_text(text), width, size, bold=bold)
+    measured = sum(_measured_lines(line, width - 14, size, bold=bold) for line in grouped.split("\n"))
+    return max(measured, len(_lines(text, width, size, bold=bold)))
 
 
 def _row_heights(block, widths: list[float], size: float) -> tuple[float, list[float]]:
@@ -460,9 +646,9 @@ def _row_tokens(block) -> list[dict[str, str]]:
         tokens = {}
         for kind in {block.formats.get(column, "text") for column in months}:
             name = kind.partition(":")[0]
-            if name not in {"money", "money_value", "number"}:
+            if name != "number" and name not in _AMOUNT_SCALES:
                 continue
-            scale = 1_000_000 if name != "number" else 1
+            scale = _AMOUNT_SCALES.get(name, 1)
             values = [abs(number) / scale for column in months if block.formats.get(column, "text") == kind
                       and (number := _number(row[column])) is not None and number != 0]
             if values and max(values) >= 999.995 and min(values) >= 100:
@@ -471,19 +657,42 @@ def _row_tokens(block) -> list[dict[str, str]]:
     return rows
 
 
-def _table(slide, block, x, y, width, *, style, compact=False, available=None):
-    widths, header_h, heights, size = _table_layout(block, width, style, compact=compact)
-    if block.title:
-        # The title may be wider than a narrow table: it uses the free width.
-        title_size = largest_size((block.title,), width, (style.section_size, 12, 11, 10), bold=True)
-        _text(slide, block.title, x, y, width, 19, size=title_size, bold=True, style=style)
-        y += 22
+def _panel(slide, title, x, y, width, height, style):
+    """The heading interrupts the rule. Keep the chart and its legend below it."""
+    title = _display_text(title)
+    frame = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Pt(x - 5), Pt(y + 5),
+                                   Pt(width + 10), Pt(height - 2))
+    frame.name = "Quadro · " + title
+    # A theme preset can reinstate a shadow when the file is reopened.
+    for preset in frame._element.xpath("./p:style"):
+        frame._element.remove(preset)
+    frame.adjustments[0] = min(.5, 7.2 / min(width + 10, height - 2))
+    frame.fill.background()
+    frame.shadow.inherit = False
+    frame.line.color.rgb = _rgb(style.frame)
+    frame.line.width = Pt(.75)
+    size = largest_size((title,), (width - 18) / 1.06, (style.section_size, 10, 9), bold=True)
+    label_w = min(width - 8, 8 + text_width(title, size, bold=True) * 1.06)
+    label = _text(slide, title, x + 3, y - 3, label_w, 16, size=size, bold=True, style=style,
+                  color=style.ink, font=style.title_font, wrap=False)
+    label.name = "Seção · " + title
+    label.fill.solid()
+    label.fill.fore_color.rgb = _rgb(style.white)
+    label.text_frame.margin_left = Pt(4)
+    label.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+
+
+def _table(slide, block, x, y, width, *, style, compact=False, available=None, layout=None):
+    widths, header_h, heights, size = layout or _table_layout(block, width, style, compact=compact)
     if width > sum(widths) and (width <= _half(style) + 1 or available or sum(widths) > .72 * width):
         widths = [w * width / sum(widths) for w in widths]
     if available and heights:
         extra = max(0, available - (22 if block.title else 0) - header_h - sum(heights))
         heights = [height + min(20., extra / len(heights)) for height in heights]
     width = sum(widths)
+    if block.title:
+        _panel(slide, block.title, x, y, width, 22 + header_h + sum(heights), style)
+        y += 22
     tokens = _row_tokens(block)
     frame = slide.shapes.add_table(len(block.frame) + 1, len(block.frame.columns),
                                    Pt(x), Pt(y), Pt(width), Pt(header_h + sum(heights)))
@@ -499,12 +708,19 @@ def _table(slide, block, x, y, width, *, style, compact=False, available=None):
     colors = getattr(block, "cell_colors", {}) or {}
     fills = getattr(block, "cell_fills", {}) or {}
     values = [list(block.frame.columns), *block.frame.values.tolist()]
+    # A snapshot normally places the current value before its variations.
+    # A two-month comparison is chronological, with the latest month last.
+    emphasis = None
+    if getattr(block, "snapshot", False):
+        emphasis = "Valor" if "Valor" in block.frame else block.frame.columns[-1]
     for row_index, row_values in enumerate(values):
         for column_index, (column, value) in enumerate(zip(block.frame.columns, row_values)):
             cell = table.cell(row_index, column_index)
             token = block.formats.get(column, "text")
             heading = row_index > 0 and block.frame.index[row_index - 1] in sections
-            cell.text = _display_text(value if row_index == 0 or heading else format_cell(value, tokens[row_index - 1].get(column, token)))
+            text = _display_text(value if row_index == 0 or heading else format_cell(value, tokens[row_index - 1].get(column, token)))
+            bold = row_index == 0 or column_index == 0 or column == emphasis
+            cell.text = _keep_units(text, widths[column_index], size, bold=bold)
             cell.fill.solid()
             tint = fills.get((block.frame.index[row_index - 1], str(column))) if row_index else None
             # A matrix with intensity keeps a white ground: no banding under the tints.
@@ -515,7 +731,7 @@ def _table(slide, block, x, y, width, *, style, compact=False, available=None):
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.text_frame.word_wrap = True
             cell.text_frame.auto_size = MSO_AUTO_SIZE.NONE
-            is_numeric = column in numeric or token.split(":")[0] in {"money", "money_value", "number", "percent", "integer"}
+            is_numeric = column in numeric or token.split(":")[0] in _NUMERIC_TOKENS
             if row_index and is_numeric:
                 cell.text_frame.word_wrap = False
             for paragraph in cell.text_frame.paragraphs:
@@ -527,7 +743,7 @@ def _table(slide, block, x, y, width, *, style, compact=False, available=None):
                 for run in paragraph.runs:
                     run.font.name = style.font
                     run.font.size = Pt(size)
-                    run.font.bold = row_index == 0 or column_index == 0 or bool(getattr(block, "snapshot", False) and column_index == 1)
+                    run.font.bold = bold
                     color = colors.get((block.frame.index[row_index - 1], column), style.text) if row_index else style.white
                     color = {"good": style.good, "bad": style.bad, "neutral": style.muted}.get(color, color)
                     run.font.color.rgb = _rgb(style.white if row_index == 0 else color)
@@ -553,9 +769,11 @@ def _axis_bounds(values):
     power = 10 ** math.floor(math.log10(raw))
     step = next(factor * power for factor in (1, 2, 2.5, 5, 10) if factor * power >= raw)
     lower, upper = math.floor(lo / step) * step, math.ceil(hi / step) * step
-    if math.isclose(upper, hi):
+    # A line hugging the frame (e.g. a large initial fall in PL) reads
+    # like a flat baseline. Leave a small margin on both sides of the series.
+    if upper - hi <= .04 * (hi - lo):
         upper += step
-    if math.isclose(lower, lo) and lo != 0:
+    if lo - lower <= .04 * (hi - lo) and lo != 0:
         lower -= step
     if lo >= 0:
         lower = max(0, lower)
@@ -580,6 +798,8 @@ def _axis_cap(values, minimum=8):
         fence = q3 + 3 * (q3 - q1)
         if regular[-1] > 0 and outliers[0] > fence and outliers[0] >= 1.5 * regular[-1]:
             _, upper, _, _ = _axis_bounds([regular[0], regular[-1] * 1.1])
+            if regular[-1] > .88 * upper:
+                _, upper, _, _ = _axis_bounds([0, regular[-1] * 1.2])
             return upper
     return None
 
@@ -655,7 +875,17 @@ def _chart_notes(block):
         cap = _axis_cap(drawn, 6) if block.unit == "%" else None
         limit = getattr(block, "limit", None)
         if limit is not None and drawn and max(drawn) > limit:
-            cap = min(cap or limit, limit)
+            # Ten times is a readability aid for an isolated peak. When
+            # high coverage persists, a flat ceiling hides the trend.
+            outside = sum(v > limit for v in drawn)
+            if outside <= 2 and 3 * outside <= len(drawn) and not any(.88 * limit < v <= limit for v in drawn):
+                cap = min(cap or limit, limit)
+        if cap is not None:
+            # Keep the full scale if ordinary months still reach a third
+            # of the peak. Only genuine spikes warrant a cut column.
+            regular = max((v for v in drawn if v <= cap), default=0.)
+            if cap >= max(drawn) or max(drawn) <= 3 * regular:
+                cap = None
     elif block.kind == "bar":
         cap = _bar_cap([v for _, vals in variable for v in vals])
         # The common comparison may be a category or a separate series.
@@ -669,23 +899,33 @@ def _chart_notes(block):
                  for i, v in enumerate(vals) if v is not None and v > cap]
         if peaks:
             show = lambda v, s: f"{_br(v, 0 if v >= 1000 else s.decimals)}{'%' if s.unit == '%' else ''}"  # noqa: E731
-            places = 0 if cap >= 10 else 1 if cap >= 1 else 2
-            text = f"Eixo limitado a {_br(cap, places)}{'%' if block.unit == '%' else ''} para legibilidade; "
-            if len(peaks) <= 2:
-                text += "pico de " + "; ".join(f"{show(v, s)} em {month}" for v, month, s in peaks)
+            places = 0 if cap >= 10 and float(cap).is_integer() else 1 if cap >= 1 else 2
+            while places < 6 and not math.isclose(round(cap, places), cap):
+                places += 1
+            text = f"Eixo limitado a {_br(cap, places)}{'%' if block.unit == '%' else ''}. "
+            if block.kind == "bar" and len(peaks) <= 2:
+                text += " e ".join(f"{month} ({show(v, s)})" for v, month, s in peaks)
+                text += " supera esse limite" if len(peaks) == 1 else " superam esse limite"
+            elif len(peaks) == 1:
+                v, month, s = peaks[0]
+                text += f"A coluna hachurada indica {show(v, s)} em {month}"
+            elif len(peaks) == 2:
+                text += "Colunas hachuradas em " + " e ".join(f"{month} ({show(v, s)})" for v, month, s in peaks)
             else:
                 v, month, s = max(peaks, key=lambda item: item[0])
-                text += f"{len(peaks)} meses acima dele, até {show(v, s)} em {month}"
+                if block.kind == "bar":
+                    text += f"{len(peaks)} séries superam esse limite. O maior retorno foi de {show(v, s)} em {month}"
+                else:
+                    text += f"O limite foi superado em {len(peaks)} meses, com pico de {show(v, s)} em {month}"
             lines.append(text + ".")
     lines.extend(getattr(block, "caption", ()))
     return variable, lines, cap
 
 
-def _steady(values, lo, hi):
-    """Bounds around an almost flat series: a change of less than a tenth of
-    the level must not look like a swing over the whole plot."""
+def _steady(values, lo, hi, *, floor=.1):
+    """Bound the zoom on nearly constant values."""
     level = max(abs(v) for v in values)
-    missing = .1 * level - (hi - lo)
+    missing = floor * level - (hi - lo)
     return (lo, hi) if missing <= 0 else (max(0, lo - missing / 2) if lo >= 0 else lo - missing / 2, hi + missing / 2)
 
 
@@ -702,10 +942,145 @@ def _chart_band(block, width, *, compact=False):
 
 
 def _kpi(slide, block, x, y, width, height, style):
-    _text(slide, block.title, x, y, width, 22, size=style.section_size, bold=True, style=style)
-    lines = _lines(block.text, width, 13)
-    _text(slide, "\n".join(lines), x, y + 30, width, min(height - 30, len(lines) * 18),
-          size=13, color=style.muted, style=style)
+    _panel(slide, block.title, x, y, width, height, style)
+    lines = _lines(block.text, width - 16, 11)
+    _text(slide, "\n".join(lines), x + 8, y + 16, width - 16, min(height - 18, len(lines) * 16),
+          size=11, color=style.text, style=style)
+
+
+def _isolated_arrears_peak(block):
+    """A single large delinquency month can make the rest look like zero.
+
+    Keep both buckets and the unrounded sum. Never add a missing bucket
+    as zero or infer a total from the rounded values printed in the table.
+    """
+    if (block.kind != "stacked" or block.unit != "%" or block.axis_range or len(block.series) != 2
+            or {s.key.rsplit(":", 1)[-1] for s in block.series} != {"npl_1_90_pct", "npl_91_360_pct"}):
+        return ()
+    totals = tuple(None if a is None or b is None else a + b
+                   for a, b in zip(block.series[0].values, block.series[1].values, strict=True))
+    known = sorted(v for v in totals if v is not None)
+    if len(known) < 6 or known[-2] <= 0 or known[-1] <= 10 * known[-2]:
+        return ()
+    return (*block.series, replace(block.series[0], label="1–360 dias", values=totals))
+
+
+def _monthly_percentages(slide, block, x, y, width, height, style):
+    """Use editable rows for composition and nearly constant monthly percentages.
+
+    Two native tables avoid a second wall of near-identical stacked columns.
+    Longer histories fall back to the full native chart without skipping dates.
+    """
+    from services.portfolio_ppt_content import TableBlock, _shown_pct
+
+    months = block.categories
+    if not 1 <= len(months) <= 14 or len(set(months)) != len(months) or block.caption:
+        return False
+    composition = block.kind == "composition"
+    arrears = _isolated_arrears_peak(block)
+    if not composition and not arrears:
+        if (block.unit != "%" or block.kind != "line" or block.axis_range or len(block.series) != 1
+                or block.series[0].reference or not block.series[0].varies):
+            return False
+        values = [v for v in block.series[0].values if v is not None]
+        if max(values) - min(values) >= .002 * max(map(abs, values)):
+            return False
+    step = len(months) if len(months) <= 7 else math.ceil(len(months) / 2)
+    parts = []
+    for start in range(0, len(months), step):
+        keys = months[start:start + step]
+        records = [[line.label, *("N/D" if v is None else _shown_pct(v, max(1, line.decimals) if composition else 2)
+                                   for v in line.values[start:start + step])] for line in (arrears or block.series)]
+        header = "Classe" if composition else "Faixa" if arrears else "Indicador"
+        part = TableBlock("", pd.DataFrame(records, columns=(header, *keys)), numeric_columns=keys, compact=True)
+        parts.append(part)
+    gap = 7
+    room = (height - 20 - (len(parts) - 1) * gap) / len(parts)
+    if any(_measure(part, width, style, True) > room or
+           any(text_width(v, style.table_min_size) + 13 > col_w
+               for key, col_w in zip(part.numeric_columns, _table_layout(part, width, style)[0][1:])
+               for v in part.frame[key]) for part in parts):
+        return False
+    _panel(slide, block.title, x, y, width, height, style)
+    for i, part in enumerate(parts):
+        _table(slide, part, x, y + 18 + i * (room + gap), width, style=style, available=room, compact=True)
+        _describe(slide.shapes[-1], "Tabela", f"{block.title} · {part.numeric_columns[0]}–{part.numeric_columns[-1]}")
+    return True
+
+
+def _fund_scale(block):
+    """Use BRL thousands (or BRL) for an entire small balance series.
+
+    Shared ratio axes and the values in the analytical model stay untouched.
+    The workbook records the unit actually used by its chart.
+    """
+    if block.unit != "R$ mm" or block.axis_range or len(block.series) != 1:
+        return block
+    line, = block.series
+    peak = max((abs(v) for v in line.values if v is not None), default=0.)
+    if not 0 < peak < 1:
+        return block
+    unit, factor = ("R$ mil", 1_000) if peak >= .001 else ("R$", 1_000_000)
+    scaled = replace(line, unit=unit, label=f"{line.label} ({unit})",
+                     values=tuple(None if v is None else v * factor for v in line.values))
+    return replace(block, unit=unit, series=(scaled,))
+
+
+def _fund_reading(slide, block, variable, x, y, width, style):
+    """Latest reported value and its own date, outside the line plot."""
+    from services.portfolio_ppt_charts import format_value, places
+
+    line, values = variable[0]
+    observations = [(m, v) for m, v in zip(block.categories, values, strict=True) if v is not None]
+    month, value = observations[-1]
+    digits = max(line.decimals, places(line, values))
+    unit = {"R$ mm": " MM", "R$ mil": " mil", "R$": "", "%": ""}.get(line.unit, " " + line.unit)
+    money = line.unit.startswith("R$")
+    # A fund can finish below R$ 1 MM after a much larger opening balance.
+    # Preserve the sign and precision of the close in the same unit as the plot.
+    if money and 0 < abs(value) < 1:
+        digits = max(digits, min(8, 1 - math.floor(math.log10(abs(value)))))
+    number = format_value(abs(value) if money else value, line, digits)
+    if money:
+        number = ("−" if value < 0 else "") + "R$ " + number
+    label = number + unit
+    size = largest_size((label,), width - 53, (14, 13, 12, 11, 10), bold=True)
+    value_w = min(width - 42, text_width(label, size, bold=True) * 1.09 + 5)
+    _text(slide, label, x + 6, y, value_w, 19, size=size, bold=True, color=style.bad if money and value < 0
+          else style.ink, style=style, wrap=False, font=style.title_font)
+    _text(slide, month, x + value_w + 6, y + size - 10, width - value_w - 8, 14, size=10,
+          color=style.muted, style=style, wrap=False)
+    # One early step can obscure the whole subsequent trajectory. Label the
+    # first point after it while keeping the actual endpoints on the axis.
+    detail = ""
+    if len(observations) >= 5 and money:
+        first, second, *rest = (v for _, v in observations)
+        if abs(second - first) > 5 * (max([second, *rest]) - min([second, *rest])):
+            detail = f"R$ {_br(second, digits)}{unit} em {observations[1][0]}"
+    elif block.axis_range and not block.caption:
+        # An extra caption row here would shrink just one of the shared axes.
+        points = [v for _, v in observations]
+        if 0 < max(points) - min(points) < .05 * (max(block.axis_range) - min(block.axis_range)):
+            detail = _flat_reading(line, values, block.categories).removesuffix(" nos meses informados")
+    if detail and text_width(detail, 10) * 1.08 < width - value_w - 61:
+        _text(slide, detail, x + value_w + 50, y + size - 10, width - value_w - 56, 14,
+              size=10, color=style.muted, style=style, align=PP_ALIGN.RIGHT, wrap=False)
+
+
+def _dated_heading(block, variable):
+    """A highlighted point before a gap belongs to its month, not the last tick.
+
+    Keep the full calendar. The last visible data point can be followed by
+    several missing months, even when the benchmark continues to the end.
+    """
+    if block.kind == "bar" or not block.categories:
+        return block.title
+    last = max((i for s, values in variable if not s.reference
+                for i, value in enumerate(values) if value is not None), default=-1)
+    if 0 <= last < len(block.categories) - 1 and re.fullmatch(r"[a-z]{3}/\d{2}", block.categories[last]):
+        title = re.sub(r" · até [a-z]{3}/\d{2}$", "", block.title)
+        return f"{title} · até {block.categories[last]}"
+    return block.title
 
 
 def _chart(slide, block, x, y, width, height, style, *, band=None, compact=False):
@@ -713,14 +1088,21 @@ def _chart(slide, block, x, y, width, height, style, *, band=None, compact=False
     from services import portfolio_ppt_charts as charts
 
     block = replace(block, title=_display_text(block.title))
+    if not compact and _monthly_percentages(slide, block, x, y, width, height, style):
+        return
+    if block.kind == "composition":
+        block = replace(block, kind="stacked")
+    if compact:
+        block = _fund_scale(block)
     variable, lines, cap = _chart_notes(block)
-    notes_height = _band_height(lines, width)
-    legend = charts.legend_band(block, variable, width, compact=compact)
+    if not compact:  # small multiples already date the value next to the number
+        block = replace(block, title=_dated_heading(block, variable))
+    notes_height = _band_height(lines, width - 10)
+    legend = charts.legend_band(block, variable, width - 6, compact=compact)
     band = max(band or 0, legend + notes_height)
-    before = len(slide.shapes)
+    _panel(slide, block.title, x, y, width, height, style)
     if not [s for s, _ in variable if not s.reference]:
         # Nothing to draw: the title and the sentences say why.
-        _text(slide, block.title, x, y, width, 22, size=10 if compact else style.section_size, bold=True, style=style)
         if lines:
             # The title of a small multiple is the fund: the sentence below
             # does not say it again.
@@ -729,25 +1111,17 @@ def _chart(slide, block, x, y, width, height, style, *, band=None, compact=False
             _text(slide, "\n".join(_lines("\n".join(said), width, 10)), x, y + (18 if compact else 24), width, notes_height,
                   size=10, color=style.muted, style=style)
         return
-    # Keep the native chart editable. The surrounding line sits inside the
-    # gap between panels and has the same physical corner radius at all sizes.
-    frame = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Pt(x - 5), Pt(y - 2),
-                                   Pt(width + 10), Pt(height + 4))
-    frame.name = "Quadro · " + block.title
-    # Some readers apply the theme's shadow even with an empty effectLst.
-    for preset in frame._element.xpath("./p:style"):
-        frame._element.remove(preset)
-    frame.adjustments[0] = min(.5, 7.2 / min(width + 10, height + 4))
-    frame.fill.background()
-    frame.shadow.inherit = False
-    frame.line.color.rgb = _rgb(style.frame)
-    frame.line.width = Pt(.75)
+    inset = 15
+    if compact and len(variable) == 1:
+        _fund_reading(slide, block, variable, x, y + inset, width, style)
+        inset += 22
     if lines:
-        # A note under the title (constant series, capped axis): the only
-        # text box a chart may need.
-        _text(slide, "\n".join(_lines("\n".join(lines), width, 10)), x + 4, y + charts.TITLE_ROW + legend, width - 8, notes_height,
-              size=9, color=style.muted, style=style)
-    top = charts.TITLE_ROW + band + 6
+        _text(slide, "\n".join(_lines("\n".join(lines), width - 10, 10)), x + 5, y + inset, width - 10,
+              notes_height, size=10, color=style.muted, style=style)
+    inset += notes_height
+    x, y, width, height = x + 3, y + inset, width - 6, height - inset - 3
+    top = band - notes_height + 7
+    before = len(slide.shapes)
     colors = lambda spec: series_color(spec.key, style)  # noqa: E731
     if block.kind == "bar":
         _bar_chart(slide, block, variable, x, y, width, height, style, top=top, cap=cap)
@@ -762,8 +1136,9 @@ def _chart(slide, block, x, y, width, height, style, *, band=None, compact=False
             values = [*values, *references]
         if cap is None and getattr(block, "axis_range", ()):
             values = [*values, *block.axis_range]
-        lo, hi, step, decimals = _axis_bounds(_steady(values, min(values), max(values)))
-        if block.unit == "%" and max(values) < 100.05 and hi > 100:
+        floor = .04 if compact and not block.axis_range else .1
+        lo, hi, step, decimals = _axis_bounds(_steady(values, min(values), max(values), floor=floor))
+        if block.unit == "%" and max(values) <= 100 and hi > 100:
             hi = 100  # a share of the whole has no room above it
         if cap is not None:
             hi = max(hi, cap)
@@ -784,8 +1159,7 @@ def _bar_chart(slide, block, variable, x, y, width, height, style, *, top, cap=N
     for spec, vals in variable:
         data.add_series(spec.label, vals)
     chart = slide.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Pt(x), Pt(y), Pt(width), Pt(height), data).chart
-    charts.title_and_legend(chart, block.title, width=width, height=height, legend=len(variable) > 1, font=style.font,
-                            names=charts.series_names(block, variable))
+    charts.chart_legend(chart, charts.series_names(block, variable), width, height, style.font)
     chart.font.name, chart.font.size = style.font, Pt(9)
     plot = chart.plots[0]
     plot.gap_width = 50
@@ -821,6 +1195,7 @@ def _bar_chart(slide, block, variable, x, y, width, height, style, *, top, cap=N
             decimals = charts.places(spec, vals)
             charts.label_series(native._element, len(vals), fmt=charts.number_format("%", decimals), position="outEnd",
                                 color=charts.label_color(color), font=style.font, highlight=None, last=-1,
+                                texts=[charts.format_value(v, spec, decimals) if v is not None else None for v in vals],
                                 hidden={i for i, v in enumerate(vals) if cap is not None and v is not None and v > cap})
 
 
@@ -868,7 +1243,7 @@ def _visible_slice(block, *, remove_rows: bool):
 
     Row identities and section headers are preserved. Chart gaps are unaffected.
     """
-    from services.portfolio_ppt_content import _is_missing
+    from services.portfolio_ppt_content import _is_missing, _omittable_columns
 
     frame = block.frame
     if frame.empty or len(frame.columns) <= block.key_columns:
@@ -897,6 +1272,7 @@ def _visible_slice(block, *, remove_rows: bool):
     empty = [col for col in names if missing[col].all() and
              (col in block.numeric_columns or data[col].isna().any()
               or data[col].isin(["N/D", "Não localizado", ""]).any())]
+    empty = _omittable_columns(block, empty)
     if empty and len(empty) < len(names):
         omitted.append("Colunas sem dados neste quadro: " + ", ".join(map(str, empty)))
         frame = frame.drop(columns=empty)
@@ -912,7 +1288,7 @@ def _split_table(block, style, width=None, height=None):
     columns = list(block.frame.columns)
     # Repeat the identity column when a dense matrix needs another page.
     # One short text column (e.g. a position month) does not make a table textual.
-    textual = [column for column in columns[1:] if not (column in block.numeric_columns or block.formats.get(column, "text").split(":")[0] in {"number", "money", "money_value", "percent", "integer"})]
+    textual = [column for column in columns[1:] if not _is_numeric_column(block, column)]
     mostly_numeric = not textual or (len(textual) == 1 and block.frame[textual[0]].map(lambda value: len(str(value))).max() <= 16)
     from services.portfolio_ppt_content import YEAR_COLUMNS
 
@@ -974,6 +1350,15 @@ def _split_table(block, style, width=None, height=None):
                     break
             if end > start:
                 end = _clean_break(selected.frame, start, end, sections)
+                # Give the last continuation of a long monthly series
+                # comparable space. Recheck the height after wrapping names.
+                if (("Retorno mensal por série" in selected.title or selected.title.startswith("PL por classe no informe de cotas · "))
+                        and not sections
+                        and 0 < len(selected.frame) - end <= 4 and end - start >= 12):
+                    middle = (start + len(selected.frame) + 1) // 2
+                    tail = replace(selected, frame=selected.frame.iloc[middle:])
+                    if _measure(tail, width, style, tail.compact) <= height:
+                        end = middle
                 # Keep the last two funds together on short, tall text tables.
                 # Only move a row if the next page can hold both in full.
                 if not sections and end - start >= 3 and len(selected.frame) - end == 1:
@@ -1066,11 +1451,10 @@ def _merged_texts(blocks):
 
 
 def _text_height(block, width, *, full):
-    """As drawn: ``_kpi`` beside other blocks (30pt title band, 13pt type on
-    18pt lines); the 14pt-line flow text across the slide."""
+    """Space for a framed reading or the 14pt-line text across the slide."""
     if full:
         return (22 if block.title else 0) + len(_lines(block.text, width, DEFAULT_STYLE.table_size)) * 14
-    return 30 + len(_lines(block.text, width, 13)) * 18
+    return 30 + len(_lines(block.text, width - 16, 11)) * 16
 
 
 def _items(page, style):
@@ -1151,6 +1535,11 @@ def _split_to_fit(item, available, style):
     rows = len(head.frame)
     if rows < 3 or len(block.frame) - rows < 3 or _measure(head, width, style, item.compact) > available:
         return None
+    # An isolated fragment filled with N/D* has no comparison to show.
+    # Keep these series next to the numeric rows on the following page.
+    if ("Retorno acumulado por série" in block.title and item.height <= style.content_bottom - style.content_top
+            and not any(_number(v) is not None for v in head.frame.iloc[:, block.key_columns:].to_numpy().flat)):
+        return None
     title = block.title if not block.title or block.title.endswith("(cont.)") else f"{block.title} (cont.)"
     rest = _table_chunks(replace(block, frame=block.frame.iloc[rows:], title=title, compact=item.compact), style, width,
                          style.content_bottom - style.content_top)
@@ -1209,7 +1598,15 @@ def _pack(items, style):
         if item.full:
             close()
             if shelves and top + item.height > limit:
-                pieces = _split_to_fit(item, limit - top - .5, style)
+                # Preserve the balanced monthly halves from _split_table.
+                # Splitting the second again repeats a header and may drop
+                # a month that is empty only in the resulting fragment.
+                previous = shelves[-1]["full"]
+                continued = (previous and previous.page is item.page
+                             and "Retorno mensal por série" in item.block.title
+                             and item.block.title.endswith(" (cont.)")
+                             and previous.block.title.removesuffix(" (cont.)") == item.block.title.removesuffix(" (cont.)"))
+                pieces = None if continued else _split_to_fit(item, limit - top - .5, style)
                 if pieces:
                     item, queue = pieces[0], _rejoined(pieces[1:], queue, style)
                 else:
@@ -1336,17 +1733,20 @@ def _redistribute_last_tables(slides, style, items):
     if not hasattr(first.block, "frame"):
         return
     # Short histories often leave a single small table on the last
-    # page. Repack only complete appendix tables, in their original order.
-    if items and first.group == "Apêndice · séries" and height(last) < .38 * limit:
+    # page. Repack whole tables and, in the inline mode, whole chart pairs.
+    inline = getattr(first.page, "inline_tables", False)
+    if items and (inline or first.group == "Apêndice · séries") and height(last) < .38 * limit:
         parts = [item for shelf in (*previous, *last)
                  for col in (shelf["cols"] or [[shelf["full"]]]) for item in col]
         ids = {id(item) for item in parts}
         original = [item for item in items if id(item) in ids]
-        if len(original) == len(parts) and all(item.group == first.group and hasattr(item.block, "frame")
+        if len(original) == len(parts) and all(item.group == first.group and (hasattr(item.block, "frame") or inline and item.chart)
                                                and not item.follows for item in original):
             best = min(height(previous), height(last))
             for split in range(1, len(original)):
                 if original[split].block.title.endswith("(cont.)"):
+                    continue
+                if inline and original[split].page.layout == "panels" and original[split - 1].page is original[split].page:
                     continue
                 left, right = _pack(original[:split], style), _pack(original[split:], style)
                 if len(left) == len(right) == 1:
@@ -1367,6 +1767,62 @@ def _redistribute_last_tables(slides, style, items):
         last.insert(0, previous.pop())
 
 
+def _balance_terms(cols, style):
+    """Balance both halves of one regulation within its existing footprint."""
+    from services.portfolio_ppt_content import TERMS_TITLE, TableBlock
+
+    if not cols or len(cols) != 2 or any(len(col) != 1 for col in cols):
+        return
+    left, right = (col[0] for col in cols)
+    a, b = left.block, right.block
+    if (not isinstance(a, TableBlock) or not isinstance(b, TableBlock)
+            or a.title != TERMS_TITLE or b.title != TERMS_TITLE + " (cont.)"
+            or list(a.frame) != list(b.frame) or a.section_rows or b.section_rows
+            or not right.follows or left.page is not right.page):
+        return
+    frame = pd.concat([a.frame, b.frame])
+    height = max(left.height, right.height)
+    best = abs(left.height - right.height)
+    for cut in range(MIN_CONTINUED_ROWS, len(frame) - MIN_CONTINUED_ROWS + 1):
+        if str(frame.iat[cut, 0]).lstrip().startswith("↳"):
+            continue
+        first, second = replace(a, frame=frame.iloc[:cut]), replace(b, frame=frame.iloc[cut:])
+        h1 = _measure(first, _half(style), style, left.compact)
+        h2 = _measure(second, _half(style), style, right.compact)
+        if max(h1, h2) <= height and abs(h1 - h2) < best:
+            left.block, right.block = first, second
+            best = abs(h1 - h2)
+    left.height = right.height = height
+
+
+def _summary_below_plots(shelves, style):
+    """Fit a short return or vintage table beneath its two charts.
+
+    The packer can start a new shelf at a theme boundary. On a combined
+    arrears and vintages slide, the table occupies the second shelf alone.
+    """
+    if len(shelves) > 2 or any(not shelf["cols"] for shelf in shelves):
+        return shelves
+    entries = [i for shelf in shelves for col in shelf["cols"] for i in col]
+    plots = [i for i in entries if i.chart]
+    if len(entries) != 3 or len(plots) != 2:
+        return shelves
+    table = next(i for i in entries if not i.chart)
+    if not hasattr(table.block, "frame"):
+        return shelves
+    rows = len(table.block.frame)
+    returns = (table.block.title.startswith("Retorno acumulado por série") and rows <= 3
+               and len({i.group for i in entries}) == 1 and any(i.block.kind == "bar" for i in plots))
+    cohorts = table.block.title.startswith("Safras ·") and rows <= 4
+    if not (returns or cohorts):
+        return shelves
+    height = _measure(table.block, style.content_width, style, table.compact)
+    if max(i.height for i in plots) + BLOCK_GAP + height > style.content_bottom - style.content_top:
+        return shelves
+    return [{"cols": [[i] for i in plots], "full": None},
+            {"cols": None, "full": replace(table, full=True, height=height)}]
+
+
 def _place(shelves, style):
     """Positions for one slide, top to bottom. Side-by-side blocks start on
     one line; a chart beside a single taller table takes its height."""
@@ -1376,14 +1832,34 @@ def _place(shelves, style):
     # Align the series column along the same left margin.
     if len(shelves) == 1 and (cols := shelves[0]["cols"]) and all(len(col) == 1 for col in cols):
         pair = [col[0] for col in cols]
-        if all(item.group == "Apêndice · séries" and hasattr(item.block, "frame")
-               and item.block.title.startswith("Rentabilidade") and len(item.block.frame) <= 3 for item in pair):
-            wide = [replace(i, full=True, height=_measure(i.block, style.content_width, style, i.compact)) for i in pair]
+        returns = all(item.group == "Apêndice · séries" and hasattr(item.block, "frame")
+                      and item.block.title.startswith("Rentabilidade") and len(item.block.frame) <= 3 for item in pair)
+        registry = (all(item.group == "Documental" and hasattr(item.block, "frame") for item in pair)
+                    and any(item.block.title == "Situação por CNPJ" for item in pair))
+        exclusions = (all(hasattr(item.block, "frame") for item in pair)
+                      and any(item.block.title == "Retornos excluídos da base de cálculo" for item in pair))
+        issues = (all(hasattr(i.block, "frame") for i in pair)
+                  and pair[0].block.title == "Emissões documentadas" and len(pair[0].block.frame) <= 4
+                  and pair[1].block.title == "Condições do regulamento" and len(pair[1].block.frame) >= 8)
+        # Avoid a pair of very tall bars next to a two-row return table.
+        chart, table = pair
+        if (chart.chart and chart.block.kind == "bar" and hasattr(table.block, "frame")
+                and table.block.title.startswith("Retorno acumulado por série") and len(table.block.frame) <= 4):
+            width = style.content_width
+            height = _measure(table.block, width, style, table.compact) + 18 * len(table.block.frame)
+            plot = style.content_bottom - style.content_top - BLOCK_GAP - height
+            if plot >= _chart_height(style):
+                shelves = [{"full": replace(chart, full=True, height=plot, band=_chart_band(chart.block, width)), "cols": None},
+                           {"full": replace(table, full=True, height=height), "cols": None}]
+        elif returns or registry or exclusions or issues:
+            wide = [replace(i, full=True, compact=i.compact or issues,
+                            height=_measure(i.block, style.content_width, style, i.compact or issues)) for i in pair]
             if sum(i.height for i in wide) + BLOCK_GAP <= style.content_bottom - style.content_top:
                 shelves = [{"full": item, "cols": None} for item in wide]
 
-    # A third chart can use the whole row below a pair. Keep
-    # small supplementary tables with the data they qualify in other cases.
+    shelves = _summary_below_plots(shelves, style)
+
+    # A third chart can use the whole row below a pair.
     if len(shelves) == 1 and (cols := shelves[0]["cols"]) and all(cols):
         if sorted(map(len, cols)) == [1, 2]:
             bottom = max(cols, key=len)[1]
@@ -1407,6 +1883,22 @@ def _place(shelves, style):
             wide = replace(item, full=True, height=item.height + spare / len(singletons),
                            band=_chart_band(item.block, style.content_width))
             shelves[i] = {**shelves[i], "full": wide, "cols": None}
+        # A short observation below a pair of charts should not reserve a
+        # whole second row. Let the plots use the remaining height equally.
+        if not singletons and len(shelves) == 2 and shelves[0]["cols"] and shelves[1]["cols"]:
+            first, second = (s["cols"] for s in shelves)
+            if (all(len(col) == 1 and col[0].chart for col in first)
+                    and all(len(col) == 1 and not col[0].chart for col in second)):
+                for col in first:
+                    col[0].height += spare
+        if not singletons and len(shelves) == 2 and shelves[0]["cols"] and shelves[1]["full"]:
+            first, second = shelves[0]["cols"], shelves[1]["full"]
+            if (all(len(col) == 1 and col[0].chart for col in first)
+                    and hasattr(second.block, "frame") and len(second.block.frame) <= 4):
+                grow = min(14. * len(second.block.frame), spare)
+                second.height += grow
+                for col in first:
+                    col[0].height += spare - grow
 
     # A small table below a full-width table no longer has a neighbour.
     # Recheck its text at the new width before sharing the spare space.
@@ -1450,6 +1942,7 @@ def _place(shelves, style):
                 placed.append(item)
                 continue
         if all(len(col) <= 1 for col in shelf["cols"]):
+            _balance_terms(shelf["cols"], style)
             charts = [col[0] for col in shelf["cols"] if col and col[0].chart]
             band = max((c.band for c in charts), default=0)
             for chart in charts:
@@ -1474,12 +1967,30 @@ def _slide_spec(title, items, fallback, read=None):
     """Header of one slide: its own pages' context, source and notes only, so a
     long section no longer repeats every note on every slide. ``read`` holds
     the main figures an earlier slide of the section already printed."""
+    from services.portfolio_ppt_content import NOT_REPRESENTATIVE
+    from services.portfolio_ppt_materiality import PL_TOLERANCE
+
     read = set() if read is None else read
     pages = list(dict.fromkeys(id(item.page) for item in items))
     by_id = {id(item.page): item.page for item in items}
     first = by_id[pages[0]] if pages else fallback
     notes = [note for page_id in pages for note in by_id[page_id].notes]
     caveat = [sentence for page_id in pages for sentence in by_id[page_id].caveat]
+    if NOT_REPRESENTATIVE in caveat and not any(
+            hasattr(i.block, "frame") and i.block.frame.isin(["N/R"]).any().any() for i in items):
+        caveat = [sentence for sentence in caveat if sentence != NOT_REPRESENTATIVE]
+    if any(i.chart and _isolated_arrears_peak(i.block) for i in items):
+        caveat.append("O total de 1 a 360 dias usa os valores de cada faixa antes do arredondamento.")
+    if title.startswith("Apêndice") or any(i.page.inline_tables for i in items):
+        for item in items:
+            block = item.block
+            if not hasattr(block, "frame"):
+                continue
+            if any(color == "bad" and row in block.frame.index and column in block.frame
+                   for (row, column), color in block.cell_colors.items()):
+                caveat.append(f"Em vermelho, meses em que a soma das classes difere do PL em mais de {PL_TOLERANCE:.0%} ou a subordinação fica fora de 0% a 100%.")
+            if "Retorno" in block.title and any(str(v).endswith("*") for v in block.frame.to_numpy().flat):
+                caveat.append("* As ressalvas das séries estão na seção de rentabilidade.")
     reading = [sentence for page_id in pages for sentence in by_id[page_id].reading if sentence not in read]
     read.update(reading)
     sources = dict.fromkeys(by_id[pid].source for pid in pages if by_id[pid].source)
@@ -1489,15 +2000,105 @@ def _slide_spec(title, items, fallback, read=None):
                    caveat=tuple(dict.fromkeys(caveat)), reading=tuple(dict.fromkeys(reading)))
 
 
+def _align_months(items, style):
+    """Align adjacent appendix histories when they have a common reporting horizon.
+
+    Restore blank months as N/D only in the rendered copies. Never join two
+    horizontal continuations or change the original height budget.
+    """
+    from services.portfolio_ppt_content import TableBlock, YEAR_COLUMNS
+
+    histories = [i for i in items if i.full and isinstance(i.block, TableBlock)
+                 and not i.block.frame.empty and len(i.block.frame.columns) > 1 and i.block.frame.columns[0] == "Indicador"
+                 and all(re.fullmatch(r"[a-z]{3}/\d{2}", str(m)) for m in i.block.frame.columns[1:])]
+    if len(histories) < 2:
+        # A vertical continuation on the same slide may have lost its
+        # empty months or annual benchmark columns during pagination.
+        histories = [i for i in items if i.full and isinstance(i.block, TableBlock)
+                     and not i.block.frame.empty and i.block.frame.columns[0] == "Série"
+                     and "Retorno mensal" in i.block.title and len(i.block.frame.columns) > 1
+                     and all(m in YEAR_COLUMNS or re.fullmatch(r"[a-z]{3}/\d{2}", str(m))
+                             for m in i.block.frame.columns[1:])]
+        if len(histories) < 2 or len({i.block.title.removesuffix(" (cont.)") for i in histories}) > 1:
+            return {}
+    longest = max(histories, key=lambda i: len(i.block.frame.columns))
+    columns = list(longest.block.frame.columns)
+    months = columns[1:]
+    if len(set(months).difference(YEAR_COLUMNS)) > style.month_columns:
+        return {}
+    group = [i for i in histories if set(i.block.frame) <= set(columns)
+             and 2 * (len(i.block.frame.columns) - 1) >= len(months)]
+    if len(group) < 2:
+        return {}
+    size = style.table_min_size if len(months) > 10 or any(i.compact or i.block.compact for i in group) else style.table_size
+    width = style.content_width
+    needed = [max(_numeric_room(i.block, m, size) for i in group if m in i.block.frame) for m in months]
+    label = min(width * .29, width - sum(needed),
+                max(110, max(text_width(str(v), size, bold=True) for i in group for v in i.block.frame.iloc[:, 0]) + 16))
+    if label < 85:
+        return {}
+    extra = (width - label - sum(needed)) / len(months)
+    widths = [label, *(n + extra for n in needed)]
+    layouts = {}
+    for i in group:
+        block = replace(i.block, frame=i.block.frame.reindex(columns=columns), numeric_columns=tuple(months))
+        header, rows = _row_heights(block, widths, size)
+        if header + sum(rows) + (22 if block.title else 0) > i.height + .1:
+            return {}
+        layouts[id(i)] = block, (widths, header, rows, size)
+    return layouts
+
+
+def _monthly_section(block):
+    """The heading describes the columns in this fragment, after layout."""
+    if "Retorno mensal" not in block.title or "no ano · %" not in block.title:
+        return block
+    prefix, _, suffix = block.title.partition("Retorno mensal")
+    cdi, spread = "CDI ano" in block.frame, "Spread ano" in block.frame
+    caption = (", CDI e spread no ano" if cdi and spread else " e CDI no ano" if cdi
+               else " e spread no ano" if spread else " por série")
+    return replace(block, title=prefix + "Retorno mensal" + caption + " · %" + suffix.partition(" · %")[2])
+
+
+def _funds_across(block, width, height, style):
+    """On an otherwise empty page, compare a few funds across 10–14 months.
+
+    Restrict the transpose to uniform percentages. Keep the original if
+    names would collide, a cell has a special meaning or the result won't fit.
+    """
+    data = block.frame
+    if (not 4 <= len(data) <= 7 or not 11 <= len(data.columns) <= 15 or data.columns[0] != "Fundo"
+            or block.cell_colors or block.cell_fills or block.section_rows or block.keep_rows
+            or not data["Fundo"].is_unique or "Mês" in data["Fundo"].values):
+        return block
+    months = tuple(data.columns[1:])
+    tokens = {block.formats.get(m, "") for m in months}
+    if (len(tokens) != 1 or not next(iter(tokens)).startswith("percent:")
+            or not all(re.fullmatch(r"[a-z]{3}/\d{2}", str(m)) for m in months)):
+        return block
+    frame = data.set_index("Fundo").T.rename_axis("Mês").reset_index()
+    candidate = replace(block, frame=frame, numeric_columns=tuple(frame.columns[1:]),
+                        formats=dict.fromkeys(frame.columns[1:], block.formats[months[0]]))
+    if _measure(candidate, width, style, candidate.compact) > height or not _fits_horizontally(candidate, width, style):
+        return block
+    return candidate
+
+
 def _draw_items(prs, title, items, style, fallback, read=None):
     from services.portfolio_ppt_content import ChartBlock, TableBlock
 
     slide = _header(prs, _slide_spec(title, items, fallback, read), style)
+    series = title.startswith("Apêndice") or any(i.page.inline_tables for i in items)
+    aligned = _align_months(items, style) if series else {}
     for item in items:
         if isinstance(item.block, ChartBlock):
             _chart(slide, item.block, item.x, item.y, item.width, item.height, style, band=item.band)
         elif isinstance(item.block, TableBlock):
-            _table(slide, item.block, item.x, item.y, item.width, style=style, compact=item.compact, available=item.height)
+            block, layout = aligned.get(id(item), (item.block, None))
+            if len(items) == 1 and item.page.layout == "metrics" and layout is None:
+                block = _funds_across(block, item.width, item.height, style)
+            _table(slide, _monthly_section(block), item.x, item.y, item.width, style=style, compact=item.compact,
+                   available=item.height, layout=layout)
         elif item.full:
             lines = _lines(item.block.text, item.width, style.table_size)
             y = item.y
@@ -1512,10 +2113,14 @@ def _draw_items(prs, title, items, style, fallback, read=None):
 
 #: Small multiples per slide: (columns, rows) by number of charts.
 def _grid_shape(count):
-    return (count, 1) if count <= 2 else (2, 2) if count <= 4 else (3, 2) if count <= 6 else (3, 3) if count <= 9 else (4, 3)
+    if count <= 2:
+        return count, 1
+    if count <= 8:
+        return math.ceil(count / 2), 2
+    return math.ceil(count / 3), 3
 
 
-def _draw_grid(prs, page, style):
+def _draw_grid(prs, page, style, *, below=None):
     """One small chart per fund, same size and, for ratios, the same scale."""
     charts = list(page.blocks)
     # A zero across the observed months is a fact, not a reason to reserve
@@ -1549,26 +2154,37 @@ def _draw_grid(prs, page, style):
     count = 0
     for start in range(0, len(charts), 12):
         group = charts[start:start + 12]
-        columns, rows = _grid_shape(len(group))
+        columns, rows = _grid_shape(len(group)) if below is None else (len(group), 1)
         gap = style.gap
         width = (style.content_width - gap * (columns - 1)) / columns
-        height = (style.content_bottom - style.content_top - BLOCK_GAP * (rows - 1)) / rows
-        title = _numbered(page.title, count + 1, math.ceil(len(charts) / 12))
+        bottom = style.content_bottom
+        if below is not None:
+            table_h = _measure(below, style.content_width, style, below.compact) + len(below.frame) * 12
+            bottom -= table_h + BLOCK_GAP
+        height = (bottom - style.content_top - BLOCK_GAP * (rows - 1)) / rows
+        base_title = page.title
+        if below is not None:
+            subject = base_title.split(" · escala ")[0].removesuffix(" · %")
+            metric = below.title.removesuffix(" · %")
+            if metric.startswith("Subordinação") and subject.endswith(" · R$ milhões"):
+                subject = subject.removesuffix(" · R$ milhões")
+                metric = metric[0].lower() + metric[1:]
+            if metric == "Cobertura PDD / " + subject.removeprefix("Por fundo · "):
+                metric = "cobertura da PDD"
+            base_title = subject + " e " + metric
+            if len(group) > 1:
+                base_title += " · escala comum" if group[0].axis_range else " · escala própria"
+        if any(b.unit == "R$ mm" and _fund_scale(b).unit != b.unit for b in group):
+            base_title = base_title.replace(" · R$ milhões", "").replace(" · R$ MM", "")
+        title = _numbered(base_title, count + 1, math.ceil(len(charts) / 12))
         slide = _header(prs, replace(page, title=title, blocks=tuple(group)), style)
+        if below is not None:
+            _table(slide, below, style.margin, bottom + BLOCK_GAP, style.content_width,
+                   style=style, compact=below.compact, available=table_h)
         for index, block in enumerate(group):
             row_size = min(columns, len(group) - (index // columns) * columns)
             x = style.margin + (index % columns + (columns - row_size) / 2) * (width + gap)
             y = style.content_top + (index // columns) * (height + BLOCK_GAP)
-            if block.axis_range and len(block.series) == 1 and not block.caption:
-                spec = block.series[0]
-                values = [v for v in spec.values if v is not None]
-                span = max(block.axis_range) - min(block.axis_range)
-                if values and 0 < max(values) - min(values) < .05 * span:
-                    # Keep the cross-fund scale and spell out the variation
-                    # that otherwise disappears against the larger funds.
-                    note = _flat_reading(spec, spec.values, block.categories)
-                    if _measured_lines(note, width - 8, 10) == 1:
-                        block = replace(block, caption=(note,))
             _chart(slide, block, x, y, width, height, style, compact=True)
         count += 1
     return count
@@ -1633,13 +2249,16 @@ def _render(spec, style, dividers=None):
         before = len(prs.slides._sldIdLst)
         pages = group["pages"]
         if len(pages) == 1 and pages[0].layout == "grid":
-            _draw_grid(prs, pages[0], style)
+            _draw_grid(prs, pages[0], style, below=group.get("below"))
         else:
             packed = _pack(group["items"], style)
             _balance_last_tables(packed, style, group["items"])
             slides = [_place(shelves, style) for shelves in packed]
             # A slide shared by two sections names both.
             titles = [" · ".join(dict.fromkeys(item.group for item in placed if item.group)) or group["title"] for placed in slides]
+            # An appendix ending with one documentary block is still part of
+            # that appendix. Number the whole sequence, including the last page.
+            sequence = ["Apêndice" if title.startswith("Apêndice · séries") else title for title in titles]
             read: set[str] = set()
             for position, (title, placed) in enumerate(zip(titles, slides)):
                 if title.startswith("Apêndice · séries"):
@@ -1652,22 +2271,82 @@ def _render(spec, style, dividers=None):
                     subject = _document_subject(placed)
                     if subject and text_width(f"{title} · {subject} (99/99)", style.title_size, bold=True) < style.content_width:
                         title = f"{title} · {subject}"
-                original = titles[position]
-                numbered = _numbered(title, titles[:position + 1].count(original), titles.count(original))
+                original = sequence[position]
+                numbered = _numbered(title, sequence[:position + 1].count(original), sequence.count(original))
                 _draw_items(prs, numbered, placed, style, pages[0], read)
         counts.append((group["label"], len(prs.slides._sldIdLst) - before))
+    _cover_links(prs, style)
     return prs, counts
+
+
+def _pair_fund_metrics(previous, group, style):
+    """Fit one complete short metric table under a single row of fund charts."""
+    from services.portfolio_ppt_content import SECTION_FUNDS, TableBlock
+
+    if (previous is None or previous.get("below") is not None
+            or previous["label"] != SECTION_FUNDS or group["label"] != SECTION_FUNDS
+            or len(group["pages"]) != 1 or len(group["items"]) != 1):
+        return False
+    grid, metrics = previous["pages"][0], group["pages"][0]
+    if (grid.layout != "grid" or metrics.layout != "metrics" or (grid.source, grid.context) != (metrics.source, metrics.context)
+            or len(grid.blocks) not in (1, 2, 3) or len(metrics.blocks) != 1):
+        return False
+    block = metrics.blocks[0]
+    if (not all(b.unit == "%" for b in grid.blocks)
+            and not (all(b.unit == "R$ mm" for b in grid.blocks) and block.title.startswith("Subordinação"))):
+        return False
+    if (not isinstance(block, TableBlock) or len(block.frame) not in (1, 2, 3) or not block.title.endswith(" · %")
+            or not _fits_horizontally(block, style.content_width, style)
+            or _measure(block, style.content_width, style, block.compact) + 12 * len(block.frame) > 162):
+        return False
+    caveat = tuple(dict.fromkeys((*grid.caveat, *metrics.caveat)))
+    reading = tuple(dict.fromkeys((*grid.reading, *metrics.reading)))
+    if _measured_lines(" ".join((*caveat, *reading)), style.content_width * .985, style.reading_size) > READING_LINES:
+        return False
+    notes = tuple(dict.fromkeys((*grid.notes, *metrics.notes, *block.notes)))
+    previous.update(pages=[replace(grid, caveat=caveat, reading=reading, notes=notes)], below=block)
+    return True
+
+
+def _fold_zero_credit(groups, style):
+    """Use the snapshot for a zero reading over the available observations."""
+    from services.portfolio_ppt_content import THEME_TITLES
+
+    if not groups or groups[0]["title"] != "Snapshot" or not groups[0]["pages"]:
+        return groups
+    head = groups[0]["pages"][0]
+    credit = {THEME_TITLES["atraso"], THEME_TITLES["migracao"]}
+    pages = [p for group in groups if group["label"] in credit for p in group["pages"]]
+    blocks = [block for page in pages for block in page.blocks]
+    if (not blocks or any(page.caveat or page.reading for page in pages)
+            or not all(getattr(block, "zero_indicator", "") for block in blocks)):
+        return groups
+    items = [block.zero_indicator for block in blocks]
+    if len(items) == 1:
+        line = blocks[0].title.removesuffix(" · %") + " · " + blocks[0].text
+    else:
+        line = "Nos meses com dados, " + ", ".join(items[:-1]) + " e " + items[-1] + " foram zero."
+    reading = (*head.reading, line)
+    if _measured_lines(" ".join((*head.caveat, *reading)), style.content_width * .985, style.reading_size) > READING_LINES:
+        return groups
+    notes = (*head.notes, *(n for p in pages for n in (*p.notes, p.source) if n),
+             *(f"{b.title} · {b.text}" for b in blocks))
+    updated = replace(head, reading=reading, notes=tuple(dict.fromkeys(notes)))
+    return [{**groups[0], "pages": [updated, *groups[0]["pages"][1:]]},
+            *(g for g in groups[1:] if g["label"] not in credit)]
 
 
 def _merge_small_themes(groups, style):
     """Analysis themes keep a slide each, except when consecutive themes fit on
     one slide together (e.g. constant series that became sentences)."""
-    from services.portfolio_ppt_content import SECTION_APPENDIX, SECTION_COVERAGE, SECTION_DOCUMENTS, THEME_TITLES
+    from services.portfolio_ppt_content import (
+        SECTION_APPENDIX, SECTION_COVERAGE, SECTION_DOCUMENTS, THEME_TITLES, TableBlock, TextBlock,
+    )
 
     themes = set(THEME_TITLES.values())
     closing = {SECTION_APPENDIX, SECTION_DOCUMENTS}
     merged = []
-    for group in groups:
+    for group in _fold_zero_credit(groups, style):
         group = {**group, "items": [] if group["pages"][0].layout == "grid" else
                  [replace(item, group=group["title"]) for page in group["pages"] for item in _items(page, style)]}
         if group["label"] in themes and group["items"]:
@@ -1690,6 +2369,29 @@ def _merge_small_themes(groups, style):
             if len(_pack(smaller, style)) < len(_pack(group["items"], style)):
                 group["items"] = smaller
         previous = merged[-1] if merged else None
+        if _pair_fund_metrics(previous, group, style):
+            continue
+        # A short vintage history can close the preceding page of arrears
+        # tables in the inline mode. Preserve the boundary and both titles.
+        if (previous and previous["label"] == THEME_TITLES["atraso"] and group["label"] == THEME_TITLES["migracao"]
+                and any(p.inline_tables for p in previous["pages"]) and not any(i.chart for i in group["items"])):
+            prefix = [*previous["items"], _Item(None, None, False, 0.0)]
+            count = len(_pack(previous["items"], style))
+            # Align short readings with the monthly tables only when the
+            # header fits. Otherwise keep the two notes side by side.
+            page = group["pages"][0]
+            if (len(group["pages"]) == 1 and len(page.blocks) > 1
+                    and all(isinstance(b, TextBlock) for b in page.blocks)):
+                rows = [(b.title.removesuffix(" · %"), b.text) for b in page.blocks]
+                table = TableBlock(page.title, pd.DataFrame(rows, columns=["Indicador", "Histórico no período"]))
+                tabular = replace(page, blocks=(table,))
+                candidate = [replace(i, group=group["title"]) for i in _items(tabular, style)]
+                if len(_pack([*prefix, *candidate], style)) == count:
+                    group.update(items=candidate, pages=[tabular])
+            combined = [*prefix, *group["items"]]
+            if len(_pack(combined, style)) == count > 1:
+                previous.update(items=combined, pages=[*previous["pages"], *group["pages"]])
+                continue
         if (previous is not None and group["label"] in themes and previous["themes"]
                 and group["label"] != THEME_TITLES["rentabilidade"] and previous["label"] != THEME_TITLES["rentabilidade"]
                 and len(_pack(previous["items"], style)) == 1 and len(_pack(group["items"], style)) == 1):
@@ -1730,8 +2432,12 @@ def _fold_short_notes(items, style):
             continue
         title = item.block.title.removesuffix(" · %")
         label, colon, rest = item.block.text.partition(": ")
-        said = rest if colon and "\n" not in rest and title.startswith(label) else item.block.text
-        line = " ".join(f"{title}: {said}".split())
+        if colon and "\n" not in rest and title and label.startswith(title + " "):
+            line = item.block.text
+        else:
+            said = rest if colon and "\n" not in rest and label in title else item.block.text
+            line = f"{title}: {said}"
+        line = " ".join(line.split())
         if _measured_lines(" ".join((*caveats, *reading, *lines, line)), style.content_width * .985, style.reading_size) <= READING_LINES:
             lines.append(line)
             folded.append(item)
@@ -1793,6 +2499,19 @@ def _place_credit_summary(groups, style):
     summary = [replace(i, group=head["title"]) for i in _items(page, style)]
     first_item = head["items"][0]
     candidate = [first_item, *summary, *head["items"][1:]]
+    if (len(head["items"]) == 2 and len(summary) == 1 and len(records) >= 2
+            and all(not i.full and isinstance(i.block, TableBlock) for i in head["items"])
+            and first_item.block.snapshot and not caveats):
+        # The fund sheet and indicators remain side by side. Give a short
+        # history their combined width only when the entire table fits.
+        height = _measure(block, style.content_width, style, compact=True)
+        free = style.content_bottom - style.content_top - height - BLOCK_GAP
+        top = head["items"]
+        if max(i.height for i in top) > free:
+            top = [replace(i, block=replace(i.block, compact=True), compact=True,
+                           height=_measure(i.block, _half(style), style, compact=True)) for i in top]
+        if max(i.height for i in top) <= free:
+            candidate = [*(replace(i, height=free) for i in top), replace(summary[0], full=True, height=height)]
     if (len(_pack(candidate, style)) != 1 and first_item.full and isinstance(first_item.block, TableBlock)
             and first_item.block.snapshot and all(isinstance(i.block, TableBlock) for i in head["items"])):
         # The consolidated snapshot and an all-zero history fit side by

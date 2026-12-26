@@ -84,22 +84,30 @@ def coverage_status(row: Mapping, *, ime: bool = False) -> str:
     amount = _value(row.get("inadimplencia_total" if ime else "npl_over90_ex360"))
     ratio = _value(row.get("inadimplencia_pct" if ime else "npl_over90_ex360_pct"))
     base = _value(row.get("direitos_creditorios" if ime else "carteira_ex360"))
+    if amount == 0:
+        return "N/A"
+    # A coverage ratio with an indeterminate numerator cannot be
+    # classified as a calculated ratio over a residual balance.
+    if (amount is not None and amount < 0) or (not ime and provision_below_write_off(row)):
+        return "N/D"
     if amount is not None:
-        if amount == 0:
-            return "N/A"
-        if amount < 0:
-            return "N/D"
         if amount < 1:
             return "N/R"
         if base is not None and base > 0:
             ratio = 100 * amount / base
     if ratio is not None and 0 < ratio < RESIDUAL_PCT:
         return "N/R"
-    if not ime and provision_below_write_off(row):
-        return "N/D"
     if amount is None and ratio == 0 and ime and _value(row.get("cobertura_pct")) is None:
         return "N/A"
     return ""
+
+
+def class_totals_diverge(nav, *balances) -> bool:
+    """Check the reported layers themselves, even when a plug total equals NAV."""
+    official = _value(nav)
+    parts = [_value(value) for value in balances]
+    return (official is not None and official > 0 and bool(parts) and None not in parts
+            and abs(sum(parts) - official) > max(.01, PL_TOLERANCE * official))
 
 
 def class_gap(row: Mapping) -> bool:
@@ -107,10 +115,8 @@ def class_gap(row: Mapping) -> bool:
     official = _value(row.get("pl_total_oficial"))
     if official is None:
         official = _value(row.get("pl_total"))
-    parts = [_value(row.get(col)) for col in ("pl_senior", "pl_mezzanino", "pl_subordinada_strict")]
-    if official is not None and official > 0 and None not in parts:
-        if abs(sum(parts) - official) > max(.01, PL_TOLERANCE * official):
-            return True
+    if class_totals_diverge(official, row.get("pl_senior"), row.get("pl_mezzanino"), row.get("pl_subordinada_strict")):
+        return True
     return any((v := _value(row.get(col))) is not None and (v < -.0001 or v > 100.0001)
                for col in SUBORDINATION)
 

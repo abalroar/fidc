@@ -86,6 +86,22 @@ def test_provision_smaller_than_the_written_off_balance_is_not_a_zero_coverage()
     assert not provision_below_write_off({**row, "npl_over90_ex360": 0.})
 
 
+def test_unavailable_provision_precedes_residual_balance_in_chart_and_appendix():
+    from services.portfolio_ppt_content import TableBlock, _annotate_ratios
+
+    row = dict(competencia="11/2025", pdd_total=645193.21, pdd_ex360=0., npl_over360=3145454.25,
+               npl_over90_ex360=73045.69, carteira_ex360=3274120818.24, pdd_npl_over90_ex360_pct=0.)
+    data = pd.DataFrame([row])
+    assert coverage_status(row) == "N/D"
+    assert coverage_status(dict(row, npl_over90_ex360=0.)) == "N/A"
+    assert coverage_status(dict(row, pdd_total=4e6, pdd_ex360=854545.75)) == "N/R"
+    assert presentation_frame(data).at[0, "_coverage"] == "N/D"
+    block = TableBlock("Atraso", pd.DataFrame({"Indicador": ["Cobertura PDD / NPL > 90d ex-360"], "nov/25": [0.]}))
+    shown = _annotate_ratios(block, data, data)
+    assert shown.frame.at[0, "nov/25"] == "N/D"
+    assert not any("razão calculada" in n for n in shown.notes)
+
+
 @pytest.mark.parametrize(("senior", "mezzanine", "junior", "expected"), [
     (100., 0., 0., True), (0., 0., 100., True), (0., 100., 0., True), (70., 0., 30., False), (0., 40., 60., False)])
 def test_one_class_has_no_subordination_to_show(senior, mezzanine, junior, expected):
@@ -263,12 +279,12 @@ def test_a_compact_long_history_keeps_each_date_with_a_coarser_native_axis():
     from pptx.chart.data import CategoryChartData
     from pptx.enum.chart import XL_CHART_TYPE
     from pptx.util import Pt
-    from services.portfolio_ppt_charts import hierarchical_categories, category_axis
+    from services.portfolio_ppt_charts import month_categories, category_axis
     from services.portfolio_ppt_content import _month
 
     labels = [_month(x) for x in pd.date_range("2024-11-01", "2026-11-01", freq="MS")]
     data = CategoryChartData()
-    hierarchical_categories(data, labels, width=210.)
+    month_categories(data, labels, width=210.)
     data.add_series("Série", list(range(25)))
     assert data.categories[0].label == date(2024, 11, 1)
     assert data.categories[-1].label == date(2026, 11, 1)

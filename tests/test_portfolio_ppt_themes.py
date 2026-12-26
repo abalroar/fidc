@@ -392,11 +392,11 @@ def _varying_inputs(**kwargs):
 
 def _charts_by_title(payload):
     presentation = Presentation(BytesIO(payload))
-    return {shape.chart.chart_title.text_frame.text: shape for slide in presentation.slides
-            for shape in slide.shapes if shape.has_chart and shape.chart.has_title}
+    return {shape.name.removeprefix("Gráfico · "): shape for slide in presentation.slides
+            for shape in slide.shapes if shape.has_chart}
 
 
-def test_theme_charts_use_columns_and_lines_with_labels_on_every_point():
+def test_theme_charts_keep_native_series_and_only_enable_selected_labels():
     from pptx.oxml.ns import qn
 
     charts = _charts_by_title(_build(_varying_inputs()))
@@ -417,7 +417,12 @@ def test_theme_charts_use_columns_and_lines_with_labels_on_every_point():
             # More than two lines: each legend entry carries the latest value.
             assert all(": " in series.name for series in shape.chart.plots[0].series), title
             continue
-        assert space.xpath(".//c:dLbls/c:showVal/@val"), title
+        assert not shape.chart.has_title
+        assert not space.xpath(".//c:dLbls/c:showVal[@val='1']"), title
+        assert not space.xpath(".//c:multiLvlStrRef"), title
+        assert not space.xpath(".//c:numFmt[contains(@formatCode, '$')]"), title
+        if title in ("Subordinação · %", "Carteira bruta ex-360 · R$ MM"):
+            assert 0 < len(space.xpath(".//c:ser/c:dLbls/c:dLbl")) < 13
         assert set(space.xpath(".//a:latin/@typeface")) == {"Calibri"}, title
 
 

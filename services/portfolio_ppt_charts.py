@@ -1,7 +1,7 @@
 """Native Office charts of the portfolio deck: lines, columns and stacked columns.
 
-Charts carry the title, legend and all data. Labels are selected according
-to available room, giving priority to endpoints and extrema.
+Charts retain their native series and workbooks. The title sits on the
+surrounding frame, outside the coordinates that Office uses for the legend.
 """
 
 from __future__ import annotations
@@ -13,11 +13,11 @@ from lxml import etree
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_AXIS_CROSSES, XL_CHART_TYPE, XL_LEGEND_POSITION, XL_MARKER_STYLE, XL_TICK_LABEL_POSITION, XL_TICK_MARK
-from pptx.enum.dml import MSO_LINE_DASH_STYLE
+from pptx.enum.dml import MSO_LINE_DASH_STYLE, MSO_PATTERN_TYPE
 from pptx.oxml.ns import qn
 from pptx.util import Pt
 
-from services.portfolio_ppt_metrics import largest_size, text_width
+from services.portfolio_ppt_metrics import text_width
 
 INK = "000512"
 ORANGE = "EC7000"
@@ -31,10 +31,7 @@ FULL_LABEL_SERIES = 2
 #: A stacked segment smaller than this share of the tallest column has no label.
 SEGMENT_LABEL_SHARE = .08
 LABEL_SIZE = 9.0
-LAST_LABEL_SIZE = 9.5
-#: Smaller sizes for months narrower than their labels.
-LABEL_SIZES = (LABEL_SIZE,)
-TITLE_ROW = 20.0
+LAST_LABEL_SIZE = 10.0
 LEGEND_ROW = 14.0
 
 _C = "http://schemas.openxmlformats.org/drawingml/2006/chart"
@@ -67,7 +64,9 @@ def _light(color):
 
 def number_format(unit, decimals):
     places = "." + "0" * decimals if decimals else ""
-    return f'[$-416]#,##0{places}' + ('"%"' if unit == "%" else "")
+    # Some readers interpret Excel's locale marker as a dollar sign, even
+    # on percentages. The unit is already present in the panel heading.
+    return f'0{places}' + ('"%"' if unit == "%" else "")
 
 
 def _text_properties(parent, *, size, bold, color, font, rotate=False):
@@ -93,50 +92,58 @@ def _shape(parent, fill):
     _sub(_sub(sp, "a:ln"), "a:noFill")
 
 
-def _flags(parent):
-    for name, value in (("showLegendKey", 0), ("showVal", 1), ("showCatName", 0), ("showSerName", 0),
-                        ("showPercent", 0), ("showBubbleSize", 0)):
-        _sub(parent, f"c:{name}", val=value)
+def _flags(parent, *, value=False):
+    for name, flag in (("showLegendKey", 0), ("showVal", int(value)), ("showCatName", 0), ("showSerName", 0),
+                       ("showPercent", 0), ("showBubbleSize", 0)):
+        _sub(parent, f"c:{name}", val=flag)
+
+
+def _localized_label(label, text, *, size, bold, color, font):
+    """Editable PowerPoint data label. Never infer the display locale from the OS."""
+    rich = _sub(_sub(label, "c:tx"), "c:rich")
+    _sub(rich, "a:bodyPr")
+    _sub(rich, "a:lstStyle")
+    run = _sub(_sub(rich, "a:p"), "a:r")
+    attrs = _sub(run, "a:rPr", lang="pt-BR", sz=int(size * 100), b=int(bold))
+    _sub(_sub(attrs, "a:solidFill"), "a:srgbClr", val=color)
+    _sub(attrs, "a:latin", typeface=font)
+    _sub(run, "a:t").text = text
 
 
 def label_series(ser, count, *, fmt, position, color, font, highlight=None, hidden=(), last=None,
-                 rotate=False, size=LABEL_SIZE, only_last=False, positions=None):
-    """Write the ``c:dLbls`` of one series. ``highlight`` is the fill of the
-    latest label (None keeps it plain but bold); ``hidden`` points carry no
-    label; ``only_last`` labels the latest point alone. ``positions`` moves
-    single points to the other side of the line (``{index: "t" or "b"}``)."""
+                 size=LABEL_SIZE, positions=None, texts=None, backed=()):
+    """Opt in to each displayed point. A series-wide showVal resurrects
+    deleted labels in some viewers. The numeric cells always stay intact."""
     for existing in ser.findall(qn("c:dLbls")):
         ser.remove(existing)
+    indices = [i for i in range(count) if i not in hidden and (texts is None or texts[i] is not None)]
+    if not indices:
+        return
     labels = _el("c:dLbls")
     last = count - 1 if last is None else last
-    positions = positions or {}
-    for index in range(count):
-        if index == last and last not in hidden:
-            label = _sub(labels, "c:dLbl")
-            _sub(label, "c:idx", val=index)
-            _sub(label, "c:numFmt", formatCode=fmt, sourceLinked=0)
-            _shape(label, highlight)
-            _text_properties(label, size=LAST_LABEL_SIZE, bold=True, color=(INK if _light(highlight) else WHITE) if highlight else color, font=font)
-            _sub(label, "c:dLblPos", val=positions.get(index, position))
-            _flags(label)
-        elif index in hidden or only_last:
-            label = _sub(labels, "c:dLbl")
-            _sub(label, "c:idx", val=index)
-            _sub(label, "c:delete", val=1)
-        elif positions.get(index, position) != position:
-            label = _sub(labels, "c:dLbl")
-            _sub(label, "c:idx", val=index)
-            _sub(label, "c:numFmt", formatCode=fmt, sourceLinked=0)
-            _shape(label, None)
-            _text_properties(label, size=size, bold=False, color=color, font=font, rotate=rotate)
-            _sub(label, "c:dLblPos", val=positions[index])
-            _flags(label)
+    for index in indices:
+        end = index == last
+        fill = highlight if end else None
+        ink = (INK if _light(fill) else WHITE) if fill else color
+        pts = LAST_LABEL_SIZE if end else size
+        label = _sub(labels, "c:dLbl")
+        _sub(label, "c:idx", val=index)
+        # Integers do not require punctuation. Keep these linked directly
+        # to the workbook. Decimal and grouped labels retain Brazilian text.
+        text = texts[index] if texts is not None else ""
+        literal = any(symbol in text for symbol in ".,<>")
+        if literal:
+            _localized_label(label, text, size=pts, bold=end, color=ink, font=font)
+        _sub(label, "c:numFmt", formatCode=fmt, sourceLinked=0)
+        _shape(label, fill or (WHITE if index in backed else None))
+        _text_properties(label, size=pts, bold=end, color=ink, font=font)
+        _sub(label, "c:dLblPos", val=(positions or {}).get(index, position))
+        _flags(label, value=not literal)
     _sub(labels, "c:numFmt", formatCode=fmt, sourceLinked=0)
     _shape(labels, None)
-    _text_properties(labels, size=size, bold=False, color=color, font=font, rotate=rotate)
+    _text_properties(labels, size=size, bold=False, color=color, font=font)
     _sub(labels, "c:dLblPos", val=position)
     _flags(labels)
-    # Schema order: dLbls sits right before the categories.
     ser.find(qn("c:cat")).addprevious(labels)
 
 
@@ -166,50 +173,35 @@ def _manual_layout(target, x, y, w=None, h=None, *, inner=False):
         _sub(manual, f"c:{name}", val=value)
 
 
-def legend_layout(title, names, width, *, lines=False, size=11.0):
-    """(width of the legend, rows below the title). The legend shares the
-    title row when both fit; otherwise it goes under the title."""
+def legend_rows(names, width, *, lines=False):
+    """Reserve a row of its own for the legend in every application."""
     if len(names) < 2:
-        return 0.0, 0
-    entries = [text_width(name, 9) + (30 if lines else 15) + 6 for name in names]
-    wanted = sum(entries) * 1.06 + 8
-    if text_width(title, size, bold=True) + 14 + wanted <= width:
-        return wanted, 0
-    # Entries are laid out in columns as wide as the widest one.
-    per_row = max(1, int((width - 8) // (max(entries) * 1.06)))
-    return min(width, wanted), 1 if wanted <= width else math.ceil(len(names) / per_row)
+        return 0
+    used, rows = 0., 1
+    for name in names:
+        entry = text_width(name, 9) * 1.10 + (46 if lines else 30)
+        if used and used + entry > width - 12:
+            rows += 1
+            used = 0
+        used += entry
+    return rows
 
 
-def title_and_legend(chart, title, *, width, height, legend, font, size=11.0, names=(), lines=False):
-    """Title at the top left and, when there are several series, the legend
-    at the right of the same row (or right below it, when the row is too
-    short for both): no text box."""
-    chart.has_title = True
-    frame = chart.chart_title.text_frame
-    frame.text = title
-    for paragraph in frame.paragraphs:
-        for run in paragraph.runs:
-            run.font.name, run.font.size, run.font.bold = font, Pt(size), True
-            run.font.color.rgb = _rgb(INK)
-    title_element = chart._chartSpace.find(qn("c:chart")).find(qn("c:title"))
-    overlay = title_element.find(qn("c:overlay"))
-    if overlay is None:
-        overlay = _sub(title_element, "c:overlay")
-    overlay.set("val", "0")
-    _manual_layout(title_element, 0.0, 0.0)
-    chart.has_legend = legend
-    if legend:
-        chart.legend.position = XL_LEGEND_POSITION.TOP
-        chart.legend.include_in_layout = False
-        chart.legend.font.size = Pt(9)
-        chart.legend.font.name = font
-        chart.legend.font.color.rgb = _rgb(GREY_DARK)
-        legend_element = chart._chartSpace.find(qn("c:chart")).find(qn("c:legend"))
-        wanted, rows = legend_layout(title, names, width, lines=lines, size=size)
-        if rows:
-            _manual_layout(legend_element, 0.0, (TITLE_ROW - 2) / height, wanted / width, (rows * LEGEND_ROW + 2) / height)
-        else:
-            _manual_layout(legend_element, 1 - wanted / width, 0.0, wanted / width, min(.12, (TITLE_ROW + 2) / height))
+def chart_legend(chart, names, width, height, font, *, lines=False):
+    # Viewers recentre a built-in title even if its manual layout says x=0.
+    # The panel owns that title. Exclude it from native chart layout entirely.
+    chart.has_title = False
+    chart.has_legend = len(names) > 1
+    if not chart.has_legend:
+        return
+    chart.legend.position = XL_LEGEND_POSITION.TOP
+    chart.legend.include_in_layout = False
+    chart.legend.font.size = Pt(9)
+    chart.legend.font.name = font
+    chart.legend.font.color.rgb = _rgb(GREY_DARK)
+    rows = legend_rows(names, width, lines=lines)
+    element = chart._chartSpace.find(qn("c:chart")).find(qn("c:legend"))
+    _manual_layout(element, .01, 0., .98, min(.42, (rows * LEGEND_ROW + 4) / height))
 
 
 def category_axis(chart, categories, *, font, size=9, width=440.0):
@@ -236,9 +228,11 @@ def category_axis(chart, categories, *, font, size=9, width=440.0):
         _sub(ax, "c:majorTimeUnit", val="months")
         axis.tick_labels.number_format = "mm/yy"
         axis.tick_labels.number_format_is_linked = False
-    elif len(categories) * 13 > width - 40:
+    elif categories:
         ax = chart._chartSpace.xpath(".//c:catAx")[0]
-        skip = max(1, math.ceil(len(categories) * 15 / (width - 40)))
+        room = max(2, int((width - 52) / 39))
+        step = max(1, math.ceil((len(categories) - 1) / (room - 1)))
+        skip = next((v for v in (1, 2, 3, 4, 6, 12, 18, 24) if v >= step), step)
         for name in ("tickLblSkip", "tickMarkSkip"):
             for existing in ax.findall(qn("c:" + name)):
                 ax.remove(existing)
@@ -256,36 +250,29 @@ def hide_value_axis(chart, lo, hi):
     axis = chart.value_axis
     axis.minimum_scale, axis.maximum_scale = lo, hi
     axis.visible = False
+    axis.tick_label_position = XL_TICK_LABEL_POSITION.NONE
+    axis.format.line.fill.background()
     axis.has_major_gridlines = False
     axis.major_tick_mark = axis.minor_tick_mark = XL_TICK_MARK.NONE
 
 
-def hierarchical_categories(data, categories, width=440.0):
-    """Month on the first row, the year once on the second."""
+def month_categories(data, categories, width=440.0):
+    """One complete month key per cell, never a hierarchy rendered as 11 | 25."""
+    months = "jan fev mar abr mai jun jul ago set out nov dez".split()
     parsed = [str(label).split("/") for label in categories]
-    if parsed and all(len(parts) == 2 for parts in parsed):
-        dense = width / len(parsed) < 24
-        months = "jan fev mar abr mai jun jul ago set out nov dez".split()
-        if len(parsed) * 13 > width - 54 and all(m in months and y.isdigit() and len(y) in (2, 4) for m, y in parsed):
-            dates = [date(int(y) + (2000 if len(y) == 2 else 0), months.index(m) + 1, 1) for m, y in parsed]
-            if all((b.year - a.year) * 12 + b.month - a.month == 1 for a, b in zip(dates, dates[1:])):
-                data.categories = dates
-                data.categories.number_format = "mm/yy"
-                return
-        previous, year_category = None, None
-        for month, year in parsed:
-            if dense and month in months:
-                month = f"{months.index(month) + 1:02d}"
-            year = "20" + year if len(year) == 2 and not dense else year
-            if year != previous:
-                year_category = data.categories.add_category(year)
-                previous = year
-            year_category.add_sub_category(month)
-    else:
-        data.categories = list(categories)
+    if len(parsed) > 14 and len(parsed) * 13 > width - 54 and all(
+        len(pair) == 2 and pair[0] in months and pair[1].isdigit() and len(pair[1]) in (2, 4)
+        for pair in parsed
+    ):
+        dates = [date(int(y) + (2000 if len(y) == 2 else 0), months.index(m) + 1, 1) for m, y in parsed]
+        if all((b.year - a.year) * 12 + b.month - a.month == 1 for a, b in zip(dates, dates[1:])):
+            data.categories = dates
+            data.categories.number_format = "mm/yy"
+            return
+    data.categories = list(categories)
 
 
-def plot_layout(chart, *, width, height, top, left=6.0, right=6.0, bottom=38.0):
+def plot_layout(chart, *, width, height, top, left=6.0, right=6.0, bottom=23.0):
     area = chart._chartSpace.xpath(".//c:plotArea")[0]
     _manual_layout(area, left / width, top / height, max(.3, 1 - (left + right) / width),
                    max(.25, 1 - (top + bottom) / height), inner=True)
@@ -333,8 +320,7 @@ def series_names(block, variable, *, compact=False):
 
 def legend_band(block, variable, width, *, compact=False):
     """Height the legend needs below the title row."""
-    rows = legend_layout(block.title, series_names(block, variable, compact=compact), width,
-                         lines=block.kind == "line", size=10 if compact else 11)[1]
+    rows = legend_rows(series_names(block, variable, compact=compact), width, lines=block.kind == "line")
     return rows * LEGEND_ROW
 
 
@@ -349,11 +335,32 @@ def _labels_below(values, span):
     return below
 
 
+def _crosses_label(lines, index, value, position, half_width, slot, y_scale):
+    """Project the two neighbouring segments into the label's footprint.
+
+    A label above a falling line can be crossed even when all the text
+    boxes are disjoint. Allow for the marker and for Office's inset.
+    """
+    direction = 1 if position == "t" else -1
+    fraction = min(1., half_width / slot)
+    for line in lines:
+        if line[index] is None:
+            continue
+        start = (line[index] - value) * y_scale * direction
+        for j in (index - 1, index + 1):
+            if not 0 <= j < len(line) or line[j] is None:
+                continue
+            end = start + (line[j] - line[index]) * y_scale * direction * fraction
+            if min(start, end) <= 18 and max(start, end) >= 4:
+                return True
+    return False
+
+
 def _last_index(values):
     return max((index for index, value in enumerate(values) if value is not None), default=None)
 
 
-def _hidden_labels(values, *, slot, decimals, unit="%", blocked=()):
+def _hidden_labels(values, *, slot, decimals, unit="%", blocked=(), y_scale=0.):
     """Keep endpoints, extremes and inflections if their labels fit.
 
     We hide labels rather than points. No interpolation, thinning of the
@@ -366,6 +373,8 @@ def _hidden_labels(values, *, slot, decimals, unit="%", blocked=()):
     # Width also accounts for the backing of the latest label.
     suffix = "%" if unit == "%" else ""
     def label(i):
+        if values[i] and not round(values[i], decimals):
+            return (">−" if values[i] < 0 else "<") + f"{10 ** -decimals:.{decimals}f}" + suffix
         return f"{values[i]:,.{decimals}f}" + suffix
     def half(i):
         return (text_width(label(i), LAST_LABEL_SIZE, bold=True) + 6) / 2
@@ -374,22 +383,34 @@ def _hidden_labels(values, *, slot, decimals, unit="%", blocked=()):
             return 0.
         return abs(values[i] - (values[i - 1] + values[i + 1]) / 2)
 
-    # A positive balance below display precision must not acquire a zero label.
-    choices = [i for i in available if not (values[i] and round(values[i], decimals) == 0)]
-    if not choices:
-        return set(range(len(values)))
+    # The explicit inequality badge keeps a tiny amount distinct from zero.
+    choices = available
     first, last = choices[0], choices[-1]
     priority = [last, first, max(choices, key=values.__getitem__), min(choices, key=values.__getitem__)]
     priority.extend(sorted(choices, key=bend, reverse=True))
     kept = set()
     for i in dict.fromkeys(priority):
-        if any(abs(i - j) * slot < half(i) + half(j) for j in kept):
+        # On a single line, an isolated peak can be far above either
+        # endpoint despite their neighbouring months. Its label goes on
+        # the outside of the bend and needs no horizontal separation.
+        if any(abs(i - j) * slot < half(i) + half(j)
+               and abs(values[i] - values[j]) * y_scale < 32 for j in kept):
             continue
         if i not in (first, last) and any(label(i) == label(j) and
                 (round(values[i], decimals) in (0, 100) or abs(i - j) < 4) for j in kept):
             continue
         kept.add(i)
     return set(range(len(values))) - kept
+
+
+def _select_labels(values, hidden, budget):
+    """Preserve endpoint and extreme readings. Do not fill a quiet line with labels."""
+    candidates = [i for i, v in enumerate(values) if v is not None and i not in hidden]
+    if len(candidates) <= budget:
+        return set(hidden)
+    chosen = list(dict.fromkeys((candidates[-1], candidates[0], max(candidates, key=values.__getitem__),
+                                 min(candidates, key=values.__getitem__))))
+    return set(range(len(values))).difference(chosen[:budget])
 
 
 def coincident_pair(pair):
@@ -401,32 +422,49 @@ def coincident_pair(pair):
     return same, len(common)
 
 
+def _legible_step(lo, hi, step, height):
+    """At least 14 pt between the 9 pt labels, including in a three-row grid."""
+    intervals = max(1, int(height / 14))
+    multiple = max(1, math.ceil((hi - lo) / (step * intervals) - 1e-8))
+    return multiple * step
+
+
 def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top, bounds, cap=None, compact=False):
     """Use readable labels for up to two series and a legend with last values for more."""
     drawn = [spec for spec, _ in variable if not spec.reference]
     full = len(drawn) <= FULL_LABEL_SERIES and not compact
     data = CategoryChartData()
-    hierarchical_categories(data, block.categories, width)
+    month_categories(data, block.categories, width)
     names = series_names(block, variable, compact=compact)
     for name, (_, values) in zip(names, variable):
         data.add_series(name, values)
     chart = slide.shapes.add_chart(XL_CHART_TYPE.LINE, Pt(x), Pt(y), Pt(width), Pt(height), data).chart
-    title_and_legend(chart, block.title, width=width, height=height, legend=len(variable) > 1, font=font,
-                     size=10 if compact else 11, names=names, lines=True)
+    chart_legend(chart, names, width, height, font, lines=True)
     chart.font.name, chart.font.size = font, Pt(9)
     lo, hi, step, decimals = bounds
     if full:
         # Room above (and, with a second series labelled below, under) the lines.
         span = (hi - lo) or 1
         lows = [values[index] for spec, values in variable if len(drawn) == 1 and not spec.reference for index in _labels_below(values, span)]
-        under = len(drawn) == 2 or lo < 0 or any(value - lo < span * .15 for value in lows)
-        hide_value_axis(chart, lo - span * .15 if under else lo, hi + span * .15)
+        # Include label height, not just a fraction of the data range. A
+        # legend can leave less than 100 pt of plot on a two-row slide.
+        plot_height = max(60., height - top - 23.)
+        pad = max(.15, 20. / (plot_height - 20))
+        under = len(drawn) == 2 or lo < 0 or any(value - lo < span * pad for value in lows)
+        if under:
+            pad = max(.15, 20. / (plot_height - 40))
+        hide_value_axis(chart, lo - span * pad if under else lo, hi + span * pad)
         if lo >= 0:
             # The room under the lines is not a negative area: the months
             # stay at the bottom, not across the labels.
             chart.value_axis.crosses = XL_AXIS_CROSSES.MINIMUM
     else:
         axis = chart.value_axis
+        step = _legible_step(lo, hi, step, height - top - 23)
+        if decimals and math.isclose(step, round(step), abs_tol=1e-10):
+            # Also require the origin of the ticks to be integral.
+            if math.isclose(lo, round(lo), abs_tol=1e-10):
+                decimals = 0
         axis.minimum_scale, axis.maximum_scale, axis.major_unit = lo, hi, step
         axis.tick_labels.font.name, axis.tick_labels.font.size = font, Pt(9)
         axis.tick_labels.font.color.rgb = _rgb(GREY_DARK)
@@ -438,7 +476,10 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
         axis.major_tick_mark = axis.minor_tick_mark = XL_TICK_MARK.NONE
     category_axis(chart, block.categories, font=font, size=9, width=width)
     _gaps(chart)
-    plot_layout(chart, width=width, height=height, top=top, left=6.0 if full else 34.0, right=30.0)
+    axis_width = max((text_width(f"{v:.{decimals}f}" + ("%" if block.unit == "%" else ""), 9)
+                      for v in (lo, hi)), default=0)
+    plot_layout(chart, width=width, height=height, top=top, left=6.0 if full else max(34., axis_width + 10),
+                right=30.0 if full else 14.)
     order = 0
     # Two labelled lines: at each month the higher value goes above its point
     # and the lower one below, also where the lines cross. A single line has
@@ -448,7 +489,7 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
     mostly_equal = len(same) >= 3 and 2 * len(same) >= common
     slot = (width - 36) / max(1, len(block.categories))
     occupied = []
-    plot_height = max(1., height - top - 38.)
+    plot_height = max(1., height - top - 23.)
     plot_span = (chart.value_axis.maximum_scale - chart.value_axis.minimum_scale) or 1.
     for native, (spec, values) in zip(chart.series, variable):
         color = GREY_DARK if spec.reference else colors(spec)
@@ -456,7 +497,10 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
         native.format.line.width = Pt(1.0 if spec.reference else 1.75)
         if spec.reference or (mostly_equal and order == 1):
             native.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-        native.marker.style = XL_MARKER_STYLE.CIRCLE if not spec.reference and not compact else XL_MARKER_STYLE.NONE
+        isolated = any(value is not None and (i == 0 or values[i-1] is None)
+                       and (i + 1 == len(values) or values[i+1] is None) for i, value in enumerate(values))
+        native.marker.style = (XL_MARKER_STYLE.CIRCLE if not spec.reference and (not compact or isolated)
+                               else XL_MARKER_STYLE.NONE)
         if native.marker.style == XL_MARKER_STYLE.CIRCLE:
             native.marker.size = 4
             native.marker.format.fill.solid()
@@ -469,8 +513,8 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
         if last is None:
             continue
         hidden = {index for index, value in enumerate(values) if value is not None and cap is not None and value > cap}
-        if full or compact:
-            default = "b" if full and order == 1 else "t"
+        if full:
+            default = "b" if order == 1 else "t"
             positions = {}
             if pair:
                 other = pair[1 - order]
@@ -481,11 +525,10 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
                 below = set(_labels_below(values, plot_span))
                 positions.update({i: "b" if i in below else "t" for i in same})
             else:
-                # With the axis drawn there is no room under the lowest points.
-                span = (hi - lo) or 1
-                positions = {index: "b" for index in _labels_below(values, span) if full or values[index] - lo > .16 * span}
+                positions = {index: "b" for index in _labels_below(values, (hi - lo) or 1)}
             precision = places(spec, values)
-            hidden = _hidden_labels(values, slot=slot, decimals=precision, unit=spec.unit, blocked=hidden)
+            hidden = _hidden_labels(values, slot=slot, decimals=precision, unit=spec.unit, blocked=hidden,
+                                    y_scale=plot_height / plot_span if len(variable) == 1 else 0.)
             if pair:
                 if order == 1:
                     hidden.update(same)
@@ -515,10 +558,39 @@ def line_chart(slide, block, variable, x, y, width, height, *, colors, font, top
                         hidden.add(i)
                     else:
                         occupied.append((*near, width_pt))
-            shown = [format_value(v, spec, precision) for v in values if v is not None]
-            label_series(native._element, len(values), fmt=number_format(spec.unit if spec.unit == "%" else "", places(spec, values)),
-                         position=default, color=label_color(color), font=font, size=largest_size(shown, slot, LABEL_SIZES) if full else LABEL_SIZE,
-                         highlight=color, hidden=hidden, last=last, only_last=not full, positions=positions)
+            labels = [format_value(v, spec, precision) if v is not None else None for v in values]
+            hidden = _select_labels(values, hidden, 3 if pair else 4)
+            lines = [line for _, line in variable]
+            for i, value in enumerate(values):
+                if value is None or i in hidden:
+                    continue
+                side = positions.get(i, default)
+                opposite = "b" if side == "t" else "t"
+                size = LAST_LABEL_SIZE if i == last else LABEL_SIZE
+                half = text_width(labels[i], size, bold=i == last) / 2 + 1.5
+                args = (half, slot, plot_height / plot_span)
+                if not _crosses_label(lines, i, value, side, *args):
+                    continue
+                # With both lines present, switching sides can cover the other
+                # series or swap their labels. Keep the final badge outside.
+                if (not pair or other[i] is None or i in same) and not _crosses_label(
+                        lines, i, value, opposite, *args):
+                    positions[i] = opposite
+                elif i == last:
+                    if 2 * half + 8 <= 30 + slot / 2 and (not pair or other[i] is None
+                            or abs(other[i] - value) * plot_height / plot_span >= 17):
+                        positions[i] = "r"
+                else:
+                    hidden.add(i)
+            # In a mixed-sign series the zero axis crosses the plot. A thin
+            # grey line through a positive number can look like a minus sign.
+            # Protect just the labels facing the axis within its footprint.
+            backed = {i for i, v in enumerate(values) if lo < 0 and v is not None and i not in hidden
+                      and positions.get(i, default) == ("b" if v > 0 else "t")
+                      and 4 <= abs(v) * plot_height / plot_span <= 19}
+            label_series(native._element, len(values), fmt=number_format(spec.unit, precision),
+                         position=default, color=label_color(color), font=font, texts=labels,
+                         highlight=color, hidden=hidden, last=last, positions=positions, backed=backed)
         order += 1
     return chart
 
@@ -528,19 +600,18 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
     Several: side by side. ``stacked``: parts with their total on top."""
     stacked = block.kind == "stacked" and len(variable) > 1
     data = CategoryChartData()
-    hierarchical_categories(data, block.categories, width)
+    month_categories(data, block.categories, width)
     for name, (_, values) in zip(series_names(block, variable), variable):
         data.add_series(name, values)
     totals = [sum(v for v in column if v is not None) if any(v is not None for v in column) else None
               for column in zip(*(values for _, values in variable))]
-    shares = all(t is None or abs(t - 100) < .5 for t in totals)
+    shares = block.unit == "%" and all(t is None or abs(t - 100) < .5 for t in totals)
     show_total = stacked and len(variable) > 1 and not shares
     if show_total:
         data.add_series("Total", totals)
     kind = XL_CHART_TYPE.COLUMN_STACKED if stacked else XL_CHART_TYPE.COLUMN_CLUSTERED
     chart = slide.shapes.add_chart(kind, Pt(x), Pt(y), Pt(width), Pt(height), data).chart
-    title_and_legend(chart, block.title, width=width, height=height, legend=len(variable) > 1, font=font,
-                     names=series_names(block, variable))
+    chart_legend(chart, series_names(block, variable), width, height, font)
     chart.font.name, chart.font.size = font, Pt(9)
     plot = chart.plots[0]
     dense = width / len(block.categories) < 28
@@ -558,6 +629,7 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
     if shares and stacked and dense:
         axis = chart.value_axis
         axis.visible = True
+        axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
         axis.maximum_scale, axis.major_unit = 100, 25
         axis.tick_labels.font.name, axis.tick_labels.font.size = font, Pt(9)
         axis.tick_labels.font.color.rgb = _rgb(GREY_DARK)
@@ -565,6 +637,11 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
         axis.tick_labels.number_format_is_linked = False
         axis.format.line.fill.background()
     plot_layout(chart, width=width, height=height, top=top, left=32.0 if shares and stacked and dense else 6., right=8.0)
+    if stacked:
+        # The same share occupies fewer points in a panel with a long
+        # legend, a footnote or a total. Reserve space for decimal commas.
+        span = chart.value_axis.maximum_scale - chart.value_axis.minimum_scale
+        points_per_unit = max(0., height - top - 23.) / span if span > 0 else 0.
     slot = (width - 14) / max(1, len(block.categories)) * (1 if stacked else 1 / (len(variable) + .3))
     for index, (native, (spec, values)) in enumerate(zip(chart.series, variable)):
         color = colors(spec)
@@ -576,22 +653,30 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
             continue
         fmt = number_format(spec.unit if spec.unit == "%" else "", places(spec, values))
         # Thin labels to reserve nine points of type even in long histories.
-        shown = [format_value(v, spec, places(spec, values)) for v in values if v is not None and (cap is None or v <= cap)]
-        size = LABEL_SIZE if stacked else largest_size(shown, slot, LABEL_SIZES)
+        shown = [format_value(v, spec, places(spec, values)) if v is not None else None for v in values]
+        size = LABEL_SIZE
         if stacked:
             # No label for slivers, nor for a part that is the whole column
             # (the total above already says it).
-            hidden = {i for i, v in enumerate(values) if v is None or (peak and abs(v) < SEGMENT_LABEL_SHARE * peak)
-                      or (show_total and totals[i] and abs(v - totals[i]) < 1e-9 * max(1.0, abs(totals[i])))}
-            # The label must fit inside its own coloured segment.
-            bar_width = (width - (42 if shares and dense else 14)) / len(values) / (1 + plot.gap_width / 100)
             precision = places(spec, values)
-            hidden.update(i for i, value in enumerate(values) if value is not None and
-                          text_width(format_value(value, spec, precision), LAST_LABEL_SIZE, bold=True) + 2 > bar_width)
+            total_digits = places(variable[0][0], totals)
+            hidden = {i for i, v in enumerate(values) if v is None or (peak and abs(v) < SEGMENT_LABEL_SHARE * peak)
+                      or (show_total and totals[i] is not None and
+                          round(v, precision) == round(totals[i], total_digits))}
+            # Check both dimensions of the segment. A point hidden here
+            # still appears in the native series and its workbook.
+            bar_width = (width - (42 if shares and dense else 14)) / len(values) / (1 + plot.gap_width / 100)
+            for i, value in enumerate(values):
+                if i in hidden:
+                    continue
+                font_size = LAST_LABEL_SIZE if i == last else size
+                if (abs(value) * points_per_unit < font_size + 3 or
+                        text_width(shown[i], LAST_LABEL_SIZE, bold=True) + 2 > bar_width):
+                    hidden.add(i)
             hidden = _hidden_labels(values, slot=slot, decimals=precision, unit=spec.unit, blocked=hidden)
             text = INK if _light(color) else WHITE
             label_series(native._element, len(values), fmt=fmt, position="ctr", color=text, font=font,
-                         highlight=None, hidden=hidden, last=last)
+                         highlight=None, hidden=_select_labels(values, hidden, 3), last=last, texts=shown)
         elif len(variable) == 1:
             # History in grey, the latest month in the accent colour.
             native.format.fill.fore_color.rgb = _rgb(GREY)
@@ -601,18 +686,31 @@ def column_chart(slide, block, variable, x, y, width, height, *, colors, font, t
             # A column cut by the capped axis has its value in the note under
             # the title; its label would land on the title.
             hidden = {i for i, v in enumerate(values) if cap is not None and v is not None and v > cap}
-            hidden = _hidden_labels(values, slot=slot, decimals=places(spec, values), unit=spec.unit, blocked=hidden)
+            # A flat top alone can suggest two equal observations. Use a
+            # native pattern for every off-scale column and date its value
+            # in the caption. The embedded series retains the full value.
+            for i in sorted(hidden):
+                fill = native.points[i].format.fill
+                fill.patterned()
+                fill.pattern = MSO_PATTERN_TYPE.LIGHT_UPWARD_DIAGONAL
+                fill.fore_color.rgb = _rgb(ORANGE if i == last else GREY_DARK)
+                fill.back_color.rgb = _rgb(WHITE)
+            span = chart.value_axis.maximum_scale - chart.value_axis.minimum_scale
+            hidden = _hidden_labels(values, slot=slot, decimals=places(spec, values), unit=spec.unit, blocked=hidden,
+                                    y_scale=max(0., height - top - 23.) / span if span > 0 else 0.)
             label_series(native._element, len(values), fmt=fmt, position="outEnd", color=GREY_DARK, font=font,
-                         highlight=ORANGE, hidden=hidden, last=last, size=size)
+                         highlight=ORANGE, hidden=_select_labels(values, hidden, 5), last=last, size=size, texts=shown)
         else:
             label_series(native._element, len(values), fmt=fmt, position="outEnd", color=label_color(color), font=font,
                          highlight=color, last=last, size=size,
-                         hidden=_hidden_labels(values, slot=slot, decimals=places(spec, values), unit=spec.unit))
+                         hidden=_select_labels(values, _hidden_labels(values, slot=slot, decimals=places(spec, values),
+                                                                     unit=spec.unit), 3), texts=shown)
     if show_total:
         unit = variable[0][0].unit
         precision = places(variable[0][0], totals)
-        _total_as_line(chart, totals, fmt=number_format(unit if unit == "%" else "", precision), font=font,
-                       hidden=_hidden_labels(totals, slot=slot, decimals=precision, unit=unit))
+        _total_as_line(chart, totals, fmt=number_format(unit, precision), font=font,
+                       texts=[format_value(v, variable[0][0], precision) if v is not None else None for v in totals],
+                       hidden=_select_labels(totals, _hidden_labels(totals, slot=slot, decimals=precision, unit=unit), 5))
     return chart
 
 
@@ -640,7 +738,7 @@ def format_value(value, spec, decimals):
     return text + ("%" if spec.unit == "%" else "")
 
 
-def _total_as_line(chart, totals, *, fmt, font, hidden=()):
+def _total_as_line(chart, totals, *, fmt, font, texts, hidden=()):
     """The last series ("Total") leaves the stack for an invisible line on
     the same axes: its labels sit on top of each column."""
     plot_area = chart._chartSpace.xpath(".//c:plotArea")[0]
@@ -666,7 +764,7 @@ def _total_as_line(chart, totals, *, fmt, font, hidden=()):
     bar.addnext(line)
     last = _last_index(totals)
     if last is not None:
-        label_series(total, len(totals), fmt=fmt, position="t", color=INK, font=font, highlight=INK, last=last, hidden=hidden)
+        label_series(total, len(totals), fmt=fmt, position="t", color=INK, font=font, highlight=INK, last=last, hidden=hidden, texts=texts)
     # The legend names the parts, not the helper series.
     legend = chart._chartSpace.find(qn("c:chart")).find(qn("c:legend"))
     if legend is not None:
