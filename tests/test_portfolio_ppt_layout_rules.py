@@ -213,3 +213,74 @@ def test_short_cdi_summary_stays_with_last_months_even_after_a_continuation(colu
     assert all(i.width == STYLE.content_width for i in placed[-1])
     assert sorted(id(i.block) for page in placed for i in page) == sorted(id(i.block) for i in items)
     assert all(i.y + i.height <= STYLE.content_bottom + .5 for page in placed for i in page)
+
+
+def test_single_drawn_line_keeps_its_cutoff_even_when_another_series_rounds_flat():
+    from services.portfolio_ppt_content import _Row, _overdue_panels, _roll_panel
+
+    def row(values):
+        return _Row("taxa", dict(zip(MONTHS, values, strict=True)))
+
+    near = row((.0082, .0083, .0098, .0092, .0085, .0095))
+    moving = row((.0031, .0055, .0084, .0082, .0074, .0072))
+    chart, = _overdue_panels({"npl_over30_pct": near, "npl_over90_pct": moving}, "F")
+    drawn, notes, _ = export._chart_notes(chart)
+    assert chart.title == "NPL > 90d / carteira bruta · %"
+    assert [s.label for s, _ in drawn] == ["NPL > 90d"]
+    assert notes == ["NPL > 30d: 0,0082% a 0,0098%."]
+    assert chart.series[0].values == tuple(near.values.values())
+    roll = _roll_panel({"roll_61_90_m3_pct": row((0, 0, .3, .4, .2, .5)),
+                        "roll_91_120_m4_pct": row((0, 0, 0, 0, 0, 0))}, "F")
+    assert roll.title == "Roll 61–90 M-3 · %"
+
+
+def test_grid_reallocates_rounded_flats_without_saying_the_balance_was_zero():
+    def panel(name, values):
+        return ChartBlock(name, MONTHS, (ChartSeries(name, name, values),), notes=(f"Fonte {name}",),
+                          axis_range=(0, 15))
+
+    blocks = (panel("A", (0, .004, .018, .002, .003, None)), panel("B", (5, 6, 4, 8, 6, 7)),
+              panel("C", (10, 11, 12, 11, 15, 13)), panel("D", (None, None, 9, None, None, None)))
+    page = SlideSpec("Por fundo", "Cesta", blocks, layout="grid")
+    prs = Presentation()
+    assert export._draw_grid(prs, page, STYLE) == 1
+    slide = prs.slides[0]
+    text = " ".join(s.text for s in slide.shapes if s.has_text_frame)
+    assert "A · 0,000% a 0,018% nos meses informados." in text
+    assert "D · 9,0% em mar/26 (1 observação)." in text
+    assert "constante" not in text
+    charts = [s for s in slide.shapes if s.has_chart]
+    assert len(charts) == 2 and all(s.height.pt > 300 for s in charts)
+    assert all(f"Fonte {name}" in slide.notes_slide.notes_text_frame.text for name in "ABCD")
+
+
+def test_grid_keeps_the_fund_visible_if_the_summary_band_is_full():
+    blocks = tuple(ChartBlock(name, MONTHS, (ChartSeries(name, name, values),)) for name, values in (
+        ("Saldo estável", (1,) * 6), ("Outro fundo", (5, 6, 4, 8, 6, 7))))
+    page = SlideSpec("Por fundo", "Cesta", blocks, layout="grid", caveat=("Informes incompletos. " * 30,))
+    prs = Presentation()
+    export._draw_grid(prs, page, STYLE)
+    text = " ".join(s.text for s in prs.slides[0].shapes if s.has_text_frame)
+    assert "Saldo estável" in text and "1,0%, constante no período." in text
+
+
+def test_two_varying_lines_keep_their_shared_title_and_legend():
+    from services.portfolio_ppt_content import _Row, _overdue_panels
+
+    chart, = _overdue_panels({
+        "npl_over30_pct": _Row("30d", dict(zip(MONTHS, (1, 2, 3, 4, 5, 6), strict=True))),
+        "npl_over90_pct": _Row("90d", dict(zip(MONTHS, (0, .2, .4, .5, .8, 1), strict=True))),
+    }, "A")
+    drawn, notes, _ = export._chart_notes(chart)
+    assert chart.title == "Atraso acumulado / carteira bruta · %"
+    assert [s.label for s, _ in drawn] == ["NPL > 30d", "NPL > 90d"]
+    assert not notes
+
+
+def test_flat_reading_distinguishes_a_positive_residue_and_a_single_dated_balance():
+    values = (0, 0, 0, 0, .0000008, 0)
+    spec = ChartSeries("pct", "Taxa", values)
+    assert export._flat_reading(spec, values, MONTHS) == "máximo <0,0001%"
+    values = (None, None, -.1, None, None, None)
+    spec = ChartSeries("pl", "PL", values, "R$ mm")
+    assert export._flat_reading(spec, values, MONTHS) == "R$ -0,10 MM em mar/26 (1 observação)"

@@ -74,6 +74,12 @@ class ChartSeries:
     # showing on its own, and carries no end label.
     reference: bool = False
 
+    @property
+    def varies(self) -> bool:
+        """Titles and the legend must agree about which lines survive rounding."""
+        values = (_number(v) for v in self.values)
+        return len({round(v, self.decimals) for v in values if v is not None}) > 1
+
 
 @dataclass(frozen=True)
 class ChartBlock:
@@ -1119,7 +1125,8 @@ def _theme_tables(monthly: pd.DataFrame, monitor: pd.DataFrame, dashboard: Any =
 
 
 def _chart_from_rows(title: str, rows: Iterable[tuple[str, str, _Row]], unit: str, *, decimals: int = 1,
-                     reference: tuple[str, float] | None = None, notes: Iterable[str] = (), kind: str = "line") -> ChartBlock | None:
+                     reference: tuple[str, float] | None = None, notes: Iterable[str] = (), kind: str = "line",
+                     single_title: str = "") -> ChartBlock | None:
     rows = [(key, label, row) for key, label, row in rows if row is not None]
     if kind in {"stacked", "column"}:
         # A part that is zero in every month adds nothing to columns.
@@ -1140,6 +1147,12 @@ def _chart_from_rows(title: str, rows: Iterable[tuple[str, str, _Row]], unit: st
         reference = None
     if reference is not None:
         series.append(ChartSeries("reference", reference[0], tuple(reference[1] for _ in months), unit, decimals, reference=True))
+    if single_title:
+        # A single native line has no legend. Name the line that actually
+        # survives, even if another series has an economically material level.
+        visible = [spec for spec in series if spec.reference or spec.varies]
+        if len(visible) == 1 and not visible[0].reference:
+            title = single_title.format(label=visible[0].label)
     return ChartBlock(title, tuple(months), tuple(series), unit, tuple(notes), kind=kind)
 
 
@@ -1271,11 +1284,7 @@ def _is_trivial(chart: ChartBlock) -> bool:
         informed = {index for spec in drawn for index, value in enumerate(spec.values) if value is not None}
         if len(informed) < _MIN_LINE_POINTS:
             return True
-    for spec in drawn:
-        shown = {_br(value, spec.decimals) for value in spec.values if value is not None}
-        if len(shown) > 1:
-            return False
-    return True
+    return not any(spec.varies for spec in drawn)
 
 
 def _trivial_sentence(chart: ChartBlock) -> TextBlock:
@@ -1387,7 +1396,8 @@ def _credit_panels(rows, ime, credit, dashboard, key):
                                       notes=("A carteira ex-360 exclui créditos vencidos há mais de 360 dias.",)))
     else:
         pieces.append(_chart_from_rows("NPL / carteira ex-360 · %", [
-            (f"{key}:npl_over{d}_ex360_pct", f"NPL > {d}d", rows.get(f"npl_over{d}_ex360_pct")) for d in (30, 90)], "%"))
+            (f"{key}:npl_over{d}_ex360_pct", f"NPL > {d}d", rows.get(f"npl_over{d}_ex360_pct")) for d in (30, 90)], "%",
+            single_title="{label} / carteira ex-360 · %"))
     reported = [("ime:inadimplencia_pct", "Vencidos", late), ("ime:provisao_pct_direitos", "Provisão", allowance)]
     if split or shared or not (late and allowance):
         for i, (series_key, label, row) in enumerate(reported):
@@ -1397,6 +1407,7 @@ def _credit_panels(rows, ime, credit, dashboard, key):
                                            decimals=2 if i else 1, notes=("Base do IME. Séries completas no apêndice.",)))
     else:
         pieces.append(_chart_from_rows("Vencidos e provisão / direitos creditórios (IME) · %", reported, "%",
+                                      single_title="{label} / direitos creditórios (IME) · %",
                                       notes=("Base do IME. Séries completas no apêndice.",)))
     coverage = _limited_coverage(_chart_from_rows("Cobertura PDD / NPL > 90d ex-360 · %",
         [(f"{key}:pdd_npl_over90_ex360_pct", "PDD / NPL > 90d", rows.get("pdd_npl_over90_ex360_pct"))], "%", kind="column"))
@@ -1441,7 +1452,7 @@ def _overdue_panels(rows, key):
                 blocks.append(TextBlock(f"Atraso acumulado / {base}", " ".join(lines)))
             continue
         title = (visible[0][1] if len(visible) == 1 else "Atraso acumulado") + f" / {base} · %"
-        chart = _chart_from_rows(title, visible, "%", decimals=2)
+        chart = _chart_from_rows(title, visible, "%", decimals=2, single_title="{label} / " + base + " · %")
         if same:
             chart = replace(chart, caption=("O apêndice traz as duas bases de cálculo, carteira bruta e PL.",))
         blocks.append(chart)
@@ -1483,7 +1494,7 @@ def _roll_panel(rows, key):
         number = _br(value, 3) + "%" if peak >= .0005 else "menos de 0,001%"
         return TextBlock("Migração por faixa", f"{label} atingiu {number} em {month}, maior valor do período. "
                          "Todas as taxas ficaram abaixo de 0,05%.")
-    return _chart_from_rows("Roll rates · %", series, "%", decimals=2,
+    return _chart_from_rows("Roll rates · %", series, "%", decimals=2, single_title="{label} · %",
                            notes=("Faixa de atraso atual dividida pela carteira a vencer em M-3, M-4, M-5 ou M-6.",))
 
 

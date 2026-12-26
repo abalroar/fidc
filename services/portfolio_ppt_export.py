@@ -558,13 +558,45 @@ def _bar_cap(values):
     return _axis_bounds([0, longest[1] * 1.25])[1]
 
 
+def _flat_reading(spec, values, months):
+    """A single rounded label can hide a range, or a tiny positive balance."""
+    from services.portfolio_ppt_charts import format_value, places
+
+    valid = [(m, v) for m, v in zip(months, values, strict=True) if v is not None]
+    low, high = min(v for _, v in valid), max(v for _, v in valid)
+    digits = max(spec.decimals, places(spec, values))
+
+    def label(v):
+        text = format_value(v, spec, digits)
+        if spec.unit == "R$ mm":
+            return f"R$ {text} MM"
+        return text if spec.unit == "%" else f"{text} {spec.unit}"
+
+    if len(valid) == 1:
+        return f"{label(low)} em {valid[0][0]} (1 observação)"
+    partial = len(valid) < len(values)
+    if low == high:
+        qualifier = "nas observações disponíveis" if partial else "no período"
+        return f"{label(low)}, constante {qualifier}"
+    while digits < 4 and label(low) == label(high):
+        digits += 1
+    first, last = label(low), label(high)
+    if first == last:
+        span = first if first.startswith(("<", ">")) else f"cerca de {first}"
+    elif low == 0 and last.startswith("<"):
+        span = f"máximo {last}"
+    else:
+        span = f"{first} a {last}"
+    return span + (" nos meses informados" if partial else "")
+
+
 def _chart_notes(block):
     """Sentences printed above the plot: constant series, empty series and a
     capped axis. They are computed before drawing so paired panels can share
     one band and start their plots at the same height."""
     series = [(s, [_number(v) for v in s.values]) for s in block.series]
     variable = [(s, vals) for s, vals in series
-                if s.reference or len({_br(v, s.decimals) for v in vals if v is not None}) > 1
+                if s.reference or s.varies
                 or (block.kind == "bar" and any(v is not None for v in vals))
                 # A constant part still belongs to the column it completes.
                 or (block.kind == "stacked" and any(vals))]
@@ -572,14 +604,10 @@ def _chart_notes(block):
     for spec, vals in series:
         if spec.reference or (spec, vals) in variable:
             continue
-        valid = [v for v in vals if v is not None]
-        suffix = "%" if spec.unit == "%" else " " + spec.unit
-        if not valid:
-            lines.append(f"Sem dados: {spec.label}.")
+        if any(v is not None for v in vals):
+            lines.append(f"{spec.label}: {_flat_reading(spec, vals, block.categories)}.")
         else:
-            qualifier = ("1 observação válida" if len(valid) == 1 else
-                         "constante nas observações disponíveis" if any(v is None for v in vals) else "constante no período")
-            lines.append(f"{spec.label}: {_br(valid[0], spec.decimals)}{suffix}, {qualifier}.")
+            lines.append(f"Sem dados: {spec.label}.")
     cap = None
     # Only a single series of columns is capped: the cut column stays inside
     # the plot. A capped line would leave the plot area.
@@ -1430,6 +1458,21 @@ def _draw_grid(prs, page, style):
             page = replace(page, reading=(*page.reading, text),
                            notes=(*page.notes, *(note for b in zero for note in b.notes)))
             charts = [b for b in charts if b not in zero]
+    # Reclaim the quadrants of other flat or one-month funds only when the
+    # whole observation fits above the plots. Keep the original shared axes.
+    for block in tuple(charts):
+        if (len(charts) == 1 or block.caption or len(block.series) != 1 or block.kind != "line"
+                or block.series[0].reference or block.series[0].varies):
+            continue
+        spec = block.series[0]
+        values = [_number(v) for v in spec.values]
+        if not any(v is not None for v in values):
+            continue
+        text = f"{block.title} · {_flat_reading(spec, values, block.categories)}."
+        if _measured_lines(" ".join((*page.caveat, *page.reading, text)), style.content_width * .985,
+                           style.reading_size) <= READING_LINES:
+            page = replace(page, reading=(*page.reading, text), notes=(*page.notes, *block.notes))
+            charts.remove(block)
     count = 0
     for start in range(0, len(charts), 12):
         group = charts[start:start + 12]
