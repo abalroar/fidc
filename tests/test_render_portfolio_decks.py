@@ -108,6 +108,31 @@ def test_explicit_period_takes_precedence_over_legacy_months(monkeypatch):
         batch._period(end, None)
 
 
+def test_offline_check_matches_categories_and_rejects_all_zero_charts():
+    from pptx import Presentation
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE
+    from pptx.util import Pt
+    from scripts.check_portfolio_decks import _check_chart
+
+    deck = Presentation()
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+
+    def make_chart(last):
+        data = CategoryChartData()
+        data.categories = ["set/26", "out/26", "nov/26"]
+        data.add_series("Vencidos", [0, None, last])
+        return slide.shapes.add_chart(XL_CHART_TYPE.LINE, 0, 0, Pt(300), Pt(180), data).chart
+
+    chart = make_chart(.0001)
+    assert _check_chart(chart) == 2
+    chart.series[0]._ser.xpath("./c:cat/c:strRef/c:strCache/c:pt/c:v")[0].text = "jan/26"
+    with pytest.raises(ValueError, match="categorias"):
+        _check_chart(chart)
+    with pytest.raises(ValueError, match="zerado"):
+        _check_chart(make_chart(0))
+
+
 def test_validator_checks_all_ids_and_reports_missing_or_changed_files(cli, tmp_path):
     from scripts.check_portfolio_decks import check_batch
 

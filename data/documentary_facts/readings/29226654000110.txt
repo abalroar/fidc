@@ -17,7 +17,7 @@ sub_mezz: — | Sem cota mezanino
 sub_check: Índice apurado diariamente pela gestora | c32
 reserve: Caixa de 1 mês de despesas ordinárias | o37
 pdd: Metodologia própria por escore de crédito (anexo IV) | c42,c40
-eval_triggers: NPL 90 ≥ 62,5% da carteira; concentração fora por 3 meses | o43,c20
+eval_triggers: NPL 90 ≥ 62,5% sem cura no mês seguinte ou repetido em 12m. Concentração fora por >3m | o43,c20
 liquidation: Avaliação convertida pela AGC, entre outros | c47
 revolving: n/d | Regra de revolvência não localizada no regulamento | why=A leitura anterior não tem trecho localizável
 amortization: Cronograma por suplemento; aceleração após evento de avaliação | c53,c54
@@ -32,4 +32,4 @@ custodian: Singulare CTVM | c18
 servicer: Credsystem (cobrança extraordinária) | c68
 investors: n/d | Público-alvo definido no anexo da classe; não localizado | why=A leitura anterior não tem trecho localizável
 duration: 20 anos | c75
-leitura: Refinanciamento de faturas da Credsystem com gatilho de NPL 90 em 62,5% e performance de 1,75% sobre a subordinada.
+leitura: O NPL 90 das faturas refinanciadas da Credsystem usa todos os direitos creditórios. A taxa de performance da subordinada é de 1,75%.

@@ -30,7 +30,7 @@ sub_mezz: n/d | Sem percentual de subordinação no regulamento vigente
 sub_check: n/d | Sem percentual de subordinação a apurar
 reserve: n/d | Reserva de caixa não localizada no texto extraído
 pdd: Provisão por devedor com efeito vagão | q14
-eval_triggers: Rating rebaixado em 2 níveis; alocação < 67% por 10 dias, entre outros | q5,q4
+eval_triggers: Queda de 2 níveis desde o rating inicial ou de 1 nível se já houve queda nos últimos 12m | q5,q4
 liquidation: n/d | Lista de eventos de liquidação não localizada no texto extraído
 revolving: Revolvência durante o prazo indeterminado | q12
 amortization: n/d | Cronograma definido nos apêndices das séries
@@ -46,4 +46,4 @@ servicer: n/d | Agente de cobrança não nomeado no texto extraído
 investors: n/d | Público-alvo não localizado no texto extraído
 duration: Indeterminado; prazo próprio por série | q13
 sacado_limit: n/d | Limite por sacado não localizado no regulamento vigente
-leitura: Multicedente sem limite por cedente (até 100% do PL em um só) e sem percentual de subordinação no regulamento.
+leitura: O limite de alocação por 10 dias consecutivos após 180 dias diverge no texto da cláusula (67% e cinquenta por cento).

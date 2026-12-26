@@ -38,7 +38,7 @@ sub_mezz: 15% · jr/PL | q6 | basis=jr/PL
 sub_check: Apuração conforme o anexo | q5
 reserve: Liquidez de 1% do PL, limitada a R$ 2 mi, mais despesas | q22
 pdd: Provisão conforme o adendo IV do anexo | q17
-eval_triggers: Arrecadação < 93% em 2 datas; atraso > 10%; outros do anexo | q21
+eval_triggers: Arrecadação < 93% em 2 verificações nos últimos 12 meses ou atraso > 10% em uma data | q21
 liquidation: n/d | Eventos de liquidação não localizados separadamente | why=Resposta anterior lista eventos de avaliação, registrados na linha própria
 revolving: Revolvência com recursos da carteira | q16
 amortization: n/d | Cronograma definido nos suplementos das séries | why=Resposta anterior sem trecho localizável no regulamento vigente
