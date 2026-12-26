@@ -13,7 +13,7 @@ MAX_CELL = 90
 BANNED = ("sintese pendente", "aplicabilidade em apuracao", "nao localizad", "sem informacao documental",
           "extracao pendente", "clausula nao localizada", "requer documento", "precisa de documento")
 _MULT = {"mil": 1e3, "mi": 1e6, "milhao": 1e6, "milhoes": 1e6, "bi": 1e9, "bilhao": 1e9, "bilhoes": 1e9}
-_NUMBER = re.compile(r"(?<![\w.,/])(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)(?![ªº°])(?:\s*(mil|mi|milhao|milhoes|bi|bilhao|bilhoes)\b)?")
+_NUMBER = re.compile(r"(?<![\w./])(?<!\d,)(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)(?![ªº°])(?:\s*(mil|mi|milhao|milhoes|bi|bilhao|bilhoes)\b)?")
 _DATE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 _MONTHS = ("janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
 _STOP_ENTITY = {"Classe", "Fundo", "Cotas", "Gestor", "Gestora", "Administrador", "Administradora", "Custodiante",

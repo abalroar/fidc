@@ -3,45 +3,52 @@
  "cnpj": "37645417000111",
  "name": "UBYFOL AGRO III FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO - RESP LIMITADA",
  "fund_type": "Agro/FIAGRO",
- "reviewed_at": "2026-10-14T08:18:30Z",
+ "reviewed_at": "2026-12-26T04:06:47Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
+   "document_id": "1414658",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "16/12/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658"
+  },
+  "D2": {
    "document_id": "1301811",
    "kind": "Anexo",
    "title": "Anexo ao Regulamento",
    "date": "25/08/2026",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1301811"
   },
-  "D2": {
+  "D3": {
    "document_id": "1266403",
    "kind": "Regulamento",
    "title": "Regulamento",
    "date": "13/07/2026",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403"
   },
-  "D3": {
+  "D4": {
    "document_id": "1266328",
    "kind": "Instrumento de emissão",
    "title": "Anúncio de Início",
    "date": "28/07/2026",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266328"
   },
-  "D4": {
+  "D5": {
    "document_id": "1053420",
    "kind": "Instrumento de emissão",
    "title": "Anúncio de Início",
    "date": "29/10/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1053420"
   },
-  "D5": {
+  "D6": {
    "document_id": "1050537",
    "kind": "Instrumento de emissão",
    "title": "Anúncio de Encerramento",
    "date": "27/11/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1050537"
   },
-  "D6": {
+  "D7": {
    "document_id": "1016909",
    "kind": "Regulamento",
    "title": "Regulamento",
@@ -58,32 +65,32 @@
    "sources": []
   },
   "receivables": {
-   "display": "Vendas performadas da Uby Agroquímica ligadas ao agronegócio",
+   "display": "Vendas performadas do agro, da Uby e de cedentes aprovados pela gestora",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 80,
-     "clause": "Anexo I",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "ii) os Direitos Creditórios devem ser oriundos de operações de compra e venda mercantil válidas e exequíveis, vinculadas, direta ou indiretamente, a atividades integrantes da cadeia produtiva agrícola, cuja contraprestação que condiciona o seu pagamento já tenha sido cumprida pelas Cedentes, isto é, performadas;"
+     "date": "16/12/2026",
+     "page": 71,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "caso; ii) os Direitos Creditórios devem ser oriundos de operações de compra e venda mercantil válidas e exequíveis, vinculadas, direta ou indiretamente, a atividades integrantes da cadeia produtiva agrícola, cuja contraprestação que condiciona o seu pagamento já tenha sido cumprida pelas Cedentes, isto é, performadas; iii"
     },
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 16,
-     "clause": "Anexo I, cl. 25",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17;"
+     "date": "16/12/2026",
+     "page": 7,
+     "clause": "Anexo II, cl. 25",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "br); 26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17, bem"
     }
    ],
    "legacy": {
@@ -93,21 +100,21 @@
    }
   },
   "originator": {
-   "display": "Uby Agroquímica",
+   "display": "Uby Agroquímica e outras empresas aprovadas pela gestora",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 16,
-     "clause": "Anexo I, cl. 25",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "lgada diariamente pela B3, no informativo diário disponível em sua página na Internet (http://www.cetip.com.br); 26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17; 27. Classe: as classes de Cotas que vierem a ser emitidas pelo Fundo, cujas características estarão descritas nos respectivos Anexos Descritivos; 28. Código Civil: a Lei nº 10.406, de 10 de janeiro de 2002, conforme alterada; 29. Código de Processo Civil: a Lei nº 13.105, de 16 de março de 2015, conforme alterada; 30. Condições de Cessão: as condições de cessão de Direitos Creditórios ao Fundo, nos termos previstos em cada Anexo Descritivo; 31. Conta da Classe: a conta bancária mantida por cada uma das Classes que vierem a ser emitidas pelo Fundo, por meio dos seus Anexos Descritivos, mantida junto a uma Instituição Autorizada, que será utilizada para acolher depósitos a serem feitos pelos Devedores e para as demais movimentações de recursos pela Classe, inclusive para pagamento das obrigações da Classe; 32."
+     "date": "16/12/2026",
+     "page": 7,
+     "clause": "Anexo II, cl. 25",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "br); 26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17, bem"
     }
    ],
    "legacy": {
@@ -116,32 +123,21 @@
    }
   },
   "assignor": {
-   "display": "Uby Agroquímica, sem coobrigação",
+   "display": "Uby Agroquímica e outras empresas aprovadas pela gestora",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 16,
-     "clause": "Anexo I, cl. 25",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "lgada diariamente pela B3, no informativo diário disponível em sua página na Internet (http://www.cetip.com.br); 26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17; 27. Classe: as classes de Cotas que vierem a ser emitidas pelo Fundo, cujas características estarão descritas nos respectivos Anexos Descritivos; 28. Código Civil: a Lei nº 10.406, de 10 de janeiro de 2002, conforme alterada; 29. Código de Processo Civil: a Lei nº 13.105, de 16 de março de 2015, conforme alterada; 30. Condições de Cessão: as condições de cessão de Direitos Creditórios ao Fundo, nos termos previstos em cada Anexo Descritivo; 31. Conta da Classe: a conta bancária mantida por cada uma das Classes que vierem a ser emitidas pelo Fundo, por meio dos seus Anexos Descritivos, mantida junto a uma Instituição Autorizada, que será utilizada para acolher depósitos a serem feitos pelos Devedores e para as demais movimentações de recursos pela Classe, inclusive para pagamento das obrigações da Classe; 32."
-    },
-    {
-     "doc": "D2",
-     "document_id": "1266403",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 52,
-     "clause": "Anexo I",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "Artigo 1º Parágrafo Terceiro, do Anexo Descritivo deste Regulamento, os Direitos Creditórios não contarão com a coobrigação do Cedente ou com compromisso de recompra dos Direitos Creditórios elegíveis cedidos ao Fundo, por parte do Cedente, quando estes foram inadimplidos pelos Devedores. Assim, via de regra, o recebimento do valor dos Direitos Creditórios adquiridos pelo Fundo dependerá exclusivamente da solvência e do efetivo pagamento pelos respectivos Devedores, inexistindo, portanto, qualquer garantia, real ou fidejussória, de que o pagamento dos Direitos Creditórios será devidamente efetuado ou, caso o seja, de que será efetuado nos prazos avençados. Considerando que os Direitos Creditórios são a principal fonte de recursos para o cumprimento das obrigações do Fundo perante os Cotistas, o não pagamento, pelos Devedores, dos Direitos Creditórios adquiridos pelo Fundo, poderá comprometer o recebimento, pelos Cotistas, dos valores correspondentes as suas Cotas, sendo certo que o Fundo terá ação apenas contra os Devedores dos Direitos Creditórios inadimplidos . III."
+     "date": "16/12/2026",
+     "page": 7,
+     "clause": "Anexo II, cl. 25",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "br); 26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17, bem"
     }
    ],
    "legacy": {
@@ -150,32 +146,21 @@
    }
   },
   "debtor": {
-   "display": "Compradores da Uby no agronegócio",
+   "display": "Compradores das cedentes no agronegócio",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 133,
-     "clause": "Anexo I, cl. 1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "Os Direitos Creditórios serão originados de operações de compra e venda de produtos e de prestação de serviços realizadas entre o Cedente e os Devedores no setor do agronegócio."
-    },
-    {
-     "doc": "D2",
-     "document_id": "1266403",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 16,
-     "clause": "Anexo I, cl. 25",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17;"
+     "date": "16/12/2026",
+     "page": 125,
+     "clause": "Anexo II, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "ORIGINAÇÃO Os Direitos Creditórios serão originados de operações de compra e venda de produtos e de prestação de serviços realizadas entre o Cedente e os Devedores no setor do agronegócio. 2"
     }
    ],
    "legacy": {
@@ -190,15 +175,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 52,
-     "clause": "Anexo I",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "Artigo 1º Parágrafo Terceiro, do Anexo Descritivo deste Regulamento, os Direitos Creditórios não contarão com a coobrigação do Cedente ou com compromisso de recompra dos Direitos Creditórios elegíveis cedidos ao Fundo, por parte do Cedente, quando estes foram inadimplidos pelos Devedores. Assim, via de regra, o recebimento do valor dos Direitos Creditórios adquiridos pelo Fundo dependerá exclusivamente da solvência e do efetivo pagamento pelos respectivos Devedores, inexistindo, portanto, qualquer garantia, real ou fidejussória, de que o pagamento dos Direitos Creditórios será devidamente efetuado ou, caso o seja, de que será efetuado nos prazos avençados. Considerando que os Direitos Creditórios são a principal fonte de recursos para o cumprimento das obrigações do Fundo perante os Cotistas, o não pagamento, pelos Devedores, dos Direitos Creditórios adquiridos pelo Fundo, poderá comprometer o recebimento, pelos Cotistas, dos valores correspondentes as suas Cotas, sendo certo que o Fundo terá ação apenas contra os Devedores dos Direitos Creditórios inadimplidos . III."
+     "date": "16/12/2026",
+     "page": 44,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "Artigo 14º Parágrafo Terceiro, do Anexo Descritivo deste Regulamento, os Direitos Creditórios não contarão com a coobrigação do Cedente ou com compromisso de recompra dos Direitos Creditórios elegíveis cedidos ao Fundo, por parte do Cedente, quando estes foram inadimplidos pelos Devedores. Assim, via de regra, o recebimento do valor dos Direitos Creditórios adquiridos pelo Fundo dependerá exclusivamente da solvência e do efetivo pagamento pelos respectivos Devedores, inexistindo, portanto, qualquer garantia, real ou fidejussória, de que o pagamento dos Direitos Creditórios será devidamente efetuado ou, caso o seja, de que será efetuado nos prazos avençados. Considerando que os Direitos Creditórios são a principal fonte de recursos para o cumprimento das obrigações do Fundo perante os Cotistas, o não pagamento, pelos Devedores, dos Direitos Creditórios adquiridos pelo Fundo, poderá comprometer o recebimento, pelos Cotistas, dos valores correspondentes as suas Cotas, sendo certo que o Fundo terá ação apenas contra os Devedores dos Direitos Creditórios inadimplidos . III. Risco"
     }
    ],
    "legacy": {
@@ -207,47 +192,104 @@
    }
   },
   "eligibility": {
-   "display": "Prazo de 10 a 360 dias; devedor sem atraso relevante com a classe",
+   "display": "Duplicata ou CPR-F em reais; prazo de 10 a 360 dias; vence 30 dias antes do resgate",
    "status": "confirmed",
    "unit": "list",
    "reason": "",
    "sources": [
     {
-     "doc": "D6",
-     "document_id": "1016909",
+     "doc": "id1414658",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "16/10/2025",
-     "page": 79,
-     "clause": "Anexo A",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1016909",
-     "excerpt": "(ii) os Direitos Creditórios deverão ter prazo de vencimento mínimo de 10 (dez) dias; (iii) os Direitos Creditórios deverão ter prazo de vencimento máximo de 360 (trezentos e sessenta) dias;"
+     "date": "16/12/2026",
+     "page": 74,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "e Cotas. Para fins do disposto na legislação e neste Regulamento, são considerados Critérios de Elegibilidade: (i) os Direitos Creditórios deverão ser representados por duplicatas ou Cédulas de Produto Rural com liquidação financeira (CPR-F) e expressos em moeda corrente nacional; (ii) os Direitos Creditórios deverão ter prazo de vencimento mínimo de 10 (dez) dias; (iii) os Direitos Creditórios deverão ter prazo de vencimento máximo de 360 (trezentos e sessenta) dias; (iv) os Direitos Creditórios deverão ter vencimento em, no máximo, 30 (trinta) dias antes do término do prazo de resgate das Cotas Seniores ou das Cotas Mezanino em circulação, o que for maior;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 74,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "nacional; (ii) os Direitos Creditórios deverão ter prazo de vencimento mínimo de 10 (dez) dias; (iii) os Direitos Creditórios deverão ter prazo de vencimento máximo de 360 (trezentos e sessenta) dias; (iv"
+    },
+    {
+     "doc": "id1414658",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 74,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "ireitos Creditórios deverão ter prazo de vencimento máximo de 360 (trezentos e sessenta) dias; (iv) os Direitos Creditórios deverão ter vencimento em, no máximo, 30 (trinta) dias antes do término do prazo de resgate das Cotas Seniores ou das Cotas Mezanino em circulação, o que for maior; e Parágrafo Primeiro O enquadramento dos Direitos Creditórios que a Classe Única de Cotas pretenda adquirir aos Critérios de Elegibilidade será verificado e validado pela Gestora previamente a cada cessão. Parágrafo Segundo Na hipótese de o Direito Creditório deixar de atender a qualquer Critério de Elegibilidade após sua cessão ao Fundo, não haverá coobrigação e nem direito de regresso por parte do Cedente, a Classe Única de Cotas e seus Cotistas, contra a Administradora, Custodiante e/ou Gestora, salvo em caso de comprovada má-fé, culpa ou dolo, verificada por meio de sentença judicial condenatória transitada em julgado. Parágrafo Terceiro Não haverá limitação quanto ao volume de Direitos Creditórios de titularidade da Classe Única cedidos pelo Cedente e suas partes relacionadas. Parágrafo Quarto A Gestora deve assegurar que, na consolidação das aplicações da classe investidora com as das classes investidas, o limite disp"
     }
    ],
    "legacy": {
     "value": "Prazo10–360 dias; vencimento antes do resgate; devedor sem atraso>5 DU",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 16/10/2025, Anexo A"
+    "why": "Texto integral prevalece: Regulamento 16/12/2026, Anexo II"
    }
   },
   "debtor_limit": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Não prevista",
+   "status": "absent",
    "unit": "pct",
-   "reason": "Limites por devedor definidos no anexo, sem trecho contínuo",
-   "sources": [],
+   "reason": "Limite por devedor excluído pela assembleia de 10/07/2026",
+   "sources": [
+    {
+     "doc": "id1414658",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 68,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "ncionado acima. Parágrafo Segundo À parte do quanto descrito neste CAPÍTULO II, CAPÍTULO III e no CAPÍTULO IV abaixo, a Classe Única de Cotas não tem critérios de composição e diversificação da carteira pré- definidos. Artigo 4º A parcela do patrimônio líquido da Classe Única de Cotas que não estiver alocada em Direitos Creditórios Elegíveis, deve ser aplicada nos seguintes Ativos Financeiros, a critério da Gestora, exclusivamente para fins do cumprimento de obrigações pela Classe (“Ativos Financeiros Classe Única”): I. títulos de emissão do Tesouro Nacional, limitados à Letras Financeiras do Tesouro (LFTs); II. ativos financeiros de renda fixa de emissão ou coobrigação de instituições financeiras / certificados de depósitos bancários (CDB) de curto prazo, com liquidez diária e de baixo risco, emitidos por Instituições Autorizadas; III. operações compromissadas, com liquidez diária, de Instituições Autorizadas lastreadas nos títulos mencionados no subitem I e II acima; e IV."
+    },
+    {
+     "doc": "id1266403",
+     "document_id": "1266403",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "13/07/2026",
+     "page": 2,
+     "clause": "cl. 5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
+     "excerpt": "citada pelo Gestor e realizada nos termos do Artigo 56 º;” (ii) Como consequência da aprovação do item (i) acima, deliberar sobre a exclusão do Artigo 19 e seguintes do Anexo Descritivo da Classe, os quais dispõem sobre o Índice de Concentração de Devedores; (iii) Como consequência da aprovação do item (i) acima, deliberar sobre a exclusão do Capítulo XV - Artigo 64º e seguintes do Anexo Descritivo da Classe, os quais dispõem sobre os Índice de Monitoramento; (iv) Deliberar sobre a alteração dos índices de Subordinação Mínima das Subclasses Mezanino e Sênior, que passam a ser: (i) de 10% (dez por cento) para 5% (cinco por cento) no caso da Subclasse Mezanino; e (ii) de 30% (trinta por cento) para 25% (vinte e cinco por cento) no caso da Subclasse Sênior, de modo que as definições passarão a vigorar nos seguintes termos, bem como na forma do Anexo III a esta ata; 1. Índice de Subordinação Mínima Mezanino: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas Juniores em circulação;"
+    }
+   ],
    "legacy": {
     "value": "Sem limite por cedente/partes relacionadas; limites por devedor no artigo19",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "kept",
+    "why": ""
    }
   },
   "assignor_limit": {
-   "display": "—",
-   "status": "not_applicable",
+   "display": "Sem limite por cedente",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Cedente única: Uby Agroquímica",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1414658",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 75,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "má-fé, culpa ou dolo, verificada por meio de sentença judicial condenatória transitada em julgado. Parágrafo Terceiro Não haverá limitação quanto ao volume de Direitos Creditórios de titularidade da Classe Única cedidos pelo Cedente e suas partes relacionadas. Parágrafo Quarto A Gestora deve assegurar que, na consolidação das aplicações da classe investidora com as das classes investidas, o limite disposto no caput remanesce observado, ficando dispensada a consolidação no caso de aplicações em classes geridas por terceiros que não sejam partes relacionadas ao gestor da classe investidora. CAPÍTULO V – DA ORIGINAÇÃO DOS DIREITOS CREDITÓRIOS, POLÍTICA DE CONCESSÃO DE CRÉDITO E POLÍTICA DE COBRANÇA DE CRÉDITOS Artigo 18º Os processos de originação dos Direitos Creditórios e a política de concessão de crédito adotada pelo Cedente estão descritos no ANEXO I – PROCESSOS DE ORIGINAÇÃO E POLÍTICA DE CONCESSÃO DE CRÉDITO ao Regulamento, devendo ser observados por todos os Cedentes. Artigo 19º Os serviços de cobrança escritural dos boletos bancários para pagamento dos Direitos Creditórios Cedidos serão prestados pelo Agente deRecebimento, sendo os valores pagos pelos Devedores recebidos na Conta Vinculada. Artigo 20º Os recursos recebidos na Conta"
+    }
+   ],
    "legacy": {
     "value": "Sem limite por cedente/partes relacionadas; limites por devedor no artigo19",
     "decision": "kept",
@@ -261,21 +303,21 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D6",
-     "document_id": "1016909",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "16/10/2025",
-     "page": 79,
-     "clause": "Anexo A",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1016909",
-     "excerpt": "(ii) os Direitos Creditórios deverão ter prazo de vencimento mínimo de 10 (dez) dias; (iii) os Direitos Creditórios deverão ter prazo de vencimento máximo de 360 (trezentos e sessenta) dias;"
+     "date": "16/12/2026",
+     "page": 74,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "nacional; (ii) os Direitos Creditórios deverão ter prazo de vencimento mínimo de 10 (dez) dias; (iii) os Direitos Creditórios deverão ter prazo de vencimento máximo de 360 (trezentos e sessenta) dias; (iv"
     }
    ],
    "legacy": {
     "value": "Prazo10–360 dias; vencimento antes do resgate; devedor sem atraso>5 DU",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 16/10/2025, Anexo A"
+    "why": "Texto integral prevalece: Regulamento 16/12/2026, Anexo II"
    }
   },
   "allocation": {
@@ -285,15 +327,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D6",
-     "document_id": "1016909",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "16/10/2025",
-     "page": 5,
-     "clause": "Anexo III",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1016909",
-     "excerpt": "6. Alocação Mínima: A Classe deverá manter uma alocação superior a 50% (cinquenta por cento) do Patrimônio Líquido em Direitos Creditórios, a ser monitorado pela Gestora; 7. Amortização Compulsória: Amortização extraordinária compulsória das Cotas Seniores e das Cotas Mezanino, que poderá ser realizada nos termos do Anexo Descritivo; 8."
+     "date": "16/12/2026",
+     "page": 6,
+     "clause": "Anexo II, cl. 5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "Autorizada; 6. Alocação Mínima: A Classe deverá manter uma alocação superior a 50% (cinquenta por cento) do Patrimônio Líquido em Direitos Creditórios, a ser monitorado pela Gestora; 7. Amortização Compulsória: Amortização extraordinária compulsória das Cotas Seniores e das Cotas Mezanino, que poderá ser realizada nos termos do Anexo Descritivo; 8. Amortização"
     }
    ],
    "value": 50.0,
@@ -310,84 +352,107 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 2,
-     "clause": "cl. 5",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "Classe, os quais dispõem sobre os Índice de Monitoramento; (iv) Deliberar sobre a alteração dos índices de Subordinação Mínima das Subclasses Mezanino e Sênior, que passam a ser: (i) de 10% (dez por cento) para 5% (cinco por cento) no caso da Subclasse Mezanino; e (ii) de 30% (trinta por cento) para 25% (vinte e cinco por cento) no caso da Subclasse Sênior, de modo que as definições passarão a vigorar nos seguintes termos, bem como na forma do Anexo III a esta ata; 1. Índice de Subordinação Mínima Mezanino: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas Juniores em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 5% (cinco por cento), a ser monitorado diariamente pela Gestora; 2. Índice de Subordinação Mínima Sênior: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 25% (vinte e cinco por cento), a ser monitorado diariamente pela Gestora;"
+     "date": "16/12/2026",
+     "page": 13,
+     "clause": "Anexo II, cl. 70",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "igual à 10% (dez por cento), o qual será verificado pelo Gestor em cada Data de Verificação. 72. Índice de Subordinação Mínima Mezanino: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas Juniores em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 15% (quinze por cento), a ser monitorado diariamente pela Gestora; 73. Índice de Subordinação Mínima Sênior: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 30% (trinta por cento), a ser monitorado diariamente pela Gestora; 74"
     }
    ],
    "legacy": {
     "value": "Mezanino+júnior/PL ≥30%; júnior/PL ≥10%",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 13/07/2026, cl. 5"
+    "why": "Texto integral prevalece: Regulamento 16/12/2026, Anexo II, cl. 70"
    }
   },
   "sub_senior": {
-   "display": "25% · subord./PL (reduzido de 30%)",
+   "display": "30% · subord./PL",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 2,
-     "clause": "cl. 5",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "Classe, os quais dispõem sobre os Índice de Monitoramento; (iv) Deliberar sobre a alteração dos índices de Subordinação Mínima das Subclasses Mezanino e Sênior, que passam a ser: (i) de 10% (dez por cento) para 5% (cinco por cento) no caso da Subclasse Mezanino; e (ii) de 30% (trinta por cento) para 25% (vinte e cinco por cento) no caso da Subclasse Sênior, de modo que as definições passarão a vigorar nos seguintes termos, bem como na forma do Anexo III a esta ata; 1. Índice de Subordinação Mínima Mezanino: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas Juniores em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 5% (cinco por cento), a ser monitorado diariamente pela Gestora; 2. Índice de Subordinação Mínima Sênior: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 25% (vinte e cinco por cento), a ser monitorado diariamente pela Gestora;"
+     "date": "16/12/2026",
+     "page": 13,
+     "clause": "Anexo II, cl. 70",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "igual à 10% (dez por cento), o qual será verificado pelo Gestor em cada Data de Verificação. 72. Índice de Subordinação Mínima Mezanino: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas Juniores em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 15% (quinze por cento), a ser monitorado diariamente pela Gestora; 73. Índice de Subordinação Mínima Sênior: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 30% (trinta por cento), a ser monitorado diariamente pela Gestora; 74"
     }
    ],
    "basis": "mez+jr/PL",
-   "value": 25.0,
+   "value": 30.0,
    "legacy": {
     "value": "Mezanino+júnior/PL ≥30%; júnior/PL ≥10%",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 13/07/2026, cl. 5"
+    "why": "Texto integral prevalece: Regulamento 16/12/2026, Anexo II, cl. 70"
    }
   },
   "sub_mezz": {
-   "display": "5% · júnior/PL (reduzido de 10%)",
+   "display": "15% · júnior/PL",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 2,
-     "clause": "cl. 5",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "Classe, os quais dispõem sobre os Índice de Monitoramento; (iv) Deliberar sobre a alteração dos índices de Subordinação Mínima das Subclasses Mezanino e Sênior, que passam a ser: (i) de 10% (dez por cento) para 5% (cinco por cento) no caso da Subclasse Mezanino; e (ii) de 30% (trinta por cento) para 25% (vinte e cinco por cento) no caso da Subclasse Sênior, de modo que as definições passarão a vigorar nos seguintes termos, bem como na forma do Anexo III a esta ata; 1. Índice de Subordinação Mínima Mezanino: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas Juniores em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 5% (cinco por cento), a ser monitorado diariamente pela Gestora; 2. Índice de Subordinação Mínima Sênior: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 25% (vinte e cinco por cento), a ser monitorado diariamente pela Gestora;"
+     "date": "16/12/2026",
+     "page": 13,
+     "clause": "Anexo II, cl. 70",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "igual à 10% (dez por cento), o qual será verificado pelo Gestor em cada Data de Verificação. 72. Índice de Subordinação Mínima Mezanino: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas Juniores em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 15% (quinze por cento), a ser monitorado diariamente pela Gestora; 73. Índice de Subordinação Mínima Sênior: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 30% (trinta por cento), a ser monitorado diariamente pela Gestora; 74"
     }
    ],
    "basis": "jr/PL",
-   "value": 5.0,
+   "value": 15.0,
    "legacy": {
     "value": "",
     "decision": "new"
    }
   },
   "sub_check": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Diária pela gestora; mais de 5 dias úteis fora do mínimo gera avaliação",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Periodicidade de apuração não localizada",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 13,
+     "clause": "Anexo II, cl. 70",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "igual à 10% (dez por cento), o qual será verificado pelo Gestor em cada Data de Verificação. 72. Índice de Subordinação Mínima Mezanino: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas Juniores em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 15% (quinze por cento), a ser monitorado diariamente pela Gestora; 73. Índice de Subordinação Mínima Sênior: a relação mínima admitida entre (a) o valor total das Cotas Subordinadas em circulação; e (b) o Patrimônio Líquido, correspondente a, pelo menos, 30% (trinta por cento), a ser monitorado diariamente pela Gestora; 74"
+    },
+    {
+     "doc": "id1414658",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 93,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "cação de Risco, conforme aplicável; (ii) inobservância da Alocação Mínima por mais de 30 (trinta) dias; (iii) não atendimento de quaisquer dos Índices de Subordinação Mínima por mais de 5 (cinco) Dias Úteis; (iv) se, por 2 (duas) vezes consecutivas ou 3 (três) vezes alternadas dentro do período de 12 (doze) meses imediatamente anterior a uma Data de Verificação, qualquer dos Índices de Monitoramento for desenquadrado, exceto em relação ao Índice Global de Atraso (90 (noventa) dias) conforme o item (ix) abaixo; (v) inobservância da Reserva de Despesas e Encargos por mais de 5 (cinco) dias após uma Data de Verificação; (vi) inobservância da Reserva de Amortização a partir do 24º (vigésimo quarto) dia que antecede a respectiva Data de Amortização; (vii) caso a amortização ou o resgate das Cotas Seniores e das Cotas Mezanino não seja realizado na respectiva Data de Amortização, desde que o referido inadimplemento não seja sanado até o 5º (quinto) Dia Útil imediatamente subsequente; (viii) amortização ou resgate das Cotas Subordinadas Juniores em desacordo com o disposto no presente Anexo Descritivo;"
+    }
+   ],
    "legacy": {
     "value": "Mezanino+júnior/PL ≥30%; júnior/PL ≥10%",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 16/12/2026, Anexo II, cl. 70"
    }
   },
   "reserve": {
@@ -397,15 +462,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D6",
-     "document_id": "1016909",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "16/10/2025",
-     "page": 84,
-     "clause": "Anexo A",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1016909",
-     "excerpt": "ou da Classe Única, incluindo a Taxa de Administração e Taxa de Gestão, referentes aos 2 (dois) meses imediatamente seguintes. Os recursos utilizados para a composição da Reserva de Despesas e Encargos serão obrigatoriamente mantidos em Disponibilidades. Parágrafo Primeiro As Disponibilidades segregadas na Reserva de Despesas e Encargos não poderão ser utilizadas na composição da Reserva de Amortização."
+     "date": "16/12/2026",
+     "page": 78,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "Fundo ou da Classe Única, incluindo a Taxa de Administração e Taxa de Gestão, referentes aos 2 (dois) meses imediatamente seguintes. Os recursos utilizados para a composição da Reserva de Despesas e Encargos serão obrigatoriamente mantidos em Disponibilidades. Parágrafo Primeiro As Disponibilidades segregadas na Reserva de Despesas e Encargos não poderão ser utilizadas na composição da Reserva de Amortização. Parágrafo"
     }
    ],
    "legacy": {
@@ -422,21 +487,32 @@
    "sources": []
   },
   "eval_triggers": {
-   "display": "Situações do anexo descritivo que interrompem aquisições",
+   "display": "Atraso de 61–365 dias ≥ 20% do PL ou de 91–365 ≥ 12%; subordinação fora por > 5 DU",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "id1414658",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 19,
-     "clause": "Anexo I, cl. 62",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "nome do Fundo ou da Classe, que poderá ser escolhido e substituído pela Administradora a qualquer tempo; 62. Eventos de Avaliação: as situações descritas em cada Anexo Descritivo, cuja ocorrência gerará a interrupção do processo de aquisição de Direitos Creditórios e o pagamento de amortizações de Cotas pela Classe em questão, podendo ser convertido em Evento de Liquidação, por deliberação da Assembleia Geral de Cotistas; 63. Eventos de Liquidação: as situações descritas em cada Anexo Descritivo, cuja ocorrência dará início ao processo de liquidação da Classe em questão; 64. Evento de Verificação do Patrimônio Líquido: as situações decorrentes da ocorrência de patrimônio líquido negativo e/ou do pedido ou da declaração judicial de insolvência de uma determinada Classe de Cotas e que demandam a adoção das medidas descritas no Capítulo XII; 65. Excesso de Cobertura: a situação caracterizada, em relação a cada Classe, pela apuração de excesso de subordinação, de acordo com as regras existentes para os Índices de Subordinação Mínima; 66. Fundo: o UBYFOL AGRO III FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO – RESPONSABILIDADE LIMITADA; 67."
+     "date": "16/12/2026",
+     "page": 93,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "ês) Datas de Verificação consecutivas, haja o desenquadramento do Índice Global de Atraso 90 (noventa) dias; (x) caso os Direitos Creditórios Cedidos inadimplidos por prazo superior a 61 (sessenta e um) dias e inferior a 365 (trezentos e sessenta e cinco dias), correspondam a 20% (vinte por cento) ou mais do Patrimônio Líquido por 3 (três) Datas de Verificação consecutivas; (xi) caso os Direitos Creditórios Cedidos inadimplidos por prazo superior a 91 (noventa e um) dias e inferior a 365 (trezentos e sessenta e cinco dias), correspondam a 12% (doze por cento) ou mais do Patrimônio Líquido por 3 (três) Datas de Verificação consecutivas; (xii) caso as irregularidades apontadas pela Gestora, quando da verificação do lastro dos Direitos Creditórios Cedidos, ultrapassem 10% (dez por cento) dos Documentos Comprobatórios analisados; (xiii) inobservância do limite máximo de resolução de cessão de 10% (dez por cento) do Patrimônio Líquido do fundo, medidos no último dia útil do mês;"
+    },
+    {
+     "doc": "id1414658",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 93,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "cação de Risco, conforme aplicável; (ii) inobservância da Alocação Mínima por mais de 30 (trinta) dias; (iii) não atendimento de quaisquer dos Índices de Subordinação Mínima por mais de 5 (cinco) Dias Úteis; (iv) se, por 2 (duas) vezes consecutivas ou 3 (três) vezes alternadas dentro do período de 12 (doze) meses imediatamente anterior a uma Data de Verificação, qualquer dos Índices de Monitoramento for desenquadrado, exceto em relação ao Índice Global de Atraso (90 (noventa) dias) conforme o item (ix) abaixo; (v) inobservância da Reserva de Despesas e Encargos por mais de 5 (cinco) dias após uma Data de Verificação; (vi) inobservância da Reserva de Amortização a partir do 24º (vigésimo quarto) dia que antecede a respectiva Data de Amortização; (vii) caso a amortização ou o resgate das Cotas Seniores e das Cotas Mezanino não seja realizado na respectiva Data de Amortização, desde que o referido inadimplemento não seja sanado até o 5º (quinto) Dia Útil imediatamente subsequente; (viii) amortização ou resgate das Cotas Subordinadas Juniores em desacordo com o disposto no presente Anexo Descritivo;"
     }
    ],
    "legacy": {
@@ -445,21 +521,32 @@
    }
   },
   "liquidation": {
-   "display": "Situações do anexo descritivo que dão início à liquidação",
+   "display": "Avaliação convertida; fim da cessão ou recuperação judicial da Uby, entre outros",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "id1414658",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 20,
-     "clause": "Anexo I, cl. 62",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "questão, podendo ser convertido em Evento de Liquidação, por deliberação da Assembleia Geral de Cotistas; 63. Eventos de Liquidação: as situações descritas em cada Anexo Descritivo, cuja ocorrência dará início ao processo de liquidação da Classe em questão; 64. Evento de Verificação do Patrimônio Líquido: as situações decorrentes da ocorrência de patrimônio líquido negativo e/ou do pedido ou da declaração judicial de insolvência de uma determinada Classe de Cotas e que demandam a adoção das medidas descritas no Capítulo XII; 65. Excesso de Cobertura: a situação caracterizada, em relação a cada Classe, pela apuração de excesso de subordinação, de acordo com as regras existentes para os Índices de Subordinação Mínima; 66. Fundo: o UBYFOL AGRO III FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO – RESPONSABILIDADE LIMITADA; 67."
+     "date": "16/12/2026",
+     "page": 97,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "hipóteses previstas na legislação aplicável, são considerados Eventos de Liquidação da Classe Única de Cotas: (i) caso seja deliberado, em Assembleia Especial de Cotistas, que um Evento de Avaliação previsto neste Anexo Descritivo configura um Evento de Liquidação; (ii) caso seja declarada a insolvência do Fundo ou da Classe Única de Cotas, nos termos do Código Civil; (iii) determinação da CVM, nos termos previstos na Resolução CVM nº 175 e em seu Anexo Normativo VI; (iv) cessação definitiva, a qualquer tempo e por qualquer motivo, da prestação dos serviços pela Administradora, pela Gestora, pelo Custodiante ou pelo Agente de Cobrança, sem que tenha havido sua efetiva substituição por outro prestador de serviços, nos termos da Parte Geral do Regulamento e da Resolução CVM nº 175 ; (v) constatação de que o Regulamento foi considerado, em sua integralidade, inválido, ineficaz ou inexequível, conforme decisão judicial cujos efeitos não sejam suspensos no prazo legal, por qualquer medida; (vi) rescisão do Contrato de Cessão, celebrado com a Uby Agroquímica S.A.;"
+    },
+    {
+     "doc": "id1414658",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 97,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "orme decisão judicial cujos efeitos não sejam suspensos no prazo legal, por qualquer medida; (vi) rescisão do Contrato de Cessão, celebrado com a Uby Agroquímica S.A.; e (vii) pedido de recuperação judicial ou extrajudicial ou autofalência apresentado pela Uby Agroquímica S.A. , ou decretação de recuperação judicial ou extrajudicial, falência ou regime similar em relação à Uby Agroquímica S.A. Parágrafo Primeiro Compete à Gestora a obrigação de acompanhar a ocorrência dos Eventos de Liquidação, sem prejuízo da Uby Agroquímica S.A. comunicar em até 2 (dois) dias úteis a Gestora acerca da ocorrência dos Eventos de Liquidação previstos nos incisos (vi) e (vii) do caput. Parágrafo Segundo Independente dos acompanhamentos realizados pela Gestora, a Administradora ou qualquer Cotista poderá, caso tome ciência da ocorrência de um Evento de Liquidação, comunicar a ocorrência para a Gestora. Nesses casos, a Gestora deverá avaliar as informações recepcionadas para confirmar a ocorrência do Evento de Liquidação e comunicar a Administradora;"
     }
    ],
    "legacy": {
@@ -468,11 +555,27 @@
    }
   },
   "revolving": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Reinveste os recebimentos, com subordinação em dia e sem evento em curso",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Revolvência não tratada em trecho localizável",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1414658",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 69,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "rivativos. Artigo 7º Todos os resultados auferidos pela Classe Única de Cotas serão incorporados ao seu patrimônio. Parágrafo Único A Classe Única de Cotas poderá realizar a aquisição de novos Direitos Creditórios com a utilização de recursos financeiros que tenham sido originados pelos resultados do adimplemento dos Direitos Creditórios constantes da carteira da Classe Única de Cotas, desde que: I. os novos Direitos Creditórios a serem adquiridos se enquadrem na política de investimento ora descrita: II. os Índices de Subordinação Mínima da Classe Única de Cotas estejam sendo devidamente cumpridos; III. Não estejam em curso quaisquer Eventos de Avaliação e/ou Eventos de Liquidação. Artigo 8º Além das vedações previstas na Resolução CVM nº 175, é vedado à Classe Única de Cotas: I. aplicar em ativos financeiros de emissão de pessoas físicas; II. aplicar recursos diretamente no exterior ou em cotas de fundos de investimento cuja política de investimento autorize a aquisição de ativos financeiros negociados no exterior; III."
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "amortization": {
    "display": "n/d",
@@ -482,59 +585,75 @@
    "sources": []
   },
   "admin_fee": {
-   "display": "0,20% a.a. do PL, com mínimo mensal",
+   "display": "0,20% a.a. do PL; mín. R$ 13 mil/mês",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 109,
-     "clause": "Anexo I",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "E DEMAIS ENCARGOS DA CLASSE ÚNICA DE COTAS Artigo 68º A Classe Única de Cotas pagará uma Taxa de Administração à Administradora, equivalente ao percentual de 0,20% (vinte centésimos por cento), ao ano, incidente sobre o valor do Patrimônio Líquido da Classe Única de Cotas, respeitado o valor mínimo mensal de R$ 13.000,00 (treze mil reais). Parágrafo Primeiro A Taxa de Administração é calculada e apropriada diariamente, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, e será paga mensalmente, até o 5º (quinto) Dia Útil do mês subsequente ao vencido, a ser corrigido anualmente pela variação acumulada do IPCA, a partir do 5º (quinto) Dia Útil do mês- calendário subsequente ao mês em que ocorrer a 1ª (primeira) Data da 1ª Integralização de Cotas. Artigo 69º A Classe Única de Cotas pagará uma Taxa de Gestão à Gestora, equivalente ao percentual de 1% (um por cento), ao ano, incidente sobre o valor do Patrimônio Líquido da Classe Única de Cotas, respeitado o valor mínimo mensal de R$ 25.000,00 (vinte e cinco mil reais). Parágrafo Primeiro Da mesma forma que a Taxa de Administração, a Taxa de Gestão é calculada e apropriada diariamente, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, e será paga mensalmente, até o 5º (quinto) Dia Útil do mês s"
+     "date": "16/12/2026",
+     "page": 101,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "GESTORA E DEMAIS ENCARGOS DA CLASSE ÚNICA DE COTAS Artigo 69º A Classe Única de Cotas pagará uma Taxa de Administração à Administradora, equivalente ao percentual de 0,20% (vinte centésimos por cento), ao ano, incidente sobre o valor do Patrimônio Líquido da Classe Única de Cotas, respeitado o valor mínimo mensal de R$ 13.000,00 (treze mil reais). Parágrafo Primeiro A Taxa de Administração é calculada e apropriada diariamente, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, e será paga mensalmente, até o 5º (quinto) Dia Útil do mês subsequente ao vencido, a ser corrigido anualmente pela variação acumulada do IPCA, a partir do 5º (quinto) Dia Útil do mês- calendário subsequente ao mês em que ocorrer a 1ª (primeira) Data da 1ª Integralização de Cotas. Artigo 70º A Classe Única de Cotas pagará uma Taxa de Gestão à Gestora, equivalente ao percentual de 1% (um por cento), ao ano, incidente sobre o valor do Patrimônio Líquido da Classe Única de Cotas, respeitado o valor mínimo mensal de R$ 25.000,00 (vinte e cinco mil reais). Parágrafo Primeiro Da mesma forma que a Taxa de Administração, a Taxa de Gestão é calculada e apropriada diariamente, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, e será paga mensalmente, até o 5º (quinto) Dia Útil do mês subsequente ao"
     }
    ],
    "legacy": {
     "value": "0,17% a.a. PL; mínimo R$ 13 mil/mês; IPCA anual",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 13/07/2026, Anexo I"
+    "why": "Texto integral prevalece: Regulamento 16/12/2026, Anexo II"
    }
   },
   "mgmt_fee": {
-   "display": "1% a.a. do PL, com mínimo mensal",
+   "display": "1% a.a. do PL; mín. R$ 25 mil/mês",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 109,
-     "clause": "Anexo I",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "mês em que ocorrer a 1ª (primeira) Data da 1ª Integralização de Cotas. Artigo 69º A Classe Única de Cotas pagará uma Taxa de Gestão à Gestora, equivalente ao percentual de 1% (um por cento), ao ano, incidente sobre o valor do Patrimônio Líquido da Classe Única de Cotas, respeitado o valor mínimo mensal de R$ 25.000,00 (vinte e cinco mil reais). Parágrafo Primeiro Da mesma forma que a Taxa de Administração, a Taxa de Gestão é calculada e apropriada diariamente, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, e será paga mensalmente, até o 5º (quinto) Dia Útil do mês subsequente ao vencido, a ser corrigido anualmente pela variação acumulada do IPCA, a partir do 5º (quinto) Dia Útil do mês-calendário subsequente ao mês em que ocorrer a 1ª (primeira) Data da 1ª Integralização de Cotas. Artigo 70º Adicionalmente à Taxa de Gestão, a Gestora fará jus à Taxa de Performance, correspondente a 20% (vinte por cento) da valorização das Cotas Subordinadas Juniores, que exceder meta de remuneração das Cotas Mezanino, após deduzidos os valores de todas as demais despesas do Fundo e da Classe Única de Cotas, inclusive a Taxa de Administração. Parágrafo Primeiro A Taxa de Performance será calculada apenas quando a Reserva de Liquidez prevista no Parágrafo Segundo do Art"
+     "date": "16/12/2026",
+     "page": 101,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "ao mês em que ocorrer a 1ª (primeira) Data da 1ª Integralização de Cotas. Artigo 70º A Classe Única de Cotas pagará uma Taxa de Gestão à Gestora, equivalente ao percentual de 1% (um por cento), ao ano, incidente sobre o valor do Patrimônio Líquido da Classe Única de Cotas, respeitado o valor mínimo mensal de R$ 25.000,00 (vinte e cinco mil reais). Parágrafo Primeiro Da mesma forma que a Taxa de Administração, a Taxa de Gestão é calculada e apropriada diariamente, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis, e será paga mensalmente, até o 5º (quinto) Dia Útil do mês subsequente ao vencido, a ser corrigido anualmente pela variação acumulada do IPCA, a partir do 5º (quinto) Dia Útil do mês-calendário subsequente ao mês em que ocorrer a 1ª (primeira) Data da 1ª Integralização de Cotas. Artigo 71º Adicionalmente à Taxa de Gestão, a Gestora fará jus à Taxa de Performance, correspondente a 20% (vinte por cento) da valorização das Cotas Subordinadas Juniores, que exceder meta de remuneração das Cotas Mezanino, após deduzidos os valores de todas as demais despesas do Fundo e da Classe Única de Cotas, inclusive a Taxa de Administração. Parágrafo Primeiro A Taxa de Performance será calculada apenas quando a Reserva de Liquidez prevista no Parágrafo Segundo do Artigo 29º"
     }
    ],
    "legacy": {
     "value": "1% a.a. PL; mínimo R$ 25 mil/mês; IPCA anual",
-    "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 13/07/2026, Anexo I"
+    "decision": "kept",
+    "why": ""
    }
   },
   "perf_fee": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "20% do ganho da júnior acima da meta da mezanino",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Taxa de performance remetida ao anexo descritivo",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1414658",
+     "document_id": "1414658",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "16/12/2026",
+     "page": 102,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "into) Dia Útil do mês-calendário subsequente ao mês em que ocorrer a 1ª (primeira) Data da 1ª Integralização de Cotas. Artigo 71º Adicionalmente à Taxa de Gestão, a Gestora fará jus à Taxa de Performance, correspondente a 20% (vinte por cento) da valorização das Cotas Subordinadas Juniores, que exceder meta de remuneração das Cotas Mezanino, após deduzidos os valores de todas as demais despesas do Fundo e da Classe Única de Cotas, inclusive a Taxa de Administração. Parágrafo Primeiro A Taxa de Performance será calculada apenas quando a Reserva de Liquidez prevista no Parágrafo Segundo do Artigo 29º exceder 4% (quatro por cento) do Patrimônio Líquido do Fundo ou da Classe. Parágrafo Segundo A Taxa de Performance prevista no caput será calculada e provisionada diariamente e paga semestralmente, no 5º (quinto) Dia Útil do mês subsequente ao do encerramento de cada semestre civil, a partir da 1ª (primeira) Data da 1ª Integralização de Cotas. Parágrafo Terceiro Para fins de clareza, não haverá a cobrança da Taxa de Performance quando o valor das Cotas Subordinadas Juniores na data de cálculo da Taxa de Performance for inferior ao valor das Cotas Subordinadas Juniores na data da sua efetiva integralização ou na última data de cálculo da Taxa"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "target_senior": {
    "display": "n/d",
@@ -557,15 +676,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 13,
-     "clause": "Anexo I, cl. 1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "partes no que se refere à administração fiduciária do Fundo e a gestão da carteira do Fundo; 2. Administradora: a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição com sede na cidade de São Paulo, Estado de São Paulo, na Rua Gilberto Sabino, nº 215, conjunto 41, Sala 2, CEP 05425-020, inscrita no CNPJ sob o nº 22.610.500/0001-88, devidamente autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários por meio do Ato Declaratório nº 14.820, expedido em 8 de janeiro de 2016; 3. Agência Classificadora de Risco: a(s) agência(s) classificadora(s) de risco devidamente habilitada(s) para tanto pela CVM, contratada(s) pelo Fundo, que poderá(ão) ser escolhida(s) pela Gestora e ratificada(s) pela Administradora dentre as seguintes empresas: Standard & Poor’s Ratings do Brasil Ltda., Fitch Ratings Brasil Ltda., Austin Rating Serviços Financeiros Ltda. Moody’s América Latina Ltda. ou Liberum Ratings; 4. Agente de Cobrança: A Gestora, ou seu sucessor a qualquer título; 5."
+     "date": "16/12/2026",
+     "page": 5,
+     "clause": "Anexo II, cl. 1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "pelas partes no que se refere à administração fiduciária do Fundo e a gestão da carteira do Fundo; 2. Administradora: a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição com sede na cidade de São Paulo, Estado de São Paulo, na Rua Gilberto Sabino, nº 215, conjunto 41, Sala 2, CEP 05425-020, inscrita no CNPJ sob o nº 22.610.500/0001-88, devidamente autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários por meio do Ato Declaratório nº 14.820, expedido em 8 de janeiro de 2016; 3. Agência Classificadora de Risco: a(s) agência(s) classificadora(s) de risco devidamente habilitada(s) para tanto pela CVM, contratada(s) pelo Fundo, que poderá(ão) ser escolhida(s) pela Gestora e ratificada(s) pela Administradora dentre as seguintes empresas: Standard & Poor’s Ratings do Brasil Ltda., Fitch Ratings Brasil Ltda., Austin Rating Serviços Financeiros Ltda. Moody’s América Latina Ltda. ou Liberum Ratings; 4. Agente de Cobrança: A Gestora, ou seu sucessor a qualquer título; 5. Agente"
     }
    ],
    "legacy": {
@@ -580,15 +699,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 20,
-     "clause": "Anexo I, cl. 66",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "undo: o UBYFOL AGRO III FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO – RESPONSABILIDADE LIMITADA; 67. Gestora: a Brave Gestora de Recursos Ltda., sociedade com sede na cidade de São Paulo, estado de São Paulo, na Rua Olímpiadas, n° 194, conjunto 81, Vila Olímpia, CEP 04551- 000, inscrita no CNPJ sob o nº 35.704.148/0001-91, devidamente credenciada pela CVM para o exercício da atividade de administração de carteiras de títulos e valores mobiliários, nos termos do Ato Declaratório nº 17.918, de 16 de junho de 2020; 68. Grupo Econômico: são considerados pertencentes ao mesmo grupo econômico, para os fins deste Regulamento, as pessoas naturais controladoras, as entidades por estas controladas, direta ou indiretamente, e demais entidades sob controle comum das pessoas mencionadas anteriormente, observado que, para os fins desta definição de Grupo Econômico, será caracterizado o controle quando uma entidade for titular de quotas ou ações representativas de 50% (cinquenta por cento) do capital social votante da entidade investida, mais 1 (uma) quota ou ação com direito a voto; 69."
+     "date": "16/12/2026",
+     "page": 12,
+     "clause": "Anexo II, cl. 65",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "66. Fundo: o UBYFOL AGRO III FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO – RESPONSABILIDADE LIMITADA; 67. Gestora: a Brave Gestora de Recursos Ltda., sociedade com sede na cidade de São Paulo, estado de São Paulo, na Rua Olímpiadas, n° 194, conjunto 81, Vila Olímpia, CEP 04551- 000, inscrita no CNPJ sob o nº 35.704.148/0001-91, devidamente credenciada pela CVM para o exercício da atividade de administração de carteiras de títulos e valores mobiliários, nos termos do Ato Declaratório nº 17.918, de 16 de junho de 2020; 68. Grupo Econômico: são considerados pertencentes ao mesmo grupo econômico, para os fins deste Regulamento, as pessoas naturais controladoras, as entidades por estas controladas, direta ou indiretamente, e demais entidades sob controle comum das pessoas mencionadas anteriormente, observado que, para os fins desta definição de Grupo Econômico, será caracterizado o controle quando uma entidade for titular de quotas ou ações representativas de 50% (cinquenta por cento) do capital social votante da entidade investida, mais 1 (uma) quota ou ação com direito a voto; 69. Inconsistência"
     }
    ],
    "legacy": {
@@ -603,15 +722,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 18,
-     "clause": "Anexo I, cl. 44",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "ra previamente a cada cessão dos Direitos Creditórios ao Fundo, nos termos do respectivo Anexo Descritivo; 46. Custodiante: a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição com sede na cidade de São Paulo, Estado de São Paulo, na Rua Gilberto Sabino, nº 215, conjunto 41, Sala 2, CEP 05425-020, inscrita no CNPJ sob o nº 22.610.500/0001-88, devidamente autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários por meio do Ato Declaratório nº 14.820, expedido em 8 de janeiro de 2016, 47. CVM: a Comissão de Valores Mobiliários; 48. Data da 1ª Integralização de Cotas: a data em que os recursos decorrentes da 1ª (primeira) integralização de determinada série de Cotas Seniores ou de determinada emissão de Cotas Subordinadas são colocados pelos investidores à disposição da Classe à qual pertençam, nos termos deste Regulamento e do respectivo Anexo Descritivo, a qual deverá ser, necessariamente, um Dia Útil; 49. Data de Amortização: Data de amortização das Cotas Seniores de determinada série ou das Cotas Mezanino de determinada Classe, conforme prevista no respectivo Apêndice. 50."
+     "date": "16/12/2026",
+     "page": 10,
+     "clause": "Anexo II, cl. 44",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "pela Gestora previamente a cada cessão dos Direitos Creditórios ao Fundo, nos termos do respectivo Anexo Descritivo; 46. Custodiante: a VÓRTX DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA., instituição com sede na cidade de São Paulo, Estado de São Paulo, na Rua Gilberto Sabino, nº 215, conjunto 41, Sala 2, CEP 05425-020, inscrita no CNPJ sob o nº 22.610.500/000188, devidamente autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários por meio do Ato Declaratório nº 14.820, expedido em 8 de janeiro de 2016, 47. CVM: a Comissão de Valores Mobiliários; 48. Data da 1ª Integralização de Cotas: a data em que os recursos decorrentes da 1ª (primeira) integralização de determinada série de Cotas Seniores ou de determinada emissão de Cotas Subordinadas são colocados pelos investidores à disposição da Classe à qual pertençam, nos termos deste Regulamento e do respectivo Anexo Descritivo, a qual deverá ser, necessariamente, um Dia Útil; 49. Data de Amortização: Data de amortização das Cotas Seniores de determinada série ou das Cotas Mezanino de determinada Classe, conforme prevista no respectivo Apêndice. 50. Data"
     }
    ],
    "legacy": {
@@ -626,26 +745,26 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 13,
-     "clause": "Anexo I, cl. 4",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "in Rating Serviços Financeiros Ltda. Moody’s América Latina Ltda. ou Liberum Ratings; 4. Agente de Cobrança: A Gestora, ou seu sucessor a qualquer título; 5. Agente de Recebimento: Itaú Unibanco S.A., instituição financeira com sede na cidade de São Paulo, estado de São Paulo, na Praça Alfredo Egydio de Souza Aranha, nº 100, Torre Olavo Setúbal, CEP 04344902, inscrita no CNPJ sob o nº 60.701.190/0001-04, contratada para realizar a cobrança escritural dos boletos bancários para pagamento, pelos Devedores, dos respectivos Direitos Creditórios Cedidos, ou seu sucessor a qualquer título, o qual deverá ser obrigatoriamente uma Instituição Autorizada; 6. Alocação Mínima: A Classe deverá manter uma alocação superior a 50% (cinquenta por cento) do Patrimônio Líquido em Direitos Creditórios, a ser monitorado pela Gestora; 7. Amortização Compulsória: Amortização extraordinária compulsória das Cotas Seniores e das Cotas Mezanino, que poderá ser realizada nos termos do Anexo Descritivo; 8. Amortização Extraordinária: Amortização extraordinária das Cotas Seniores, que poderá ser solicitada pelo Gestor e realizada nos termos do Artigo 56 º; 9."
+     "date": "16/12/2026",
+     "page": 5,
+     "clause": "Anexo II, cl. 3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "Ltda., Austin Rating Serviços Financeiros Ltda. Moody’s América Latina Ltda. ou Liberum Ratings; 4. Agente de Cobrança: A Gestora, ou seu sucessor a qualquer título; 5. Agente de Recebimento: Itaú Unibanco S.A., instituição financeira com sede na cidade de São Paulo, estado de São Paulo, na Praça Alfredo Egydio de Souza Aranha, nº 100, Torre Olavo Setúbal, CEP 04344902, inscrita no CNPJ sob o nº 60.701.190/0001-04, contratada para realizar a cobrança escritural dos boletos bancários para pagamento, pelos Devedores, dos respectivos Direitos Creditórios Cedidos, ou seu sucessor a qualquer título, o qual deverá ser obrigatoriamente uma Instituição Autorizada; 6. Alocação Mínima: A Classe deverá manter uma alocação superior a 50% (cinquenta por cento) do Patrimônio Líquido em Direitos Creditórios, a ser monitorado pela Gestora; 7. Amortização Compulsória: Amortização extraordinária compulsória das Cotas Seniores e das Cotas Mezanino, que poderá ser realizada nos termos do Anexo Descritivo; 8. Amortização Extraordinária: Amortização extraordinária das Cotas Seniores, que poderá ser solicitada pelo Gestor e realizada nos termos do Artigo 56 º; 9. ANBIMA"
     },
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 20,
-     "clause": "Anexo I, cl. 66",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "undo: o UBYFOL AGRO III FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO – RESPONSABILIDADE LIMITADA; 67. Gestora: a Brave Gestora de Recursos Ltda., sociedade com sede na cidade de São Paulo, estado de São Paulo, na Rua Olímpiadas, n° 194, conjunto 81, Vila Olímpia, CEP 04551- 000, inscrita no CNPJ sob o nº 35.704.148/0001-91, devidamente credenciada pela CVM para o exercício da atividade de administração de carteiras de títulos e valores mobiliários, nos termos do Ato Declaratório nº 17.918, de 16 de junho de 2020; 68. Grupo Econômico: são considerados pertencentes ao mesmo grupo econômico, para os fins deste Regulamento, as pessoas naturais controladoras, as entidades por estas controladas, direta ou indiretamente, e demais entidades sob controle comum das pessoas mencionadas anteriormente, observado que, para os fins desta definição de Grupo Econômico, será caracterizado o controle quando uma entidade for titular de quotas ou ações representativas de 50% (cinquenta por cento) do capital social votante da entidade investida, mais 1 (uma) quota ou ação com direito a voto; 69."
+     "date": "16/12/2026",
+     "page": 12,
+     "clause": "Anexo II, cl. 65",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "66. Fundo: o UBYFOL AGRO III FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO – RESPONSABILIDADE LIMITADA; 67. Gestora: a Brave Gestora de Recursos Ltda., sociedade com sede na cidade de São Paulo, estado de São Paulo, na Rua Olímpiadas, n° 194, conjunto 81, Vila Olímpia, CEP 04551- 000, inscrita no CNPJ sob o nº 35.704.148/0001-91, devidamente credenciada pela CVM para o exercício da atividade de administração de carteiras de títulos e valores mobiliários, nos termos do Ato Declaratório nº 17.918, de 16 de junho de 2020; 68. Grupo Econômico: são considerados pertencentes ao mesmo grupo econômico, para os fins deste Regulamento, as pessoas naturais controladoras, as entidades por estas controladas, direta ou indiretamente, e demais entidades sob controle comum das pessoas mencionadas anteriormente, observado que, para os fins desta definição de Grupo Econômico, será caracterizado o controle quando uma entidade for titular de quotas ou ações representativas de 50% (cinquenta por cento) do capital social votante da entidade investida, mais 1 (uma) quota ou ação com direito a voto; 69. Inconsistência"
     }
    ],
    "legacy": {
@@ -654,21 +773,21 @@
    }
   },
   "investors": {
-   "display": "Investidores profissionais",
+   "display": "Investidores qualificados",
    "status": "confirmed",
    "unit": "enum",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "id1414658",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 47,
-     "clause": "Anexo I",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "seja específica ou genérica, e arquivada pela Administradora, ou, em caso de Assembleia Especial de Cotistas de classe destinada a investidores profissionais. Artigo 26º As deliberações da Assembleia Geral de Cotistas poderão ser tomadas mediante processo de consulta formal, sem necessidade de reunião dos Cotistas e formalizada por escrito, dirigida pela Administradora a cada Cotista, cujo prazo de resposta será de no mínimo 10 (dez) dias contados da data de postagem, se por meio eletrônico, ou de no mínimo 15 (quinze) dias, contado da consulta por meio físico, devendo constar da consulta todos os elementos informativos necessários ao exercício do direito de voto."
+     "date": "16/12/2026",
+     "page": 66,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "tas estão descritas nos seus respectivos Apêndices a este Anexo Descritivo. Parágrafo Segundo A Classe Única de Cotas destina-se a investidores classificados como investidores qualificados, conforme definidos no artigo 12 da Resolução CVM nº 30, que estejam aptos a investir nesta modalidade de fundo de investimento. Parágrafo Terceiro A Classe Única de Cotas buscará atingir os respectivos Índices Referenciais de rentabilidade para cada série de Cotas Seniores e para as Cotas Mezanino emitidas, conforme descrito nos respectivos Apêndices."
     }
    ],
    "legacy": {
@@ -683,15 +802,15 @@
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 13,
-     "clause": "Anexo I",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "a de distribuição de valores mobiliários, na forma da Lei nº 6.385, de 07 de dezembro de 1976, conforme alterada, com prazo de duração indeterminado, regido pelo presente Regulamento, pela Resolução do Conselho Monetário Nacional nº 2.907, de 29 de novembro de 2001, conforme alterada, pelo Anexo Normativo VI e, subsidiariamente, pelo Anexo Normativo II da Resolução CVM nº 175, pelos seus Anexos Descritivos, pelos seus Apêndices e pelas demais disposições legais e regulamentares aplicáveis. Artigo 2º Para o efeito do disposto neste Regulamento, considera-se: 1. Acordo Operacional: o instrumento particular firmado entre a Administradora e a Gestora, que regulará as atividades a serem desenvolvidas pelas partes no que se refere à administração fiduciária do Fundo e a gestão da carteira do Fundo; 2."
+     "date": "16/12/2026",
+     "page": 5,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "do sistema de distribuição de valores mobiliários, na forma da Lei nº 6.385, de 07 de dezembro de 1976, conforme alterada, com prazo de duração indeterminado, regido pelo presente Regulamento, pela Resolução do Conselho Monetário Nacional nº 2.907, de 29 de novembro de 2001, conforme alterada, pelo Anexo Normativo VI e, subsidiariamente, pelo Anexo Normativo II da Resolução CVM nº 175, pelos seus Anexos Descritivos, pelos seus Apêndices e pelas demais disposições legais e regulamentares aplicáveis. Artigo 2º Para o efeito do disposto neste Regulamento, considera-se: 1. Acordo Operacional: o instrumento particular firmado entre a Administradora e a Gestora, que regulará as atividades a serem desenvolvidas pelas partes no que se refere à administração fiduciária do Fundo e a gestão da carteira do Fundo; 2. Administradora"
     }
    ],
    "legacy": {
@@ -700,32 +819,32 @@
    }
   },
   "agro_backing": {
-   "display": "Vendas mercantis performadas da Uby, ligadas à produção agrícola",
+   "display": "Duplicatas ou CPR-F de vendas ligadas à produção agrícola",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "id1414658",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 80,
-     "clause": "Anexo I",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "ii) os Direitos Creditórios devem ser oriundos de operações de compra e venda mercantil válidas e exequíveis, vinculadas, direta ou indiretamente, a atividades integrantes da cadeia produtiva agrícola, cuja contraprestação que condiciona o seu pagamento já tenha sido cumprida pelas Cedentes, isto é, performadas;"
+     "date": "16/12/2026",
+     "page": 11,
+     "clause": "Anexo II, cl. 60",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "u judiciárias ou entidades. 60. Documentos Comprobatórios do Crédito: os documentos físicos ou eletrônicos que evidenciam o lastro dos Direitos Creditórios elegíveis adquiridos pelo Fundo e pelas Classes, representados por duplicatas com os correspondentes endossos em preto ou por Cédulas de Produto Rural com liquidação financeira (CPR-F), acompanhadas dos respectivos documentos comprobatórios de sua transferência, conforme aplicável; 61. Entidade Registradora: o prestador de serviços de registro de direitos creditórios devidamente autorizado para tanto pelo BACEN, contratado pela Administradora, em nome do Fundo ou da Classe, que poderá ser escolhido e substituído pela Administradora a qualquer tempo; 62. Eventos de Avaliação: as situações descritas em cada Anexo Descritivo, cuja ocorrência gerará a interrupção do processo de aquisição de Direitos Creditórios e o pagamento de amortizações de Cotas pela Classe em questão, podendo ser convertido em Evento de Liquidação, por deliberação da Assembleia Geral de Cotistas; 63. Eventos de Liquidação: as situações descritas em cada Anexo Descritivo, cuja ocorrência dará início ao processo de liquidação da Classe em questão; 64."
     },
     {
-     "doc": "D2",
-     "document_id": "1266403",
+     "doc": "D1",
+     "document_id": "1414658",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "13/07/2026",
-     "page": 16,
-     "clause": "Anexo I, cl. 25",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1266403",
-     "excerpt": "26. Cedente: Uby Agroquímica S.A., sociedade com sede na cidade de Uberaba, estado de Minas Gerais, na Rua Arnaldo Afonso de Melo, nº 101, galpão 1, Distrito Industrial II, CEP 38064-720, inscrita no CNPJ sob o nº 21.320.221/0001-17;"
+     "date": "16/12/2026",
+     "page": 71,
+     "clause": "Anexo II",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1414658",
+     "excerpt": "caso; ii) os Direitos Creditórios devem ser oriundos de operações de compra e venda mercantil válidas e exequíveis, vinculadas, direta ou indiretamente, a atividades integrantes da cadeia produtiva agrícola, cuja contraprestação que condiciona o seu pagamento já tenha sido cumprida pelas Cedentes, isto é, performadas; iii"
     }
    ],
    "legacy": {
@@ -742,7 +861,7 @@
    "sources": []
   }
  },
- "leitura": "Recebíveis da Uby Agroquímica no agronegócio, sem coobrigação; subordinação de 25% (júnior ≥ 5%) e prazo até 360 dias.",
+ "leitura": "Recebíveis da Uby Agroquímica e de cedentes aprovados pela gestora, sem coobrigação; subordinação de 30% (júnior ≥ 15%).",
  "lookthrough": [],
  "validation": {
   "approved": true,

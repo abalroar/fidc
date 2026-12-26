@@ -3,45 +3,59 @@
  "cnpj": "57131490000182",
  "name": "PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA",
  "fund_type": "Agro/FIAGRO",
- "reviewed_at": "2026-10-14T01:07:59Z",
+ "reviewed_at": "2026-12-26T04:05:29Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
+   "document_id": "1353035",
+   "kind": "Regulamento",
+   "title": "Regulamento",
+   "date": "15/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035"
+  },
+  "D2": {
+   "document_id": "1408325",
+   "kind": "Regulamento",
+   "title": "Instrumento Particular de Alteração do Regulamento",
+   "date": "02/12/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408325"
+  },
+  "D3": {
    "document_id": "1028766",
    "kind": "Regulamento",
    "title": "Regulamento",
    "date": "05/11/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766"
   },
-  "D2": {
+  "D4": {
    "document_id": "1069272",
    "kind": "Instrumento de emissão",
    "title": "Instrumento Particular de Emissão de Cotas",
    "date": "22/12/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1069272"
   },
-  "D3": {
+  "D5": {
    "document_id": "1061210",
    "kind": "Instrumento de emissão",
    "title": "Anúncio de Início",
    "date": "26/11/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1061210"
   },
-  "D4": {
+  "D6": {
    "document_id": "1057549",
    "kind": "Instrumento de emissão",
    "title": "Anúncio de Encerramento",
    "date": "09/12/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1057549"
   },
-  "D5": {
+  "D7": {
    "document_id": "1044555",
    "kind": "Instrumento de emissão",
    "title": "Instrumento Particular de Emissão de Cotas",
    "date": "18/11/2025",
    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1044555"
   },
-  "D6": {
+  "D8": {
    "document_id": "995970",
    "kind": "Regulamento",
    "title": "Regulamento",
@@ -58,32 +72,43 @@
    "sources": []
   },
   "receivables": {
-   "display": "Títulos das cadeias agroindustriais vendidos pela Ponto Rural",
+   "display": "Títulos do agro vendidos ou emitidos pela Ponto Rural e créditos entre empresas do grupo",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D6",
-     "document_id": "995970",
+     "doc": "D1",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "23/09/2025",
+     "date": "15/10/2026",
      "page": 6,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=995970",
-     "excerpt": "“Direitos Creditórios” significa os direitos creditórios decorrentes de um Título e que sejam transferidos por um Cedente ao Fundo, vinculados às cadeias produtivas agroindustriais. “Disponibilidades” são, em conjunto: (a) recursos em caixa; (b) depósitos bancários à vista; e (c) Ativos Financeiros."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "significa (a) os direitos creditórios decorrentes de um Título e que sejam transferidos por um Cedente ao Fundo; e (b) os Direitos Creditórios Ponto Rural representados por Títulos emitidos pela Ponto Rural diretamente em favor da Classe; em ambos os casos, vinculados às cadeias produtivas agroindustriais. “Direitos Creditórios"
     },
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 4,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e as Empresas do Grupo Econômico da Ponto Rural, quando mencionadas em conjunto. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Clas"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "Carteira” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e/ou as Empresas do Grupo Econômico da Ponto Rural, em conjunto ou isoladamente. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Classe” significa"
+    },
+    {
+     "doc": "id1353035",
+     "document_id": "1353035",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "15/10/2026",
+     "page": 7,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "o grupo, que sejam transferidos à Classe por um Cedente. “Direitos Creditórios Ponto significa os Direitos Creditórios cujo devedor seja a Rural” Ponto Rural, inclusive aqueles representados por Títulos emitidos pela Ponto Rural diretamente em favor da Classe. “Disponibilidades” são, em conjunto: (a) recursos em caixa; (b) depósitos bancários à vista; e (c) Ativos Financeiros. “Documentos Comprobatórios” significa a documentação que evidencia o lastro dos Direitos Creditórios, compreendendo todos os documentos necessários para protesto, cobrança ou execução judicial dos Direitos Creditórios adquiridos, dentre eles, mas não limitadamente, (a) os pertinentes Títulos representativos dos Direitos Creditórios; (b) os instrumentos que formalizam as eventuais garantias dos Direitos Creditórios;"
     }
    ],
    "legacy": {
@@ -100,14 +125,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 4,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e as Empresas do Grupo Econômico da Ponto Rural, quando mencionadas em conjunto. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Clas"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "Carteira” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e/ou as Empresas do Grupo Econômico da Ponto Rural, em conjunto ou isoladamente. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Classe” significa"
     }
    ],
    "legacy": {
@@ -123,14 +148,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 4,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e as Empresas do Grupo Econômico da Ponto Rural, quando mencionadas em conjunto. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Clas"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "Carteira” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e/ou as Empresas do Grupo Econômico da Ponto Rural, em conjunto ou isoladamente. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Classe” significa"
     }
    ],
    "legacy": {
@@ -139,21 +164,21 @@
    }
   },
   "debtor": {
-   "display": "Clientes das cedentes no agronegócio",
+   "display": "Clientes das cedentes; também a Ponto Rural e empresas do grupo",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 6,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "Monitoramento, qual seja, 5º (quinto) Dia Útil de cada mês. “Devedores” significa os devedores dos Direitos Creditórios, os quais são clientes de uma das Cedentes. “Dia Útil” significa qualquer dia da semana, exceto sábados, domingos e feriados declarados nacionais ou dias em que não haja expediente da B3. “Direitos Creditórios” significa os direitos creditórios decorrentes de um Título e que sejam transferidos por um Cedente ao Fundo, vinculados às cadeias produtivas agroindustriais. “Disponibilidades” são, em conjunto: (a) recursos em caixa; (b) depósitos bancários à vista;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "de Monitoramento, qual seja, 5º (quinto) Dia Útil de cada mês. “Devedores” significa os devedores dos Direitos Creditórios, os quais são clientes de uma das Cedentes ou, no caso dos Direitos Creditórios do Grupo, a Ponto Rural e/ou as Empresas do Grupo Econômico da Ponto Rural. “Dia Útil” significa qualquer dia da semana, exceto sábados, domingos e feriados declarados nacionais ou dias em que não haja expediente da B3. “Direitos Creditórios” significa (a) os direitos creditórios decorrentes de um Título e que sejam transferidos por um Cedente ao Fundo; e (b) os Direitos Creditórios Ponto Rural representados por Títulos emitidos pela Ponto Rural diretamente em favor da Classe; em ambos os casos, vinculados às cadeias produtivas agroindustriais. “Direitos Creditórios"
     }
    ],
    "legacy": {
@@ -181,49 +206,60 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 44,
-     "clause": "cl. 9",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "no Patrimônio Líquido do Dia Útil imediatamente anterior. 9. CRITÉRIOS DE ELEGIBILIDADE E CONDIÇÕES DE AQUISIÇÃO 9.1. Os Direitos Creditórios somente poderão ser adquiridos pela Classe, na respectiva Data de Aquisição e Pagamento, caso atendam, cumulativamente, aos seguintes Critérios de Elegibilidade, a serem verificadas pela Gestora: (a) sejam representados por Títulos com valor nominal mínimo de R$ 100,00 (cem reais); (b) sejam representados em moeda corrente nacional e passíveis de registro contábil; (c) não estarem vencidos e pendentes de pagamento na Data de Aquisição e Pagamento. (d) não terem prazo de vencimento superior a 360 (trezentos e sessenta) dias; (e) que sejam oriundos de relações jurídicas havidas entre as Cedentes e os Devedores; (f) que não sejam objeto de contestação pelo respectivo Devedor, conforme declaração nesse sentido entregue pelo Cedente; (g) na Data da Aquisição e Pagamento o respectivo Devedor não pode apresentar qualquer valor em atraso com o Fundo;"
+     "clause": "cl. 8.16",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "base no Patrimônio Líquido do Dia Útil imediatamente anterior. 9. CRITÉRIOS DE ELEGIBILIDADE E CONDIÇÕES DE AQUISIÇÃO 9.1. Os Direitos Creditórios somente poderão ser adquiridos pela Classe, na respectiva Data de Aquisição e Pagamento, caso atendam, cumulativamente, aos seguintes Critérios de Elegibilidade, a serem verificadas pela Gestora: (a) sejam representados por Títulos com valor nominal mínimo de R$ 100,00 (cem reais); (b) sejam representados em moeda corrente nacional e passíveis de registro contábil; (c) não estarem vencidos e pendentes de pagamento na Data de Aquisição e Pagamento. (d) não terem prazo de vencimento superior a 360 (trezentos e sessenta) dias; (e) que sejam oriundos de relações jurídicas havidas entre as Cedentes e os Devedores; (f) que não sejam objeto de contestação pelo respectivo Devedor, conforme declaração nesse sentido entregue pelo Cedente; (g) na Data da Aquisição e Pagamento o respectivo Devedor não pode apresentar qualquer valor em atraso com o Fundo; (h"
     }
    ],
    "legacy": {
     "value": "Vincendos≥R$ 100 e prazo≤360 dias; sem contestação ou atraso; restrição crédito≤R$ 5 mil",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, cl. 9"
+    "why": "Texto integral prevalece: Regulamento 15/10/2026, cl. 8.16"
    }
   },
   "debtor_limit": {
-   "display": "Por rating interno: A ≤ 3,5% do PL, B ≤ 3%, C ≤ 1%, D ≤ 0,5%",
+   "display": "Rating A ≤ 3,5% do PL, B ≤ 3%, C ≤ 1%, D ≤ 0,5%; créditos do grupo ficam fora",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 44,
      "clause": "cl. 9.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "ndo; (h) a soma do saldo devedor dos Direitos Creditórios do mesmo Devedor e/ou de suas partes relacionadas, observará a seguinte concentração máxima por rating atribuído pela Gestora ao respectivo Devedor, nos termos da política de concessão de crédito da Cedente prevista no Contrato de Transferência: Rating Devedor Concentração Máxima A 3,5% B 3% C 1% D 0,5% E 0% (i) os Devedores não poderão apresentar apontamento(s) negativo(s) de crédito superior(es) a R$5.000,00 (cinco mil reais) em órgãos de proteção ao crédito; (j) os Direitos Creditórios Adquiridos não poderão ter prazo de vencimento superior a 44 60 (sessenta) dias anteriores ao Vencimento Esperado da série de Cota Sênior de maior duração. 9.2."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "o Fundo; (h) a soma do saldo devedor dos Direitos Creditórios do mesmo Devedor e/ou de suas partes relacionadas, observará a seguinte concentração máxima por rating atribuído pela Gestora ao respectivo Devedor, nos termos da política de concessão de crédito da Cedente prevista no Contrato de Transferência: Rating Devedor Concentração Máxima A 3,5% B 3% C 1% D 0,5% E 0% (i) os Devedores não poderão apresentar apontamento(s) negativo(s) de crédito superior(es) a R$5.000,00 (cinco mil reais) em órgãos de proteção ao crédito; (j) os Direitos Creditórios Adquiridos não poderão ter prazo de vencimento superior a 44 60 (sessenta) dias anteriores ao Vencimento Esperado da série de Cota Sênior de maior duração; e (k"
     },
     {
-     "doc": "D6",
-     "document_id": "995970",
+     "doc": "D1",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "23/09/2025",
+     "date": "15/10/2026",
      "page": 44,
      "clause": "cl. 9.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=995970",
-     "excerpt": "A 3,5% B 3% C 1% D 0,5% E 0% (i) os Devedores não poderão apresentar apontamento(s) negativo(s) de crédito superior(es) a R$5.000,00 (cinco mil reais) em órgãos de proteção ao crédito;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "Máxima A 3,5% B 3% C 1% D 0,5% E 0% (i) os Devedores não poderão apresentar apontamento(s) negativo(s) de crédito superior(es) a R$5.000,00 (cinco mil reais) em órgãos de proteção ao crédito; (j"
+    },
+    {
+     "doc": "id1353035",
+     "document_id": "1353035",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "15/10/2026",
+     "page": 46,
+     "clause": "cl. 9.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "idade e as Condições de Aquisição, a Classe poderá utilizar tais recursos para a compra de novos Direitos Creditórios. 9.5. Não se aplicam aos Direitos Creditórios do Grupo os Critérios de Elegibilidade previstos nas alíneas (e) e (h) da Cláusula 9.1 e as Condições de Aquisição previstas nas alíneas (c), (f), (i), (j), (k) e (l) da Cláusula 9.2 acima. Adicionalmente, não se aplica aos Direitos Creditórios Ponto Rural representados por Títulos emitidos pela Ponto Rural diretamente em favor da Classe a Condição de Aquisição prevista na alínea (a) da Cláusula 46 9.2 acima. Permanecem aplicáveis aos Direitos Creditórios do Grupo todos os demais Critérios de Elegibilidade e Condições de Aquisição, inclusive a Razão de Cobertura Sênior prevista na alínea (k) da Cláusula 9.1 acima, observado o disposto nas Cláusulas 9.5.2 e 9.5.3 abaixo. 9.5.1. Com relação aos Direitos Creditórios Ponto Rural representados por Títulos emitidos diretamente em favor da Classe, as declarações atribuídas ao Cedente nos Critérios de Elegibilidade e nas Condições de Aquisição aplicáveis serão prestadas pela própria Ponto Rural. 9.5.2."
     }
    ],
    "value": 3.5,
@@ -241,20 +277,20 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 4,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e as Empresas do Grupo Econômico da Ponto Rural, quando mencionadas em conjunto. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Clas"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "Carteira” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e/ou as Empresas do Grupo Econômico da Ponto Rural, em conjunto ou isoladamente. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Classe” significa"
     }
    ],
    "legacy": {
     "value": "Por rating interno do devedor: A 3,5%;B 3%;C 1%;D 0,5%;E vedado",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, p. 4"
+    "why": "Texto integral prevalece: Regulamento 15/10/2026, p. 4"
    }
   },
   "term_max": {
@@ -265,20 +301,20 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 44,
-     "clause": "cl. 9",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "no Patrimônio Líquido do Dia Útil imediatamente anterior. 9. CRITÉRIOS DE ELEGIBILIDADE E CONDIÇÕES DE AQUISIÇÃO 9.1. Os Direitos Creditórios somente poderão ser adquiridos pela Classe, na respectiva Data de Aquisição e Pagamento, caso atendam, cumulativamente, aos seguintes Critérios de Elegibilidade, a serem verificadas pela Gestora: (a) sejam representados por Títulos com valor nominal mínimo de R$ 100,00 (cem reais); (b) sejam representados em moeda corrente nacional e passíveis de registro contábil; (c) não estarem vencidos e pendentes de pagamento na Data de Aquisição e Pagamento. (d) não terem prazo de vencimento superior a 360 (trezentos e sessenta) dias; (e) que sejam oriundos de relações jurídicas havidas entre as Cedentes e os Devedores; (f) que não sejam objeto de contestação pelo respectivo Devedor, conforme declaração nesse sentido entregue pelo Cedente; (g) na Data da Aquisição e Pagamento o respectivo Devedor não pode apresentar qualquer valor em atraso com o Fundo;"
+     "clause": "cl. 8.16",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "base no Patrimônio Líquido do Dia Útil imediatamente anterior. 9. CRITÉRIOS DE ELEGIBILIDADE E CONDIÇÕES DE AQUISIÇÃO 9.1. Os Direitos Creditórios somente poderão ser adquiridos pela Classe, na respectiva Data de Aquisição e Pagamento, caso atendam, cumulativamente, aos seguintes Critérios de Elegibilidade, a serem verificadas pela Gestora: (a) sejam representados por Títulos com valor nominal mínimo de R$ 100,00 (cem reais); (b) sejam representados em moeda corrente nacional e passíveis de registro contábil; (c) não estarem vencidos e pendentes de pagamento na Data de Aquisição e Pagamento. (d) não terem prazo de vencimento superior a 360 (trezentos e sessenta) dias; (e) que sejam oriundos de relações jurídicas havidas entre as Cedentes e os Devedores; (f) que não sejam objeto de contestação pelo respectivo Devedor, conforme declaração nesse sentido entregue pelo Cedente; (g) na Data da Aquisição e Pagamento o respectivo Devedor não pode apresentar qualquer valor em atraso com o Fundo; (h"
     }
    ],
    "legacy": {
     "value": "Vincendos≥R$ 100 e prazo≤360 dias; sem contestação ou atraso; restrição crédito≤R$ 5 mil",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, cl. 9"
+    "why": "Texto integral prevalece: Regulamento 15/10/2026, cl. 8.16"
    }
   },
   "allocation": {
@@ -289,21 +325,21 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 42,
-     "clause": "cl. 8.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "relacionados aos referidos Direitos Creditórios. 8.3. Em até 180 (cento e oitenta) dias do início de suas atividades, a Classe deve possuir parcela superior a 50% (cinquenta por cento) de seu Patrimônio Líquido representada por Direitos Creditórios. 8.4. Por ser destinada exclusivamente a Investidores Profissionais, a Classe não estará sujeita a limites de concentração de sua carteira por Devedor, emissor ou tipo de Direito Creditório, nos termos das disposições legais e regulatórias aplicáveis, sem prejuízo do disposto na Cláusula 8.3 acima. 8.5. As aquisições de Direitos Creditórios pela Classe serão realizadas em caráter irrevogável e irretratável e incluirão todas as suas garantias e demais acessórios. 8.6. Na aquisição dos Direitos Creditórios, a Gestora deverá verificar se todos os Documentos Comprobatórios compreendem todos os documentos necessários para protesto, cobrança ou execução judicial dos Direitos Creditórios adquiridos, nos termos da regulamentação aplicável, sem prejuízo da análise conjunta com a Administradora, em razão de suas obrigações acessórias à aquisição dos Direitos Creditórios. 8.7. Os processos de originação dos Direitos Creditórios adquiridos encontram-se descritos na Cláusula 6 da Parte Geral. 8.8. A Gestora é responsável pela análise, seleção e aquisição dos Direitos Creditórios. 8.9."
+     "clause": "cl. 8.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "prerrogativas relacionados aos referidos Direitos Creditórios. 8.3. Em até 180 (cento e oitenta) dias do início de suas atividades, a Classe deve possuir parcela superior a 50% (cinquenta por cento) de seu Patrimônio Líquido representada por Direitos Creditórios. 8.4. Por ser destinada exclusivamente a Investidores Profissionais, a Classe não estará sujeita a limites de concentração de sua carteira por Devedor, emissor ou tipo de Direito Creditório, nos termos das disposições legais e regulatórias aplicáveis, sem prejuízo do disposto na Cláusula 8.3 acima. 8.5. As aquisições de Direitos Creditórios pela Classe serão realizadas em caráter irrevogável e irretratável e incluirão todas as suas garantias e demais acessórios. 8.6. Na aquisição dos Direitos Creditórios, a Gestora deverá verificar se todos os Documentos Comprobatórios compreendem todos os documentos necessários para protesto, cobrança ou execução judicial dos Direitos Creditórios adquiridos, nos termos da regulamentação aplicável, sem prejuízo da análise conjunta com a Administradora, em razão de suas obrigações acessórias à aquisição dos Direitos Creditórios. 8.7. Os processos de originação dos Direitos Creditórios adquiridos encontram-se descritos na Cláusula 6 da Parte Geral. 8.8. A Gestora é responsável pela análise, seleção e aquisição dos Direitos Creditórios. 8.9. O"
     }
    ],
    "value": 50.0,
    "legacy": {
     "value": "Direitos creditórios>50% PL em até 180 dias",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, cl. 8.3"
+    "why": "Texto integral prevalece: Regulamento 15/10/2026, cl. 8.2"
    }
   },
   "quota_structure": {
@@ -314,31 +350,31 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 39,
      "clause": "cl. 5.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "ção Sênior será a relação mínima a ser observada entre o valor das Cotas Subordinadas e o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 50% (cinquenta por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas em circulação. 5.2. O Índice de Subordinação Mezanino 1 será a relação mínima a ser observada entre o (a) valor das Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "de Subordinação Sênior será a relação mínima a ser observada entre o valor das Cotas Subordinadas e o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 50% (cinquenta por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas em circulação. 5.2. O Índice de Subordinação Mezanino 1 será a relação mínima a ser observada entre o (a) valor das Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5. Caso"
     },
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 39,
      "clause": "cl. 5.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "s Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5. Caso os Índices de Subordinação não sejam reenquadrados em até 10 (dez) Dias Úteis da comunicação prevista na Cláusula 5.4 acima, será configurado um Evento de Avaliação. 39 6. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇO 6.1."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "valor das Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5. Caso os Índices de Subordinação não sejam reenquadrados em até 10 (dez) Dias Úteis da comunicação prevista na Cláusula 5.4 acima, será configurado um Evento de Avaliação. 39 6. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇO 6.1. Pelos"
     }
    ],
    "legacy": {
     "value": "Subordinadas / PL≥50%; (júnior+mezanino 2) / PL≥10% para mezanino 1",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, cl. 5.1"
+    "why": "Texto integral prevalece: Regulamento 15/10/2026, cl. 5.1"
    }
   },
   "sub_senior": {
@@ -349,14 +385,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 39,
      "clause": "cl. 5.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "ção Sênior será a relação mínima a ser observada entre o valor das Cotas Subordinadas e o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 50% (cinquenta por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas em circulação. 5.2. O Índice de Subordinação Mezanino 1 será a relação mínima a ser observada entre o (a) valor das Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "de Subordinação Sênior será a relação mínima a ser observada entre o valor das Cotas Subordinadas e o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 50% (cinquenta por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas em circulação. 5.2. O Índice de Subordinação Mezanino 1 será a relação mínima a ser observada entre o (a) valor das Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5. Caso"
     }
    ],
    "basis": "mez+jr/PL",
@@ -364,7 +400,7 @@
    "legacy": {
     "value": "Subordinadas / PL≥50%; (júnior+mezanino 2) / PL≥10% para mezanino 1",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, cl. 5.1"
+    "why": "Texto integral prevalece: Regulamento 15/10/2026, cl. 5.1"
    }
   },
   "sub_mezz": {
@@ -375,14 +411,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 39,
      "clause": "cl. 5.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "s Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5. Caso os Índices de Subordinação não sejam reenquadrados em até 10 (dez) Dias Úteis da comunicação prevista na Cláusula 5.4 acima, será configurado um Evento de Avaliação. 39 6. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇO 6.1."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "valor das Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5. Caso os Índices de Subordinação não sejam reenquadrados em até 10 (dez) Dias Úteis da comunicação prevista na Cláusula 5.4 acima, será configurado um Evento de Avaliação. 39 6. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇO 6.1. Pelos"
     }
    ],
    "basis": "jr/PL",
@@ -400,20 +436,20 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 39,
      "clause": "cl. 5.2",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "s Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5. Caso os Índices de Subordinação não sejam reenquadrados em até 10 (dez) Dias Úteis da comunicação prevista na Cláusula 5.4 acima, será configurado um Evento de Avaliação. 39 6. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇO 6.1."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "valor das Cotas Subordinadas Júnior acrescido do valor das Cotas Subordinadas Mezanino 2, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 10% (dez por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Mezanino 2 e Cotas Subordinadas Júnior em circulação. 5.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.5 abaixo. 5.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 5.3 acima. 5.5. Caso os Índices de Subordinação não sejam reenquadrados em até 10 (dez) Dias Úteis da comunicação prevista na Cláusula 5.4 acima, será configurado um Evento de Avaliação. 39 6. REMUNERAÇÃO DOS PRESTADORES DE SERVIÇO 6.1. Pelos"
     }
    ],
    "legacy": {
     "value": "Subordinadas / PL≥50%; (júnior+mezanino 2) / PL≥10% para mezanino 1",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, cl. 5.2"
+    "why": "Texto integral prevalece: Regulamento 15/10/2026, cl. 5.2"
    }
   },
   "reserve": {
@@ -424,20 +460,20 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 10,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "Parte Geral, o Anexo Descritivo, os Apêndices e os Suplementos para todos os fins. “Reserva de Caixa” significa a reserva para pagamento de despesas e encargos da Classe e/ou do Fundo, prevista na Cláusula 11.1 do Anexo Descritivo. “Reserva de Pagamento de significa a reserva para pagamento de amortizações Amortização” e/ou resgates de Cotas, prevista na Cláusula 11.1 do Anexo Descritivo. “Resolução CVM 30” significa a Resolução CVM nº 30, de 11 de maio de 2021, conforme em vigor. “Resolução CVM 39” significa a Resolução CVM nº 39, de 13 de julho de 2021, conforme em vigor. “Resolução CVM 160” significa a Resolução da CVM n.º 160, de 13 de julho de 2022, conforme em vigor. “Resolução CVM 175” significa a Resolução CVM nº 175, de 23 de dezembro 10 de 2022, conforme em vigor. “SCR” significa o Sistema de Informações de Créditos do BACEN. “Subclasse"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "10 Parte Geral, o Anexo Descritivo, os Apêndices e os Suplementos para todos os fins. “Reserva de Caixa” significa a reserva para pagamento de despesas e encargos da Classe e/ou do Fundo, prevista na Cláusula 11.1 do Anexo Descritivo. “Reserva de Pagamento de significa a reserva para pagamento de amortizações Amortização” e/ou resgates de Cotas, prevista na Cláusula 11.1 do Anexo Descritivo. “Resolução CVM 30” significa a Resolução CVM nº 30, de 11 de maio de 2021, conforme em vigor. “Resolução CVM 39” significa a Resolução CVM nº 39, de 13 de julho de 2021, conforme em vigor. “Resolução CVM 160” significa a Resolução da CVM n.º 160, de 13 de julho de 2022, conforme em vigor. “Resolução CVM 175” significa a Resolução CVM nº 175, de 23 de dezembro de 2022, conforme em vigor. “SCR” significa o Sistema de Informações de Créditos do BACEN. “Subclasses” significa"
     }
    ],
    "legacy": {
     "value": "6 meses de despesas;100% da próxima amortização, com vencimento dos ativos≥D-30",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, p. 10"
+    "why": "Texto integral prevalece: Regulamento 15/10/2026, p. 10"
    }
   },
   "pdd": {
@@ -448,14 +484,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 23,
      "clause": "cl. 11.7",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "re que houver evidência de redução no valor recuperável dos Ativos da Classe, avaliados pelo custo ou custo amortizado, deverá ser registrada uma provisão para perdas. A perda por redução no valor de recuperação será mensurada e registrada pela diferença entre o valor contábil do ativo antes da mudança de estimativa e o valor presente do novo fluxo de caixa esperado, calculado após a mudança de estimativa, desde que a mudança seja relacionada a uma deterioração da estimativa anterior de perdas de créditos esperadas. 11.8. Os Direitos Creditórios adquiridos que venham a ser inadimplidos pelos respectivos Devedores permanecerão registrados em conta de compensação pelo prazo mínimo de 5 (cinco) anos e enquanto não esgotados os procedimentos de cobrança. 11.9. É obrigatória a divulgação, em notas explicativas às demonstrações contábeis anuais do Fundo e/ou da Classe, de informações que abranjam, no mínimo, (i) o montante, a natureza e as faixas de vencimento dos Ativos integrantes da carteira da Classe, caso aplicável, (ii) o mercado dos Ativos, segregados por tipo de Ativo, e (iii) os parâmetros utilizados na determinação desses valores. 12. DAS DESPESAS E ENCARGOS DO FUNDO 12.1."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "489, sempre que houver evidência de redução no valor recuperável dos Ativos da Classe, avaliados pelo custo ou custo amortizado, deverá ser registrada uma provisão para perdas. A perda por redução no valor de recuperação será mensurada e registrada pela diferença entre o valor contábil do ativo antes da mudança de estimativa e o valor presente do novo fluxo de caixa esperado, calculado após a mudança de estimativa, desde que a mudança seja relacionada a uma deterioração da estimativa anterior de perdas de créditos esperadas. 11.8. Os Direitos Creditórios adquiridos que venham a ser inadimplidos pelos respectivos Devedores permanecerão registrados em conta de compensação pelo prazo mínimo de 5 (cinco) anos e enquanto não esgotados os procedimentos de cobrança. 11.9. É obrigatória a divulgação, em notas explicativas às demonstrações contábeis anuais do Fundo e/ou da Classe, de informações que abranjam, no mínimo, (i) o montante, a natureza e as faixas de vencimento dos Ativos integrantes da carteira da Classe, caso aplicável, (ii) o mercado dos Ativos, segregados por tipo de Ativo, e (iii) os parâmetros utilizados na determinação desses valores. 12. DAS DESPESAS E ENCARGOS DO FUNDO 12.1. Nos"
     }
    ],
    "legacy": {
@@ -471,14 +507,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
-     "page": 49,
+     "date": "15/10/2026",
+     "page": 50,
      "clause": "cl. 11.6",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "em verificados para os Índices de Monitoramento descritos no item 11.5 acima. O atingimento de quaisquer desses valores no último Dia Útil de qualquer mês ensejará a ocorrência de um Evento de Avaliação: (a) Caso o Índice de Atraso (31-360 dias) seja superior a 25% (vinte e cinco por cento); (b) Caso o Índice de Atraso (61-360 dias) seja superior a 15% (quinze por cento); (c) Caso o Índice de Atraso (91-360 dias) seja superior a 5% (cinco por cento); (d) Caso o Índice de Atraso (181-360 dias) seja superior a 3% (três por cento); (e) Caso o Índice de Recompra Obrigatória seja superior a 15% (quinze por cento); (f) Caso o Índice de Recompra Facultativa seja superior a 15% (quinze por cento); (g) Caso o Índice de Pagamentos Incorretos seja superior a 20% (vinte por cento). 11.7. A Administradora e a Gestora serão responsáveis por controlar o cumprimento dos Índices de Monitoramento, de acordo com as responsabilidades descritas nos itens 11.5.1 e 11.5.2 acima. 49 12. DA RESPONSABILIDADE DOS COTISTAS E PATRIMÔNIO LÍQUIDO NEGATIVO 12.1. Esta Classe adota para seus Cotistas o regime de responsabilidade limitada ao valor das Cotas subscritas, nos termos do artigo 18 da Resolução CVM 175. 12.2."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "a serem verificados para os Índices de Monitoramento descritos no item 11.5 acima. O atingimento de quaisquer desses valores no último Dia Útil de qualquer mês ensejará a ocorrência de um Evento de Avaliação: (a) Caso o Índice de Atraso (31-360 dias) seja superior a 25% (vinte e cinco por cento); (b) Caso o Índice de Atraso (61-360 dias) seja superior a 15% (quinze por cento); 50 (c) Caso o Índice de Atraso (91-360 dias) seja superior a 5% (cinco por cento); (d) Caso o Índice de Atraso (181-360 dias) seja superior a 3% (três por cento); (e) Caso o Índice de Recompra Obrigatória seja superior a 15% (quinze por cento); (f) Caso o Índice de Recompra Facultativa seja superior a 15% (quinze por cento); (g) Caso o Índice de Pagamentos Incorretos seja superior a 20% (vinte por cento). 11.7. A Administradora e a Gestora serão responsáveis por controlar o cumprimento dos Índices de Monitoramento, de acordo com as responsabilidades descritas nos itens 11.5.1 e 11.5.2 acima. 12. DA RESPONSABILIDADE DOS COTISTAS E PATRIMÔNIO LÍQUIDO NEGATIVO 12.1. Esta Classe adota para seus Cotistas o regime de responsabilidade limitada ao valor das Cotas subscritas, nos termos do artigo 18 da Resolução CVM 175. 12.2. Considerando"
     }
    ],
    "legacy": {
@@ -500,21 +536,32 @@
    }
   },
   "revolving": {
-   "display": "Revolvência com caixa de pagamentos, se atendidos os critérios",
+   "display": "Reinveste os recebimentos; créditos do grupo só de junho a novembro",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1028766",
+     "doc": "id1353035",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 46,
      "clause": "cl. 9.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "dores, das sociedades por elas direta ou indiretamente controladas, coligadas ou outras sociedades sob controle comum. 9.4. Revolvência. Na hipótese em que a Classe tiver disponibilidade de caixa em razão de pagamento total ou parcial de Direitos Creditórios, e atendidos os Critérios de Elegibilidade e as Condições de Aquisição, a Classe poderá utilizar tais recursos para a compra de novos Direitos Creditórios. 10. ORDEM DE ALOCAÇÃO DOS RECURSOS 10.1. A partir da 1ª Data de Integralização e até a liquidação da Classe, a Administradora deverá, em todo Dia Útil, por meio dos competentes débitos e créditos realizados na Conta da Classe, se houver, alocar os recursos decorrentes da integralização de Cotas e do recebimento de recursos provenientes da carteira da Classe, bem como aqueles correspondentes ao valor agregado dos Ativos Financeiros integrantes da carteira da Classe, na seguinte ordem, conforme aplicável: (a) pagamento de despesas e encargos de responsabilidade da Classe e/ou do Fundo, devidos nos termos deste Regulamento e da legislação aplicável; (b) constituição e/ou recomposição da Reserva de Caixa e da Reserva de Pagamento de Amortização;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "dores, das sociedades por elas direta ou indiretamente controladas, coligadas ou outras sociedades sob controle comum. 9.4. Revolvência. Na hipótese em que a Classe tiver disponibilidade de caixa em razão de pagamento total ou parcial de Direitos Creditórios, e atendidos os Critérios de Elegibilidade e as Condições de Aquisição, a Classe poderá utilizar tais recursos para a compra de novos Direitos Creditórios. 9.5. Não se aplicam aos Direitos Creditórios do Grupo os Critérios de Elegibilidade previstos nas alíneas (e) e (h) da Cláusula 9.1 e as Condições de Aquisição previstas nas alíneas (c), (f), (i), (j), (k) e (l) da Cláusula 9.2 acima. Adicionalmente, não se aplica aos Direitos Creditórios Ponto Rural representados por Títulos emitidos pela Ponto Rural diretamente em favor da Classe a Condição de Aquisição prevista na alínea (a) da Cláusula 46 9.2 acima. Permanecem aplicáveis aos Direitos Creditórios do Grupo todos os demais Critérios de Elegibilidade e Condições de Aquisição, inclusive a Razão de Cobertura Sênior prevista na alínea (k) da Cláusula 9.1 acima, observado o disposto nas Cláusulas 9.5.2 e 9.5.3 abaixo. 9.5.1."
+    },
+    {
+     "doc": "id1353035",
+     "document_id": "1353035",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "15/10/2026",
+     "page": 47,
+     "clause": "cl. 9.5.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "lasse, os Cotistas ou terceiros por aquisições realizadas em inobservância da referida razão. 9.5.3. A aquisição de Direitos Creditórios do Grupo somente poderá ser realizada no período compreendido entre 1º de junho e o último Dia Útil de novembro de cada ano (“Janela de Aquisição do Grupo”), inclusive para fins de substituição de Direitos Creditórios do Grupo liquidados nesse período. Fora da Janela de Aquisição do Grupo, é vedada a aquisição de novos Direitos Creditórios do Grupo, sem prejuízo da manutenção, na carteira da Classe, daqueles adquiridos durante a Janela de Aquisição do Grupo até o seu respectivo vencimento. 10. ORDEM DE ALOCAÇÃO DOS RECURSOS 10.1."
     }
    ],
    "legacy": {
@@ -530,38 +577,27 @@
    "sources": []
   },
   "admin_fee": {
-   "display": "0,20% a.a. até R$ 100 mi; 0,15% acima; mínimos escalonados de R$ 6 mil",
+   "display": "0,17% a.a. até R$ 100 mi, 0,15% acima; mín. R$ 16,5 mil/mês (nova administradora)",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1028766",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "05/11/2025",
-     "page": 40,
-     "clause": "cl. 6.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "oladoria, custódia e escrituração prestados pela Administradora; e Mês Taxa (% a.a.) (base 252 Dias Úteis) Mínimo Mensal 1º mês 0,20% do Patrimônio Líquido R$6.000,00 2º mês 0,20% do Patrimônio Líquido R$8.000,00 3º mês 0,20% do Patrimônio Líquido R$10.000,00 (i) 0,20% do Patrimônio Líquido, caso o Patrimônio Líquido do Fundo seja de até R$100.000.000,00; ou A partir do R$16.500,00 4º mês (ii) 0,15% do Patrimônio Líquido, caso o Patrimônio Líquido do Fundo seja acima de R$100.000.000,00 (b) Taxa de Gestão: o valor correspondente a 0,65% (sessenta e cinco centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, observado o valor mínimo de R$15.000,00 (quinze mil reais), atualizado pela variação positiva do IPCA a cada período de 12 (doze) meses, sendo que a Taxa de Gestão inclui os serviços de gestão pela Gestora. 6.1.1."
-    },
-    {
-     "doc": "D6",
-     "document_id": "995970",
-     "kind": "Regulamento",
-     "title": "Regulamento",
-     "date": "23/09/2025",
-     "page": 40,
-     "clause": "cl. 6.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=995970",
-     "excerpt": "1º mês 0,20% do Patrimônio Líquido R$6.000,00 2º mês 0,20% do Patrimônio Líquido R$8.000,00 3º mês 0,20% do Patrimônio Líquido R$10.000,00 (i) 0,20% do Patrimônio Líquido, caso o Patrimônio Líquido do Fundo seja de até R$100.000.000,00; ou A partir do R$16."
+     "doc": "id1408324",
+     "document_id": "1408324",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "16/11/2026",
+     "page": 12,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408324",
+     "excerpt": "da data em que a Nova Administradora assumir efetivamente as funções de administradora do Fundo, e corresponderá a 0,17% (dezessete centésimos por cento) ao ano sobre o Patrimônio Líquido do Fundo até R$ 100.000.000,00 (cem milhões de reais), acrescida de 0,15% (quinze centésimos por cento) ao ano sobre a parcela do Patrimônio Líquido do Fundo que exceder R$ 100.000.000,00 (cem milhões de reais), a ser provisionada diariamente, à razão de 1/252 (um duzentos e cinquenta e dois avos) por dia útil, e paga mensalmente. A primeira parcela será devida no último dia útil do mês em que ocorrer a transferência do Fundo, e as demais, no último dia útil dos meses subsequentes. A referida remuneração estará sujeita ao valor mínimo mensal de R$ 16.500,00 (dezesseis mil e quinhentos reais)."
     }
    ],
    "legacy": {
     "value": "0,20% a.a.PL atéR$ 100 mi;0,15% acima após 4º mês; mínimos R$ 6/8/10 mil e R$ 16,5 mil após",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 05/11/2025, cl. 6.1"
+    "why": "Texto integral prevalece: Ata 16/11/2026, p. 12"
    }
   },
   "mgmt_fee": {
@@ -572,25 +608,25 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 40,
      "clause": "cl. 6.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "nio Líquido, caso o Patrimônio Líquido do Fundo seja acima de R$100.000.000,00 (b) Taxa de Gestão: o valor correspondente a 0,65% (sessenta e cinco centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, observado o valor mínimo de R$15.000,00 (quinze mil reais), atualizado pela variação positiva do IPCA a cada período de 12 (doze) meses, sendo que a Taxa de Gestão inclui os serviços de gestão pela Gestora. 6.1.1. Na hipótese de extinção do IPCA, não divulgação ou impossibilidade de sua utilização, será utilizado o Índice Geral de Preços – Disponibilidade Interna, divulgado pela Fundação Getúlio Vargas, ou, na falta de ambos, pela variação do IPC – Índice de Preços ao Consumidor, divulgado pela Fundação Instituto de Pesquisas Econômicas – FIPE. 6.1.2. A Taxa de Administração e a Taxa de Gestão serão calculadas e provisionadas todo Dia Útil à razão de 1/252 (um inteiro e duzentos e cinquenta e dois avos) com base no valor do Patrimônio Líquido do Dia Útil anterior. 6.1.3."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "do Patrimônio Líquido, caso o Patrimônio Líquido do Fundo seja acima de R$100.000.000,00 (b) Taxa de Gestão: o valor correspondente a 0,65% (sessenta e cinco centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, observado o valor mínimo de R$15.000,00 (quinze mil reais), atualizado pela variação positiva do IPCA a cada período de 12 (doze) meses, sendo que a Taxa de Gestão inclui os serviços de gestão pela Gestora. 6.1.1. Na hipótese de extinção do IPCA, não divulgação ou impossibilidade de sua utilização, será utilizado o Índice Geral de Preços – Disponibilidade Interna, divulgado pela Fundação Getúlio Vargas, ou, na falta de ambos, pela variação do IPC – Índice de Preços ao Consumidor, divulgado pela Fundação Instituto de Pesquisas Econômicas – FIPE. 6.1.2. A Taxa de Administração e a Taxa de Gestão serão calculadas e provisionadas todo Dia Útil à razão de 1/252 (um inteiro e duzentos e cinquenta e dois avos) com base no valor do Patrimônio Líquido do Dia Útil anterior. 6.1.3. A"
     },
     {
-     "doc": "D6",
-     "document_id": "995970",
+     "doc": "D1",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "23/09/2025",
+     "date": "15/10/2026",
      "page": 40,
      "clause": "cl. 6.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=995970",
-     "excerpt": "(b) Taxa de Gestão: o valor correspondente a 0,65% (sessenta e cinco centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, observado o valor mínimo de R$15.000,00 (quinze mil reais), atualizado pela variação positiva do IPCA a cada período de 12 (doze) meses, sendo que a Taxa de Gestão inclui os serviços de gestão pela Gestora. 6.1.1."
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "100.000.000,00 (b) Taxa de Gestão: o valor correspondente a 0,65% (sessenta e cinco centésimos por cento) ao ano (base 252 Dias Úteis) aplicado sobre o Patrimônio Líquido, observado o valor mínimo de R$15.000,00 (quinze mil reais), atualizado pela variação positiva do IPCA a cada período de 12 (doze) meses, sendo que a Taxa de Gestão inclui os serviços de gestão pela Gestora. 6.1.1. Na"
     }
    ],
    "legacy": {
@@ -607,14 +643,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 41,
-     "clause": "cl. 6.3",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "erviços de agente de cobrança a ser prestado ao Fundo já está contemplada na Taxa de Gestão. 6.3. Não serão cobradas dos Cotistas taxa de ingresso ou de saída da Classe ou taxa de performance. 6.4. Tendo em vista que a Classe não conta com distribuidores das Cotas que atuem de forma contínua, o Anexo Descritivo não prevê uma taxa máxima de distribuição, nos termos do Ofício-Circular-Conjunto nº 1/2023/CVM/SIN/SSE. A remuneração dos distribuidores que sejam contratados e remunerados pontualmente, a cada nova emissão de Cotas, será prevista nos documentos das respectivas ofertas, conforme previsto na Resolução CVM 160. 7. ORIGEM DOS DIREITOS CREDITÓRIOS E POLÍTICA DE CONCESSÃO DE CRÉDITO 7.1. A Classe é uma comunhão de recursos destinada, preponderantemente, à aquisição de Direitos Creditórios. 7.2. Os Direitos Creditórios serão adquiridos pela Classe sempre de acordo com a Política de Investimentos e desde que cumprindo integralmente os Critérios de Elegibilidade, as Condições de Aquisição e os demais critérios de composição de Carteira estabelecidos neste Anexo Descritivo e na regulamentação aplicável. 7.3. Os Direitos Creditórios serão originados caso a caso, observando a Política de Crédito e a Política de Investimento. 8."
+     "clause": "cl. 6.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "pelos serviços de agente de cobrança a ser prestado ao Fundo já está contemplada na Taxa de Gestão. 6.3. Não serão cobradas dos Cotistas taxa de ingresso ou de saída da Classe ou taxa de performance. 6.4. Tendo em vista que a Classe não conta com distribuidores das Cotas que atuem de forma contínua, o Anexo Descritivo não prevê uma taxa máxima de distribuição, nos termos do Ofício-Circular-Conjunto nº 1/2023/CVM/SIN/SSE. A remuneração dos distribuidores que sejam contratados e remunerados pontualmente, a cada nova emissão de Cotas, será prevista nos documentos das respectivas ofertas, conforme previsto na Resolução CVM 160. 7. ORIGEM DOS DIREITOS CREDITÓRIOS E POLÍTICA DE CONCESSÃO DE CRÉDITO 7.1. A Classe é uma comunhão de recursos destinada, preponderantemente, à aquisição de Direitos Creditórios. 7.2. Os Direitos Creditórios serão adquiridos pela Classe sempre de acordo com a Política de Investimentos e desde que cumprindo integralmente os Critérios de Elegibilidade, as Condições de Aquisição e os demais critérios de composição de Carteira estabelecidos neste Anexo Descritivo e na regulamentação aplicável. 7.3. Os Direitos Creditórios serão originados caso a caso, observando a Política de Crédito e a Política de Investimento. 8. POLÍTICA"
     }
    ]
   },
@@ -633,21 +669,43 @@
    "sources": []
   },
   "administrator": {
-   "display": "Singulare CTVM",
+   "display": "QI CTVM; Oliveira Trust DTVM a partir de 11/12/2026",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1028766",
+     "doc": "id1353035",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 2,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "ação” significa a data da 1ª (primeira) integralização de Cotas da Classe. “Administradora” significa a SINGULARE CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.498, de 28 de agosto de 1990, com sede na Cidade de São Paulo, Estado de São Paulo, Avenida Rebouças, nº 2.942 – 7º ao 12º andar – Parte I – Pinheiros – CEP: 05402-500, inscrita no CNPJ sob o nº 62.285.390/0001-40, ou sua sucessora a qualquer título. “Agência de Classificação de significa a agência de classificação de risco que Risco” poderá ser contratada pela Gestora, em nome do Fundo, para realizar a avaliação de risco das Cotas, nos termos dispostos neste Regulamento. “Agente de Cobrança”"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "ação” significa a data da 1ª (primeira) integralização de Cotas da Classe. “Administradora” significa a QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.498, de 28 de agosto de 1990, com sede na Cidade de São Paulo, Estado de São Paulo, Avenida Rebouças, nº 2.942 – 7º ao 12º andar – Parte I – Pinheiros – CEP: 05402-500, inscrita no CNPJ sob o nº 62.285.390/0001-40, ou sua sucessora a qualquer título. “Agência de Classificação de significa a agência de classificação de risco que Risco” poderá ser contratada pela Gestora, em nome do Fundo, para realizar a avaliação de risco das Cotas,"
+    },
+    {
+     "doc": "id1408327",
+     "document_id": "1408327",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "11/12/2026",
+     "page": 1,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327",
+     "excerpt": "SERVIÇOS ESSENCIAIS Nos termos da Assembleia Geral de Cotistas (“AGC”) do FUNDO, realizada em 16 de novembro de 2026, os cotistas aprovaram a substituição da Administradora, nos serviços de administração fiduciária, escrituração, controladoria, custódia e distribuição, pela OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 6.696, de 21 de fevereiro de 2002, com sede na cidade do Rio de Janeiro, Estado do Rio de Janeiro, Avenida das Américas, nº 3.434, Bloco 07, Sala 201, CEP 22640-102, inscrita no CNPJ sob o nº 36.113.876/0001-91 (“Nova Administradora”). A transferência, inicialmente prevista para a abertura do dia 01 de dezembro de 2026, foi prorrogada, de comum acordo entre a Administradora e a Nova Administradora, conforme autorizado pela AGC, por meio de Instrumento Particular de Alinhamento Operacional datado de 02 de dezembro de 2026, e deverá ocorrer a partir da abertura do dia 11 de dezembro de 2026 (“Data da Transferência”), observadas as condições precedentes aprovadas na AGC."
+    },
+    {
+     "doc": "id1408327",
+     "document_id": "1408327",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "11/12/2026",
+     "page": 1,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327",
+     "excerpt": "autorizado pela AGC, por meio de Instrumento Particular de Alinhamento Operacional datado de 02 de dezembro de 2026, e deverá ocorrer a partir da abertura do dia 11 de dezembro de 2026 (“Data da Transferência”), observadas as condições precedentes aprovadas na AGC. Os demais prazos previstos na ata da AGC serão contados a partir da Data da Transferência. A AGC aprovou, ainda, a substituição da gestora FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA., CNPJ nº 01.861.016/0001-51, pela VERTERRA CAPITAL LTDA., CNPJ nº 62.308.741/0001-91, habilitada pela CVM por meio do Ato Declaratório nº 25.315, de 1º de junho de 2026, sob condição suspensiva, ficando a eficácia dessa substituição condicionada à implementação da operação prevista em instrumento contratual celebrado entre as partes envolvidas. qitech.com.br Av. Rebouças, 2.942, 7º - 12º andar – Parte I Pinheiros - CEP 05402-500 São Paulo - SP O Regulamento consolidado, aprovado na AGC, vigorará a partir da Data da Transferência e é de responsabilidade da Nova Administradora."
     }
    ],
    "legacy": {
@@ -656,21 +714,32 @@
    }
   },
   "manager": {
-   "display": "FAR – Fator Administração de Recursos",
+   "display": "FAR – Fator; troca pela Verterra aprovada, ainda sob condição",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
-     "page": 7,
+     "date": "15/10/2026",
+     "page": 8,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "significa o PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA. “Gestora” significa a FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA, sociedade limitada, com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Dr. Renato Paes de Barros, 1.017, 12º andar, Itaim Bibi, inscrito no CNPJ sob o nº 01.861.016/0001-51, autorizada à prestação dos serviços de administração 7 de carteira de títulos e valores mobiliários de acordo com o Ato Declaratório nº 4.407, de 18 de julho de 1997. “Índices de Monitoramento” significam os índices de monitoramento a serem verificados nas Datas de Verificação pela Administradora e/ou pela Gestora, conforme o caso, nos termos do Capítulo 11 do Anexo Descritivo. “Índice de Referência” significa a meta de valorização de cada Subclasse,"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "Fundo” significa o PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA. “Gestora” significa a FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA, sociedade limitada, com sede na Cidade de São Paulo, Estado de São Paulo, na Rua Dr. Renato Paes de Barros, 1.017, 12º andar, Itaim Bibi, inscrito no CNPJ sob o nº 01.861.016/0001-51, autorizada à prestação dos serviços de administração de carteira de títulos e valores mobiliários de acordo com o Ato Declaratório nº 4.407, de 18 de julho de 1997. “Índices de Monitoramento” significam os índices de monitoramento a serem verificados nas Datas de Verificação pela Administradora e/ou pela Gestora, conforme o caso, nos termos do Capítulo 11 do Anexo Descritivo. “Índice de Referência” significa a meta de valorização de cada Subclasse, conforme"
+    },
+    {
+     "doc": "id1408327",
+     "document_id": "1408327",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "11/12/2026",
+     "page": 1,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327",
+     "excerpt": "ecedentes aprovadas na AGC. Os demais prazos previstos na ata da AGC serão contados a partir da Data da Transferência. A AGC aprovou, ainda, a substituição da gestora FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA., CNPJ nº 01.861.016/0001-51, pela VERTERRA CAPITAL LTDA., CNPJ nº 62.308.741/0001-91, habilitada pela CVM por meio do Ato Declaratório nº 25.315, de 1º de junho de 2026, sob condição suspensiva, ficando a eficácia dessa substituição condicionada à implementação da operação prevista em instrumento contratual celebrado entre as partes envolvidas. qitech.com.br Av. Rebouças, 2.942, 7º - 12º andar – Parte I Pinheiros - CEP 05402-500 São Paulo - SP O Regulamento consolidado, aprovado na AGC, vigorará a partir da Data da Transferência e é de responsabilidade da Nova Administradora."
     }
    ],
    "legacy": {
@@ -679,32 +748,54 @@
    }
   },
   "custodian": {
-   "display": "Singulare CTVM (a administradora)",
+   "display": "QI CTVM; Oliveira Trust DTVM a partir de 11/12/2026",
    "status": "confirmed",
    "unit": "entity",
    "reason": "",
    "sources": [
     {
-     "doc": "D1",
-     "document_id": "1028766",
+     "doc": "id1353035",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 6,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "o Fundo e/ou pela Classe. 5 “Custodiante” significa a Administradora. “CVM” significa a Comissão de Valores Mobiliários. “Data de Início da Amortização significa a data de início amortização extraordinária Extraordinária Obrigatória” obrigatória indicada no respectivo apêndice das Cotas Seniores, das Cotas Subordinadas Mezanino 1, das Cotas Subordinadas Mezanino 2 e das Cotas Subordinadas Júnior, a partir da qual será iniciada, mensalmente, no último Dia Útil de cada mês, a Amortização Extraordinária Obrigatória da respectiva Subclasse de Cotas. “Data de Aquisição e significa a data em que a Classe efetua o pagamento Pagamento” pela aquisição dos Direitos Creditórios, em moeda corrente nacional e/ou em outras contrapartidas definidas no respectivo Contrato de Transferência e/ou no Termo de"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "o Fundo e/ou pela Classe. 5 “Custodiante” significa a Administradora. “CVM” significa a Comissão de Valores Mobiliários. “Data de Início da Amortização significa a data de início amortização extraordinária Extraordinária Obrigatória” obrigatória indicada no respectivo apêndice das Cotas Seniores, das Cotas Subordinadas Mezanino 1, das Cotas Subordinadas Mezanino 2 e das Cotas Subordinadas Júnior, a partir da qual será iniciada, mensalmente, no último Dia Útil de cada mês, a Amortização Extraordinária Obrigatória da respectiva Subclasse de Cotas. “Data de Aquisição e significa a data em que a Classe efetua o pagamento Pagamento” pela aquisição dos Direitos Creditórios, em moeda corrente nacional e/ou em outras contrapartidas definidas no respectivo Contrato de Transferência e/"
     },
     {
-     "doc": "D1",
-     "document_id": "1028766",
+     "doc": "id1353035",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 2,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "ação” significa a data da 1ª (primeira) integralização de Cotas da Classe. “Administradora” significa a SINGULARE CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.498, de 28 de agosto de 1990, com sede na Cidade de São Paulo, Estado de São Paulo, Avenida Rebouças, nº 2.942 – 7º ao 12º andar – Parte I – Pinheiros – CEP: 05402-500, inscrita no CNPJ sob o nº 62.285.390/0001-40, ou sua sucessora a qualquer título. “Agência de Classificação de significa a agência de classificação de risco que Risco” poderá ser contratada pela Gestora, em nome do Fundo, para realizar a avaliação de risco das Cotas, nos termos dispostos neste Regulamento. “Agente de Cobrança”"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "ação” significa a data da 1ª (primeira) integralização de Cotas da Classe. “Administradora” significa a QI CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 1.498, de 28 de agosto de 1990, com sede na Cidade de São Paulo, Estado de São Paulo, Avenida Rebouças, nº 2.942 – 7º ao 12º andar – Parte I – Pinheiros – CEP: 05402-500, inscrita no CNPJ sob o nº 62.285.390/0001-40, ou sua sucessora a qualquer título. “Agência de Classificação de significa a agência de classificação de risco que Risco” poderá ser contratada pela Gestora, em nome do Fundo, para realizar a avaliação de risco das Cotas,"
+    },
+    {
+     "doc": "id1408327",
+     "document_id": "1408327",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "11/12/2026",
+     "page": 1,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327",
+     "excerpt": "SERVIÇOS ESSENCIAIS Nos termos da Assembleia Geral de Cotistas (“AGC”) do FUNDO, realizada em 16 de novembro de 2026, os cotistas aprovaram a substituição da Administradora, nos serviços de administração fiduciária, escrituração, controladoria, custódia e distribuição, pela OLIVEIRA TRUST DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A., instituição financeira autorizada pela CVM para o exercício profissional de administração de carteiras de valores mobiliários, por meio do Ato Declaratório nº 6.696, de 21 de fevereiro de 2002, com sede na cidade do Rio de Janeiro, Estado do Rio de Janeiro, Avenida das Américas, nº 3.434, Bloco 07, Sala 201, CEP 22640-102, inscrita no CNPJ sob o nº 36.113.876/0001-91 (“Nova Administradora”). A transferência, inicialmente prevista para a abertura do dia 01 de dezembro de 2026, foi prorrogada, de comum acordo entre a Administradora e a Nova Administradora, conforme autorizado pela AGC, por meio de Instrumento Particular de Alinhamento Operacional datado de 02 de dezembro de 2026, e deverá ocorrer a partir da abertura do dia 11 de dezembro de 2026 (“Data da Transferência”), observadas as condições precedentes aprovadas na AGC."
+    },
+    {
+     "doc": "id1408327",
+     "document_id": "1408327",
+     "kind": "Fato relevante",
+     "title": "Fato Relevante",
+     "date": "11/12/2026",
+     "page": 1,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1408327",
+     "excerpt": "autorizado pela AGC, por meio de Instrumento Particular de Alinhamento Operacional datado de 02 de dezembro de 2026, e deverá ocorrer a partir da abertura do dia 11 de dezembro de 2026 (“Data da Transferência”), observadas as condições precedentes aprovadas na AGC. Os demais prazos previstos na ata da AGC serão contados a partir da Data da Transferência. A AGC aprovou, ainda, a substituição da gestora FAR – FATOR ADMINISTRAÇÃO DE RECURSOS LTDA., CNPJ nº 01.861.016/0001-51, pela VERTERRA CAPITAL LTDA., CNPJ nº 62.308.741/0001-91, habilitada pela CVM por meio do Ato Declaratório nº 25.315, de 1º de junho de 2026, sob condição suspensiva, ficando a eficácia dessa substituição condicionada à implementação da operação prevista em instrumento contratual celebrado entre as partes envolvidas. qitech.com.br Av. Rebouças, 2.942, 7º - 12º andar – Parte I Pinheiros - CEP 05402-500 São Paulo - SP O Regulamento consolidado, aprovado na AGC, vigorará a partir da Data da Transferência e é de responsabilidade da Nova Administradora."
     }
    ],
    "legacy": {
@@ -727,14 +818,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 35,
-     "clause": "cl. 2.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": ", ou em virtude de liquidação da Classe, em conformidade com o disposto no Regulamento. 2. DO PÚBLICO-ALVO 2.1. A Classe é exclusivamente destinada a Investidores Profissionais. 3. DO PRAZO DE DURAÇÃO DA CLASSE 3.1. A Classe terá prazo de duração indeterminado, podendo ser liquidada, a qualquer tempo, por deliberação da Assembleia de Cotistas em conformidade com o disposto no Regulamento e neste Anexo Descritivo. Cada emissão de Cotas, contudo, terá o prazo de duração previsto no respectivo Apêndice. 4. DAS SUBCLASSES, EMISSÃO, SUBSCRIÇÃO, INTEGRALIZAÇÃO, DISTRIBUIÇÃO DE RESULTADOS, AMORTIZAÇÃO, RESGATE E TRANSFERÊNCIA DAS COTAS 4.1. A Classe se divide nas seguintes Subclasses: (i) Cotas Seniores; (ii) Cotas Subordinadas Mezanino 1; (ii) Cotas Subordinadas Mezanino 2; e (iv) Cotas Subordinadas Júnior. 4.2. As Cotas Seniores são aquelas que não se subordinam às Cotas Subordinadas para efeito de amortização, resgate e distribuição dos rendimentos da carteira da Classe, nos termos do presente Regulamento e conforme particularidades descritas nos Apêndices. 4.3."
+     "clause": "cl. 1.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "Apêndices, ou em virtude de liquidação da Classe, em conformidade com o disposto no Regulamento. 2. DO PÚBLICO-ALVO 2.1. A Classe é exclusivamente destinada a Investidores Profissionais. 3. DO PRAZO DE DURAÇÃO DA CLASSE 3.1. A Classe terá prazo de duração indeterminado, podendo ser liquidada, a qualquer tempo, por deliberação da Assembleia de Cotistas em conformidade com o disposto no Regulamento e neste Anexo Descritivo. Cada emissão de Cotas, contudo, terá o prazo de duração previsto no respectivo Apêndice. 4. DAS SUBCLASSES, EMISSÃO, SUBSCRIÇÃO, INTEGRALIZAÇÃO, DISTRIBUIÇÃO DE RESULTADOS, AMORTIZAÇÃO, RESGATE E TRANSFERÊNCIA DAS COTAS 4.1. A Classe se divide nas seguintes Subclasses: (i) Cotas Seniores; (ii) Cotas Subordinadas Mezanino 1; (ii) Cotas Subordinadas Mezanino 2; e (iv) Cotas Subordinadas Júnior. 4.2. As Cotas Seniores são aquelas que não se subordinam às Cotas Subordinadas para efeito de amortização, resgate e distribuição dos rendimentos da carteira da Classe, nos termos do presente Regulamento e conforme particularidades descritas nos Apêndices. 4.3. As"
     }
    ],
    "legacy": {
@@ -750,14 +841,14 @@
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
      "page": 35,
-     "clause": "cl. 3.1",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "O 2.1. A Classe é exclusivamente destinada a Investidores Profissionais. 3. DO PRAZO DE DURAÇÃO DA CLASSE 3.1. A Classe terá prazo de duração indeterminado, podendo ser liquidada, a qualquer tempo, por deliberação da Assembleia de Cotistas em conformidade com o disposto no Regulamento e neste Anexo Descritivo. Cada emissão de Cotas, contudo, terá o prazo de duração previsto no respectivo Apêndice. 4. DAS SUBCLASSES, EMISSÃO, SUBSCRIÇÃO, INTEGRALIZAÇÃO, DISTRIBUIÇÃO DE RESULTADOS, AMORTIZAÇÃO, RESGATE E TRANSFERÊNCIA DAS COTAS 4.1. A Classe se divide nas seguintes Subclasses: (i) Cotas Seniores; (ii) Cotas Subordinadas Mezanino 1; (ii) Cotas Subordinadas Mezanino 2; e (iv) Cotas Subordinadas Júnior. 4.2. As Cotas Seniores são aquelas que não se subordinam às Cotas Subordinadas para efeito de amortização, resgate e distribuição dos rendimentos da carteira da Classe, nos termos do presente Regulamento e conforme particularidades descritas nos Apêndices. 4.3."
+     "clause": "cl. 2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "PÚBLICO-ALVO 2.1. A Classe é exclusivamente destinada a Investidores Profissionais. 3. DO PRAZO DE DURAÇÃO DA CLASSE 3.1. A Classe terá prazo de duração indeterminado, podendo ser liquidada, a qualquer tempo, por deliberação da Assembleia de Cotistas em conformidade com o disposto no Regulamento e neste Anexo Descritivo. Cada emissão de Cotas, contudo, terá o prazo de duração previsto no respectivo Apêndice. 4. DAS SUBCLASSES, EMISSÃO, SUBSCRIÇÃO, INTEGRALIZAÇÃO, DISTRIBUIÇÃO DE RESULTADOS, AMORTIZAÇÃO, RESGATE E TRANSFERÊNCIA DAS COTAS 4.1. A Classe se divide nas seguintes Subclasses: (i) Cotas Seniores; (ii) Cotas Subordinadas Mezanino 1; (ii) Cotas Subordinadas Mezanino 2; e (iv) Cotas Subordinadas Júnior. 4.2. As Cotas Seniores são aquelas que não se subordinam às Cotas Subordinadas para efeito de amortização, resgate e distribuição dos rendimentos da carteira da Classe, nos termos do presente Regulamento e conforme particularidades descritas nos Apêndices. 4.3. As"
     }
    ],
    "legacy": {
@@ -766,32 +857,43 @@
    }
   },
   "agro_backing": {
-   "display": "Vendas de insumos e produtos da Ponto Rural a clientes do agro",
+   "display": "Títulos das cadeias agroindustriais, da Ponto Rural e de seus clientes",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
    "sources": [
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
-     "page": 4,
+     "date": "15/10/2026",
+     "page": 6,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e as Empresas do Grupo Econômico da Ponto Rural, quando mencionadas em conjunto. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Clas"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "significa (a) os direitos creditórios decorrentes de um Título e que sejam transferidos por um Cedente ao Fundo; e (b) os Direitos Creditórios Ponto Rural representados por Títulos emitidos pela Ponto Rural diretamente em favor da Classe; em ambos os casos, vinculados às cadeias produtivas agroindustriais. “Direitos Creditórios"
     },
     {
      "doc": "D1",
-     "document_id": "1028766",
+     "document_id": "1353035",
      "kind": "Regulamento",
      "title": "Regulamento",
-     "date": "05/11/2025",
+     "date": "15/10/2026",
+     "page": 4,
+     "clause": "",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "Carteira” significa a carteira de investimentos da Classe, composta por Ativos. “Cedente” significa a Ponto Rural e/ou as Empresas do Grupo Econômico da Ponto Rural, em conjunto ou isoladamente. “Classe” significa a CLASSE ÚNICA DO PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA, conforme características descritas no Anexo Descritivo. “CNPJ” significa o Cadastro Nacional da Pessoa Jurídica do Ministério da Fazenda. “Código Civil” significa a Lei n.º 10.406, de 10 de janeiro de 2002, conforme em vigor. “Código de Processo Civil” significa a Lei n.º 13.105, de 16 de março de 2015, conforme em vigor. “Condições de Aquisição” significa as condições de aquisição dos Direitos Creditórios prevista na Cláusula 9.2 do Anexo Descritivo, a serem verificados pela Gestora previamente a cada aquisição de Direitos Creditórios pelo Fundo e/ou pela Classe. “Conta da Classe” significa"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1353035",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "15/10/2026",
      "page": 6,
      "clause": "",
-     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1028766",
-     "excerpt": "Monitoramento, qual seja, 5º (quinto) Dia Útil de cada mês. “Devedores” significa os devedores dos Direitos Creditórios, os quais são clientes de uma das Cedentes. “Dia Útil” significa qualquer dia da semana, exceto sábados, domingos e feriados declarados nacionais ou dias em que não haja expediente da B3. “Direitos Creditórios” significa os direitos creditórios decorrentes de um Título e que sejam transferidos por um Cedente ao Fundo, vinculados às cadeias produtivas agroindustriais. “Disponibilidades” são, em conjunto: (a) recursos em caixa; (b) depósitos bancários à vista;"
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1353035",
+     "excerpt": "de Monitoramento, qual seja, 5º (quinto) Dia Útil de cada mês. “Devedores” significa os devedores dos Direitos Creditórios, os quais são clientes de uma das Cedentes ou, no caso dos Direitos Creditórios do Grupo, a Ponto Rural e/ou as Empresas do Grupo Econômico da Ponto Rural. “Dia Útil” significa qualquer dia da semana, exceto sábados, domingos e feriados declarados nacionais ou dias em que não haja expediente da B3. “Direitos Creditórios” significa (a) os direitos creditórios decorrentes de um Título e que sejam transferidos por um Cedente ao Fundo; e (b) os Direitos Creditórios Ponto Rural representados por Títulos emitidos pela Ponto Rural diretamente em favor da Classe; em ambos os casos, vinculados às cadeias produtivas agroindustriais. “Direitos Creditórios"
     }
    ],
    "legacy": {
@@ -808,7 +910,7 @@
    "sources": []
   }
  },
- "leitura": "Recebíveis agro do grupo Ponto Rural com 50% de subordinação e limites por rating (A ≤ 3,5% do PL).",
+ "leitura": "Recebíveis agro da Ponto Rural com 50% de subordinação; créditos do próprio grupo ficam fora dos limites por rating.",
  "lookthrough": [],
  "validation": {
   "approved": true,

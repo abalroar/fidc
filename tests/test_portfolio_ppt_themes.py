@@ -300,6 +300,20 @@ def _sheet_item(cnpj):
                            rdb_source=None, validations=(), issuances=())
 
 
+def test_fund_outside_the_monthly_report_shows_the_reviewed_minimum():
+    # A FIAGRO is in the portfolio and in the reading, not in the monthly report of FIDCs.
+    kwargs = _inputs(months=13, funds=2)
+    outside = "99888777000166"
+    raw = "5.1. O Índice de Subordinação será a relação mínima entre as cotas subordinadas e o patrimônio líquido. " * 3
+    item = SimpleNamespace(**{**vars(_sheet_item(outside)), "name": "Fiagro Beta", "minimum_subordination": raw})
+    kwargs["analytical_data"] = (*(_sheet_item(fund.cnpj) for fund in kwargs["funds"]), item)
+    kwargs["subordination_minimums"] = {outside: "Sênior: 50% · subord./PL"}
+    frames = [block.frame for page in _spec(kwargs).slides for block in page.blocks
+              if str(getattr(block, "title", "")).startswith("Ficha dos fundos")]
+    sheet = pd.concat(frames).set_index("Fundo")["Subordinação mínima"]
+    assert [value for name, value in sheet.items() if "Beta" in str(name)] == ["Sênior: 50% · subord./PL"]
+
+
 def test_snapshot_has_no_sparklines_and_sits_beside_the_fund_sheet():
     kwargs = _inputs(months=13)
     kwargs["analytical_data"] = (_sheet_item(kwargs["funds"][0].cnpj),)
