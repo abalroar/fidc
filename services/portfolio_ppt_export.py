@@ -60,7 +60,7 @@ def build_portfolio_pptx_bytes(*, style: PortfolioPptStyle = DEFAULT_STYLE,
         if dates:
             spec = replace(spec, metadata=(*spec.metadata, ". ".join(dates) + "."))
     if export_warnings:
-        spec = replace(spec, metadata=(*spec.metadata, "Cobertura parcial. Partes indisponíveis identificadas em Referências e cobertura."))
+        spec = replace(spec, metadata=(*spec.metadata, "Cobertura parcial. Partes indisponíveis identificadas no fim do deck."))
     return render_portfolio_deck(spec, style=style, section_dividers=section_dividers)
 
 
@@ -1554,7 +1554,7 @@ def _document_subject(placed) -> str:
         "Ficha dos fundos": "Perfil dos fundos",
         "Regulamentos por fundo": "Regulamentos", "Condições dos regulamentos": "Regulamentos",
         "Documentos e pares": "Comparação com pares", "Comparativo da cesta": "Comparação entre fundos",
-        "Documentos": "Condições contratuais",
+        "Documentos": "Condições contratuais", "Condições do regulamento": "Regulamento", "Observações": "",
     }
     topics = []
     for item in placed:
@@ -1752,8 +1752,9 @@ def _place_credit_summary(groups, style):
                       for i in head["items"][1:]]
             candidate = [top, *summary, *bottom]
     if len(_pack(candidate, style)) != 1:
-        # Both panels are in use. Attach short observations to the reading
-        # line only when that line can show *all* of them, including caveats.
+        # Both panels are in use. The reading takes one line of observations,
+        # in the order of the themes; ageing and roll rates have their tables
+        # in the appendix, and everything stays in the notes.
         first = head["items"][0].page
         if any(i.page is not first for i in head["items"]):
             return groups
@@ -1764,8 +1765,11 @@ def _place_credit_summary(groups, style):
             lines.append(text if text.startswith(label) else f"{title} · {text}")
         reading = (*first.reading, *lines)
         caveats = tuple(dict.fromkeys((*first.caveat, *caveats)))
-        words = " ".join(" ".join((*caveats, *reading)).split())
-        if _measured_lines(words, style.content_width * .985, style.reading_size) > READING_LINES:
+        def lines_of(texts):
+            return _measured_lines(" ".join(" ".join((*caveats, *texts)).split()), style.content_width * .985, style.reading_size)
+        while len(reading) > len(first.reading) and lines_of(reading) > max(1, lines_of(first.reading)):
+            reading = reading[:-1]
+        if lines_of(reading) > READING_LINES:
             return groups
         updated = replace(first, notes=(*first.notes, *notes), reading=(" ".join(" ".join(reading).split()),), caveat=caveats)
         candidate = [replace(i, page=updated) for i in head["items"]]

@@ -4,9 +4,11 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
+from services.portfolio_data_quality import DataIssue
 from services.portfolio_ppt_content import (
     ChartBlock, ChartSeries, TableBlock, _classes_against_total, _deck_units, _documented_part, _months_counted, _prune_empty,
-    _fold_peers, _Row, _short_citation, _short_cohorts, _snapshot, _undocumented_series, _with_partial_windows, _without_unavailable,
+    _BASKET_TERMS, _ESSENTIAL_TERMS, _essential_terms, _fold_peers, _high_cohorts, _minimum_share, _Row, _securities_instead, _total_arrears,
+    _short_citation, _short_cohorts, _snapshot, _undocumented_series, _with_partial_windows, _without_unavailable,
 )
 
 FNET = "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id="
@@ -212,3 +214,61 @@ def test_excluded_returns_are_counted_once_and_closed_series_are_not():
     assert 14.2 in shown.frame["No ano (%)"].tolist() and "N/D*" not in shown.frame["No ano (%)"].tolist()
     assert "Sênior · Série 2" in shown.notes[-1]
     assert _without_unavailable(block(["N/D*", "N/D*", 14.2]))[1] == ""
+
+
+def test_documentary_terms_join_minimum_observed_and_margin_without_peers():
+    frame = pd.DataFrame([["Tipo de fundo", "Outros"], ["Limite por devedor", "20% do PL · pares: mediana 10% (1%–20%), n=4"],
+                          ["Limite por sacado", "20% do PL"], ["Alocação mínima em DC", "≥ 67%"], ["↳ Observado no informe de 11/2026", "80,0%"],
+                          ["↳ Folga sobre o mínimo", "+13,0 p.p."], ["Subordinação mínima da sênior", "30%"],
+                          ["↳ Observado no informe de 11/2026", "classe única"], ["Reserva de caixa", "Não localizado"]], columns=["Critério", "Alfa"])
+    short = _essential_terms(frame, _ESSENTIAL_TERMS)
+    assert short.to_numpy().tolist() == [["Limite por devedor", "20% do PL"], ["Alocação mínima em DC", "≥ 67% · observado 80,0% (folga +13,0 p.p.)"],
+                                         ["Subordinação mínima da sênior", "30% · classe única no informe"]]
+
+
+def test_basket_terms_drop_what_most_funds_do_not_have_but_keep_subordination():
+    frame = pd.DataFrame([["Revolvência", "3 anos", "Não localizado", "Não localizado"], ["Subordinação mínima da mezanino", "10%", None, None],
+                          ["Limite por devedor", "5%", "10%", None]], columns=["Critério", "A", "B", "C"])
+    assert _essential_terms(frame, _BASKET_TERMS)["Critério"].tolist() == ["Limite por devedor", "Subordinação mínima da mezanino"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Sênior: 20% · subord./PL; Mezanino: 5% · jr/PL", "20%"), ("Sênior: PL/sênior ≥ 125%", "PL/sênior ≥ 125%"),
+    ("Sênior: 25%, subindo a 35% conforme a júnior · subord./PL", "Ver notas"),
+    ("sem percentual no regulamento vigente", "Sem percentual"), (None, "N/D"), ("Mezanino: 5%", "—")])
+def test_senior_minimum_in_one_line_is_never_a_cut_condition(text, expected):
+    assert _minimum_share(text) == expected
+
+
+def _vintages(bases, arrears):
+    months = pd.date_range("2026-01-01", periods=len(bases), freq="MS")
+    return pd.DataFrame([{"cohort_dt": month, "mes_ciclo": "M1", "valor_pct": late / base * 100, "numerador": late, "denominador": base}
+                         for month, base, late in zip(months, bases, arrears, strict=True)])
+
+
+def test_vintages_above_100_say_which_base_they_use():
+    assert _high_cohorts(_vintages([5e6, 5e6], [1e6, 1e6])) == ""
+    small = _high_cohorts(_vintages([5e6, 14_431.0, 5e6], [1e6, 74_102.0, 1e6]))
+    assert "safra fev/26, com base de R$ 14 mil ante mediana de R$ 5,0 mm nas demais" in small
+    late = _high_cohorts(_vintages([5e6, 5e6, 5e6], [1e6, 9e6, 1e6]))
+    assert "com atraso de R$ 9,0 mm em M1 sobre base de R$ 5,0 mm" in late
+    assert _high_cohorts(_vintages([1e6] * 5, [2e6] * 5)).startswith("Taxas acima de 100% em 5 de 5 safras")
+
+
+def test_total_arrears_replace_the_ages_only_when_most_months_have_one_bucket():
+    base = pd.DataFrame({"competencia": ["01/2026", "02/2026", "03/2026"], "carteira_bruta": [100., 200., 400.],
+                         "prazo_vencidos": [10., 40., 100.], "pdd_total": [5., 10., 80.]})
+    one = [DataIssue("faixas", "", month, "até 30 dias") for month in ("jan/26", "fev/26")]
+    charts = _total_arrears(base, one)
+    assert [chart.series[0].values for chart in charts] == [(10., 20., 25.), (5., 5., 20.)]
+    assert _total_arrears(base, one[:1]) == []
+    assert _total_arrears(base, [*one, DataIssue("faixas", "", "mar/26")]) == []
+
+
+def test_securities_are_shown_when_the_report_has_no_receivables():
+    months = ["01/2026", "02/2026", "03/2026"]
+    base = pd.DataFrame({"competencia": months, "carteira_bruta": [0., 0., 0.], "pl_total": [90., 95., 100.]})
+    assets = SimpleNamespace(asset_history_df=pd.DataFrame({"competencia": months, "valores_mobiliarios": [80., 90., 99.]}))
+    assert _securities_instead(base, assets) == {"jan/26": 80., "fev/26": 90., "mar/26": 99.}
+    assert _securities_instead(base.assign(carteira_bruta=[0., 0., 5.]), assets) == {}
+    assert _securities_instead(base.assign(pl_total=[90., 95., 500.]), assets) == {}
