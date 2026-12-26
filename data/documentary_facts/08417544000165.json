@@ -3,7 +3,7 @@
  "cnpj": "08417544000165",
  "name": "CRÉDITO UNIVERSITÁRIO FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS - RESPONSABILIDADE LIMITADA;",
  "fund_type": "Educacional",
- "reviewed_at": "2026-12-25T21:43:45Z",
+ "reviewed_at": "2026-12-26T02:18:14Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -276,7 +276,7 @@
    }
   },
   "sub_senior": {
-   "display": "Razão de garantia base de 100%, com limiares de 102% e 101%",
+   "display": "PL/sênior ≥ 105%",
    "status": "confirmed",
    "unit": "pct",
    "reason": "",
@@ -287,13 +287,14 @@
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "09/06/2026",
-     "page": 76,
-     "clause": "Anexo A",
+     "page": 140,
+     "clause": "Anexo I",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1356835",
-     "excerpt": "6 (seis) Datas de Pagamento consecutivas. 9.6.6 Os parâmetros Razão de Garantia Base, Razão de Garantia Limiar de Desalavancagem, Razão de Garantia Limiar de Realavancagem e Razão de Garantia Limiar de Amortização Extraordinária tem seus valores definidos conforme a tabela abaixo: 76 Confidencial Docusign Envelope ID: 84255AED-6CE9-8EC9-8152-4863C47D28AC Razão de Garantia Base: 100% (cem por cento) Razão de Garantia Limiar de 100% (cem por cento) Desalavancagem: Razão de Garantia Limiar de 102% (cento e dois por cento) Realavancagem: Razão de Garantia Limiar de 101% (cento e um por cento) Amortização Extraordinária"
+     "excerpt": "o do valor das Cotas Seniores em circulação, equivalente a 105% (cento e cinco por cento) “Remuneração” Valor calculado de acordo com o item 7.8 do Anexo Descritivo em relação a cada série de Cotas Seniores, Cotas Subordinadas Mezanino e Cotas Subordinadas Mezanino Potenciais, conforme o caso “Reserva de Amortização” Valor calculado pela Gestora de acordo com o item 8.7 do Anexo Descritivo “Reserva de Despesas e Encargos” Valor calculado pela Gestora de acordo com o item 8.8 do Anexo Descritivo 140 Confidencial Docusi"
     }
    ],
-   "basis": "cobertura",
+   "basis": "PL/sr",
+   "value": 105.0,
    "legacy": {
     "value": "",
     "decision": "new"
@@ -676,7 +677,7 @@
    }
   }
  },
- "leitura": "Crédito estudantil da Pravaler com devedor ≤ 0,5% do PL; razão de garantia base de 100%.",
+ "leitura": "Crédito estudantil da Pravaler com devedor ≤ 0,5% do PL; PL de ao menos 105% das cotas seniores.",
  "lookthrough": [],
  "validation": {
   "approved": true,

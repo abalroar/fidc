@@ -30,7 +30,19 @@ Nenhum passo usa modelo de linguagem. Uma pessoa lê os trechos, escreve respost
    collateral: —
    ```
 
-   Escreva `Não prevista` quando o regulamento não prevê, `n/d` quando o texto não permite concluir e `—` quando a pergunta não se aplica. Respostas curtas cabem na célula do slide. Para um trecho que o dossiê não trouxe, use `python scripts/documentary_facts_tool.py search <cnpj> "termo"` e cite o texto exato.
+   Regras que o script cobra:
+
+   - Cada resposta tem até 90 caracteres e não copia oito palavras seguidas do regulamento. A linha `leitura:` tem até 140 e só usa números que estão nas respostas.
+   - Escreva `Não prevista` quando o regulamento não prevê, `n/d` quando o texto não permite concluir e `—` quando a pergunta não se aplica. Nos três casos, ponha o motivo depois da última barra. Se havia resposta publicada e ela vira `n/d`, acrescente `| why=motivo`.
+   - Fundo sem regulamento público fica sem arquivo. Não preencha por suposição.
+   - `sub_senior` e `sub_mezz` pedem a base da conta: `basis=mez+jr/PL`, `basis=jr/PL` ou `basis=PL/sr` (PL sobre cotas sênior).
+
+   Para um trecho que o dossiê não trouxe, use `python scripts/documentary_facts_tool.py search <cnpj> "termo"` e cite o texto exato em uma linha própria. O trecho guardado começa ali e segue por cerca de 1.100 caracteres; se o número está mais adiante, faça outra citação.
+
+   ```text
+   q1: D1 "deverá corresponder a, no mínimo, 60%"
+   sub_senior: 60% · (mez.+jr.)/PL | q1 | basis=mez+jr/PL
+   ```
 
 5. **Valide e publique.**
 
@@ -39,3 +51,20 @@ Nenhum passo usa modelo de linguagem. Uma pessoa lê os trechos, escreve respost
    ```
 
    O script lista o que falta corrigir e só grava `data/documentary_facts/<cnpj>.json` quando não há pendência. A página Documentos e o PowerPoint passam a usar o arquivo novo sem outra alteração.
+
+## Quando sai uma versão nova
+
+Faça os passos 1 e 2 e, no lugar do dossiê, compare a versão nova com a lida:
+
+```bash
+python scripts/documentary_facts_tool.py update <cnpj> --out respostas.txt > relatorio.txt
+```
+
+O arquivo de respostas já vem preenchido onde o trecho não mudou. Onde mudou, a resposta antiga vem comentada:
+
+- Se ela continua valendo, apague o `#` e a linha vazia do mesmo campo.
+- Se não vale mais, escreva a nova na linha vazia, com o trecho.
+
+O relatório mostra, para cada mudança, o texto de antes e o de agora. No fim, lista o que a versão nova acrescentou. Leia essa lista: uma regra nova não aparece nas respostas antigas. Confira também se a linha `leitura:` ainda descreve o fundo. Depois rode o `compile` do passo 5.
+
+Uma ata ou alteração de poucas páginas costuma ser registrada no mesmo dia do regulamento completo. O script traz as duas. Responda pelo texto completo e use a ata só para o que ela acrescenta, como as condições de uma série nova.

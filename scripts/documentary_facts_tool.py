@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 
 from services.documentary_facts_catalog import MODULE_TYPES, ROW_BY_ID, ROWS, FUND_TYPES, row_applies  # noqa: E402
 from services.documentary_facts_sources import (  # noqa: E402
-    Document, clause_at, current_documents, digits, documents, fold, legacy_answers, parse_legacy_source,
+    NOTICE_PAGES, Document, clause_at, current_documents, digits, documents, fold, legacy_answers, parse_legacy_source,
 )
 from services.documentary_facts_update import Tokens, new_runs, relocate  # noqa: E402
 from services.documentary_facts_validation import check_answer, numbers_in  # noqa: E402
@@ -521,9 +521,6 @@ def compile_facts(cnpj: str, facts_path: Path, work: Path, reader: str = "") -> 
 
 
 # Update -----------------------------------------------------------------------
-
-NOTICE_PAGES = 6  # a shorter "regulation" is an act that amends it, not the full text
-
 
 def _answer_line(row_id: str, fact: dict, refs: list[str]) -> str:
     parts = [fact["display"]]
