@@ -3,7 +3,7 @@
  "cnpj": "29226654000110",
  "name": "INVESTCRED FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
  "fund_type": "Crédito pessoal",
- "reviewed_at": "2026-12-26T04:17:57Z",
+ "reviewed_at": "2026-12-26T04:29:01Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -204,15 +204,38 @@
    }
   },
   "eligibility": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "CCB não vencida nem inadimplente na compra; prazo de até 36 meses",
+   "status": "confirmed",
    "unit": "list",
-   "reason": "Lista de critérios iniciada na cláusula 4.1; itens não localizados no texto extraído",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 41,
+     "clause": "Anexo, cl. 4.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "ser representados por CCBs colocadas à disposição pelas Instituições Financeiras Conveniadas para o endosso; (ii) os Direitos Creditórios não poderão estar vencidos e/ou inadimplentes no momento da aquisição pela Classe Única; (iii) os Direitos Creditórios terão prazo de vencimento máximo de 36 (trinta e seis) meses e deverão ter vencimento anterior ao término do prazo de duração da Classe Única; (iv) sejam representados em moeda corrente nacional; e (v) a natureza ou característica essencial dos Direitos Creditórios deverá permitir o seu registro contábil, de acordo com os procedimentos operacionais e contábeis praticados pela Administradora. 4.1.1. Na hipótese de os Direitos Creditórios Elegíveis deixarem de observar quaisquer dos Critérios de Elegibilidade acima descritos após a sua respectiva aquisição pela Classe Única, não haverá, por parte dos Cotistas, direito de regresso contra a Administradora, a Gestora, o Custodiante e/ou o Endossante, salvo na existência de comprovada má-fé ou dolo das partes e observado o disposto no Contrato de Endosso e respectivos Termos de Endosso. 4.2."
+    },
+    {
+     "doc": "D1",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 41,
+     "clause": "Anexo, cl. 4.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "ireitos Creditórios não poderão estar vencidos e/ou inadimplentes no momento da aquisição pela Classe Única; (iii) os Direitos Creditórios terão prazo de vencimento máximo de 36 (trinta e seis) meses e deverão ter vencimento anterior ao término do prazo de duração da Classe Única; (iv) sejam representados em moeda corrente nacional; e (v) a natureza ou característica essencial dos Direitos Creditórios deverá permitir o seu registro contábil, de acordo com os procedimentos operacionais e contábeis praticados pela Administradora. 4.1.1. Na hipótese de os Direitos Creditórios Elegíveis deixarem de observar quaisquer dos Critérios de Elegibilidade acima descritos após a sua respectiva aquisição pela Classe Única, não haverá, por parte dos Cotistas, direito de regresso contra a Administradora, a Gestora, o Custodiante e/ou o Endossante, salvo na existência de comprovada má-fé ou dolo das partes e observado o disposto no Contrato de Endosso e respectivos Termos de Endosso. 4.2."
+    }
+   ],
    "legacy": {
     "value": "CCB em reais, sem atraso na aquisição, prazo até 36 meses e anterior ao término da classe; apta a registro/custódia.",
-    "decision": "regression",
-    "why": "A leitura anterior (36 meses, sem atraso) não tem trecho localizável"
+    "decision": "kept",
+    "why": ""
    }
   },
   "debtor_limit": {
@@ -253,15 +276,27 @@
    }
   },
   "term_max": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "36 meses",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Prazo máximo da CCB não localizado no texto extraído",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 41,
+     "clause": "Anexo, cl. 4.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "ireitos Creditórios não poderão estar vencidos e/ou inadimplentes no momento da aquisição pela Classe Única; (iii) os Direitos Creditórios terão prazo de vencimento máximo de 36 (trinta e seis) meses e deverão ter vencimento anterior ao término do prazo de duração da Classe Única; (iv) sejam representados em moeda corrente nacional; e (v) a natureza ou característica essencial dos Direitos Creditórios deverá permitir o seu registro contábil, de acordo com os procedimentos operacionais e contábeis praticados pela Administradora. 4.1.1. Na hipótese de os Direitos Creditórios Elegíveis deixarem de observar quaisquer dos Critérios de Elegibilidade acima descritos após a sua respectiva aquisição pela Classe Única, não haverá, por parte dos Cotistas, direito de regresso contra a Administradora, a Gestora, o Custodiante e/ou o Endossante, salvo na existência de comprovada má-fé ou dolo das partes e observado o disposto no Contrato de Endosso e respectivos Termos de Endosso. 4.2."
+    }
+   ],
    "legacy": {
     "value": "CCB em reais, sem atraso na aquisição, prazo até 36 meses e anterior ao término da classe; apta a registro/custódia.",
-    "decision": "regression",
-    "why": "A leitura anterior não tem trecho localizável"
+    "decision": "kept",
+    "why": ""
    }
   },
   "allocation": {
@@ -530,15 +565,27 @@
    }
   },
   "revolving": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Compra novos créditos após pagar as seniores; cessa em evento de liquidação",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Regra de revolvência não localizada no regulamento",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 64,
+     "clause": "Anexo, cl. 10.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "nforme o caso, se houver; (f) pagamento de resgate dos cotistas seniores dissidentes, conforme aplicável; (g) aquisição de Direitos Creditórios, observando-se a Política de Investimento, exceto na ocorrência de um Evento de Liquidação; (h) aquisição de Ativos Financeiros; (i) pagamento de resgate das Cotas Subordinadas. 10.1.1. O cálculo do valor a ser atribuído às Cotas Seniores, desde que o patrimônio da Classe Única o permita, buscará atingir rentabilidade alvo determinada no respectivo Suplemento das Cotas Seniores de cada série de Cotas Seniores (“Benchmark Sênior”) e será equivalente ao menor valor entre os descritos abaixo: a) o valor apurado conforme descrito no Suplemento da respectiva série; ou b) (1) na hipótese de existir apenas uma série em circulação, o resultado da divisão do Patrimônio Líquido pelo número de Cotas Seniores em circulação;"
+    }
+   ],
    "legacy": {
     "value": "Novas aquisições previstas no waterfall; suspensão por avaliação/liquidação; não há pool estático demonstrado.",
-    "decision": "regression",
-    "why": "A leitura anterior não tem trecho localizável"
+    "decision": "kept",
+    "why": ""
    }
   },
   "amortization": {
@@ -648,11 +695,27 @@
    }
   },
   "target_senior": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "DI + 2,50% a.a. (2ª e 3ª séries)",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Benchmark de cada série no suplemento; não localizado no acervo",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D5",
+     "document_id": "1023848",
+     "kind": "Ata",
+     "title": "AGE",
+     "date": "28/10/2025",
+     "page": 7,
+     "clause": "Suplemento",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023848",
+     "excerpt": "érie; h) Data de Resgate: 78 (setenta e oito) meses após a data de emissão; i) Benchmark Sênior: 2,50% (dois inteiros e cinquenta por cento) a.a., acrescidos da variação da Taxa DI; Corporativo | Interno j) Razão de Garantia: 307% (trezentos e sete por cento), calculada conforme definição do glossário e descrito no Anexo V do Regulamento; k) Índice de Cobertura Sênior: 2,07x (duas vezes e sete centésimos), o qual, para referência, é igual a R$310.500.000,00 (trezentos e dez milhões e quinhentos mil reais) de cotas subordinadas na Data de Emissão, calculado conforme definição do glossário e descrito no Anexo V do Regulamento; l) Datas de Amortização (cronograma de amortizações programadas): amortização mensal, sem carência em relação à parcela correspondente à remuneração das cotas, e com carência de 66 (sessenta e seis) meses em relação à parcela equivalente ao principal das cotas sênior, considerando a data da 1ª (primeira) integralização de Cotas Seniores da 2ª Série (“Principal”);"
+    }
+   ],
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "target_mezz": {
    "display": "—",
@@ -754,15 +817,27 @@
    }
   },
   "investors": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Investidores profissionais",
+   "status": "confirmed",
    "unit": "enum",
-   "reason": "Público-alvo definido no anexo da classe; não localizado",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "D1",
+     "document_id": "1023849",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "29/10/2025",
+     "page": 37,
+     "clause": "Anexo, cl. 2.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1023849",
+     "excerpt": "gida pelo Regulamento, pelo presente Anexo e respectivos Apêndices e Suplementos. PÚBLICO-ALVO 2.1. As Cotas Seniores e as Cotas Subordinadas emitidas pela Classe Única somente poderão ser subscritas e integralizadas por Investidores Profissionais. As Cotas Sêniores de cada série terão o público-alvo descrito em seu respectivo Suplemento. As Cotas Subordinadas serão subscritas e integralizadas exclusivamente por grupo de Cotistas vinculados por interesse único e indissociável, que seja Investidor Profissional e subscreva Termo de Adesão declarando ter pleno conhecimento dos riscos envolvidos na operação, inclusive da possibilidade de perda total do capital investido, e da ausência de classificação de risco das Cotas Subordinadas subscritas. POLÍTICA DE INVESTIMENTO E COMPOSIÇÃO DA CARTEIRA 3.1. O objetivo da Classe Única é proporcionar aos seus Cotistas a valorização de suas Cotas por meio da aplicação de seu Patrimônio Líquido na aquisição de: (i) Direitos Creditórios, formalizados pelos Documentos Comprobatórios, que atendam aos Critérios de Elegibilidade e às Condições de Endosso estabelecidos neste Regulamento;"
+    }
+   ],
    "legacy": {
     "value": "Classe fechada; séries têm prazos próprios nos suplementos; público profissional nos termos do regulamento.",
-    "decision": "regression",
-    "why": "A leitura anterior não tem trecho localizável"
+    "decision": "kept",
+    "why": ""
    }
   },
   "duration": {
