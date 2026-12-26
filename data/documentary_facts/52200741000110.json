@@ -3,8 +3,8 @@
  "cnpj": "52200741000110",
  "name": "NORDE FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
  "fund_type": "Duplicatas/multicedente",
- "reviewed_at": "2026-10-13T20:47:04Z",
- "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "reviewed_at": "2026-12-26T06:49:51Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão dos gatilhos por Codex",
  "documents": {
   "D1": {
    "document_id": "1078995",
@@ -318,7 +318,7 @@
    }
   },
   "eval_triggers": {
-   "display": "Rating rebaixado em 2 níveis; alocação < 67% por 10 dias, entre outros",
+   "display": "Queda de 2 níveis desde o rating inicial ou de 1 nível se já houve queda nos últimos 12m",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -330,7 +330,7 @@
      "title": "Regulamento",
      "date": "07/01/2026",
      "page": 75,
-     "clause": "Anexo I, cl. 9.23",
+     "clause": "Anexo I, cl. 10.1 (i)",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1078995",
      "excerpt": "artigo 334 do Código Civil. CAPÍTULO DÉCIMO – EVENTOS DE AVALIAÇÃO E LIQUIDAÇÃO DA CLASSE ÚNICA 10.1 Eventos de Avaliação. Qualquer dos seguintes eventos será considerado um Evento de Avaliação: (i) Rebaixamento da classificação de risco das Cotas em circulação em 02 (dois) níveis abaixo da classificação de risco originalmente atribuída ou 01 (um) nível abaixo da classificação de risco em vigor caso nos últimos 12 (doze) meses já tenha ocorrido um rebaixamento; (ii) Renúncia de qualquer prestador de serviços contratado para prestar serviços para o Fundo, desde que não substituído no prazo de 30 (trinta) Dias Úteis contados da renúncia; (iii) se, após 180 (cento e oitenta) dias após o início das operações da Classe, a Classe possuir parcela inferior a 67% (cinquenta por cento) de seu Patrimônio Líquido representada por Direitos Creditórios por 10 (dez) dias consecutivos;"
     },
@@ -605,7 +605,7 @@
    "sources": []
   }
  },
- "leitura": "Multicedente sem limite por cedente (até 100% do PL em um só) e sem percentual de subordinação no regulamento.",
+ "leitura": "O limite de alocação por 10 dias consecutivos após 180 dias diverge no texto da cláusula (67% e cinquenta por cento).",
  "lookthrough": [],
  "validation": {
   "approved": true,

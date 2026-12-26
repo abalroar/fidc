@@ -19,6 +19,7 @@ import pandas as pd
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.chart import XL_CHART_TYPE, XL_TICK_LABEL_POSITION, XL_TICK_MARK
 from pptx.enum.text import MSO_AUTO_SIZE, MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
@@ -144,7 +145,7 @@ def _rgb(value: str) -> RGBColor:
 
 def _text(slide, text: str, x: float, y: float, w: float, h: float, *, size: float,
           style: PortfolioPptStyle, bold: bool = False, color: str | None = None,
-          align=PP_ALIGN.LEFT, wrap: bool = True):
+          align=PP_ALIGN.LEFT, wrap: bool = True, font=None):
     shape = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(h))
     shape.name = "Texto" if not bold else "Título"
     frame = shape.text_frame
@@ -159,7 +160,7 @@ def _text(slide, text: str, x: float, y: float, w: float, h: float, *, size: flo
         paragraph.line_spacing = 1.05
         run = paragraph.add_run()
         run.text = line
-        run.font.name = style.font
+        run.font.name = font or style.font
         run.font.size = Pt(size)
         run.font.bold = bold
         run.font.color.rgb = _rgb(color or style.text)
@@ -192,12 +193,36 @@ def _measured_lines(text: str, width: float, size: float) -> int:
     return count
 
 
+def _snapshot_headline(spec):
+    """Only compare the current month, at the precision shown in the table."""
+    if spec.title != "Snapshot":
+        return ""
+    for block in spec.blocks:
+        if not getattr(block, "snapshot", False) or "Var. mensal" not in block.frame:
+            continue
+        rows = block.frame.set_index("Indicador")
+        for field, label, suffix in (("NPL > 90d ex-360", "NPL > 90d ex-360", " p.p."), ("PL total", "PL", "%")):
+            if field not in rows.index:
+                continue
+            value, delta = (str(rows.at[field, k]) for k in ("Valor", "Var. mensal"))
+            if (not re.fullmatch(r"-?[\d.]+,\d+" + re.escape(suffix), delta)
+                    or value.startswith(("N/", "<", ">")) or delta.lstrip("-") == "0,0" + suffix):
+                continue
+            verb = "caiu" if delta.startswith("-") else "subiu"
+            return f"{label} {verb} {delta.lstrip('-')} no mês, para {value}"
+    return ""
+
+
 def _header(prs, spec, style: PortfolioPptStyle):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = _rgb(style.white)
-    _text(slide, spec.title, style.margin, style.title_top, style.content_width, 34,
-          size=style.title_size, bold=True, color=style.ink, style=style)
+    headline = _snapshot_headline(spec)
+    _text(slide, spec.title, style.margin, style.title_top, 118 if headline else style.content_width, 28,
+          size=style.title_size, bold=True, color=style.ink, style=style, font=style.title_font)
+    if headline:
+        _text(slide, headline, style.margin + 120, style.title_top + 3, style.content_width - 120, 24,
+              size=14, bold=True, color=style.ink, style=style, align=PP_ALIGN.RIGHT, font=style.title_font)
     _text(slide, spec.context, style.margin, style.context_top, style.content_width, 34,
           size=style.context_size, color=style.muted, style=style)
     # Between the context and the content: what the data of this slide leave
@@ -215,9 +240,10 @@ def _header(prs, spec, style: PortfolioPptStyle):
               size=style.reading_size, color=style.text, style=style)
     source = str(spec.source or "CVM · Informe Mensal · Fundos.NET/B3")
     # The full source is retained in references and notes; this line is a reader aid.
-    footer = "Fonte: " + (source if len(source) <= 160 else "CVM e Fundos.NET/B3 · Documentos, datas e critérios nas notas deste slide.")
+    unique = " · ".join(dict.fromkeys(s.strip() for s in re.split(r" [·•] ", source) if s.strip()))
+    footer = "Fonte: " + (unique if len(unique) <= 150 else "CVM e Fundos.NET/B3 · Documentos, datas e critérios nas notas deste slide.")
     _text(slide, footer.replace("\n", " "), style.margin, style.footer_top,
-          style.content_width - 50, 14, size=style.footer_size, color=style.muted, style=style, wrap=False)
+          style.content_width - 50, 14, size=style.footer_size, color=style.muted, style=style, wrap=False, font=style.source_font)
     _slide_number(slide, style)
     notes = [spec.context, source, *sentences, *spec.notes]
     notes.extend(note for block in spec.blocks for note in getattr(block, "notes", ()))
@@ -259,7 +285,7 @@ def _cover(prs, spec, style):
     title_height = len(title_lines) * 39
     top = min(215, 300 - title_height)
     _text(slide, "\n".join(title_lines), style.margin, top, style.content_width,
-          title_height, size=34, bold=True, style=style)
+          title_height, size=34, bold=True, style=style, font=style.title_font)
     _text(slide, spec.context, style.margin, top + title_height + 12, style.content_width,
           60, size=16, color=style.muted, style=style)
     metadata = spec.metadata if isinstance(spec.metadata, (tuple, list)) else (spec.metadata,)
@@ -703,6 +729,19 @@ def _chart(slide, block, x, y, width, height, style, *, band=None, compact=False
             _text(slide, "\n".join(_lines("\n".join(said), width, 10)), x, y + (18 if compact else 24), width, notes_height,
                   size=10, color=style.muted, style=style)
         return
+    # Keep the native chart editable. The surrounding line sits inside the
+    # gap between panels and has the same physical corner radius at all sizes.
+    frame = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Pt(x - 5), Pt(y - 2),
+                                   Pt(width + 10), Pt(height + 4))
+    frame.name = "Quadro · " + block.title
+    # Some readers apply the theme's shadow even with an empty effectLst.
+    for preset in frame._element.xpath("./p:style"):
+        frame._element.remove(preset)
+    frame.adjustments[0] = min(.5, 7.2 / min(width + 10, height + 4))
+    frame.fill.background()
+    frame.shadow.inherit = False
+    frame.line.color.rgb = _rgb(style.frame)
+    frame.line.width = Pt(.75)
     if lines:
         # A note under the title (constant series, capped axis): the only
         # text box a chart may need.
@@ -1517,8 +1556,19 @@ def _draw_grid(prs, page, style):
         title = _numbered(page.title, count + 1, math.ceil(len(charts) / 12))
         slide = _header(prs, replace(page, title=title, blocks=tuple(group)), style)
         for index, block in enumerate(group):
-            x = style.margin + (index % columns) * (width + gap)
+            row_size = min(columns, len(group) - (index // columns) * columns)
+            x = style.margin + (index % columns + (columns - row_size) / 2) * (width + gap)
             y = style.content_top + (index // columns) * (height + BLOCK_GAP)
+            if block.axis_range and len(block.series) == 1 and not block.caption:
+                spec = block.series[0]
+                values = [v for v in spec.values if v is not None]
+                span = max(block.axis_range) - min(block.axis_range)
+                if values and 0 < max(values) - min(values) < .05 * span:
+                    # Keep the cross-fund scale and spell out the variation
+                    # that otherwise disappears against the larger funds.
+                    note = _flat_reading(spec, spec.values, block.categories)
+                    if _measured_lines(note, width - 8, 10) == 1:
+                        block = replace(block, caption=(note,))
             _chart(slide, block, x, y, width, height, style, compact=True)
         count += 1
     return count
@@ -1707,9 +1757,13 @@ def _place_credit_summary(groups, style):
     selected = [g for g in groups if g["label"] in credit]
     for group in selected:
         items = [i for i in group["items"] if i.block is not None]
+        if any(isinstance(i.block, TableBlock) and i.block.title.startswith("Cobertura") for i in items):
+            # Reunite notes folded into the header with the short history.
+            # Only commit this version if the two complete tables fit below.
+            items = [replace(i, group=group["title"]) for page in group["pages"] for i in _items(page, style)]
         comments = [i for i in items if isinstance(i.block, TextBlock)]
         tables = [i for i in items if isinstance(i.block, TableBlock)]
-        if (len(tables) != 1 or not tables[0].block.title.startswith("Safras")
+        if (len(tables) != 1 or not tables[0].block.title.startswith(("Safras", "Cobertura"))
                 or len(comments) not in range(2, 6) or len(items) != len(comments) + 1):
             continue
         # A short cohort has few observable diagonals. Group constant or
@@ -1752,11 +1806,26 @@ def _place_credit_summary(groups, style):
                       for i in head["items"][1:]]
             candidate = [top, *summary, *bottom]
     if len(_pack(candidate, style)) != 1:
+        def grouped_history():
+            # Snapshot already full. Keep a native, aligned summary on the
+            # credit page instead of one detached text box per indicator.
+            if len(records) < 2:
+                return groups
+            history = replace(block, compact=False)
+            body = replace(page, blocks=(history,), reading=tuple(dict.fromkeys(
+                r for i in records for r in i.page.reading)))
+            items = [replace(i, full=True, height=_measure(i.block, style.content_width, style, i.compact))
+                     for i in _items(body, style)]
+            if len(_pack(items, style)) != 1:
+                return groups
+            return [({**g, "items": items} if g is selected[0] else g) for g in groups
+                    if g["label"] not in credit or g is selected[0]]
+
         # Both panels are in use. Attach short observations to the reading
         # line only when that line can show *all* of them, including caveats.
         first = head["items"][0].page
         if any(i.page is not first for i in head["items"]):
-            return groups
+            return grouped_history()
         lines = []
         for row in rows:
             title, text = row.values()
@@ -1766,7 +1835,7 @@ def _place_credit_summary(groups, style):
         caveats = tuple(dict.fromkeys((*first.caveat, *caveats)))
         words = " ".join(" ".join((*caveats, *reading)).split())
         if _measured_lines(words, style.content_width * .985, style.reading_size) > READING_LINES:
-            return groups
+            return grouped_history()
         updated = replace(first, notes=(*first.notes, *notes), reading=(" ".join(" ".join(reading).split()),), caveat=caveats)
         candidate = [replace(i, page=updated) for i in head["items"]]
         # Across several snapshot pages, print the summary only on the first.

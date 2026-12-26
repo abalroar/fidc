@@ -1,6 +1,7 @@
 """Visual contract for the portfolio PowerPoint, expressed in points."""
 
 from dataclasses import dataclass
+import os
 
 
 @dataclass(frozen=True)
@@ -9,7 +10,7 @@ class PortfolioPptStyle:
     height: float = 540
     margin: float = 30
     title_top: float = 17
-    title_size: float = 20
+    title_size: float = 18
     context_top: float = 46
     reading_top: float = 68
     reading_size: float = 11
@@ -36,13 +37,20 @@ class PortfolioPptStyle:
     month_columns: int = 13
     gap: float = 24
     line_width: float = 1.6
+    frame: str = "BFBFBF"
+    title_font: str = ""
+    source_font: str = ""
 
     @property
     def content_width(self) -> float:
         return self.width - self.margin * 2
 
 
-DEFAULT_STYLE = PortfolioPptStyle()
+# A machine without the licensed faces can silently substitute a serif font.
+# Enable the family for the whole deck only when installed for its recipients.
+ITAU_STYLE = PortfolioPptStyle(font="Itau Display Pro", title_font="Itau Display Pro XBold",
+                               source_font="Itau Display Pro Light")
+DEFAULT_STYLE = ITAU_STYLE if os.environ.get("FIDC_PPT_ITAU") == "1" else PortfolioPptStyle()
 
 # These keys identify series, rather than their position in a particular chart.
 # Green and red belong to documented financial comparisons, never to series.

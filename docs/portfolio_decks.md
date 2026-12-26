@@ -21,6 +21,14 @@ python scripts/check_portfolio_decks.py outputs/lote --portfolios portfolios.jso
 - A conferência local reabre cada arquivo, verifica a proporção e os limites dos objetos e compara os pontos e as lacunas dos gráficos à planilha do próprio gráfico. Com `--portfolios`, exige todos os IDs do cadastro uma única vez. A revisão visual, a verificação da fonte financeira e a leitura das cláusulas são controles separados.
 - As apresentações têm notas e planilhas incorporadas. Mantenha os arquivos de trabalho, o cadastro local e os caches fora do Git e confira o perímetro antes de compartilhar.
 
+### Apresentação e conferência
+
+O padrão usa Calibri para manter a mesma família em computadores sem as fontes licenciadas. Com Itau Display Pro, XBold e Light instaladas nas máquinas de apresentação, defina `FIDC_PPT_ITAU=1` antes de iniciar o Streamlit ou o lote. O PPTX referencia as fontes e não inclui os arquivos tipográficos.
+
+O validador compara a ordem das categorias com a planilha incorporada e sinaliza gráficos inteiramente zerados. Uma série observada em zero pode acompanhar outras séries no mesmo gráfico. Uma página com histórico textual curto agrupa os indicadores em tabela quando os quadros do Snapshot já estão ocupados.
+
+O destaque mensal usa a posição atual e a variação na precisão da tabela. Com carteira ex-360 zerada, o resumo informa que a taxa de atraso não se aplica. O asterisco nos acumulados usa as competências de cada série e de cada janela. As notas identificam a origem dos valores excluídos. A ficha individual indica quando o regulamento consultado é posterior ao mês do informe.
+
 ### Reutilizar uma carga
 
 ```bash

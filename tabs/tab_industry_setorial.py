@@ -81,7 +81,7 @@ _CSS = """
 }
 .st-key-setorial .set-kpis div {padding:.63rem .92rem;border:1px solid #dedede;border-radius:.48rem;}
 .st-key-setorial .set-kpis dt {font-size:.85rem;font-weight:500;color:#404040;}
-.st-key-setorial .set-kpis dd {margin:0;font-size:1.55rem;line-height:1.5;font-weight:600;color:#171717;}
+.st-key-setorial .set-kpis dd {margin:0;font-size:clamp(1.12rem,1.65vw,1.55rem);line-height:1.5;font-weight:600;color:#171717;}
 .st-key-setorial .set-kpis small {display:block;font-size:.78rem;line-height:1.4;color:#595959;}
 .st-key-setorial_toolbar [data-testid="stDownloadButton"] button {min-height:2.2rem;}
 @media(max-width:1000px) {
@@ -240,9 +240,30 @@ def _overview(data):
         ("Ofertas primárias · registro", issues["cvm"], f"CVM · {window}"),
         ("Ofertas encerradas", issues["bulletin"], f"ANBIMA · {window}"),
     )
+    return _metrics((label, _billions(raw), source) for label, raw, source in metrics)
+
+
+def _billions(raw):
+    return f"R$ {fmt(raw / 1e9)} bi" if raw is not None else ND
+
+
+def _credit_overview(data):
+    """A participação é uma estimativa no mesmo mês da conciliação CVM e BCB."""
+    row = data["credit"][-1]
+    month = period(row["competencia"], stock=True)
+    receivables, total = row["fidc_receivables_brl"], row["securitization_brl"]
+    share = receivables / total if receivables is not None and total is not None and total > 0 else None
+    return _metrics((
+        ("Securitizações", _billions(total), f"BCB · {month}"),
+        ("Direitos dos FIDCs", _billions(receivables), f"CVM · Tabela I · {month}"),
+        ("Demais securitizações", _billions(row["other_securitization_brl"]), f"Por diferença · {month}"),
+        ("FIDCs / securitizações", fmt(share, "pct"), f"Estimativa · {month}"),
+    ))
+
+
+def _metrics(metrics):
     cells = []
-    for label, raw, source in metrics:
-        value = f"R$ {fmt(raw / 1e9)} bi" if raw is not None else ND
+    for label, value, source in metrics:
         cells.append(f"<div><dt>{escape(label)}</dt><dd>{escape(value)}</dd><small>{escape(source)}</small></div>")
     return '<dl class="set-kpis" aria-label="Indicadores dos FIDCs">' + "".join(cells) + "</dl>"
 
@@ -365,6 +386,8 @@ def render_tab_industry_study() -> None:
             _waiting(slots)
         if current == 1:
             st.html(_overview(data))
+        elif current == 2:
+            st.html(_credit_overview(data))
         _render(pages[current - 1])
         st.caption(f"Consulta em {br_date(data['as_of'])}")
         if not ready and _downloads(slots, pages, data):

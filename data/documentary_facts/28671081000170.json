@@ -3,8 +3,8 @@
  "cnpj": "28671081000170",
  "name": "HERCULES FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS MULTISSETORIAL",
  "fund_type": "Duplicatas/multicedente",
- "reviewed_at": "2026-12-25T21:20:35Z",
- "reader": "Leitura documental assistida (Claude), validada por fonte",
+ "reviewed_at": "2026-12-26T06:49:51Z",
+ "reader": "Leitura documental assistida (Claude), validada por fonte · Revisão dos gatilhos por Codex",
  "documents": {
   "D1": {
    "document_id": "1056036",
@@ -403,7 +403,7 @@
    }
   },
   "eval_triggers": {
-   "display": "Recompra no mês acima de 15% do PL; atraso de 30 a 60 dias acima de 10% do PL",
+   "display": "Recompra mensal > 15% do PL ou atraso de mais de 30 até 60 dias > 10% do PL por >15 dias",
    "status": "confirmed",
    "unit": "text",
    "reason": "",
@@ -417,7 +417,18 @@
      "page": 87,
      "clause": "Anexo IV, cl. 11",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
-     "excerpt": "ores na respectiva Data de Pagamento, observado o prazo de cura de 2 (dois) Dias Úteis; (v) cessaçao pela Consultora Especializada, a qualquer tempo e por qualquer motivo, da prestaçao dos serviços para o Fundo; (vi) Caso as recompras realizadas no mes ultrapassem o limite de 15% (quinze por cento) do PL do Fundo; 87 530b3cd1-3b3c-4ce5-8e4e-50ea71ad209f (vii) Caso, por mais de 15 (quinze) dias corridos consecutivos, os Direitos Creditorios vencidos ha mais de 30 (trinta) dias e ate 60 (sessenta) dias, em seus valores nominais, representem mais de 10% (dez) por cento do PL do Fundo, desde que nao tenha alienaçao fiduciaria de imovel deste credito vencido; ou (viii) Caso os investidores das Cotas da Subclasse Subordinada Junior nao sejam,majoritariamente, socios ou partes relacionadas da Consultora Especializada do Fundo. 11.1. Qualquer parte poderá notificar por escrito o Administrador, o Gestor e o Custodiante sobre a ocorrência de qualquer dos Eventos de Avaliação indicados no item 11 acima, que lhe chegar ao conhecimento."
+     "excerpt": "(vi) Caso as recompras realizadas no mes ultrapassem o limite de 15% (quinze por cento) do PL do Fundo;"
+    },
+    {
+     "doc": "D1",
+     "document_id": "1056036",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "08/12/2025",
+     "page": 88,
+     "clause": "Anexo IV, cl. 11 (vii)",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1056036",
+     "excerpt": "(vii) Caso, por mais de 15 (quinze) dias corridos consecutivos, os Direitos Creditorios vencidos ha mais de 30 (trinta) dias e ate 60 (sessenta) dias, em seus valores nominais, representem mais de 10% (dez) por cento do PL do Fundo, desde que nao tenha alienaçao fiduciaria de imovel deste credito vencido; ou"
     }
    ],
    "legacy": {
@@ -768,7 +779,7 @@
    }
   }
  },
- "leitura": "Multicedente com ao menos 50% do PL em duplicatas; subordinação de 50%, júnior de 30% e devedor até 15%.",
+ "leitura": "Multicedente com subordinação de 50%. O atraso exclui créditos com alienação fiduciária de imóvel e exige dias corridos consecutivos.",
  "lookthrough": [],
  "validation": {
   "approved": true,

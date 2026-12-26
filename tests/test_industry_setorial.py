@@ -540,6 +540,7 @@ def test_navigation_and_footnotes():
     assert "Indicadores dos FIDCs" in " ".join(x.proto.body for x in app.get("html"))
     nav.set_value(2).run()
     assert app.button_group(key="setorial_tema").value == 2
+    assert "FIDCs / securitizações" in " ".join(x.proto.body for x in app.get("html"))
     app.button_group(key="setorial_tema").set_value(5).run()
     view = " ".join(x.proto.body for x in app.get("html"))
     assert "critérios diferentes" in view and "Tipo 3" in view and "10%" in view
@@ -793,6 +794,18 @@ def test_dashboard_metrics_follow_their_own_reference_period(snapshot):
     snapshot["comparison"].update(cvm=0, bulletin=None)
     assert "<dd>R$ 0,0 bi</dd>" in ui._overview(snapshot)
     assert "<dd>N/D</dd>" in ui._overview(snapshot)
+
+
+def test_credit_metrics_never_mix_months_or_invent_a_zero_share(snapshot):
+    row = snapshot["credit"][-1]
+    row.update(fidc_receivables_brl=0, securitization_brl=1e9, other_securitization_brl=1e9)
+    metrics = ui._credit_overview(snapshot)
+    assert metrics.count(data.period(row["competencia"], stock=True)) == 4
+    assert "<dd>0,0%</dd>" in metrics
+    row.update(securitization_brl=0)
+    assert "<dd>N/D</dd>" in ui._credit_overview(snapshot)
+    row.update(fidc_receivables_brl=None, securitization_brl=1e9)
+    assert ui._credit_overview(snapshot).count("<dd>N/D</dd>") == 2
 
 
 def test_dashboard_keeps_both_windows_between_topics(snapshot):

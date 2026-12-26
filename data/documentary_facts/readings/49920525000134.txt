@@ -1,4 +1,6 @@
 # IS Green Solfácil III FIDC (Daycoval; Régia Capital; agente de cobrança Solfácil)
+q12: D1 "(xx) caso a Classe deixe de atender ao percentual mínimo de 80% (oitenta por cento) do Patrimônio Líquido a ser mantido em Direitos Creditórios."
+q13: D1 "(c) A partir da 1ª Data de Integralização de Cotas Seniores, o regime de amortização será a Amortização Pro Rata. Tal regime permanecerá em curso exceto se ocorrer um Evento de Desalavancagem. (d) Caso ocorra um Evento de Desalavancagem, o regime de amortização aplicável será a Amortização Sequencial. Tal regime permanecerá em curso até (i) a ocorrência de um Evento de Realavancagem, ou (ii) que todas as Cotas Seniores e Cotas Subordinadas Mezanino sejam resgatadas. (e) Configura um Evento de Desalavancagem, a ser verificado pela Administradora em cada Data de Verificação, caso existam Cotas Seniores ou Cotas Subordinadas, na hipótese em que os Índices de Atraso estejam desenquadrados e não forem regularizados em até 10 (dez) Dias Úteis."
 type: Energia solar
 q1: * "Significam todos os direitos creditórios originários de operações de “Direitos Financiamento Solar para aquisição de Sistemas Solares"
 q2: * "Financeira Parceira, formalizado por meio da emissão de uma CCB, para Solar” aquisição de Sistemas Solares"
@@ -27,10 +29,10 @@ sub_mezz: Mezanino A protegida por ≥ 10% (júnior + mezanino B) | q7 | basis=m
 sub_check: Diária, pela gestora | q6
 reserve: Reserva de despesas e encargos | o43
 pdd: n/d | Critério de provisão não localizado em trecho contínuo | why=Resposta anterior sem trecho localizável no regulamento vigente
-eval_triggers: Atraso do estoque acima de 12%; relatório não enviado, entre outros | o49,q9
+eval_triggers: Relatório de monitoramento em falta após 15 dias úteis ou direitos abaixo de 80% do PL | q9,q12
 liquidation: n/d | Lista de eventos de liquidação não localizada em trecho contínuo | why=Resposta anterior sem trecho localizável no regulamento vigente
 revolving: n/d | Revolvência não detalhada em trecho localizável | why=Resposta anterior sem trecho localizável no regulamento vigente
-amortization: Pro rata; sequencial após desalavancagem | o58
+amortization: Pro rata. Passa a sequencial se o atraso (estoque > 12%, p.ex.) não se regulariza em 10 DU | o58,q13,o49
 admin_fee: 0,04% a.a. do PL; mín. R$ 8 mil/mês | o62
 mgmt_fee: 0,20% a.a. do PL, com mínimo mensal | o65
 perf_fee: n/d | Regulamento não fixa taxa de performance

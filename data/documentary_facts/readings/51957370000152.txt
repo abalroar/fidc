@@ -29,7 +29,7 @@ sub_mezz: 5% · júnior/PL | o29 | basis=jr/PL | value=5
 sub_check: n/d | Periodicidade de apuração dos índices não localizada | why=Resposta anterior sem trecho localizável no regulamento vigente
 reserve: Reserva de caixa para despesas e reserva de liquidez | o40
 pdd: Manual de provisão para perdas da administradora | q5
-eval_triggers: Arrecadação abaixo de 93% ou atraso acima de 10%, entre outros | q13,q4
+eval_triggers: Arrecadação < 93% em 2 verificações nos últimos 12 meses ou atraso > 10% em uma data | q13,q4
 liquidation: n/d | Lista de eventos de liquidação não localizada em trecho contínuo | why=Resposta anterior sem trecho localizável no regulamento vigente
 revolving: n/d | Regulamento não trata de revolvência explicitamente
 amortization: Ordem: despesas, reservas, sênior, mezanino e júnior | o53
