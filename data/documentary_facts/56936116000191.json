@@ -3,7 +3,7 @@
  "cnpj": "56936116000191",
  "name": "FATOR TARKEN FIAGRO",
  "fund_type": "Agro/FIAGRO",
- "reviewed_at": "2026-10-14T01:07:23Z",
+ "reviewed_at": "2026-12-26T04:17:57Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -344,34 +344,89 @@
    }
   },
   "sub_senior": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "15% · subord./PL",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Índice de subordinação não localizado no regulamento vigente",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1326321",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 61,
+     "clause": "cl. 14.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "NDICE DE SUBORDINAÇÃO E PROCEDIMENTOS APLICÁVEIS NA HIPÓTESE DE INOBSERVÂNCIA DESSE ÍNDICE 14.1. O Índice de Subordinação Sênior será a relação mínima a ser observada entre o valor das Cotas Subordinadas e o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 15% (quinze por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas em circulação. 14.2. O Índice de Subordinação Mezanino será a relação mínima a ser observada entre o (a) valor das Cotas Subordinadas Júnior, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 3% (três por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Júnior em circulação. 14.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 14.5 abaixo. 14.4."
+    }
+   ],
+   "basis": "mez+jr/PL",
+   "value": 15.0,
    "legacy": {
     "value": "Total subordinadas ≥15%/PL; júnior ≥3%/PL; cura até 10 DU.",
-    "decision": "regression",
-    "why": "Resposta anterior vem de versão de 2025 do regulamento"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/09/2026, cl. 14.1"
    }
   },
   "sub_mezz": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "3% · júnior/PL",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Índice de subordinação não localizado no regulamento vigente",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1326321",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 61,
+     "clause": "cl. 14.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "o Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas em circulação. 14.2. O Índice de Subordinação Mezanino será a relação mínima a ser observada entre o (a) valor das Cotas Subordinadas Júnior, e (b) o Patrimônio Líquido da Classe. Isso significa que, no mínimo, 3% (três por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas Júnior em circulação. 14.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 14.5 abaixo. 14.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 14.3 acima. e09c5c0e-95f9-41df-afa9-069d7c3d2ebe 14.5."
+    }
+   ],
+   "basis": "jr/PL",
+   "value": 3.0,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "sub_check": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Diária, pela administradora; até 10 dias úteis para corrigir",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Índice de subordinação não localizado no regulamento vigente",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1326321",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 61,
+     "clause": "cl. 14.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "mônio Líquido da Classe deve ser representado por Cotas Subordinadas Júnior em circulação. 14.3. Os Índices de Subordinação deverão ser apurados em todo Dia Útil pela Administradora, devendo a apuração do cálculo ser informada à Gestora imediatamente e aos Cotistas mensalmente, ressalvada a hipótese de desenquadramento indicada na Cláusula 14.5 abaixo. 14.4. Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pela Administradora, juntamente com a informação a ser transmitida à Gestora em observância ao prazo disposto na Cláusula 14.3 acima. e09c5c0e-95f9-41df-afa9-069d7c3d2ebe 14.5. Caso os Índices de Subordinação não sejam reenquadrados em até 10 (dez) Dias Úteis da comunicação prevista na Cláusula 14.4 acima, será configurado um Evento de Avaliação. 15. DOS FATORES DE RISCO DA CLASSE 15.1. A Classe poderá realizar aplicações que coloquem em risco parte ou a totalidade de seu patrimônio."
+    },
+    {
+     "doc": "id1326321",
+     "document_id": "1326321",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/09/2026",
+     "page": 62,
+     "clause": "cl. 14.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1326321",
+     "excerpt": "ora em observância ao prazo disposto na Cláusula 14.3 acima. e09c5c0e-95f9-41df-afa9-069d7c3d2ebe 14.5. Caso os Índices de Subordinação não sejam reenquadrados em até 10 (dez) Dias Úteis da comunicação prevista na Cláusula 14.4 acima, será configurado um Evento de Avaliação. 15. DOS FATORES DE RISCO DA CLASSE 15.1. A Classe poderá realizar aplicações que coloquem em risco parte ou a totalidade de seu patrimônio. A Carteira da Classe e, por consequência, seu patrimônio estão sujeitos a riscos diversos, dentre os quais, exemplificativamente, os analisados abaixo. Antes de adquirir as Cotas, todo investidor deve ler cuidadosamente os fatores de risco abaixo descritos, responsabilizando-se integralmente pelo seu investimento. 15.2. Riscos de Mercado 15.2.1."
+    }
+   ],
    "legacy": {
     "value": "Total subordinadas ≥15%/PL; júnior ≥3%/PL; cura até 10 DU.",
-    "decision": "regression",
-    "why": "Resposta anterior vem de versão de 2025 do regulamento"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/09/2026, cl. 14.3"
    }
   },
   "reserve": {

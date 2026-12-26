@@ -3,7 +3,7 @@
  "cnpj": "65836995000170",
  "name": "PNEUCASH II FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS DE CLASSE ÚNICA FECHADA RESP LIMITADA",
  "fund_type": "Duplicatas/multicedente",
- "reviewed_at": "2026-12-25T21:30:33Z",
+ "reviewed_at": "2026-12-26T04:17:57Z",
  "reader": "Leitura documental assistida (Claude), validada por fonte",
  "documents": {
   "D1": {
@@ -281,58 +281,135 @@
    }
   },
   "quota_structure": {
-   "display": "Sênior / Mezanino A / Mezanino B / Subordinada júnior",
+   "display": "Sênior / Mezanino A, B e C / Subordinada júnior",
    "status": "confirmed",
    "unit": "enum",
    "reason": "",
    "sources": [
     {
-     "doc": "D1",
+     "doc": "id1357974",
      "document_id": "1357974",
      "kind": "Regulamento",
      "title": "Regulamento",
      "date": "22/10/2026",
-     "page": 59,
-     "clause": "Anexo, cl. 8.1",
+     "page": 25,
+     "clause": "cl. 7.2",
      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
-     "excerpt": "Creditório somente ocorrerá caso os Índices de Subordinação estejam enquadrados; (vii) deverão se enquadrar nos limites de concentração de até 1% (um por cento) do Patrimônio Líquido por Grupo Econômico dos Devedores; (viii) a data de vencimento dos Direitos Creditórios deverá ser de até 15 (quinze) dias anterior da data de Resgate da série de Cotas Seniores mais longa; (ix) o prazo médio máximo da carteira de Direitos Creditórios cedidos, pró forma, deverá ser, no máximo, de 120 (cento e vinte) dias contados da Data de Aquisição e Pagamento, salvo Direitos Creditórios que representem até 5,00% (cinco inteiros por cento) do Patrimônio Líquido do Fundo, os quais deverão ter prazo máximo de até 300 (trezentos) dias contados da Data de Aquisição e Pagamento; e"
+     "excerpt": "ponsabilidades dos Cotistas e o regime da Classe, estão definidas neste Regulamento e no Anexo Descritivo. 7.2 A Classe será dividida em Subclasses de Cotas Seniores, Cotas Subordinadas Mezanino A, Cotas Subordinadas Mezanino B, Cotas Subordinadas Mezanino C e/ou Cotas Subordinadas Juniores, conforme disposto no Anexo Descritivo da Classe e nos respectivos Apêndices, se for o caso. 7.3 As Cotas Seniores e Cotas Subordinadas Juniores somente serão emitidas em uma única subclasse para cada tipo, sem prejuízo da possibilidade de emissão de diferentes subclasses de Cotas Subordinadas Mezanino. 7.4 As Cotas correspondem a frações ideais do patrimônio da Classe e somente serão integralmente amortizadas em virtude do término dos respectivos prazos de duração da Classe ou em virtude da liquidação antecipada da Classe. 8 DO PRAZO DE DURAÇÃO 8.1 O funcionamento do Fundo terá início na primeira Data de Subscrição Inicial."
     }
    ],
    "legacy": {
     "value": "Sênior 20%; mezanino A 14, 67%; B 9, 34%; C 1, 34%, com excesso de spread na fórmula",
     "decision": "revised",
-    "why": "Texto integral prevalece: Regulamento 22/10/2026, Anexo, cl. 8.1"
+    "why": "Texto integral prevalece: Regulamento 22/10/2026, cl. 7.2"
    }
   },
   "sub_senior": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "20% · (subord. + excesso de spread)/PL",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Índices de subordinação definidos nos apêndices, sem trecho localizado",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1357974",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 50,
+     "clause": "Anexo, cl. 5.1",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "LIQUIDEZ E PROCEDIMENTOS APLICÁVEIS NA HIPÓTESE DE INOBSERVÂNCIA DESSE ÍNDICE 5.1 O Índice de Subordinação Sênior será a relação mínima a ser observada entre o somatório do valor das Cotas Subordinadas e do Excesso de Spread Acumulado a Apropriar e o valor do Patrimônio Líquido da Classe, a qual deverá, diariamente, representar o percentual mínimo de 20,00% (vinte por cento). Isso significa que, no mínimo, 20,00% (vinte por cento) do Patrimônio Líquido da Classe deve ser representado por Cotas Subordinadas em circulação acrescidas do Excesso de Spread Acumulado a Apropriar. 5.2 O Índice de Subordinação para as Cotas Subordinadas Mezanino A será a relação mínima a ser observada entre o valor do somatório das Cotas Subordinadas Mezanino B, Cotas Subordinadas Mezanino C, Cotas Subordinadas Juniores e do Excesso de Spread Acumulado a Apropriar e o valor do Patrimônio Líquido da Classe, a qual deverá, diariamente, representar o percentual mínimo de 14,67% (quatorze inteiros e sessenta e sete centésimos por cento"
+    }
+   ],
+   "basis": "mez+jr/PL",
+   "value": 20.0,
    "legacy": {
     "value": "Sênior 20%; mezanino A 14, 67%; B 9, 34%; C 1, 34%, com excesso de spread na fórmula",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/10/2026, Anexo, cl. 5.1"
    }
   },
   "sub_mezz": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Mezanino A 14,67%, B 9,34% e C 1,34% do PL, com excesso de spread",
+   "status": "confirmed",
    "unit": "pct",
-   "reason": "Índices de subordinação definidos nos apêndices, sem trecho localizado",
-   "sources": []
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1357974",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 50,
+     "clause": "Anexo, cl. 5.2",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "Subordinadas em circulação acrescidas do Excesso de Spread Acumulado a Apropriar. 5.2 O Índice de Subordinação para as Cotas Subordinadas Mezanino A será a relação mínima a ser observada entre o valor do somatório das Cotas Subordinadas Mezanino B, Cotas Subordinadas Mezanino C, Cotas Subordinadas Juniores e do Excesso de Spread Acumulado a Apropriar e o valor do Patrimônio Líquido da Classe, a qual deverá, diariamente, representar o percentual mínimo de 14,67% (quatorze inteiros e sessenta e sete centésimos por cento)."
+    },
+    {
+     "doc": "id1357974",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 50,
+     "clause": "Anexo, cl. 5.3",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "e Spread Acumulado a Apropriar que se subordinem às Cotas Subordinadas Mezanino A. 5.3 O Índice de Subordinação para as Cotas Subordinadas Mezanino B será a relação mínima a ser observada entre o somatório do valor das Cotas Subordinadas Mezanino C, Cotas Subordinadas Juniores e do Excesso de Spread Acumulado a Apropriar e o valor do Patrimônio Líquido da Classe, a qual deverá, diariamente, representar o percentual mínimo de 9,34% (nove inteiros e trinta e quatro centésimos por cento)."
+    },
+    {
+     "doc": "id1357974",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 51,
+     "clause": "Anexo, cl. 5.4",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "e Spread Acumulado a Apropriar que se subordinem às Cotas Subordinadas Mezanino B. 5.4 O Índice de Subordinação para as Cotas Subordinadas Mezanino C será a relação mínima a ser observada entre o somatório do valor das Cotas Subordinadas Juniores e do Excesso de Spread Acumulado a Apropriar e o valor do Patrimônio Líquido da Classe, a qual deverá, diariamente, representar o percentual mínimo de 1,34% (um inteiro e trinta e quatro centésimos por cento)."
+    }
+   ],
+   "basis": "jr/PL",
+   "value": 1.34,
+   "legacy": {
+    "value": "",
+    "decision": "new"
+   }
   },
   "sub_check": {
-   "display": "n/d",
-   "status": "nd",
+   "display": "Diária, pela gestora; até 30 dias para novo aporte",
+   "status": "confirmed",
    "unit": "text",
-   "reason": "Periodicidade de apuração não localizada",
-   "sources": [],
+   "reason": "",
+   "sources": [
+    {
+     "doc": "id1357974",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 51,
+     "clause": "Anexo, cl. 5.5",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "adas Juniores em circulação acrescidas do Excesso de Spread Acumulado a Apropriar. 5.5 Os Índices de Subordinação deverão ser monitorados e calculados em todo Dia Útil pelo Gestor, com base no último relatório divulgado pelo Custodiante, ressalvada a hipótese de desenquadramento indicada na Cláusula 5.6 abaixo. 5.6 Na hipótese de desenquadramento de qualquer Índice de Subordinação, os Cotistas serão imediatamente informados pelo Administrador, conforme apuração e comunicação do Gestor ao Administrador, em observância ao prazo disposto na Cláusula 5.5 acima. 5.7 Os respectivos Cotistas deverão responder ao Administrador, com cópia para o Gestor, impreterivelmente até o 15º (décimo quinto) dia subsequente à data do recebimento da comunicação referida na Cláusula 5.6 acima, informando por escrito se desejam integralizar, ou não, novas Cotas Subordinadas Mezanino C e/ou Cotas Subordinadas Juniores, conforme o caso."
+    },
+    {
+     "doc": "id1357974",
+     "document_id": "1357974",
+     "kind": "Regulamento",
+     "title": "Regulamento",
+     "date": "22/10/2026",
+     "page": 51,
+     "clause": "Anexo, cl. 5.7",
+     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1357974",
+     "excerpt": "lor equivalente a, no mínimo, o necessário para reenquadramento do respectivo Índice de Subordinação, em até 30 (trinta) dias do recebimento da comunicação referida na Cláusula 5.6 acima, integralizando-as em moeda corrente nacional e/ou mediante a dação em pagamento de Direitos Creditórios, quando aplicável. 5.8 Caso os Cotistas não realizem o aporte adicional de recursos em montante suficiente para que a Classe seja reenquadrada no respectivo Índice de Subordinação, o Administrador deverá adotar os procedimentos definidos na Cláusula 13 deste Anexo Descritivo. 5.9 O Índice de Cobertura Sênior deverá ser superior à 1,00 (um inteiro) será equivalente à (“Índice de Cobertura Sênior”): (Valor Presente das parcelas dos Direitos Creditório líquido de PDD x 80,00% + Ativos Financeiros - Reserva de Caixa) / Valor das Cotas Seniores) 5.10 O Índice de Cobertura Mezanino A deverá ser superior à 1,00 (um inteiro) será equivalente à (“Índice de Cobertura Mezanino A”): (Valor Presente das parcelas dos Direitos Creditório líqu"
+    }
+   ],
    "legacy": {
     "value": "Sênior 20%; mezanino A 14, 67%; B 9, 34%; C 1, 34%, com excesso de spread na fórmula",
-    "decision": "regression",
-    "why": "Resposta anterior sem trecho localizável no regulamento vigente"
+    "decision": "revised",
+    "why": "Texto integral prevalece: Regulamento 22/10/2026, Anexo, cl. 5.5"
    }
   },
   "reserve": {
